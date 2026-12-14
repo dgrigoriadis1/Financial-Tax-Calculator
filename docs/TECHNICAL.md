@@ -104,7 +104,7 @@ credit cards, chosen card categories, card cap groups (all Dec 14, 2026).
 ## 7. How work gets built and checked
 
 - Agent roles (Lead, Builder, Tester, Back end and security, Fixer, Data steward) are in `docs/TEAM.md`; a strategy agent works alongside them on the plan.
-- One branch and one pull request per item (`anna/<short-name>`). `main` is protected: a pull request plus the `web` and `security` checks are required, and only Dimitri merges.
+- One branch and one pull request per item (`anna/<short-name>`). `main` is protected: a pull request plus the `web` and `security` checks are required, and the lead merges once checks pass, with the tester retesting `main` after each merge (Dimitri's rule, Dec 14, 2026).
 - CI on every pull request: type check, tests, build, `npm audit` (high and above), row-level security check, no secrets or `.env` files. CodeQL runs separately. Vercel builds a private preview for each pull request.
 - A build cycle runs twice a day; Dimitri gets a progress update at 7 PM Toronto time.
 
