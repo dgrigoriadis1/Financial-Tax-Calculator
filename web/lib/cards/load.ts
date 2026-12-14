@@ -24,6 +24,7 @@ type Row = {
   reward_programs: { cents_per_point: number; name: string } | null;
   card_earn_rates: { category: string; rate: number; monthly_cap: number | null }[];
   card_perks: { label_en: string; label_fr: string; est_value: number; condition: string }[];
+  card_cap_groups: { categories: string[]; annual_cap: number; position: number }[];
 };
 
 export type LoadedCard = Card & { programName: string | null; applyUrl: string | null; welcomeEndsOn: string | null };
@@ -35,7 +36,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
   const { data, error } = await supabase
     .from("cards")
     .select(
-      "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition)",
+      "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
     )
     .eq("active", true)
     .order("issuer");
@@ -71,6 +72,12 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
         estValue: Number(p.est_value),
         condition: p.condition as PerkCondition,
       })),
+      capGroups: [...(r.card_cap_groups ?? [])]
+        .sort((a, b) => a.position - b.position)
+        .map((g) => ({
+          categories: g.categories.filter((c): c is SpendCategory => (SPEND_CATEGORIES as readonly string[]).includes(c)),
+          annualCap: Number(g.annual_cap),
+        })),
       chosenCategories:
         r.choice_count && r.choice_rate != null && r.choice_categories
           ? {
