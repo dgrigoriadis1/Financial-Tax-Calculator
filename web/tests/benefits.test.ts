@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, canadaChildBenefit, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
 
@@ -58,5 +59,43 @@ describe("benefits check (single, no children)", () => {
     expect(ontarioSalesTaxCredit(35000)).toBe(139.88);
     expect(ontarioSalesTaxCredit(40000)).toBe(0);
     expect(checkBenefits({ province: "QC", income: 25000, workIncome: 25000 }).find((b) => b.id === "onSales")).toBeUndefined();
+  });
+});
+
+describe("benefits check with a household", () => {
+  // CRA "How much you can get" (July 2026 to June 2027): $8,157 under 6, $6,883 for 6 to 17.
+  it("works out the Canada child benefit with both income bands", () => {
+    expect(CCB.under6).toBe(8157);
+    expect(canadaChildBenefit(30000, 1, 0)).toBe(8157);
+    // One child, $50,000: 7% of $11,763 = $823.41 off.
+    expect(canadaChildBenefit(50000, 1, 0)).toBe(7333.59);
+    // Two children, $100,000: $6,022 + 5.7% of $17,153 = $6,999.72 off $15,040.
+    expect(canadaChildBenefit(100000, 1, 1)).toBe(8040.28);
+    expect(canadaChildBenefit(500000, 1, 0)).toBe(0);
+  });
+
+  it("uses family income and family amounts", () => {
+    const household = { partner: true, partnerIncome: 30000, childrenUnder6: 1, children6to17: 0 };
+    const r = checkBenefits({ province: "BC", income: 20000, workIncome: 20000, household });
+    // Family income is $50,000, so the CCB is reduced and the workers benefit is past its end.
+    expect(r.find((b) => b.id === "ccb")?.estimate).toBe(7333.59);
+    expect(r.find((b) => b.id === "cgeb")?.upTo).toBe(1124);
+    expect(r.find((b) => b.id === "cwb")?.status).toBe("no");
+    expect(checkBenefits({ province: "BC", income: 20000, workIncome: 20000 }).find((b) => b.id === "ccb")).toBeUndefined();
+  });
+
+  it("points families to the official page where Anna has no family figure", () => {
+    const household = { partner: true, partnerIncome: 10000, childrenUnder6: 0, children6to17: 0 };
+    const qc = checkBenefits({ province: "QC", income: 20000, workIncome: 20000, household });
+    expect(qc.find((b) => b.id === "qcSolidarity")?.upTo).toBeNull();
+    expect(qc.find((b) => b.id === "qcSolidarity")?.status).toBe("check");
+    const on = checkBenefits({ province: "ON", income: 20000, workIncome: 20000, household, rentPaid: 15000 });
+    expect(on.find((b) => b.id === "onEnergyProperty")?.estimate).toBeNull();
+  });
+
+  it("keeps the household in the profile and drops a partner income without a partner", () => {
+    const p = parseProfile({ household: { partner: false, partnerIncome: 50000, childrenUnder6: 2.7, children6to17: 99 } });
+    expect(p.household).toEqual({ partner: false, partnerIncome: 0, childrenUnder6: 2, children6to17: 10 });
+    expect(parseProfile({}).household.partner).toBe(false);
   });
 });
