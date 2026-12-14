@@ -82,12 +82,13 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
 - [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
-- [minor] Still to audit for 2025: CPP2/QPP2 (second additional) contributions, the self-employed basic exemption, provincial medical thresholds, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. The budget's take-home pay takes off CPP2/QPP2 (CRA and Revenu Québec, 2025) but doesn't yet deduct it for income tax, so tax there is at most about $200 a year too high above $71,300.
+- [minor] Still to audit for 2025: the self-employed basic exemption, provincial medical thresholds, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled.
 
 ## Log
 
 ### 2026-12-14
 - **Done, by role:**
+  - Tester: CPP2/QPP2 now deducted for income tax (CRA line 22215, boxes 16A/17A, up to $396 for 2025), in the tax calculator (new field) and the budget's take-home pay (branch `anna/cpp2-deduction`). 2 new tests (108 pass).
   - Data steward: loaded Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard (9 verified cards in the database), each from the issuer's page read Dec 14; Desjardins conversion fee from its disclosure form in effect Oct 13, 2026.
   - Builder: paycheque split plan on the budget page (`anna/paycheque-split`): each payday split into bills, Coming up savings, everyday spending and the rest (to chequing, TFSA, RRSP or FHSA, your pick), adding up to the pay; shows how many paydays the chosen account's room lasts. Anna moves no money. 3 new tests (106 pass).
   - Builder: "Your details" page now shows the budget and savings room, each with a link, and points to the dashboard (branch `anna/details-page`).

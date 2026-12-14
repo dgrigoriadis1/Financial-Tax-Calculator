@@ -15,7 +15,7 @@ describe("take-home pay", () => {
     expect(t.pension2).toBeCloseTo(348, 2); // 4% of $80,000 - $71,300
     expect(t.ei).toBeCloseTo(1077.48, 2);
     expect(t.qpip).toBe(0);
-    const tax = calculateTax({ ...EMPTY_INPUTS, province: "ON", employment: 80000, pensionContrib: t.pension, ei: t.ei }).totalTax;
+    const tax = calculateTax({ ...EMPTY_INPUTS, province: "ON", employment: 80000, pensionContrib: t.pension, pension2Contrib: t.pension2, ei: t.ei }).totalTax;
     expect(t.incomeTax).toBeCloseTo(tax, 6);
     expect(t.net).toBeCloseTo(80000 - tax - 4034.1 - 348 - 1077.48, 6);
   });
