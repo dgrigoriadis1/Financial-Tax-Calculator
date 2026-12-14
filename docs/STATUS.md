@@ -37,7 +37,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 6. **RRSP, TFSA and FHSA room and deadlines** (MVP tool 4). First version in main (Dec 14, `/tools/savings-room`), reading the budget's monthly leftover. Original plan: room left from the notice of assessment, deadlines, and "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
 7. **Living budget: a budget that builds itself** (Dimitri, Dec 14: budgets fail because people stop updating them; Anna should make changes effortless and keep it current). First version in main (Dec 14, `/budget`): take-home pay per payday from the tax engine with 2025 CPP/QPP, CPP2/QPP2, EI and QPIP; regular costs; everyday spending shared with the card optimizer; a change (raise, new rent) carries into every later month with a "what changed" list; 12-month table. Free.
 8. **Coming up**: in the same version: add a gift, birthday, trip or outing (once or every year) and see what to set aside each payday until it's due, plus the next 60 days. Free. The savings room already reads the monthly leftover.
-8a. **Paycheque split plan** (Dimitri said yes, Dec 14): Anna turns the budget into one instruction per payday, like "each pay: $X to bills, $Y to Coming up, $Z to your TFSA", which you set up yourself as automatic transfers at your bank. Anna gives the numbers only and moves no money. Builds on the living budget and savings room. Free.
+8a. **Paycheque split plan** (Dimitri said yes, Dec 14). In main (Dec 14, on `/budget`). Anna turns the budget into one instruction per payday, like "each pay: $X to bills, $Y to Coming up, $Z to your TFSA", which you set up yourself as automatic transfers at your bank. Anna gives the numbers only and moves no money. Builds on the living budget and savings room. Free.
 9. **Reminders**: a weekly "what's coming" email and a heads-up a few days before each bill. Opt-in only. Free.
 10. **One-tap check-ins**: "Did Hydro come out at $X?" instead of logging every expense. Free.
 11. **Statement upload**: sort an uploaded bank statement file into categories in under a minute. The file is processed, not kept, unless the user chooses to save it. Free.
@@ -89,7 +89,7 @@ Found while porting the original calculator. The port keeps the original behavio
 ### 2026-12-14
 - **Done, by role:**
   - Data steward: loaded Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard (9 verified cards in the database), each from the issuer's page read Dec 14; Desjardins conversion fee from its disclosure form in effect Oct 13, 2026.
-  - Lead: added the paycheque split plan to the backlog (Dimitri's yes, Dec 14).
+  - Builder: paycheque split plan on the budget page (`anna/paycheque-split`): each payday split into bills, Coming up savings, everyday spending and the rest (to chequing, TFSA, RRSP or FHSA, your pick), adding up to the pay; shows how many paydays the chosen account's room lasts. Anna moves no money. 3 new tests (106 pass).
   - Builder: "Your details" page now shows the budget and savings room, each with a link, and points to the dashboard (branch `anna/details-page`).
   - Builder: dashboard (`/dashboard`, branch `anna/dashboard`), in the menu and on the home page; home page now lists the budget and savings room too. 3 new tests (103 pass).
   - Lead: brought the TD, RBC and BMO cards change up to date with main after Dimitri merged the profile, budget and savings room.
