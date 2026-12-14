@@ -33,6 +33,8 @@ export interface Profile {
   household: Household;
   /** Opt-in reminders. Sending is off until Dimitri picks an email service. */
   reminders: Reminders;
+  /** What's owed on debts whose rate follows prime (variable mortgage, line of credit). */
+  variableDebt: number;
 }
 
 export const HEADS_UP_DAYS = [0, 1, 3, 7] as const;
@@ -74,6 +76,7 @@ export const EMPTY_PROFILE: Profile = {
   budget: EMPTY_BUDGET,
   household: EMPTY_HOUSEHOLD,
   reminders: EMPTY_REMINDERS,
+  variableDebt: 0,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -122,6 +125,7 @@ const profileSchema = z.object({
         .transform((n): HeadsUpDays => ((HEADS_UP_DAYS as readonly number[]).includes(n) ? (n as HeadsUpDays) : 0)),
     })
     .catch(EMPTY_REMINDERS),
+  variableDebt: amount,
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -140,7 +144,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0;
 }
 
 /** True once the person has told Anna about a partner or children. */

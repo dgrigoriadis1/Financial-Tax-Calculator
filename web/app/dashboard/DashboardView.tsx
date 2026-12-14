@@ -1,5 +1,6 @@
 "use client";
 
+import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -100,6 +101,18 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           )}
           <Link href="/tools/savings-room">{d.roomOpen}</Link>
         </div>
+        {profile.variableDebt > 0 && (
+          <div className="card">
+            <h3>{t.rate.dashTitle}</h3>
+            <p className="stat-value">
+              {fill(RATE_CHANGE.change > 0 ? t.rate.costUp : t.rate.costDown, {
+                yearly: money(Math.abs(rateChangeCost(profile.variableDebt).yearly)),
+                monthly: money(Math.abs(rateChangeCost(profile.variableDebt).monthly)),
+              })}
+            </p>
+            <Link href="/tools/rate-change">{t.rate.dashOpen}</Link>
+          </div>
+        )}
       </section>
 
       <section>
