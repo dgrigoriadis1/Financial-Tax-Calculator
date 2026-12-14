@@ -167,4 +167,5 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 14, 2026 | 2.0.1 | Team rule (CLAUDE.md, Workflow): the lead fixes merge conflicts on open pull requests after every merge; updates list pull requests as linked bullets with their state. |
 | Dec 14, 2026 | 2.0 | Rebuilt from the v1 Technical Build Specification (May 2026) to match what is built: stack, layout, engines, data model, security, workflow, the MVP plan, and what changed from v1 and why. |

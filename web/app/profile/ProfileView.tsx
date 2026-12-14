@@ -6,6 +6,7 @@ import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { hasDetails } from "@/lib/profile/schema";
+import { hasBudget } from "@/lib/budget/schema";
 import { PROVINCES } from "@/lib/tax/provinces";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
@@ -29,6 +30,14 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
   );
   const card =
     profile.currentCard === "none" ? t.check.cardNone : profile.currentCard === "other" ? t.check.cardOther : cardNames[profile.currentCard] ?? t.profile.notSet;
+  const fill = (text: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+  const b = profile.budget;
+  const freq = { weekly: t.budget.freqWeekly, biweekly: t.budget.freqBiweekly, semimonthly: t.budget.freqSemimonthly, monthly: t.budget.freqMonthly }[b.payFrequency];
+  const roomLines = [
+    profile.rrspRoom > 0 && fill(t.dash.roomRrsp, { room: money(profile.rrspRoom) }),
+    profile.tfsaRoom > 0 && fill(t.dash.roomTfsa, { room: money(profile.tfsaRoom) }),
+    profile.fhsaRoom > 0 && fill(t.dash.roomFhsa, { room: money(profile.fhsaRoom) }),
+  ].filter(Boolean) as string[];
   const travel = { no: t.cards.travelNo, sometimes: t.cards.travelSometimes, often: t.cards.travelOften }[profile.travel];
 
   return (
@@ -46,12 +55,23 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dd>{card}</dd>
         <dt>{t.profile.travel}</dt>
         <dd>{travel}</dd>
+        <dt>{t.profile.budgetRow}</dt>
+        <dd>
+          {hasBudget(b)
+            ? fill(t.profile.budgetSummary, { freq, costs: String(b.bills.length), planned: String(b.planned.length), changes: String(b.changes.length) })
+            : t.profile.notSet}{" "}
+          <Link href="/budget">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.profile.roomRow}</dt>
+        <dd>
+          {roomLines.length > 0 ? roomLines.join(" · ") : t.profile.notSet} <Link href="/tools/savings-room">{t.profile.openTool}</Link>
+        </dd>
       </dl>
       <p className="muted">
         {t.profile.usedBy}: {t.profile.tools}
       </p>
       <div className="btn-row">
-        <Link className="btn" href="/check">{t.nav.moneyCheck}</Link>
+        <Link className="btn" href="/dashboard">{t.nav.dashboard}</Link>
         <button
           className="btn secondary"
           type="button"
