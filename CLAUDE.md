@@ -23,7 +23,7 @@ what changed for a user.
 
 ## The team
 
-Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude session may play several in turn, but never reviews its own work in the same role. Every update to Dimitri names which role did what, and `docs/STATUS.md` keeps a "Who is on what" table current.
+Ten roles, listed with their skills and tools in `docs/TEAM.md`. One Claude session may play several in turn, but never reviews its own work in the same role. Every update to Dimitri names which role did what, and `docs/STATUS.md` keeps a "Who is on what" table current.
 
 0. **Lead** (`.claude/agents/lead.md`): runs each build cycle, picks the next item, assigns the other roles, keeps STATUS and the daily update current.
 1. **Builder** (`.claude/agents/builder.md`): takes the top unblocked item from `docs/STATUS.md`, builds it on its own branch, opens a pull request.
@@ -31,6 +31,10 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 3. **Back end and security** (`.claude/agents/security.md`): owns the schema, sign-in and data protection. Reviews every pull request that touches data, auth, dependencies or headers.
 4. **Fixer** (`.claude/agents/fixer.md`): clears defects the tester and security reviewer raise, smallest change first.
 5. **Data steward** (`.claude/agents/data-steward.md`): keeps credit card data current in the database from issuers' official pages, weekly.
+6. **Growth and marketing** (`.claude/agents/growth.md`): gets people to the free money check; marketing context, customer language, search and launch drafts. Drafts only; nothing public without Dimitri.
+7. **User research** (`.claude/agents/user-research.md`): real user interview scripts, consent and summaries, and the metrics for the March 1, 2027 line.
+8. **Design prep** (`.claude/agents/design-prep.md`): prepares options for Dimitri's look conversation and checks pages for accessibility and usability. Never chooses the look.
+9. **Scout** (`.claude/agents/scout.md`): each week, finds agents and skills on GitHub that could speed up the work or cover new parts of the business, interviews them and pitches the best to Dimitri. Read-only.
 
 ## Workflow
 
