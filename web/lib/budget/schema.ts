@@ -13,6 +13,9 @@ export type BillEvery = (typeof BILL_EVERY)[number];
 export const PLANNED_KINDS = ["gift", "birthday", "trip", "outing", "other"] as const;
 export type PlannedKind = (typeof PLANNED_KINDS)[number];
 
+export const SPLIT_TARGETS = ["chequing", "tfsa", "rrsp", "fhsa"] as const;
+export type SplitTarget = (typeof SPLIT_TARGETS)[number];
+
 export const MAX_ITEMS = 40;
 const MAX_AMOUNT = 10_000_000;
 
@@ -58,6 +61,8 @@ export interface Budget {
   bills: Bill[];
   planned: Planned[];
   changes: Change[];
+  /** Where the paycheque split sends what's left each payday. */
+  splitTo: SplitTarget;
 }
 
 export const EMPTY_BUDGET: Budget = {
@@ -67,6 +72,7 @@ export const EMPTY_BUDGET: Budget = {
   bills: [],
   planned: [],
   changes: [],
+  splitTo: "chequing",
 };
 
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_AMOUNT) : 0));
@@ -126,6 +132,7 @@ export const budgetSchema = z
     bills: listOf(billSchema),
     planned: listOf(plannedSchema),
     changes: listOf(changeSchema),
+    splitTo: z.enum(SPLIT_TARGETS).catch("chequing"),
   })
   .transform((b) => {
     // A change can only point at salary or a cost that still exists.

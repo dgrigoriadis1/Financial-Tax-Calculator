@@ -9,11 +9,14 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { addMonths, buildPlan, todayIso } from "@/lib/budget/engine";
 import { takeHome } from "@/lib/budget/takehome";
+import { splitPaycheque } from "@/lib/budget/split";
 import {
   BILL_EVERY,
   MAX_ITEMS,
   PAY_FREQUENCIES,
   PLANNED_KINDS,
+  SPLIT_TARGETS,
+  type SplitTarget,
   newId,
   type Bill,
   type BillEvery,
@@ -30,10 +33,11 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const b = t.budget;
   const { profile, ready, update } = useProfile();
-  const { province, income, spend, budget } = profile;
+  const { province, income, spend, budget, tfsaRoom, rrspRoom, fhsaRoom } = profile;
   const today = useMemo(() => todayIso(), []);
   const plan = useMemo(() => buildPlan({ province, income, spend, budget }, today), [province, income, spend, budget, today]);
   const pay = useMemo(() => takeHome(province, income), [province, income]);
+  const split = useMemo(() => splitPaycheque(plan, budget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, budget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
@@ -53,6 +57,9 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
 
   const freqLabel: Record<PayFrequency, string> = { weekly: b.freqWeekly, biweekly: b.freqBiweekly, semimonthly: b.freqSemimonthly, monthly: b.freqMonthly };
   const everyLabel: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
+  const lineLabel: Record<string, string> = { bills: b.splitBills, comingUp: b.splitComingUp, everyday: b.splitEveryday };
+  const restLabel: Record<SplitTarget, string> = { chequing: b.splitRestChequing, tfsa: b.splitRestTfsa, rrsp: b.splitRestRrsp, fhsa: b.splitRestFhsa };
+  const splitTargetLabel: Record<SplitTarget, string> = { chequing: b.splitToChequing, tfsa: t.room.tfsaTitle, rrsp: t.room.rrspTitle, fhsa: t.room.fhsaTitle };
   const kindLabel: Record<PlannedKind, string> = { gift: b.kindGift, birthday: b.kindBirthday, trip: b.kindTrip, outing: b.kindOuting, other: b.kindOther };
   const monthOptions = Array.from({ length: 24 }, (_, i) => addMonths(today.slice(0, 7), i));
   const monthNames = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(fmt, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, i, 1))));
@@ -105,6 +112,32 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           </>
         )}
       </section>
+
+      {ready && income > 0 && (
+        <section className="card" style={{ marginBottom: 18 }}>
+          <h2 style={{ marginTop: 0 }}>{b.splitHeading}</h2>
+          <p className="muted"><RichText text={fill(b.splitIntro, { pay: money(split.pay) })} /></p>
+          <ul className="list">
+            {split.lines.map((l) => (
+              <li key={l.id}>
+                <span>{l.id === "rest" ? restLabel[split.restTo] : lineLabel[l.id]}</span>
+                <strong className={l.amount < 0 ? "error" : undefined}>{money(Math.max(0, l.amount))}</strong>
+              </li>
+            ))}
+          </ul>
+          {split.short && <p className="error">{fill(b.splitShort, { amount: money(-(split.lines.find((l) => l.id === "rest")?.amount ?? 0)) })}</p>}
+          {split.paydaysOfRoom != null && <p className="muted">{fill(b.splitRoom, { count: String(split.paydaysOfRoom) })}</p>}
+          <label style={{ maxWidth: 280 }}>
+            {b.splitTo}
+            <select value={budget.splitTo} onChange={(e) => setBudget({ splitTo: e.target.value as SplitTarget })}>
+              {SPLIT_TARGETS.map((x) => (
+                <option key={x} value={x}>{splitTargetLabel[x]}</option>
+              ))}
+            </select>
+          </label>
+          {split.nextPayday && <p className="muted">{fill(b.splitNote, { date: dateName(split.nextPayday) })}</p>}
+        </section>
+      )}
 
       <fieldset>
         <legend>{b.payHeading}</legend>
