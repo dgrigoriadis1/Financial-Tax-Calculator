@@ -10,6 +10,12 @@ Read this first, update it last. Newest entry on top.
 4. **Full French review** of all copy by a French reader.
 5. **Accessibility pass** (keyboard, contrast, screen reader labels).
 
+## Waiting on Dimitri
+
+- Confirm or change the Phase 1 list in docs/PHASE1.md.
+- Upload `credit-cards.html` (or point to the repository that holds it).
+- Add the preview address to Supabase Auth redirect URLs so email sign-in works on the preview (Supabase dashboard > Authentication > URL Configuration).
+
 ## In review
 
 - `anna/foundation`: Next.js app, accounts, saved estimates, ported tax calculator, team rules, CI.
@@ -29,4 +35,5 @@ Found while porting the original calculator. The port keeps the original behavio
 ### 2026-12-13
 - Reviewed GitHub: `Financial-Tax-Calculator` holds only the original single-page tax calculator (Feb 2026). The newer Anna pages (homepage, credit card optimizer) are not in any repository this team can reach.
 - Built the foundation on `anna/foundation`: app, sign-in by email link, saved estimates, EN/FR, brand rules, tests (parity with the original calculator), CI, team rules in CLAUDE.md.
-- Not done yet: Supabase project and Vercel preview (need Dimitri's yes), credit card optimizer (needs the file).
+- Dimitri approved the setup: opened PR #1, created the free Supabase project `anna` (Canada Central) with the schema applied and the security advisor clean, and created the Vercel project `anna` (root directory `web`, previews protected by Vercel sign-in).
+- Not done yet: credit card optimizer (needs the file).

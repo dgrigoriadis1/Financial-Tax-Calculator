@@ -38,6 +38,12 @@ Four roles. One Claude session may play several in turn, but never reviews its o
 - After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
 - Escalate to Dimitri only for: scope or pivot decisions, anything that costs money, anything public, merging and releases.
 
+## Working rhythm (from Dimitri, Dec 13, 2026)
+
+- Make visible progress every day. A build cycle runs twice a day and Dimitri reads a progress update at 7 PM Toronto time, built from the task and `docs/STATUS.md`, so keep both current at the end of every cycle.
+- Never sit idle waiting on him. When an item needs his input, write the question under "Waiting on Dimitri" in `docs/STATUS.md` (and on the task), then move to the next item that doesn't need him.
+- Write everything down so any later agent can pick up where the last one stopped: branch, what's done, what's next, open questions.
+
 ## Must-pass checks (CI enforces these)
 
 - `npm run typecheck`, `npm run test`, `npm run build` in `web/`.
