@@ -244,6 +244,24 @@ describe("CPP, QPP, EI and QPIP (2025)", () => {
     expect(PROVINCES.QC.eiMax).toBe(860.67);
   });
 
+  // CRA line 22215 (2025 guide, modified 2026-01-20): boxes 16A/17A count in
+  // full, second additional amount up to $396.
+  it("deducts CPP2 in full, capped at $396 (line 22215)", () => {
+    const a = calculateTax(build({ province: "ON", employment: 90000, pensionContrib: 4034.1 }));
+    const b = calculateTax(build({ province: "ON", employment: 90000, pensionContrib: 4034.1, pension2Contrib: 396 }));
+    const c = calculateTax(build({ province: "ON", employment: 90000, pensionContrib: 4034.1, pension2Contrib: 5000 }));
+    expect(a.taxableIncome - b.taxableIncome).toBeCloseTo(396, 6);
+    expect(c.taxableIncome).toBeCloseTo(b.taxableIncome, 6);
+    expect(b.totalTax).toBeLessThan(a.totalTax);
+  });
+
+  it("deducts QPP2 for Québec tax too", () => {
+    const a = calculateTax(build({ province: "QC", employment: 90000, pensionContrib: 4339.2 }));
+    const b = calculateTax(build({ province: "QC", employment: 90000, pensionContrib: 4339.2, pension2Contrib: 396 }));
+    expect(a.taxableIncome - b.taxableIncome).toBeCloseTo(396, 6);
+    expect(b.provincial.tax).toBeLessThan(a.provincial.tax);
+  });
+
   it("gives a federal credit for QPIP premiums, capped at $484.12 (line 31205)", () => {
     const a = calculateTax(build({ province: "QC", employment: 90000 }));
     const b = calculateTax(build({ province: "QC", employment: 90000, qpip: 1000 }));
