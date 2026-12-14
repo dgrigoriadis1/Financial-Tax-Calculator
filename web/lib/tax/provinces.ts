@@ -21,8 +21,9 @@
  *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/calculating-source-deductions-and-contributions/qpp-contributions/maximum-pensionable-earnings-and-contribution-rate/
  * - EI: $65,700; 1.64% (max $1,077.48), Québec 1.31% (max $860.67).
  *   https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
- * Donation rates above $200 and provincial refundable credits are still the
- * original calculator's and are audited separately; see docs/STATUS.md.
+ * Donation rates above $200 are audited separately; see docs/STATUS.md.
+ * Refundable credits (Québec work premium, Manitoba renters credit) are in
+ * engine.ts with their sources.
  */
 export type ProvinceCode = "QC" | "ON" | "BC" | "AB" | "MB" | "SK" | "NS" | "NB" | "PE" | "NL";
 
@@ -92,7 +93,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.2,
       "provTuitionRate": 0.2,
       "provStudentLoanRate": 0.2,
-      "provCredits": ["rent", "political", "workPremiumIncome"]
+      "provCredits": []
     },
     "ON": {
       "name": "Ontario",
@@ -125,7 +126,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.0505,
       "provTuitionRate": 0.0505,
       "provStudentLoanRate": 0.0505,
-      "provCredits": ["otb"]
+      "provCredits": []
     },
     "BC": {
       "name": "British Columbia",
@@ -160,7 +161,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.0506,
       "provTuitionRate": 0.0506,
       "provStudentLoanRate": 0.0506,
-      "provCredits": ["catc"]
+      "provCredits": []
     },
     "AB": {
       "name": "Alberta",

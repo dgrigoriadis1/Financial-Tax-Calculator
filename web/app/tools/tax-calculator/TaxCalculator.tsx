@@ -141,6 +141,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
           <div className="stat"><div className="label">{t.tax.marginalRate}</div><div className="value">{pct(marginal.combined * 100)}</div></div>
         </div>
         <p className="notice" style={{ marginTop: 16 }}>{t.tax.disclaimer}</p>
+        <p className="notice">{t.tax.benefitsNote}</p>
 
         {signedIn ? (
           <div className="btn-row" style={{ alignItems: "flex-end" }}>

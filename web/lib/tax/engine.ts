@@ -204,6 +204,41 @@ export function applyBrackets(amount: number, brackets: readonly Bracket[]): num
   return tax;
 }
 
+/**
+ * Québec work premium, 2025, for a person living alone (no spouse, no
+ * children): 11.6% of work income above $2,400, up to $1,185.52, reduced by
+ * 10% of family income above $12,620. Refundable (line 456).
+ * Sources, read Dec 14, 2026:
+ * - Maximum $1,185.52, exclusion $2,400, reduction threshold $12,620:
+ *   Québec Finance, Parameters of the Personal Income Tax System for 2025
+ *   (November 2024), https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2025.pdf
+ * - Refundable, and a person living alone stops qualifying at $23,857 of
+ *   family income (2024), which fixes the 10% reduction rate
+ *   ($12,334 + $1,152.34 / 10%): Revenu Québec, line 456,
+ *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/451-to-480-refund-or-balance-due/line-456/
+ * - The 11.6% rate follows from the same figures: the maximum is reached
+ *   exactly at the reduction threshold, $1,185.52 / ($12,620 - $2,400), and
+ *   $1,152.34 / ($12,334 - $2,400) for 2024.
+ * Couples and families get different amounts; Anna assumes a person living
+ * alone until the profile asks about household.
+ */
+export const QC_WORK_PREMIUM = { exclusion: 2400, rate: 0.116, max: 1185.52, threshold: 12620, reduction: 0.1 };
+
+export function quebecWorkPremium(workIncome: number, familyIncome: number): number {
+  const w = QC_WORK_PREMIUM;
+  if (workIncome <= w.exclusion) return 0;
+  const gross = Math.min((workIncome - w.exclusion) * w.rate, w.max);
+  return Math.max(0, gross - Math.max(0, familyIncome - w.threshold) * w.reduction);
+}
+
+/**
+ * Manitoba Renters Affordability Tax Credit, 2025: up to $575 (Manitoba
+ * Finance, personal tax credits, read Dec 14, 2026,
+ * https://www.gov.mb.ca/finance/personal/pcredits.html). Anna gives the full
+ * amount to anyone who paid at least that much rent; a part year can get less.
+ */
+export const MB_RENTERS_CREDIT_MAX = 575;
+
 export function federalTax(taxable: number): number {
   return applyBrackets(taxable, FEDERAL_BRACKETS);
 }
@@ -368,20 +403,14 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const provAfterCredits = Math.max(0, provGross - provCredits);
   const provTax = provAfterCredits + provincialSurtax(provAfterCredits, code);
 
+  // Refundable credits claimed on the return itself. Benefits paid outside
+  // the return (GST/HST credit, Ontario Trillium benefit, Québec solidarity
+  // credit) are not part of the balance.
   let refundable = 0;
   if (isQC) {
-    const rent = cr("rent");
-    const political = cr("political");
-    const wpIncome = cr("workPremiumIncome");
-    const solidarity = 103 + Math.min(rent * 0.02, 1953 - 103) + 345;
-    let polCredit: number;
-    if (political <= 400) polCredit = political * 0.75;
-    else if (political <= 750) polCredit = 300 + (political - 400) * 0.5;
-    else polCredit = 300 + 175 + Math.min(political - 750, 525) * 0.333;
-    const workPremium = Math.min(Math.max(0, (wpIncome - 2400) * 0.09), 817);
-    refundable = solidarity + polCredit + workPremium;
+    refundable = quebecWorkPremium(employment + seNet, provTaxableIncome);
   } else if (p.provCredits.includes("rent")) {
-    refundable = Math.min(525, cr("rent") * 0.2);
+    refundable = Math.min(MB_RENTERS_CREDIT_MAX, cr("rent"));
   }
 
   const provBalance = provTax - refundable - provWithheld;

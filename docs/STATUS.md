@@ -10,7 +10,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Card optimizer and feedback form merged; next, each card's value as pre-tax income, then the card gap | Next |
-| Tester | CPP, QPP, EI and QPIP audit done; next, donation rates and refundable credits | Next |
+| Tester | CPP2, donation rates and refundable credits fixed (in review); next, self-employed basic exemption and provincial medical thresholds | Next |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
 | Data steward | 2 cards loaded (Amex Cobalt, Tangerine Money-Back); next, the big-six banks | In progress |
@@ -30,7 +30,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 ## Backlog (top is next)
 
 1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). In main (Dec 14). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap and the RRSP refund first, other parts as they're built. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
-2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. Next: donation and refundable-credit figures.
+2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. CPP2 deduction, donation rates and refundable credits: in review. Next: self-employed basic exemption, provincial medical thresholds.
 3. **Credit card data**: 9 verified cards (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard, plus Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard, in review), with shared yearly caps. The data steward loads the rest (more Amex, other Desjardins cards, then the original list), each checked on the issuer's page.
 4. **Shared profile** (MVP core, see docs/MVP.md). In main (Dec 14): kept in the browser and, for signed-in users, in their own account row; read and updated by the money check, tax calculator, card optimizer, budget and savings room, with a "Your details" page. Signed-in profiles are private to you (RLS).
 5. **Card gap**: in the money check (Dec 14). Next, the same gap on the card optimizer page: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
@@ -82,12 +82,13 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
 - [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
-- [minor] Still to audit for 2025: CPP2/QPP2 (second additional) contributions, the self-employed basic exemption, provincial medical thresholds, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. The budget's take-home pay takes off CPP2/QPP2 (CRA and Revenu Québec, 2025) but doesn't yet deduct it for income tax, so tax there is at most about $200 a year too high above $71,300.
+- [minor] Still to audit for 2025: CPP2/QPP2 (second additional) contributions, the self-employed basic exemption, provincial medical thresholds, donation rates above $200, and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. The budget's take-home pay takes off CPP2/QPP2 (CRA and Revenu Québec, 2025) but doesn't yet deduct it for income tax, so tax there is at most about $200 a year too high above $71,300.
 
 ## Log
 
 ### 2026-12-14
 - **Done, by role:**
+  - Tester: refundable credits fixed (branch `anna/refundable-credits`): the Québec solidarity credit is out of the tax balance (it's paid from July 2026 to June 2027, outside the return); the work premium now follows the 2025 rules (11.6% above $2,400, up to $1,185.52, less 10% of income above $12,620) instead of up to $817 at any income; Manitoba's renters credit is up to $575; the Ontario Trillium and BC climate credit inputs, which changed nothing, are gone (the BC credit ended in April 2025). 6 new tests (112 pass).
   - Data steward: loaded Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard (9 verified cards in the database), each from the issuer's page read Dec 14; Desjardins conversion fee from its disclosure form in effect Oct 13, 2026.
   - Builder: paycheque split plan on the budget page (`anna/paycheque-split`): each payday split into bills, Coming up savings, everyday spending and the rest (to chequing, TFSA, RRSP or FHSA, your pick), adding up to the pay; shows how many paydays the chosen account's room lasts. Anna moves no money. 3 new tests (106 pass).
   - Builder: "Your details" page now shows the budget and savings room, each with a link, and points to the dashboard (branch `anna/details-page`).
