@@ -56,7 +56,7 @@ describe("living budget", () => {
     expect(plan.months).toHaveLength(12);
     const jan = plan.months[0];
     expect(jan.month).toBe("2027-01");
-    expect(jan.pay).toBeCloseTo(takeHome("ON", 80000).net / 12, 6);
+    expect(jan.pay).toBeCloseTo(takeHome("ON", 80000, 2027).net / 12, 6);
     expect(jan.regular).toBe(1800);
     expect(jan.everyday).toBe(800);
     expect(jan.leftOver).toBeCloseTo(jan.pay - 1800 - 800, 6);
