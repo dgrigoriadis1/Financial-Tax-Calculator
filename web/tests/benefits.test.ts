@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CGEB, CWB, QC_SOLIDARITY, checkBenefits } from "../lib/benefits/engine";
+import { CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
 
@@ -34,5 +34,29 @@ describe("benefits check (single, no children)", () => {
   it("adds Manitoba's renters credit only in Manitoba", () => {
     expect(find(checkBenefits({ province: "MB", income: 50000, workIncome: 50000 }), "mbRenters")?.upTo).toBe(575);
     expect(find(checkBenefits({ province: "ON", income: 50000, workIncome: 50000 }), "mbRenters")).toBeUndefined();
+  });
+
+  // CRA 2026 OEPTC sheet (single, under 64, no children) and Province of Ontario page.
+  it("works out Ontario's energy and property tax credit from rent", () => {
+    expect(OEPTC.max).toBe(1307);
+    // $15,000 rent: occupancy $3,000; energy $290; property $73 + $300 = $373.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 25000)).toBe(663);
+    // Above $29,047 it drops by 2%: $40,000 income takes off $219.06.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 40000)).toBe(443.94);
+    // Small rent: occupancy $200, so energy $200 and property $73 + $20 = $93.
+    expect(ontarioEnergyPropertyCredit(1000, 0, 20000)).toBe(293);
+    // Property tax counts in full; the property part tops out at $73 + $944.
+    expect(ontarioEnergyPropertyCredit(0, 20000, 20000)).toBe(1307);
+    const r = checkBenefits({ province: "ON", income: 40000, workIncome: 40000, rentPaid: 15000 });
+    expect(r.find((b) => b.id === "onEnergyProperty")?.status).toBe("reduced");
+    expect(checkBenefits({ province: "ON", income: 100000, workIncome: 100000 }).find((b) => b.id === "onEnergyProperty")?.status).toBe("no");
+  });
+
+  it("works out Ontario's sales tax credit and only shows Ontario credits in Ontario", () => {
+    expect(OSTC.max).toBe(378);
+    expect(ontarioSalesTaxCredit(25000)).toBe(378);
+    expect(ontarioSalesTaxCredit(35000)).toBe(139.88);
+    expect(ontarioSalesTaxCredit(40000)).toBe(0);
+    expect(checkBenefits({ province: "QC", income: 25000, workIncome: 25000 }).find((b) => b.id === "onSales")).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -15,7 +15,13 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
   const b = t.benefits;
   const { profile, update } = useProfile();
   const { province, income } = profile;
-  const results = useMemo(() => checkBenefits({ province, income, workIncome: income }), [province, income]);
+  // Home costs stay on this page for now; the profile doesn't hold them yet.
+  const [rentPaid, setRentPaid] = useState(0);
+  const [propertyTax, setPropertyTax] = useState(0);
+  const results = useMemo(
+    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax }),
+    [province, income, rentPaid, propertyTax],
+  );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
@@ -44,6 +50,23 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
           </label>
         </div>
       </fieldset>
+
+      {province === "ON" && (
+        <fieldset>
+          <legend>{b.homeHeading}</legend>
+          <p className="muted"><RichText text={b.homeHint} /></p>
+          <div className="form-grid">
+            <label>
+              {b.rentPaid}
+              <input type="number" inputMode="decimal" min={0} step={100} value={rentPaid || ""} onChange={(e) => setRentPaid(Number(e.target.value) || 0)} />
+            </label>
+            <label>
+              {b.propertyTax}
+              <input type="number" inputMode="decimal" min={0} step={100} value={propertyTax || ""} onChange={(e) => setPropertyTax(Number(e.target.value) || 0)} />
+            </label>
+          </div>
+        </fieldset>
+      )}
 
       <section aria-live="polite">
         {income <= 0 ? (
