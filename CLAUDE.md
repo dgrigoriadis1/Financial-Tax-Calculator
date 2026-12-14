@@ -42,6 +42,12 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 - After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
 - Escalate to Dimitri only for: scope or pivot decisions, anything that costs money, anything public, merging and releases.
 
+## Free first, MVP first (from Dimitri, Dec 14, 2026)
+
+- Everything in Anna starts free. Charging now would raise the barrier to entry and kill the platform.
+- The focus is an MVP: the tools themselves and how they connect to each other. Build and stand it up before any business or pricing work.
+- No paywall, pricing, payments, "would you pay" prompts or subscription work until Dimitri asks for it. Much later, a freemium model (free to use, a small subscription for full use, like Spotify) is the likely shape; he decides when and what.
+
 ## Phases (from Dimitri, Dec 14, 2026)
 
 - Phase 1 (docs/PHASE1.md) is approved. When a phase is done, keep building into the next one without waiting, and tell Dimitri what's ready at his next review.
@@ -82,7 +88,7 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 - Palette: cream `#F7F3EE`, forest green `#1B3A2D`, gold accents, Anna red `#C4634F`. Tokens live in `web/app/globals.css`; do not hard-code colours elsewhere.
 - Bilingual EN/FR from launch: no hard-coded user-facing text in components. Add both languages to `dictionaries.ts` (a test fails otherwise). Canadian English and Québec French.
 - "Not financial advice" framing throughout. The footer carries it on every page; tools that compute numbers show their own disclaimer too.
-- Pure subscription: no affiliate links, no product promotion, no dark patterns. Anna works only for the user.
+- No affiliate links, no product promotion, no dark patterns. Anna works only for the user.
 - Navigation and footer are identical on every page: they exist once, in `web/app/layout.tsx`. Never copy them into a page.
 - Use event handlers (`onClick`, `addEventListener`), never inline HTML `onclick` strings. Use double quotes for strings that contain apostrophes.
 - Warm, direct, non-corporate voice; always "you" and "your".

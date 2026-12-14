@@ -43,13 +43,13 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 12. **Uneven-income mode** for the self-employed. Free.
 13. **2027 tax year and take-home pay**: a 2027 switch and a take-home pay view. Use 2027 figures only once CRA and Revenu Québec publish them, each with link and date. (Strategy review.)
 14. **Rate-hike cost card**: the user enters variable debts by hand; show the yearly cost of the latest prime change, from the Bank of Canada and the banks' published prime. No bank sign-in. (Strategy review.)
-15. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful? Would you pay for Anna to keep checking?" on results, tied to the feedback form. (Strategy review.)
+15. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful?" on results, tied to the feedback form. No pricing questions for now (Dimitri, Dec 14: everything free, MVP first). (Strategy review.)
 16. **Feedback digest**: email Dimitri a daily digest of new feedback so he never has to open Supabase.
 17. **Full French review** of all copy by a French reader.
 18. **Accessibility pass** (keyboard, contrast, screen reader labels).
 19. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
 
-Not started without Dimitri's yes: automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
+Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
 ## Waiting on Dimitri (his to-do list)
 
