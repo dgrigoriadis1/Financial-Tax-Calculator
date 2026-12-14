@@ -49,7 +49,7 @@
  *   $30,639 of adjusted family net income, nothing above $49,393 (same CRA
  *   page as for singles).
  */
-import { MB_RENTERS_CREDIT_MAX, QC_WORK_PREMIUM, quebecWorkPremium } from "../tax/engine";
+import { MB_RENTERS_CREDIT_MAX } from "../tax/engine";
 import type { ProvinceCode } from "../tax/provinces";
 import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
@@ -100,6 +100,47 @@ export const QC_SOLIDARITY = {
   reducedAbove: 43195,
   source: "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2026.pdf",
 };
+
+/**
+ * Québec solidarity tax credit, July 2026 to June 2027, for families
+ * (Ministère des Finances, Parameters of the Personal Income Tax System for
+ * 2026, November 2025): QST part $363 per adult (no living-alone amount);
+ * housing part $906 for a couple or $746 for a single parent, plus $158 per
+ * child. The reduction starts above $43,195 of family income for everyone.
+ */
+export function quebecSolidarityFamilyMax(partner: boolean, kids: number): number {
+  const k = Math.max(0, Math.floor(kids));
+  return partner ? 363 * 2 + 906 + 158 * k : 363 + 746 + 158 * k;
+}
+
+/**
+ * Québec work premium for 2026 by household (same Finances document, and
+ * Revenu Québec's work premium amounts page): the first $2,400 (one adult) or
+ * $3,600 (two adults) of work income is excluded, and the premium is
+ * reduced by 10% of family income above $12,808 (one adult) or $19,828
+ * (couple). Rates follow from the published maximums: 11.6% without
+ * children, 30% for a single parent, 25% for a couple with children
+ * (for example ($12,808 - $2,400) x 30% = $3,122.40). The 10% reduction
+ * matches the 2025 maximum family incomes on Revenu Québec's line 456 page.
+ */
+export const QC_WORK_PREMIUM_2026 = {
+  single: { exclusion: 2400, rate: 0.116, max: 1207.33, threshold: 12808 },
+  couple: { exclusion: 3600, rate: 0.116, max: 1882.45, threshold: 19828 },
+  singleParent: { exclusion: 2400, rate: 0.3, max: 3122.4, threshold: 12808 },
+  coupleWithChildren: { exclusion: 3600, rate: 0.25, max: 4057, threshold: 19828 },
+  reduction: 0.1,
+};
+
+/** Yearly Québec work premium for 2026. A couple's work income and family income are both partners' together. */
+export function quebecWorkPremium2026(workIncome: number, familyIncome: number, partner: boolean, kids: number): number {
+  const p = partner
+    ? kids > 0 ? QC_WORK_PREMIUM_2026.coupleWithChildren : QC_WORK_PREMIUM_2026.couple
+    : kids > 0 ? QC_WORK_PREMIUM_2026.singleParent : QC_WORK_PREMIUM_2026.single;
+  const work = nonNeg(workIncome);
+  if (work <= p.exclusion) return 0;
+  const gross = Math.min((work - p.exclusion) * p.rate, p.max);
+  return round2(Math.max(0, gross - Math.max(0, nonNeg(familyIncome) - p.threshold) * QC_WORK_PREMIUM_2026.reduction));
+}
 const nonNeg = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -230,27 +271,28 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   }
 
   if (raw.province === "QC") {
-    // Anna has the solidarity credit and work premium for a person living
-    // alone; for families it shows no amount and points to the official page.
+    // The solidarity credit's reduction rate isn't in the Finances document,
+    // so Anna gives the most it pays and whether income is past where the
+    // reduction starts. The work premium is worked out in full for 2026.
     out.push({
       id: "qcSolidarity",
-      status: family ? "check" : income <= QC_SOLIDARITY.reducedAbove ? "likely" : "reduced",
-      upTo: family ? null : QC_SOLIDARITY.max,
+      status: income <= QC_SOLIDARITY.reducedAbove ? "likely" : "reduced",
+      upTo: family ? quebecSolidarityFamilyMax(h.partner, kids) : QC_SOLIDARITY.max,
       estimate: null,
       sourceUrl: QC_SOLIDARITY.source,
     });
-    if (family) {
-      out.push({ id: "qcWorkPremium", status: work > 0 ? "check" : "no", upTo: null, estimate: null, sourceUrl: QC_WORK_PREMIUM_SOURCE });
-    } else {
-      const wp = quebecWorkPremium(work, income);
-      out.push({
-        id: "qcWorkPremium",
-        status: wp <= 0 ? "no" : wp >= QC_WORK_PREMIUM.max ? "likely" : "reduced",
-        upTo: QC_WORK_PREMIUM.max,
-        estimate: round2(wp),
-        sourceUrl: QC_WORK_PREMIUM_SOURCE,
-      });
-    }
+    const familyWork = work + (h.partner ? nonNeg(h.partnerIncome) : 0);
+    const wp = quebecWorkPremium2026(familyWork, income, h.partner, kids);
+    const wpMax = h.partner
+      ? kids > 0 ? QC_WORK_PREMIUM_2026.coupleWithChildren.max : QC_WORK_PREMIUM_2026.couple.max
+      : kids > 0 ? QC_WORK_PREMIUM_2026.singleParent.max : QC_WORK_PREMIUM_2026.single.max;
+    out.push({
+      id: "qcWorkPremium",
+      status: wp <= 0 ? "no" : wp >= wpMax ? "likely" : "reduced",
+      upTo: wpMax,
+      estimate: wp,
+      sourceUrl: QC_WORK_PREMIUM_SOURCE,
+    });
   }
 
   if (raw.province === "ON" && family) {
