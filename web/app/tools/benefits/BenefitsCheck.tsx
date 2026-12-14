@@ -1,0 +1,71 @@
+"use client";
+
+import { useMemo } from "react";
+import Link from "next/link";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { useProfile } from "@/lib/profile/ProfileProvider";
+import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
+import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+
+export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) {
+  const b = t.benefits;
+  const { profile, update } = useProfile();
+  const { province, income } = profile;
+  const results = useMemo(() => checkBenefits({ province, income, workIncome: income }), [province, income]);
+
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const dateName = new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${BENEFITS_CHECKED_ON}T00:00:00Z`),
+  );
+
+  return (
+    <div>
+      <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
+      <fieldset>
+        <legend>{t.check.aboutYou}</legend>
+        <div className="form-grid">
+          <label>
+            {t.check.province}
+            <select value={province} onChange={(e) => isProvinceCode(e.target.value) && update({ province: e.target.value })}>
+              {PROVINCE_CODES.map((c) => (
+                <option key={c} value={c}>{PROVINCES[c].name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {b.income}
+            <input type="number" inputMode="decimal" min={0} step={1000} value={income || ""} onChange={(e) => update({ income: Number(e.target.value) || 0 })} />
+            <span className="muted"><RichText text={b.incomeHint} /></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <section aria-live="polite">
+        {income <= 0 ? (
+          <p className="muted">{b.needIncome}</p>
+        ) : (
+          <div className="cards">
+            {results.map((r) => (
+              <div className="card" key={r.id}>
+                <h3>{b.names[r.id]}</h3>
+                <p><strong>{b[r.status]}</strong></p>
+                <p>{fill(b.upTo, { amount: money(r.upTo) })}</p>
+                {r.estimate !== null && r.estimate > 0 && <p><RichText text={fill(b.estimate, { amount: money(r.estimate) })} /></p>}
+                <p className="muted">{b.notes[r.id]}</p>
+                <p className="muted">
+                  {fill(b.checkedOn, { date: dateName })}{" "}
+                  <a href={r.sourceUrl} rel="noopener noreferrer" target="_blank">{b.official}</a>
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
