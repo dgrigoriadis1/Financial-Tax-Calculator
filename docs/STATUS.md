@@ -29,18 +29,29 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 ## Backlog (top is next)
 
-1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap (item 4) and the RRSP refund (item 5) first, other parts as they're built; items 3 to 5 feed it. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
+1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). In main (Dec 14). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap and the RRSP refund first, other parts as they're built. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
 2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. Next: donation and refundable-credit figures.
-3. **Credit card data**: the optimizer is in main with 2 verified cards. The data steward loads the rest (big-six banks, Amex, Desjardins, then the original list), each checked on the issuer's page. Then show each card's value as pre-tax income.
-4. **Card gap**: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
-5. **RRSP and TFSA deadline check**: "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
-6. **2027 tax year and take-home pay**: a 2027 switch and a take-home pay view. Use 2027 figures only once CRA and Revenu Québec publish them, each with link and date. (Strategy review.)
-7. **Rate-hike cost card**: the user enters variable debts by hand; show the yearly cost of the latest prime change, from the Bank of Canada and the banks' published prime. No bank sign-in. (Strategy review.)
-8. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful? Would you pay for Anna to keep checking?" on results, tied to the feedback form. (Strategy review.)
-9. **Feedback digest**: email Dimitri a daily digest of new feedback so he never has to open Supabase.
-10. **Full French review** of all copy by a French reader.
-11. **Accessibility pass** (keyboard, contrast, screen reader labels).
-12. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
+3. **Credit card data**: 4 verified cards in main (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite), with shared yearly caps. The data steward loads the rest (TD, RBC, BMO, more Amex, Desjardins, then the original list), each checked on the issuer's page.
+4. **Shared profile** (MVP core, see docs/MVP.md): enter your details once and every tool reads them; one change updates every tool. Signed-in profiles are private to you (RLS); without an account it stays in your browser. Then the tax calculator, money check and card optimizer read it instead of asking again.
+5. **Card gap**: in the money check (Dec 14). Next, the same gap on the card optimizer page: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
+6. **RRSP, TFSA and FHSA room and deadlines** (MVP tool 4): room left from the notice of assessment, deadlines, and "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
+7. **Living budget: a budget that builds itself** (Dimitri, Dec 14: budgets fail because people stop updating them; Anna should make changes effortless and keep it current). Take-home pay comes from the tax calculator; a change carries into every later month automatically. Free.
+8. **Coming up**: add a gift, birthday, trip or lunches out, and see what to set aside each payday until it's due. Free.
+9. **Reminders**: a weekly "what's coming" email and a heads-up a few days before each bill. Opt-in only. Free.
+10. **One-tap check-ins**: "Did Hydro come out at $X?" instead of logging every expense. Free.
+11. **Statement upload**: sort an uploaded bank statement file into categories in under a minute. The file is processed, not kept, unless the user chooses to save it. Free.
+12. **Shared budget** with a partner or roommate, each with their own sign-in. Free.
+13. **Uneven-income mode** for the self-employed. Free.
+14. **Dashboard**: one "Anna found $X a year" figure across every tool, with its math, plus a "coming up" list. Grows out of the money check (docs/MVP.md).
+15. **2027 tax year and take-home pay**: a 2027 switch and a take-home pay view. Use 2027 figures only once CRA and Revenu Québec publish them, each with link and date. (Strategy review.)
+16. **Rate-hike cost card**: the user enters variable debts by hand; show the yearly cost of the latest prime change, from the Bank of Canada and the banks' published prime. No bank sign-in. (Strategy review.)
+17. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful?" on results, tied to the feedback form. No pricing questions for now (Dimitri, Dec 14: everything free, MVP first). (Strategy review.)
+18. **Feedback digest**: email Dimitri a daily digest of new feedback so he never has to open Supabase.
+19. **Full French review** of all copy by a French reader.
+20. **Accessibility pass** (keyboard, contrast, screen reader labels).
+21. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
+
+Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
 ## Waiting on Dimitri (his to-do list)
 
