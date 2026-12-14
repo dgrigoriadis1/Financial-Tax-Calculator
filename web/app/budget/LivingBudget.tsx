@@ -1,0 +1,388 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { SPEND_CATEGORIES } from "@/lib/cards/engine";
+import { useProfile } from "@/lib/profile/ProfileProvider";
+import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
+import { addMonths, buildPlan, todayIso } from "@/lib/budget/engine";
+import { takeHome } from "@/lib/budget/takehome";
+import {
+  BILL_EVERY,
+  MAX_ITEMS,
+  PAY_FREQUENCIES,
+  PLANNED_KINDS,
+  newId,
+  type Bill,
+  type BillEvery,
+  type Budget,
+  type PayFrequency,
+  type Planned,
+  type PlannedKind,
+} from "@/lib/budget/schema";
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
+  const b = t.budget;
+  const { profile, ready, update } = useProfile();
+  const { province, income, spend, budget } = profile;
+  const today = useMemo(() => todayIso(), []);
+  const plan = useMemo(() => buildPlan({ province, income, spend, budget }, today), [province, income, spend, budget, today]);
+  const pay = useMemo(() => takeHome(province, income), [province, income]);
+
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const signed = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(n);
+  const monthName = (m: string) =>
+    new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
+  const dateName = (d: string) =>
+    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const num = (raw: string) => {
+    const v = Number(raw);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  };
+
+  const setBudget = (change: Partial<Budget>) => update({ budget: { ...budget, ...change } });
+  const setBill = (id: string, change: Partial<Bill>) => setBudget({ bills: budget.bills.map((x) => (x.id === id ? { ...x, ...change } : x)) });
+  const setPlanned = (id: string, change: Partial<Planned>) => setBudget({ planned: budget.planned.map((x) => (x.id === id ? { ...x, ...change } : x)) });
+
+  const freqLabel: Record<PayFrequency, string> = { weekly: b.freqWeekly, biweekly: b.freqBiweekly, semimonthly: b.freqSemimonthly, monthly: b.freqMonthly };
+  const everyLabel: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
+  const kindLabel: Record<PlannedKind, string> = { gift: b.kindGift, birthday: b.kindBirthday, trip: b.kindTrip, outing: b.kindOuting, other: b.kindOther };
+  const monthOptions = Array.from({ length: 24 }, (_, i) => addMonths(today.slice(0, 7), i));
+  const monthNames = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(fmt, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, i, 1))));
+
+  const [changeTarget, setChangeTarget] = useState("salary");
+  const [changeAmount, setChangeAmount] = useState("");
+  const [changeFrom, setChangeFrom] = useState(addMonths(today.slice(0, 7), 1));
+
+  const addChange = () => {
+    const amount = num(changeAmount);
+    if (!amount || budget.changes.length >= MAX_ITEMS) return;
+    const others = budget.changes.filter((c) => !(c.target === changeTarget && c.from === changeFrom));
+    setBudget({ changes: [...others, { id: newId(), target: changeTarget, from: changeFrom, amount }] });
+    setChangeAmount("");
+  };
+
+  const thisMonth = plan.months[0];
+  const everydayTotal = thisMonth?.everyday ?? 0;
+  const pensionPlan = PROVINCES[province].pensionPlan === "QPP" ? "QPP" : "CPP";
+
+  return (
+    <div>
+      <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
+
+      <section aria-live="polite" className="results" style={{ marginBottom: 18 }}>
+        {!ready ? null : income <= 0 ? (
+          <p className="notice"><RichText text={b.needSalary} /></p>
+        ) : (
+          <>
+            <div className="stat">
+              <div className="label">{fill(b.summaryPayMonth, { amount: money(thisMonth.pay) })}</div>
+              <div className="value" style={{ fontSize: "1.15rem" }}>{fill(b.summaryPay, { amount: money(plan.payPerPayday) })}</div>
+            </div>
+            <div className="stat">
+              <div className="label">{b.plannedHeading}</div>
+              <div className="value" style={{ fontSize: "1.15rem" }}>
+                {plan.setAsidePerPayday > 0 && plan.nextPayday
+                  ? fill(b.summarySetAside, { amount: money(plan.setAsidePerPayday), date: dateName(plan.nextPayday) })
+                  : b.summarySetAsideNone}
+              </div>
+            </div>
+            <div className="stat">
+              <div className="label">{monthName(thisMonth.month)}</div>
+              <div className={thisMonth.leftOver < 0 ? "value owe" : "value"} style={{ fontSize: "1.15rem" }}>
+                {thisMonth.leftOver < 0
+                  ? fill(b.summaryShort, { amount: money(-thisMonth.leftOver) })
+                  : fill(b.summaryLeft, { amount: money(thisMonth.leftOver) })}
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+
+      <fieldset>
+        <legend>{b.payHeading}</legend>
+        <div className="form-grid">
+          <label>
+            {b.province}
+            <select value={province} onChange={(e) => isProvinceCode(e.target.value) && update({ province: e.target.value })}>
+              {PROVINCE_CODES.map((code) => (
+                <option key={code} value={code}>{PROVINCES[code].name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {b.salary}
+            <input type="number" inputMode="decimal" min={0} step={1000} value={income || ""} onChange={(e) => update({ income: num(e.target.value) })} />
+          </label>
+          <label>
+            {b.frequency}
+            <select value={budget.payFrequency} onChange={(e) => setBudget({ payFrequency: e.target.value as PayFrequency })}>
+              {PAY_FREQUENCIES.map((f) => (
+                <option key={f} value={f}>{freqLabel[f]}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {b.nextPayday}
+            <input type="date" value={budget.nextPayday} aria-describedby="payday-hint" onChange={(e) => (e.target.value === "" || ISO_DATE.test(e.target.value)) && setBudget({ nextPayday: e.target.value })} />
+            <span id="payday-hint" className="muted">{b.nextPaydayHint}</span>
+          </label>
+          <label>
+            {b.otherDeductions}
+            <input type="number" inputMode="decimal" min={0} step={10} aria-describedby="other-hint" value={budget.otherDeductions || ""} onChange={(e) => setBudget({ otherDeductions: num(e.target.value) })} />
+            <span id="other-hint" className="muted">{b.otherDeductionsHint}</span>
+          </label>
+        </div>
+        {income > 0 && (
+          <details>
+            <summary><RichText text={b.payMath} /></summary>
+            <ul>
+              <li>{fill(b.mathSalary, { amount: money(pay.salary) })}</li>
+              <li>{fill(b.mathTax, { amount: money(pay.incomeTax) })}</li>
+              <li>{fill(b.mathPension, { plan: pensionPlan, amount: money(pay.pension) })}</li>
+              {pay.pension2 > 0 && <li>{fill(b.mathPension2, { plan: pensionPlan, amount: money(pay.pension2) })}</li>}
+              <li>{fill(b.mathEi, { amount: money(pay.ei) })}</li>
+              {pay.qpip > 0 && <li>{fill(b.mathQpip, { amount: money(pay.qpip) })}</li>}
+              {budget.otherDeductions > 0 && <li>{fill(b.mathOther, { amount: money(budget.otherDeductions * 12) })}</li>}
+              <li><strong>{fill(b.mathNet, { amount: money(Math.max(0, pay.net - budget.otherDeductions * 12)) })}</strong></li>
+            </ul>
+            <p className="muted">{b.mathSource}</p>
+          </details>
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend>{b.regularHeading}</legend>
+        <p className="muted">{b.regularHint}</p>
+        {budget.bills.map((bill) => (
+          <div key={bill.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
+            <label>
+              {b.name}
+              <input type="text" maxLength={60} value={bill.name} onChange={(e) => setBill(bill.id, { name: e.target.value })} />
+            </label>
+            <label>
+              {b.amount}
+              <input type="number" inputMode="decimal" min={0} step={1} value={bill.amount || ""} onChange={(e) => setBill(bill.id, { amount: num(e.target.value) })} />
+            </label>
+            <label>
+              {b.every}
+              <select value={bill.every} onChange={(e) => setBill(bill.id, { every: e.target.value as BillEvery })}>
+                {BILL_EVERY.map((x) => (
+                  <option key={x} value={x}>{everyLabel[x]}</option>
+                ))}
+              </select>
+            </label>
+            {(bill.every === "quarter" || bill.every === "year") && (
+              <label>
+                {b.month}
+                <select value={bill.month} onChange={(e) => setBill(bill.id, { month: Number(e.target.value) })}>
+                  {monthNames.map((m, i) => (
+                    <option key={m} value={i + 1}>{m}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {bill.every !== "week" && bill.every !== "2weeks" && (
+              <label>
+                {b.day}
+                <input type="number" min={1} max={31} step={1} value={bill.day} onChange={(e) => setBill(bill.id, { day: num(e.target.value) || 1 })} />
+              </label>
+            )}
+            <div style={{ alignSelf: "end" }}>
+              <button type="button" className="btn secondary" onClick={() => setBudget({ bills: budget.bills.filter((x) => x.id !== bill.id) })}>
+                {b.remove}
+              </button>
+            </div>
+          </div>
+        ))}
+        {budget.bills.length < MAX_ITEMS && (
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => setBudget({ bills: [...budget.bills, { id: newId(), name: b.newCostName, amount: 0, every: "month", day: 1, month: Number(today.slice(5, 7)) }] })}
+          >
+            {b.addCost}
+          </button>
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend>{b.everydayHeading}</legend>
+        <p>{everydayTotal > 0 ? <RichText text={fill(b.everydayLine, { amount: money(everydayTotal) })} /> : b.everydayNone}</p>
+        <details>
+          <summary>{b.everydayEdit}</summary>
+          <div className="form-grid">
+            {SPEND_CATEGORIES.map((c) => (
+              <label key={c}>
+                {t.cards.categories[c]}
+                <input type="number" inputMode="decimal" min={0} step={10} value={spend[c] || ""} onChange={(e) => update({ spend: { ...spend, [c]: num(e.target.value) } })} />
+              </label>
+            ))}
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>{b.plannedHeading}</legend>
+        <p className="muted"><RichText text={b.plannedHint} /></p>
+        {budget.planned.map((p) => (
+          <div key={p.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
+            <label>
+              {b.name}
+              <input type="text" maxLength={60} value={p.name} onChange={(e) => setPlanned(p.id, { name: e.target.value })} />
+            </label>
+            <label>
+              {b.amount}
+              <input type="number" inputMode="decimal" min={0} step={10} value={p.amount || ""} onChange={(e) => setPlanned(p.id, { amount: num(e.target.value) })} />
+            </label>
+            <label>
+              {b.date}
+              <input type="date" value={p.date} onChange={(e) => ISO_DATE.test(e.target.value) && setPlanned(p.id, { date: e.target.value })} />
+            </label>
+            <label>
+              {b.kind}
+              <select value={p.kind} onChange={(e) => setPlanned(p.id, { kind: e.target.value as PlannedKind })}>
+                {PLANNED_KINDS.map((k) => (
+                  <option key={k} value={k}>{kindLabel[k]}</option>
+                ))}
+              </select>
+            </label>
+            <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <input type="checkbox" checked={p.yearly} onChange={(e) => setPlanned(p.id, { yearly: e.target.checked })} />
+              {b.yearly}
+            </label>
+            <div style={{ alignSelf: "end" }}>
+              <button type="button" className="btn secondary" onClick={() => setBudget({ planned: budget.planned.filter((x) => x.id !== p.id) })}>
+                {b.remove}
+              </button>
+            </div>
+          </div>
+        ))}
+        {budget.planned.length < MAX_ITEMS && (
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => setBudget({ planned: [...budget.planned, { id: newId(), name: b.newPlannedName, amount: 0, date: addMonths(today.slice(0, 7), 2) + "-01", yearly: false, kind: "gift" }] })}
+          >
+            {b.addPlanned}
+          </button>
+        )}
+
+        <h3>{b.soonHeading}</h3>
+        {plan.comingUp.length === 0 ? (
+          <p className="muted">{b.soonNone}</p>
+        ) : (
+          <ul className="list">
+            {plan.comingUp.map((o) => (
+              <li key={`${o.source}-${o.id}-${o.date}`}>
+                <span>
+                  {dateName(o.date)}: {o.name}
+                  {o.short && <span className="muted"> ({b.soonShort})</span>}
+                </span>
+                <strong>{money(o.amount)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend>{b.changeHeading}</legend>
+        <p className="muted">{b.changeHint}</p>
+        <div className="form-grid">
+          <label>
+            {b.changeWhat}
+            <select value={changeTarget} onChange={(e) => setChangeTarget(e.target.value)}>
+              <option value="salary">{b.changeSalary}</option>
+              {budget.bills.map((bill) => (
+                <option key={bill.id} value={bill.id}>{bill.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {b.changeAmount}
+            <input type="number" inputMode="decimal" min={0} step={1} value={changeAmount} onChange={(e) => setChangeAmount(e.target.value)} />
+          </label>
+          <label>
+            {b.changeFrom}
+            <select value={changeFrom} onChange={(e) => setChangeFrom(e.target.value)}>
+              {monthOptions.map((m) => (
+                <option key={m} value={m}>{monthName(m)}</option>
+              ))}
+            </select>
+          </label>
+          <div style={{ alignSelf: "end" }}>
+            <button type="button" className="btn" onClick={addChange} disabled={!num(changeAmount)}>{b.addChange}</button>
+          </div>
+        </div>
+
+        {plan.changes.length > 0 && (
+          <>
+            <h3>{b.changesHeading}</h3>
+            <ul className="list">
+              {plan.changes.map((c) => (
+                <li key={c.id}>
+                  <span>
+                    {c.target === "salary"
+                      ? fill(b.changeLineSalary, { month: monthName(c.from), before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })
+                      : fill(b.changeLineCost, { month: monthName(c.from), name: c.name, before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })}
+                  </span>
+                  <button type="button" className="link-button" style={{ color: "var(--forest)" }} onClick={() => setBudget({ changes: budget.changes.filter((x) => x.id !== c.id) })}>
+                    {b.remove}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </fieldset>
+
+      {income > 0 && (
+        <section>
+          <h2>{b.monthsHeading}</h2>
+          <div style={{ overflowX: "auto" }}>
+            <table className="months">
+              <thead>
+                <tr>
+                  <th scope="col">{b.colMonth}</th>
+                  <th scope="col">{b.colPay}</th>
+                  <th scope="col">{b.colRegular}</th>
+                  <th scope="col">{b.colEveryday}</th>
+                  <th scope="col">{b.colSetAside}</th>
+                  <th scope="col">{b.colLeft}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {plan.months.map((m) => (
+                  <tr key={m.month}>
+                    <th scope="row">
+                      {monthName(m.month)}
+                      {m.due.length > 0 && (
+                        <div className="muted" style={{ fontWeight: 400, fontSize: "0.85rem" }}>
+                          {fill(b.dueThisMonth, { items: m.due.map((o) => `${o.name} ${money(o.amount)}`).join(", ") })}
+                        </div>
+                      )}
+                    </th>
+                    <td>{money(m.pay)}</td>
+                    <td>{money(m.regular)}</td>
+                    <td>{money(m.everyday)}</td>
+                    <td>{money(m.setAside)}</td>
+                    <td className={m.leftOver < 0 ? "error" : undefined}>{signed(m.leftOver)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">{b.monthsNote}</p>
+        </section>
+      )}
+    </div>
+  );
+}
