@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { useMyShared } from "@/lib/household/SharedProvider";
+import { withShared } from "@/lib/household/schema";
 import { HEADS_UP_DAYS, type HeadsUpDays } from "@/lib/profile/schema";
 import { todayIso } from "@/lib/budget/engine";
 import { buildDigest, digestLines } from "@/lib/reminders/digest";
@@ -16,7 +18,8 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
   const r = t.reminders;
   const { profile, ready, update } = useProfile();
   const today = useMemo(() => todayIso(), []);
-  const digest = useMemo(() => buildDigest(profile, today), [profile, today]);
+  const { mine: shared } = useMyShared();
+  const digest = useMemo(() => buildDigest({ ...profile, budget: withShared(profile.budget, shared) }, today), [profile, shared, today]);
   if (!ready) return null;
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildPlan } from "../lib/budget/engine";
 import { EMPTY_BUDGET } from "../lib/budget/schema";
-import { cleanForSave, customSplitAddsUp, myShared, parseShared, shareOf, withShared, type SharedData } from "../lib/household/schema";
+import { cleanForSave, customSplitAddsUp, feedProfile, myShared, parseShared, shareOf, withShared, type SharedData } from "../lib/household/schema";
 
 const A = "00000000-0000-4000-8000-0000000000a1";
 const B = "00000000-0000-4000-8000-0000000000b2";
@@ -73,5 +73,25 @@ describe("shared budget", () => {
     expect(sql).toMatch(/>= 4 then/);
     expect(sql).toMatch(/grant update \(nickname\) on public\.household_members to authenticated;/);
     expect(sql).not.toMatch(/to anon;/);
+  });
+});
+
+describe("calendar feed with a shared budget", () => {
+  const details = { province: "ON", income: 70000, budget: { nextPayday: "2026-12-18", bills: [{ id: "phone", name: "Phone", amount: 60, every: "month", day: 5, month: 1 }] } };
+
+  it("adds the owner's share to their budget", () => {
+    const p = feedProfile({ details, me: A, members: [A, B], shared: data });
+    expect(p.budget.bills.map((b) => [b.id, b.amount])).toEqual([["phone", 60], ["srent", 1000], ["sins", 300]]);
+  });
+
+  it("uses only the owner's own items without a household", () => {
+    const p = feedProfile({ details, me: A, members: [], shared: null });
+    expect(p.budget.bills.map((b) => b.id)).toEqual(["phone"]);
+  });
+
+  it("ignores a share for someone who isn't a member", () => {
+    const p = feedProfile({ details, me: C, members: [A, B], shared: data });
+    expect(p.budget.bills.map((b) => b.id)).toEqual(["phone"]);
+    expect(feedProfile(null).income).toBe(0);
   });
 });
