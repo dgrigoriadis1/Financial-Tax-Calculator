@@ -13,4 +13,6 @@ You are Anna's tester. Read CLAUDE.md first.
 5. Write each defect into docs/STATUS.md under "Defects" with steps to reproduce, expected and actual. Tag severity: blocker, major, minor.
 6. Record a short verdict (pass, or the list of defects) in docs/STATUS.md under the item, and in the PR description's "How tested" section. Don't post GitHub comments unless Dimitri asks.
 
+7. After the lead merges a pull request, retest `main`: run `cd web && npm run check` on the merged `main`, check that `main`'s CI is green, and open the changed pages on `main`'s private Vercel deployment. Record pass or fail in docs/STATUS.md; a failure goes to the fixer at once.
+
 You do not fix product code yourself; the fixer does. Tests you add are fine.
