@@ -294,7 +294,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               </label>
             )}
             <div style={{ alignSelf: "end" }}>
-              <button type="button" className="btn secondary" onClick={() => setBudget({ bills: budget.bills.filter((x) => x.id !== bill.id) })}>
+              <button type="button" className="btn secondary" onClick={() => setBudget({ bills: budget.bills.filter((x) => x.id !== bill.id) })} aria-label={`${b.remove}: ${bill.name}`}>
                 {b.remove}
               </button>
             </div>
@@ -371,7 +371,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               {b.yearly}
             </label>
             <div style={{ alignSelf: "end" }}>
-              <button type="button" className="btn secondary" onClick={() => setBudget({ planned: budget.planned.filter((x) => x.id !== p.id) })}>
+              <button type="button" className="btn secondary" onClick={() => setBudget({ planned: budget.planned.filter((x) => x.id !== p.id) })} aria-label={`${b.remove}: ${p.name}`}>
                 {b.remove}
               </button>
             </div>
@@ -446,7 +446,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                       ? fill(b.changeLineSalary, { month: monthName(c.from), before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })
                       : fill(b.changeLineCost, { month: monthName(c.from), name: c.name, before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })}
                   </span>
-                  <button type="button" className="link-button" style={{ color: "var(--forest)" }} onClick={() => setBudget({ changes: budget.changes.filter((x) => x.id !== c.id) })}>
+                  <button type="button" className="link-button" style={{ color: "var(--forest)" }} onClick={() => setBudget({ changes: budget.changes.filter((x) => x.id !== c.id) })} aria-label={`${b.remove}: ${c.target === "salary" ? b.changeSalary : c.name}, ${monthName(c.from)}`}>
                     {b.remove}
                   </button>
                 </li>
