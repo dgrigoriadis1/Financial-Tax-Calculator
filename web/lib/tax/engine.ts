@@ -460,7 +460,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
     sePensionCredit * p.pensionProvCreditRate +
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +
     (isQC ? qpip * 0.14 : 0) +
-    Math.max(0, medical - provTaxableIncome * 0.03) * p.provMedicalRate +
+    Math.max(0, medical - Math.min(p.provMedicalThreshold ?? Infinity, provTaxableIncome * 0.03)) * p.provMedicalRate +
     (Math.min(donations, 200) * p.provDonationRate1 +
       donationsAbove200(donations, provTaxableIncome, topThreshold(p.provBrackets), p.provDonationRate2, p.provDonationRateTop)) +
     tuition * p.provTuitionRate +
