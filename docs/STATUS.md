@@ -14,6 +14,18 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Back end and security | Dependabot and CodeQL set up; stricter row-level security check | Done Dec 14 |
 | Fixer | Waiting for the tester's 2025 figures audit | Idle |
 
+## Daily log format
+
+Each cycle's log entry (newest on top, under "Log") has these parts, so the 7 PM update can be built from it:
+
+- **Done, by role:** what each role finished.
+- **On deck, by role:** each role's next item.
+- **Next 24 hours:** the goals.
+- **Resources used:** services and tools (GitHub, CI minutes, Vercel builds, Supabase, web sources) and any cost.
+- **Needs from Dimitri:** the exact step and any cost.
+
+Keep docs/PREVIEW.md current whenever a page or feature changes.
+
 ## Backlog (top is next)
 
 1. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount: in review. Next: 2025 figures for every province, then union dues, then the federal credit rate.
@@ -48,10 +60,15 @@ Found while porting the original calculator. The port keeps the original behavio
 ## Log
 
 ### 2026-12-14
-- Lead: wrote the team roster (docs/TEAM.md), added the lead role, a "Who is on what" table, and the official sources list (docs/SOURCES.md). Branch `anna/team-roster`.
-- Back end and security: row-level security check now also requires a policy scoped to the signed-in user; added Dependabot (weekly) and CodeQL scanning.
-- Builder: basic personal amount is now a credit at the lowest rate instead of an income deduction, with the federal reduction above $177,882; Ontario and PEI surtax now apply after credits. Branch `anna/fix-basic-personal-amount`.
-- Tester: found that several provincial figures are from 2023 or 2024 (see Defects).
+- **Done, by role:**
+  - Lead: wrote the team roster (docs/TEAM.md), added the lead role, the "Who is on what" table, the daily log format and the preview map (docs/PREVIEW.md).
+  - Back end and security: row-level security check now also requires a policy scoped to the signed-in user; added Dependabot (weekly) and CodeQL scanning.
+  - Builder: basic personal amount is now a credit at the lowest rate instead of an income deduction, with the federal reduction above $177,882; Ontario and PEI surtax now apply after credits. Branch `anna/fix-basic-personal-amount`. Effect on the sample scenarios: tax rises for anyone above the first bracket, for example +$2,046 for an Ontario employee at $120,000; nothing changes at low incomes.
+  - Tester: 33 tests pass, including hand-checked federal figures; found that several provincial figures are from 2023 or 2024 (see Defects).
+- **On deck, by role:** Tester audits 2025 brackets and basic personal amounts for every province; Fixer updates them once the audit lists them; Builder starts the feedback form; Security reviews the feedback form's table.
+- **Next 24 hours:** basic personal amount fix through review; 2025 figures audit done; feedback form started.
+- **Resources used:** GitHub (branches, CI), CRA web pages for sources. No cost.
+- **Needs from Dimitri:** see "Waiting on Dimitri".
 
 ### 2026-12-13
 - Reviewed GitHub: `Financial-Tax-Calculator` holds only the original single-page tax calculator (Feb 2026). The newer Anna pages (homepage, credit card optimizer) are not in any repository this team can reach.
