@@ -1,0 +1,146 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import type { MonthlySpend, SpendCategory } from "@/lib/cards/engine";
+import type { LoadedCard } from "@/lib/cards/load";
+import { runMoneyCheck, type CurrentCard } from "@/lib/check/engine";
+import { PROVINCES, PROVINCE_CODES, isProvinceCode, type ProvinceCode } from "@/lib/tax/provinces";
+
+/** The few spending categories the quick check asks about; the card optimizer has them all. */
+const CHECK_CATEGORIES: SpendCategory[] = ["grocery", "dining", "gas", "transit", "online", "other"];
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+
+export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
+  const [province, setProvince] = useState<ProvinceCode>("QC");
+  const [income, setIncome] = useState(0);
+  const [rrsp, setRrsp] = useState(0);
+  const [spend, setSpend] = useState<MonthlySpend>({});
+  const [currentCard, setCurrentCard] = useState<CurrentCard>("none");
+
+  const result = useMemo(
+    () => runMoneyCheck({ province, income, rrsp, spend, currentCard, travel: "sometimes" }, cards),
+    [province, income, rrsp, spend, currentCard, cards],
+  );
+  const [cardsPart, rrspPart] = result.parts;
+  const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
+
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
+  const num = (raw: string) => {
+    const v = Number(raw);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  };
+
+  return (
+    <div>
+      <fieldset>
+        <legend>{t.check.aboutYou}</legend>
+        <div className="form-grid">
+          <label>
+            {t.check.province}
+            <select value={province} onChange={(e) => isProvinceCode(e.target.value) && setProvince(e.target.value)}>
+              {PROVINCE_CODES.map((code) => (
+                <option key={code} value={code}>{PROVINCES[code].name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t.check.income}
+            <input type="number" inputMode="decimal" min={0} step={1000} onChange={(e) => setIncome(num(e.target.value))} />
+          </label>
+          <label>
+            {t.check.rrsp}
+            <input type="number" inputMode="decimal" min={0} step={500} aria-describedby="rrsp-hint" onChange={(e) => setRrsp(num(e.target.value))} />
+            <span id="rrsp-hint" className="muted">{t.check.rrspHint}</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t.check.spendHeading}</legend>
+        <div className="form-grid">
+          {CHECK_CATEGORIES.map((c) => (
+            <label key={c}>
+              {t.cards.categories[c]}
+              <input type="number" inputMode="decimal" min={0} step={10} onChange={(e) => setSpend((prev) => ({ ...prev, [c]: num(e.target.value) }))} />
+            </label>
+          ))}
+          <label>
+            {t.check.currentCard}
+            <select value={currentCard} onChange={(e) => setCurrentCard(e.target.value)}>
+              <option value="none">{t.check.cardNone}</option>
+              {cards.map((card) => (
+                <option key={card.id} value={card.id}>{card.issuer} {card.name}</option>
+              ))}
+              <option value="other">{t.check.cardOther}</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <section aria-live="polite">
+        {!ready ? (
+          <p className="muted">{t.check.enterSomething}</p>
+        ) : (
+          <>
+            <h2>
+              {result.total > 0 ? <RichText text={fill(t.check.found, { amount: money(result.total) })} /> : <RichText text={t.check.nothingFound} />}
+            </h2>
+
+            <div className="cards">
+              <div className="card">
+                <h3>{t.check.cardsTitle}</h3>
+                {!cardsPart.counted || !cardsPart.best ? (
+                  <p className="muted"><RichText text={t.check.cardsSkipped} /></p>
+                ) : cardsPart.amount === 0 ? (
+                  <p><RichText text={t.check.cardsSame} /></p>
+                ) : (
+                  <p><strong>{fill(t.check.cardsLine, { best: `${cardsPart.best.issuer} ${cardsPart.best.name}`, amount: money(cardsPart.amount) })}</strong></p>
+                )}
+                {cardsPart.counted && cardsPart.best && (
+                  <details>
+                    <summary>{t.check.showMath}</summary>
+                    <p>{cardsPart.current.name ? fill(t.check.cardsMine, { amount: money(cardsPart.current.netAnnual) }) : t.check.cardsNoRewards}</p>
+                    <p>
+                      {fill(t.check.cardsBest, {
+                        best: `${cardsPart.best.issuer} ${cardsPart.best.name}`,
+                        amount: money(cardsPart.best.netAnnual),
+                        date: cardsPart.best.checkedOn,
+                      })}{" "}
+                      <a href={cardsPart.best.sourceUrl} rel="noopener noreferrer" target="_blank">{t.check.source}</a>
+                    </p>
+                    {cardsPart.amount > 0 && (
+                      <p>{fill(t.check.cardsPreTax, { amount: money(cardsPart.amount), preTax: money(cardsPart.preTax), rate: pct(cardsPart.marginalRate) })}</p>
+                    )}
+                    <p className="muted"><RichText text={t.check.noAffiliate} /></p>
+                  </details>
+                )}
+              </div>
+
+              <div className="card">
+                <h3>{t.check.rrspTitle}</h3>
+                {!rrspPart.counted ? (
+                  <p className="muted">{t.check.rrspSkipped}</p>
+                ) : (
+                  <>
+                    <p><strong>{fill(t.check.rrspLine, { contribution: money(rrspPart.contribution), amount: money(rrspPart.amount) })}</strong></p>
+                    <details>
+                      <summary>{t.check.showMath}</summary>
+                      <p>{fill(t.check.rrspMath, { without: money(rrspPart.taxWithout), with: money(rrspPart.taxWith) })}</p>
+                      <p className="muted">{t.check.rrspSource}</p>
+                    </details>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
