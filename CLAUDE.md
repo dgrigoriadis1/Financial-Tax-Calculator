@@ -19,6 +19,7 @@ what changed for a user.
 | `docs/TEAM.md` | The agent roster: roles, what each owns, skills, tools, hand-offs |
 | `docs/SOURCES.md` | Official sources every tax figure must be checked against |
 | `docs/STATUS.md` | Build log, backlog, known issues. Read first, update last |
+| `docs/TECHNICAL.md` | Official technical documentation: how Anna is built. Updated with every change |
 | `index.html` (root) | The original static calculator, still served by GitHub Pages. Do not edit or delete it without Dimitri's approval |
 
 ## The team
@@ -51,6 +52,21 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 - Make visible progress every day. A build cycle runs twice a day and Dimitri reads a progress update at 7 PM Toronto time, built from the task and `docs/STATUS.md`, so keep both current at the end of every cycle.
 - Never sit idle waiting on him. When an item needs his input, write the question under "Waiting on Dimitri" in `docs/STATUS.md` (and on the task), then move to the next item that doesn't need him.
 - Write everything down so any later agent can pick up where the last one stopped: branch, what's done, what's next, open questions.
+
+## Official documents, kept current (from Dimitri, Dec 14, 2026)
+
+Anna has three official documents that must always match the work:
+
+| Document | Where | Why there |
+| --- | --- | --- |
+| Technical documentation | `docs/TECHNICAL.md` in this repo | Versions with the code |
+| Business plan | Project shared files, `anna-plan/01-business-plan.md` | Confidential; this repo is public |
+| Strategy plan | Project shared files, `anna-plan/02-strategy-plan.md` | Confidential; this repo is public |
+
+- Any pull request that adds or changes a page, table, engine, service or team rule updates `docs/TECHNICAL.md` in the same pull request: the matching section, "Last updated", and a change log line.
+- Once a day, after the day's merges, the lead (or the daily plan-docs run) checks all three against what was merged and decided that day, updates the business and strategy plans in the shared files, and opens a small docs pull request for anything `TECHNICAL.md` missed. Each change gets a change log line and a new "Last updated" date.
+- Never put business plan or strategy content (pricing, projections, competitors, legal or employer matters) in this public repo.
+- Record Dimitri's decisions in the strategy plan's decisions log with the date.
 
 ## Official, current sources for every number (from Dimitri, Dec 14, 2026)
 
