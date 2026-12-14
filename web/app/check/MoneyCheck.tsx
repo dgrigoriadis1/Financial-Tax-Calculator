@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
-import type { MonthlySpend, SpendCategory } from "@/lib/cards/engine";
+import type { SpendCategory } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
-import { runMoneyCheck, type CurrentCard } from "@/lib/check/engine";
-import { PROVINCES, PROVINCE_CODES, isProvinceCode, type ProvinceCode } from "@/lib/tax/provinces";
+import { runMoneyCheck } from "@/lib/check/engine";
+import { useProfile } from "@/lib/profile/ProfileProvider";
+import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 
 /** The few spending categories the quick check asks about; the card optimizer has them all. */
 const CHECK_CATEGORIES: SpendCategory[] = ["grocery", "dining", "gas", "transit", "online", "other"];
@@ -15,15 +17,12 @@ const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
 export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
-  const [province, setProvince] = useState<ProvinceCode>("QC");
-  const [income, setIncome] = useState(0);
-  const [rrsp, setRrsp] = useState(0);
-  const [spend, setSpend] = useState<MonthlySpend>({});
-  const [currentCard, setCurrentCard] = useState<CurrentCard>("none");
+  const { profile, update } = useProfile();
+  const { province, income, rrsp, spend, currentCard, travel } = profile;
 
   const result = useMemo(
-    () => runMoneyCheck({ province, income, rrsp, spend, currentCard, travel: "sometimes" }, cards),
-    [province, income, rrsp, spend, currentCard, cards],
+    () => runMoneyCheck({ province, income, rrsp, spend, currentCard, travel }, cards),
+    [province, income, rrsp, spend, currentCard, travel, cards],
   );
   const [cardsPart, rrspPart] = result.parts;
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
@@ -38,12 +37,13 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
 
   return (
     <div>
+      <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
       <fieldset>
         <legend>{t.check.aboutYou}</legend>
         <div className="form-grid">
           <label>
             {t.check.province}
-            <select value={province} onChange={(e) => isProvinceCode(e.target.value) && setProvince(e.target.value)}>
+            <select value={province} onChange={(e) => isProvinceCode(e.target.value) && update({ province: e.target.value })}>
               {PROVINCE_CODES.map((code) => (
                 <option key={code} value={code}>{PROVINCES[code].name}</option>
               ))}
@@ -51,11 +51,11 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
           </label>
           <label>
             {t.check.income}
-            <input type="number" inputMode="decimal" min={0} step={1000} onChange={(e) => setIncome(num(e.target.value))} />
+            <input type="number" inputMode="decimal" min={0} step={1000} value={income || ""} onChange={(e) => update({ income: num(e.target.value) })} />
           </label>
           <label>
             {t.check.rrsp}
-            <input type="number" inputMode="decimal" min={0} step={500} aria-describedby="rrsp-hint" onChange={(e) => setRrsp(num(e.target.value))} />
+            <input type="number" inputMode="decimal" min={0} step={500} aria-describedby="rrsp-hint" value={rrsp || ""} onChange={(e) => update({ rrsp: num(e.target.value) })} />
             <span id="rrsp-hint" className="muted">{t.check.rrspHint}</span>
           </label>
         </div>
@@ -67,12 +67,12 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
           {CHECK_CATEGORIES.map((c) => (
             <label key={c}>
               {t.cards.categories[c]}
-              <input type="number" inputMode="decimal" min={0} step={10} onChange={(e) => setSpend((prev) => ({ ...prev, [c]: num(e.target.value) }))} />
+              <input type="number" inputMode="decimal" min={0} step={10} value={spend[c] || ""} onChange={(e) => update({ spend: { ...spend, [c]: num(e.target.value) } })} />
             </label>
           ))}
           <label>
             {t.check.currentCard}
-            <select value={currentCard} onChange={(e) => setCurrentCard(e.target.value)}>
+            <select value={currentCard} onChange={(e) => update({ currentCard: e.target.value })}>
               <option value="none">{t.check.cardNone}</option>
               {cards.map((card) => (
                 <option key={card.id} value={card.id}>{card.issuer} {card.name}</option>
