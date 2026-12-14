@@ -22,7 +22,9 @@ Also official for non-tax figures: Finance Canada and provincial budgets, the Ba
 | --- | --- | --- |
 | Federal brackets, basic personal amount (2025) | Dec 14, 2026 | Federal budget or fall statement; each January |
 | Provincial brackets and basic personal amounts (2025) | Dec 14, 2026 | Each provincial budget; each January |
-| CPP/QPP, EI, QPIP, credits | Not yet (original calculator's values) | Next audit |
+| CPP/QPP, EI, QPIP maximums and rates (2025) | Dec 14, 2026 | Each November, when CRA and Revenu Québec publish next year's figures |
+| Federal credits (employment amount, medical threshold, dues) (2025) | Dec 14, 2026 | Federal budget; each January |
+| Donation rates, refundable credits | Not yet (original calculator's values) | Next audit |
 
 Rules: always look the figure up live; never from memory, older code or a third-party calculator. Use the page for the tax year the calculator says it covers, and when a
 year's figures change mid-year (as the federal lowest rate did on July 1,

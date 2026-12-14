@@ -59,6 +59,25 @@ export const CANADA_EMPLOYMENT_AMOUNT = 1471;
  */
 export const FEDERAL_MEDICAL_THRESHOLD = 2834;
 
+/**
+ * Québec Parental Insurance Plan, 2025: employee maximum $484.12 (0.494% of up
+ * to $98,000). Premiums are a federal credit (CRA line 31205) and a Québec
+ * credit. https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/calculating-source-deductions-and-employer-contributions/quebec-parental-insurance-plan-premiums/maximum-insurable-earnings-and-premium-rate/
+ */
+export const QPIP_MAX = 484.12;
+
+/**
+ * Share of CPP/QPP contributions that is the base amount (a credit, line
+ * 30800); the rest, the first additional "enhanced" amount, is a deduction
+ * (line 22215). 2025: CPP 4.95 of 5.95 points (max credit $3,356.10), QPP 5.4
+ * of 6.4 points (max $3,661.20).
+ * https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-30800-cpp-qpp-contributions-through-employment.html
+ */
+export const PENSION_ENHANCED_RATE = 0.01;
+export function pensionBaseShare(pensionRate: number): number {
+  return (pensionRate - PENSION_ENHANCED_RATE) / pensionRate;
+}
+
 /** Federal basic personal amount for a given net income. */
 export function federalBasicPersonalAmount(netIncome: number): number {
   if (netIncome <= FEDERAL_BPA_REDUCTION_START) return FEDERAL_BPA;
@@ -269,7 +288,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const provWithheld = v("provincialWithheld");
   const pension = v("pensionContrib");
   const ei = v("ei");
-  const qpip = isQC ? v("qpip") : 0;
+  const qpip = isQC ? Math.min(v("qpip"), QPIP_MAX) : 0;
   const seNet = Math.max(0, v("seRevenue") - seExpensesTotal(raw) - v("homeOffice") - v("vehicle"));
   const interest = v("interest");
   const medical = v("medical");
@@ -277,8 +296,17 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const tuition = v("tuition");
   const studentLoan = v("studentLoan");
 
+  // Employee contributions: base share is a credit, enhanced share a deduction.
+  const baseShare = pensionBaseShare(p.pensionRate);
+  const pensionCapped = Math.min(pension, p.pensionMax);
+  const pensionCredit = pensionCapped * baseShare;
+  const pensionEnhancedDeduct = pensionCapped - pensionCredit;
+  // Self-employed: the employer half is a deduction (line 22200); the employee
+  // half splits like an employee's.
   const sePension = Math.min(seNet * p.pensionSERate, p.pensionSEMax);
-  const sePensionDeduct = sePension / 2;
+  const seEmployeeHalf = sePension / 2;
+  const sePensionCredit = seEmployeeHalf * baseShare;
+  const sePensionDeduct = sePension - sePensionCredit;
 
   const eligGross = v("eligDiv") * 1.38;
   const nonEligGross = v("nonEligDiv") * 1.15;
@@ -292,7 +320,8 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   // https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/350-to-398-1-non-refundable-tax-credits/line-397/),
   // so dues are added back for Québec's own taxable income.
   const dues = v("dues");
-  const totalDeductions = v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + dues;
+  const totalDeductions =
+    v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + pensionEnhancedDeduct + dues;
   const taxableIncome = Math.max(0, totalIncome - totalDeductions);
   const provTaxableIncome = isQC ? Math.max(0, totalIncome - (totalDeductions - dues)) : taxableIncome;
 
@@ -303,9 +332,10 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const fedCredits =
     (federalBPA +
       Math.min(employment, CANADA_EMPLOYMENT_AMOUNT) +
-      Math.min(pension, p.pensionMax) +
-      sePension / 2 +
+      pensionCredit +
+      sePensionCredit +
       Math.min(ei, p.eiMax) +
+      qpip +
       Math.max(0, medical - Math.min(FEDERAL_MEDICAL_THRESHOLD, taxableIncome * 0.03)) +
       Math.min(donations, 200) +
       tuition +
@@ -325,8 +355,8 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const provCredits =
     provincialBasicPersonalAmount(code, provTaxableIncome) * p.provCreditRate +
     (isQC ? dues * 0.1 : 0) +
-    Math.min(pension, p.pensionMax) * p.pensionProvCreditRate +
-    (sePension / 2) * p.pensionProvCreditRate +
+    pensionCredit * p.pensionProvCreditRate +
+    sePensionCredit * p.pensionProvCreditRate +
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +
     (isQC ? qpip * 0.14 : 0) +
     Math.max(0, medical - provTaxableIncome * 0.03) * p.provMedicalRate +

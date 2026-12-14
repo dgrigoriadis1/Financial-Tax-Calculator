@@ -10,9 +10,9 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Basic personal amount fix (`anna/fix-basic-personal-amount`) | In review |
-| Tester | 2025 figures audit done; next, auditing pension, EI, donation and refundable-credit figures | Next |
+| Tester | CPP, QPP, EI and QPIP audit done; next, donation rates and refundable credits | Next |
 | Back end and security | Dependabot and CodeQL set up; checked the database after its move to its own organization | Done Dec 14 |
-| Fixer | 2025 provincial figures; union dues and federal credits (`anna/fix-dues-and-federal-credits`) | In review |
+| Fixer | 2025 CPP, QPP, EI and QPIP (`anna/fix-2025-contributions`) | In review |
 
 ## Daily log format
 
@@ -35,12 +35,14 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 5. **Accessibility pass** (keyboard, contrast, screen reader labels).
 6. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
 
-## Waiting on Dimitri
+## Waiting on Dimitri (his to-do list)
 
-- Confirm or change the Phase 1 list in docs/PHASE1.md.
-- Upload `credit-cards.html` (or point to the repository that holds it).
-- Add the preview address to Supabase Auth redirect URLs so email sign-in works on the preview (Supabase dashboard > Authentication > URL Configuration). No connected tool can change this setting.
-- Protect `main` on GitHub so nothing reaches it without a pull request and green checks: repository Settings > Branches > Add branch ruleset, target `main`, turn on "Require a pull request before merging" and "Require status checks to pass" (pick `web` and `security`). Free.
+Only what the team can't do itself. Each item is a yes/no or at most three steps. Remove items once done.
+
+1. **Merge the 2025 figures pull request (#4).** It carries the roster and all tax fixes to main. On GitHub: open pull request #4, click **Merge pull request**, then **Confirm merge**.
+2. **Protect main** (GitHub refused the team's tools): repository **Settings** > **Rules** > **Rulesets** > **New branch ruleset**; name "Protect main", **Active**, target the **default branch**; tick **Require a pull request before merging** and **Require status checks to pass** (`web`, `security`), then **Create**.
+3. **Credit card optimizer:** upload `credit-cards.html` in the Anna channel, or say which repository holds it.
+4. **Phase 1 list:** reply yes, or say what to change, in docs/PHASE1.md.
 
 ## In review
 
@@ -56,7 +58,8 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed, in review] Federal non-refundable credits now use 14.5% for 2025. Also added: the Canada employment amount ($1,471) and the $2,834 cap on the federal medical threshold.
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
-- [minor] Still to audit for 2025: CPP/QPP and EI maximums, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled.
+- [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
+- [minor] Still to audit for 2025: CPP2/QPP2 (second additional) contributions, the self-employed basic exemption, provincial medical thresholds, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled.
 
 ## Log
 
@@ -70,7 +73,9 @@ Found while porting the original calculator. The port keeps the original behavio
   - Back end and security: confirmed the Anna database left the DJ-D organization and the preview still builds against the same database address.
   - Fixer: union dues now deducted (Québec: 10% credit), federal credits at 14.5%, Canada employment amount and the medical threshold cap added (`anna/fix-dues-and-federal-credits`, 44 tests).
   - Lead: added Dimitri's rules to CLAUDE.md (every figure from the latest official source with link and date; the final look is decided with him later). Dimitri merged the foundation into main.
-- **On deck, by role:** Tester audits pension, EI, donation and refundable-credit figures; Builder starts the feedback form; Security reviews the feedback form's table.
+  - Tester and Fixer: CPP, QPP and EI updated to 2025 (CRA, Revenu Québec); enhanced contributions now a deduction; QPIP now a federal credit (`anna/fix-2025-contributions`, 48 tests).
+  - Dimitri merged the union dues fix into the 2025 figures branch; the lead pointed the open pull requests at main.
+- **On deck, by role:** Tester audits donation rates and refundable credits; Builder starts the feedback form; Security reviews the feedback form's table.
 - **Next 24 hours:** basic personal amount fix through review; 2025 figures audit done; feedback form started.
 - **Resources used:** GitHub (branches, CI, CodeQL), Vercel preview builds, CRA and Revenu Québec web pages. No cost.
 - **Needs from Dimitri:** see "Waiting on Dimitri".

@@ -22,12 +22,12 @@ const build = (partial: Partial<TaxInputs>): TaxInputs => ({
 
 describe("legacy parity: income side still matches the original calculator", () => {
   // Tax figures intentionally differ from the original since the basic
-  // personal amount fix (Dec 14, 2026): see docs/STATUS.md. Income,
-  // deductions and refundable credits are untouched, so they must still match.
+  // personal amount fix (Dec 14, 2026), and taxable income since enhanced
+  // CPP/QPP contributions became a deduction: see docs/STATUS.md. Total
+  // income and refundable credits are untouched, so they must still match.
   for (const f of fixtures as Fixture[]) {
     it(f.name, () => {
       const r = calculateTax(build(f.inputs));
-      expect(r.taxableIncome).toBeCloseTo(f.expected.taxableIncome, 6);
       expect(r.totalIncome).toBeCloseTo(f.expected.totalIncome, 6);
       expect(r.provincial.refundableCredits).toBeCloseTo(f.expected.provRefundable, 6);
       if (f.expected.totalIncome === 0) {
@@ -217,5 +217,34 @@ describe("union dues, federal credit rate and employment amount (2025)", () => {
     const a = calculateTax(build({ province: "ON", employment: 200000 }));
     const b = calculateTax(build({ province: "ON", employment: 200000, medical: 5000 }));
     expect(b.federal.credits - a.federal.credits).toBeCloseTo((5000 - 2834) * 0.145, 6);
+  });
+});
+
+describe("CPP, QPP, EI and QPIP (2025)", () => {
+  it("credits the base CPP share and deducts the enhanced share (lines 30800 and 22215)", () => {
+    const r = calculateTax(build({ province: "ON", employment: 80000, pensionContrib: 4034.1 }));
+    expect(r.taxableIncome).toBeCloseTo(80000 - 678, 2);
+    const credit = (4034.1 * 4.95) / 5.95;
+    expect(credit).toBeCloseTo(3356.1, 2);
+  });
+
+  it("uses the QPP split in Québec (max credit $3,661.20)", () => {
+    const r = calculateTax(build({ province: "QC", employment: 80000, pensionContrib: 4339.2 }));
+    expect(r.taxableIncome).toBeCloseTo(80000 - 678, 2);
+    expect((4339.2 * 5.4) / 6.4).toBeCloseTo(3661.2, 2);
+  });
+
+  it("caps contributions and premiums at the 2025 maximums", () => {
+    const a = calculateTax(build({ province: "ON", employment: 90000, pensionContrib: 4034.1, ei: 1077.48 }));
+    const b = calculateTax(build({ province: "ON", employment: 90000, pensionContrib: 9999, ei: 9999 }));
+    expect(b.totalTax).toBeCloseTo(a.totalTax, 6);
+    expect(PROVINCES.ON.pensionMax).toBe(4034.1);
+    expect(PROVINCES.QC.eiMax).toBe(860.67);
+  });
+
+  it("gives a federal credit for QPIP premiums, capped at $484.12 (line 31205)", () => {
+    const a = calculateTax(build({ province: "QC", employment: 90000 }));
+    const b = calculateTax(build({ province: "QC", employment: 90000, qpip: 1000 }));
+    expect(b.federal.credits - a.federal.credits).toBeCloseTo(484.12 * 0.145, 6);
   });
 });
