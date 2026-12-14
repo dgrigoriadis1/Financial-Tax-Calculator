@@ -12,6 +12,7 @@ Every run:
 4. If a page can't be read or a figure is unclear, don't guess: leave the row, and note it under "Data to check" in docs/STATUS.md.
 5. Reward program values (`reward_programs.cents_per_point`) are Anna's estimates. Record how each was set in `value_basis`; change one only with a written reason in the PR.
 6. Add a new card only with every field verified on the issuer's page the same day. Perk values (`est_value`) are Anna's estimates: keep them conservative and explain them in the PR.
-7. Report in the daily log: cards checked, changes found, anything unclear.
+7. After each Bank of Canada rate announcement (the next date is `nextAnnouncement` in `web/lib/rates/prime.ts`), update `RATE_CHANGE` there from the Bank of Canada's own release and a bank's own prime rate announcement, with both links and the date checked, in a pull request.
+8. Report in the daily log: cards checked, changes found, anything unclear.
 
 Never sign in to an issuer's site, apply for a card, or use affiliate links. Anna earns nothing from any card.

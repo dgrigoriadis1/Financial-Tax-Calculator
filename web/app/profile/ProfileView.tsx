@@ -74,6 +74,10 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dd>
           {householdLine} <Link href="/tools/benefits">{t.profile.openTool}</Link>
         </dd>
+        <dt>{t.profile.variableDebtRow}</dt>
+        <dd>
+          {profile.variableDebt > 0 ? money(profile.variableDebt) : t.profile.notSet} <Link href="/tools/rate-change">{t.profile.openTool}</Link>
+        </dd>
         <dt>{t.profile.roomRow}</dt>
         <dd>
           {roomLines.length > 0 ? roomLines.join(" · ") : t.profile.notSet} <Link href="/tools/savings-room">{t.profile.openTool}</Link>
