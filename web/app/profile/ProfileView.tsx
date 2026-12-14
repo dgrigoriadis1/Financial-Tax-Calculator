@@ -10,7 +10,7 @@ import { hasBudget } from "@/lib/budget/schema";
 import { PROVINCES } from "@/lib/tax/provinces";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
-  const { profile, ready, clear } = useProfile();
+  const { profile, ready, clear, update } = useProfile();
   const [cleared, setCleared] = useState(false);
   const money = (n: number) =>
     new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
@@ -77,6 +77,13 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dt>{t.profile.variableDebtRow}</dt>
         <dd>
           {profile.variableDebt > 0 ? money(profile.variableDebt) : t.profile.notSet} <Link href="/tools/rate-change">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.profile.countRow}</dt>
+        <dd>
+          <label className="checkbox">
+            <input type="checkbox" checked={profile.countChecks} onChange={(e) => update({ countChecks: e.target.checked })} />{" "}
+            {profile.countChecks ? t.profile.countOn : t.profile.countOff}
+          </label>
         </dd>
         <dt>{t.profile.roomRow}</dt>
         <dd>

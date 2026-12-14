@@ -35,6 +35,8 @@ export interface Profile {
   reminders: Reminders;
   /** What's owed on debts whose rate follows prime (variable mortgage, line of credit). */
   variableDebt: number;
+  /** Opted in to anonymous counts of checks run (no amounts, nothing about the person). Off by default. */
+  countChecks: boolean;
 }
 
 export const HEADS_UP_DAYS = [0, 1, 3, 7] as const;
@@ -77,6 +79,7 @@ export const EMPTY_PROFILE: Profile = {
   household: EMPTY_HOUSEHOLD,
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
+  countChecks: false,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -126,6 +129,7 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_REMINDERS),
   variableDebt: amount,
+  countChecks: z.boolean().catch(false),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */

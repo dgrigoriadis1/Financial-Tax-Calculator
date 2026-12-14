@@ -3,6 +3,9 @@
 // Exception: tables named on a "-- anna:public-reference" line hold public
 // reference data (such as credit card products). They must still enable
 // row-level security, and may only have read (select) policies, never write ones.
+// Tables named on a "-- anna:anonymous-counts" line hold anonymous counts with
+// no personal data and no user id. They must enable row-level security and may
+// only have insert policies, so nobody can read them back through the app.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -19,6 +22,10 @@ const reference = new Set(
   [...sql.matchAll(/^--\s*anna:public-reference\s+(.+)$/gm)].flatMap((m) => m[1].split(/[\s,]+/).filter(Boolean)),
 );
 
+const anonymous = new Set(
+  [...sql.matchAll(/^--\s*anna:anonymous-counts\s+(.+)$/gm)].flatMap((m) => m[1].split(/[\s,]+/).filter(Boolean)),
+);
+
 const noRls = created.filter(
   (t) => !new RegExp(`alter table (?:public\\.)?${t} enable row level security`).test(sql),
 );
@@ -28,7 +35,7 @@ const policies = [...sql.matchAll(/create policy [^;]*? on (?:public\.)?([a-z_][
   ([, table, body]) => ({ table, body }),
 );
 const noUserPolicy = created.filter(
-  (t) => !reference.has(t) && !policies.some((p) => p.table === t && /auth\.uid\(\)/.test(p.body)),
+  (t) => !reference.has(t) && !anonymous.has(t) && !policies.some((p) => p.table === t && /auth\.uid\(\)/.test(p.body)),
 );
 const writableReference = policies.filter(
   (p) => reference.has(p.table) && !/^\s*for select\b/.test(p.body),
@@ -39,10 +46,20 @@ if (noRls.length) problems.push(`Row-level security is missing on: ${noRls.join(
 if (noUserPolicy.length) problems.push(`No policy scoped to auth.uid() on: ${noUserPolicy.join(", ")}`);
 if (writableReference.length)
   problems.push(`Public reference tables may only have read policies: ${writableReference.map((p) => p.table).join(", ")}`);
+const readableAnonymous = policies.filter(
+  (p) => anonymous.has(p.table) && !/^\s*for insert\b/.test(p.body),
+);
+if (readableAnonymous.length)
+  problems.push(`Anonymous count tables may only have insert policies: ${readableAnonymous.map((p) => p.table).join(", ")}`);
+const grantedReads = [...sql.matchAll(/grant ([a-z, ()_]+) on (?:table )?(?:public\.)?([a-z_][a-z0-9_]*) to/g)].filter(
+  ([, privileges, table]) => anonymous.has(table) && /select|update|delete|all/.test(privileges),
+);
+if (grantedReads.length)
+  problems.push(`Anonymous count tables may only be granted insert: ${grantedReads.map((m) => m[2]).join(", ")}`);
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
 console.log(
-  `Row-level security on all ${created.length} tables; user-scoped policies on ${created.length - reference.size}; read-only reference tables: ${[...reference].join(", ") || "none"}`,
+  `Row-level security on all ${created.length} tables; user-scoped policies on ${created.length - reference.size - anonymous.size}; read-only reference tables: ${[...reference].join(", ") || "none"}; insert-only anonymous counts: ${[...anonymous].join(", ") || "none"}`,
 );

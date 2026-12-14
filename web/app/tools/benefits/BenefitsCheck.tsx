@@ -1,5 +1,6 @@
 "use client";
 
+import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -143,6 +144,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
           </div>
         )}
       </section>
+      <WasThisUseful t={t} tool="benefits" shown={income > 0} />
     </div>
   );
 }
