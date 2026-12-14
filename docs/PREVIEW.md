@@ -11,6 +11,7 @@ Preview of the money check, until it merges: https://anna-git-anna-money-check-d
 | Page | Path | What you can do | State |
 | --- | --- | --- | --- |
 | Home | `/` | Leads with the free money check; links to each tool and to sign in | Works |
+| Your details | `/profile` | See what you've told Anna once (province, salary, RRSP plan, card spending, your card); clear it from this browser. Every tool fills in from it and saves changes to it | In review |
 | Money check | `/check` | Enter province, salary, RRSP amount, monthly card spending and your card; see "Anna found $X a year", with each part (card gap, RRSP refund) opening to its math and source | In review |
 | Tax calculator | `/tools/tax-calculator` | Pick a province, enter income, deductions and credits, see federal and provincial tax, refund or balance owing, effective and marginal rates | Works, with 2025 figures |
 | Sign in | `/sign-in` | Get an emailed sign-in link | Redirect setting added by Dimitri Dec 14; not yet tested end to end |

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { RichText } from "@/components/RichText";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { EMPTY_INPUTS, calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { saveScenario } from "./actions";
+import { useProfile } from "@/lib/profile/ProfileProvider";
 
 type NumericKey = keyof Omit<TaxInputs, "province" | "provCredits">;
 
@@ -17,7 +19,15 @@ const SECTIONS: { key: "employmentSection" | "seSection" | "investSection" | "de
 ];
 
 export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
+  const { profile, ready, update } = useProfile();
   const [inputs, setInputs] = useState<TaxInputs>(EMPTY_INPUTS);
+  // Fill in what the shared profile already knows, once it has loaded.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (!ready || seeded.current) return;
+    seeded.current = true;
+    setInputs((prev) => ({ ...prev, province: profile.province, employment: profile.income, rrsp: profile.rrsp }));
+  }, [ready, profile]);
   const [name, setName] = useState("");
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
   const [pending, startTransition] = useTransition();
@@ -33,7 +43,10 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
 
   const setNumber = (key: NumericKey, raw: string) => {
     const value = raw === "" ? 0 : Number(raw);
-    setInputs((prev) => ({ ...prev, [key]: Number.isFinite(value) ? value : 0 }));
+    const clean = Number.isFinite(value) ? value : 0;
+    setInputs((prev) => ({ ...prev, [key]: clean }));
+    if (key === "employment") update({ income: clean });
+    if (key === "rrsp") update({ rrsp: clean });
     setStatus("idle");
   };
   const setCredit = (id: string, raw: string) => {
@@ -52,6 +65,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
 
   return (
     <div>
+      <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
       <fieldset>
         <legend>{t.tax.province}</legend>
         <label>
@@ -60,7 +74,10 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
             value={inputs.province}
             onChange={(e) => {
               const code = e.target.value;
-              if (isProvinceCode(code)) setInputs((prev) => ({ ...prev, province: code, provCredits: {} }));
+              if (isProvinceCode(code)) {
+                setInputs((prev) => ({ ...prev, province: code, provCredits: {} }));
+                update({ province: code });
+              }
             }}
           >
             {PROVINCE_CODES.map((code) => (

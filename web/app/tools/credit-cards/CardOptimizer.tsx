@@ -1,22 +1,23 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import {
   SPEND_CATEGORIES,
   projectValue,
   rankCards,
-  type MonthlySpend,
   type RankMethod,
   type SpendCategory,
   type TravelHabit,
 } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
+import { useProfile } from "@/lib/profile/ProfileProvider";
 
 export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
-  const [spend, setSpend] = useState<MonthlySpend>({});
-  const [income, setIncome] = useState(0);
-  const [travel, setTravel] = useState<TravelHabit>("sometimes");
+  const { profile, update } = useProfile();
+  const { spend, income, travel } = profile;
   const [method, setMethod] = useState<RankMethod>("net");
   const [months, setMonths] = useState<12 | 24>(12);
 
@@ -29,7 +30,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
 
   const setCat = (c: SpendCategory, raw: string) => {
     const v = raw === "" ? 0 : Number(raw);
-    setSpend((prev) => ({ ...prev, [c]: Number.isFinite(v) && v > 0 ? v : 0 }));
+    update({ spend: { ...spend, [c]: Number.isFinite(v) && v > 0 ? v : 0 } });
   };
 
   const top = ranked[0];
@@ -37,13 +38,14 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
 
   return (
     <div>
+      <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
       <fieldset>
         <legend>{t.cards.spendHeading}</legend>
         <div className="form-grid">
           {SPEND_CATEGORIES.map((c) => (
             <label key={c}>
               {t.cards.categories[c]}
-              <input type="number" inputMode="decimal" min={0} step={10} onChange={(e) => setCat(c, e.target.value)} />
+              <input type="number" inputMode="decimal" min={0} step={10} value={spend[c] || ""} onChange={(e) => setCat(c, e.target.value)} />
             </label>
           ))}
         </div>
@@ -53,11 +55,11 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
         <legend>{t.cards.aboutYou}</legend>
         <label>
           {t.cards.income}
-          <input type="number" inputMode="decimal" min={0} step={1000} onChange={(e) => setIncome(Number(e.target.value) || 0)} />
+          <input type="number" inputMode="decimal" min={0} step={1000} value={income || ""} onChange={(e) => update({ income: Number(e.target.value) || 0 })} />
         </label>
         <label>
           {t.cards.travel}
-          <select value={travel} onChange={(e) => setTravel(e.target.value as TravelHabit)}>
+          <select value={travel} onChange={(e) => update({ travel: e.target.value as TravelHabit })}>
             <option value="no">{t.cards.travelNo}</option>
             <option value="sometimes">{t.cards.travelSometimes}</option>
             <option value="often">{t.cards.travelOften}</option>
