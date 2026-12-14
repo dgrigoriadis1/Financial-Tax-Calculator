@@ -126,7 +126,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
         <div className="card">
           <h3>{r.tfsaTitle}</h3>
           {tfsaRoom > 0 ? <p><strong>{fill(r.tfsaRoomLine, { room: money(tfsaRoom) })}</strong></p> : <p className="muted">{r.tfsaEnter}</p>}
-          {result.tfsa.nextDate && (
+          {result.tfsa.nextDate && tfsaRoom > 0 && (
             <p>{fill(r.tfsaNext, { date: dateName(result.tfsa.nextDate), amount: money(result.tfsa.nextIncrease), after: money(result.tfsa.roomAfter) })}</p>
           )}
           <p className="muted">{r.tfsaNote}</p>
