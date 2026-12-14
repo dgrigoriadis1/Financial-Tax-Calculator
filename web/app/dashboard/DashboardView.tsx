@@ -10,6 +10,8 @@ import { todayIso } from "@/lib/budget/engine";
 import { buildDashboard, type AgendaItem } from "@/lib/dashboard/engine";
 import { hasDetails } from "@/lib/profile/schema";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { useMyShared } from "@/lib/household/SharedProvider";
+import { withShared } from "@/lib/household/schema";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -18,7 +20,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const d = t.dash;
   const { profile, ready } = useProfile();
   const today = useMemo(() => todayIso(), []);
-  const dash = useMemo(() => buildDashboard(profile, cards, today), [profile, cards, today]);
+  const { mine: shared } = useMyShared();
+  const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);

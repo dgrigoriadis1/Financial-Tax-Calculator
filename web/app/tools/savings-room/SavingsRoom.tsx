@@ -5,6 +5,8 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { useMyShared } from "@/lib/household/SharedProvider";
+import { withShared } from "@/lib/household/schema";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { buildPlan, todayIso, hasPay } from "@/lib/budget/engine";
 import { hasBudget } from "@/lib/budget/schema";
@@ -17,7 +19,9 @@ const fill = (text: string, vars: Record<string, string>) =>
 export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
   const r = t.room;
   const { profile, update } = useProfile();
-  const { province, income, spend, budget, rrsp, rrspRoom, tfsaRoom, fhsaRoom } = profile;
+  const { province, income, spend, rrsp, rrspRoom, tfsaRoom, fhsaRoom } = profile;
+  const { mine: shared } = useMyShared();
+  const budget = useMemo(() => withShared(profile.budget, shared), [profile.budget, shared]);
   const today = useMemo(() => todayIso(), []);
 
   // Average left over per month across the budget's next 12 months.
