@@ -248,3 +248,32 @@ describe("CPP, QPP, EI and QPIP (2025)", () => {
     expect(b.federal.credits - a.federal.credits).toBeCloseTo(484.12 * 0.145, 6);
   });
 });
+
+describe("self-employed CPP and QPP (2025)", () => {
+  // Service Canada: contributions only on earnings between $3,500 and the
+  // ceiling; CRA: self-employed 11.9%, max $8,068.20; CPP2 8%, max $792.
+  it("leaves out the $3,500 basic exemption", () => {
+    const r = calculateTax(build({ province: "ON", seRevenue: 50000 }));
+    expect(r.sePension).toBeCloseTo((50000 - 3500) * 0.119, 6);
+    expect(r.sePension2).toBe(0);
+  });
+
+  it("caps at $8,068.20 and adds CPP2 up to $792", () => {
+    const r = calculateTax(build({ province: "ON", seRevenue: 100000 }));
+    expect(r.sePension).toBeCloseTo(8068.2, 6);
+    expect(r.sePension2).toBeCloseTo(792, 6);
+  });
+
+  it("uses up the exemption and ceiling with employment earnings first", () => {
+    const r = calculateTax(build({ province: "ON", employment: 70000, seRevenue: 20000 }));
+    expect(r.sePension).toBeCloseTo((71300 - 70000) * 0.119, 6);
+    expect(r.sePension2).toBeCloseTo((81200 - 71300) * 0.08, 6);
+    const s = calculateTax(build({ province: "ON", employment: 2000, seRevenue: 10000 }));
+    expect(s.sePension).toBeCloseTo((12000 - 3500) * 0.119, 6);
+  });
+
+  it("deducts self-employed CPP2 in full", () => {
+    const a = calculateTax(build({ province: "ON", seRevenue: 81200 }));
+    expect(a.totalDeductions - a.sePensionDeduct).toBeCloseTo(792, 6);
+  });
+});

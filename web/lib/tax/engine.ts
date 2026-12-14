@@ -163,6 +163,8 @@ export interface TaxResult {
   federalBPA: number;
   seNet: number;
   sePension: number;
+  /** Self-employed CPP2/QPP2, deducted in full. */
+  sePension2: number;
   sePensionDeduct: number;
   investmentIncome: number;
   totalIncome: number;
@@ -202,6 +204,23 @@ export function applyBrackets(amount: number, brackets: readonly Bracket[]): num
     if (remaining <= 0) break;
   }
   return tax;
+}
+
+/**
+ * CPP/QPP for the self-employed, 2025, read Dec 14, 2026: contributions are on
+ * earnings between the $3,500 basic exemption and the ceiling (Service Canada,
+ * https://www.canada.ca/en/services/benefits/publicpensions/cpp/contributions.html);
+ * self-employed CPP2 is 8% up to $81,200, maximum $792 (CRA, Nov 1, 2024,
+ * https://www.canada.ca/en/revenue-agency/news/newsroom/tax-tips/tax-tips-2024/canada-revenue-agency-announces-maximum-pensionable-earnings-contributions-2025.html).
+ */
+export const PENSION_EXEMPTION = 3500;
+export const PENSION2_UPPER = 81200;
+export const SE_PENSION2_RATE = 0.08;
+
+/** Self-employment earnings inside [low, high] once employment earnings have used their share. */
+export function selfEmployedBand(employment: number, seNet: number, low: number, high: number): number {
+  const band = (x: number) => Math.max(0, Math.min(x, high) - low);
+  return Math.max(0, band(employment + seNet) - band(employment));
 }
 
 export function federalTax(taxable: number): number {
@@ -303,7 +322,12 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const pensionEnhancedDeduct = pensionCapped - pensionCredit;
   // Self-employed: the employer half is a deduction (line 22200); the employee
   // half splits like an employee's.
-  const sePension = Math.min(seNet * p.pensionSERate, p.pensionSEMax);
+  // Only earnings between the $3,500 basic exemption and the ceiling count,
+  // and employment earnings use them up first (Schedule 8).
+  const sePension = Math.min(selfEmployedBand(employment, seNet, PENSION_EXEMPTION, p.pensionCeiling) * p.pensionSERate, p.pensionSEMax);
+  // Self-employed CPP2/QPP2: 8% between the ceiling and $81,200, max $792,
+  // deducted in full.
+  const sePension2 = selfEmployedBand(employment, seNet, p.pensionCeiling, PENSION2_UPPER) * SE_PENSION2_RATE;
   const seEmployeeHalf = sePension / 2;
   const sePensionCredit = seEmployeeHalf * baseShare;
   const sePensionDeduct = sePension - sePensionCredit;
@@ -321,7 +345,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   // so dues are added back for Québec's own taxable income.
   const dues = v("dues");
   const totalDeductions =
-    v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + pensionEnhancedDeduct + dues;
+    v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + sePension2 + pensionEnhancedDeduct + dues;
   const taxableIncome = Math.max(0, totalIncome - totalDeductions);
   const provTaxableIncome = isQC ? Math.max(0, totalIncome - (totalDeductions - dues)) : taxableIncome;
 
@@ -392,6 +416,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
     federalBPA,
     seNet,
     sePension,
+    sePension2,
     sePensionDeduct,
     investmentIncome,
     totalIncome,
