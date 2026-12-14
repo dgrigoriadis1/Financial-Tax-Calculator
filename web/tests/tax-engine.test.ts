@@ -369,3 +369,29 @@ describe("self-employed CPP and QPP (2025)", () => {
     expect(a.totalDeductions - a.sePensionDeduct).toBeCloseTo(792, 6);
   });
 });
+
+describe("provincial medical expense thresholds (2025)", () => {
+  const provCredit = (province: "ON" | "BC" | "SK" | "MB" | "NL" | "PE" | "NS" | "QC", employment: number, medical: number) => {
+    const a = calculateTax(build({ province, employment }));
+    const b = calculateTax(build({ province, employment, medical }));
+    return b.provincial.credits - a.provincial.credits;
+  };
+
+  it("caps the threshold at each province's 2025 amount for higher incomes", () => {
+    // At $150,000, 3% is $4,500, above every provincial cap.
+    const cases: [Parameters<typeof provCredit>[0], number][] = [
+      ["ON", 2885], ["BC", 2689], ["SK", 2681], ["MB", 1728], ["NL", 2410], ["PE", 1678], ["NS", 1637],
+    ];
+    for (const [prov, cap] of cases) {
+      expect(provCredit(prov, 150000, 6000)).toBeCloseTo((6000 - cap) * PROVINCES[prov].provMedicalRate, 6);
+    }
+  });
+
+  it("uses 3% of income when that is lower", () => {
+    expect(provCredit("ON", 50000, 3000)).toBeCloseTo((3000 - 1500) * PROVINCES.ON.provMedicalRate, 6);
+  });
+
+  it("has no dollar cap in Québec (Revenu Québec line 381)", () => {
+    expect(provCredit("QC", 150000, 6000)).toBeCloseTo((6000 - 4500) * PROVINCES.QC.provMedicalRate, 6);
+  });
+});
