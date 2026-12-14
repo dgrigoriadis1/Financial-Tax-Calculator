@@ -5,6 +5,7 @@ import {
   applyBrackets,
   calculateTax,
   federalBasicPersonalAmount,
+  provincialBasicPersonalAmount,
   provincialSurtax,
   marginalRates,
   type TaxInputs,
@@ -65,7 +66,7 @@ describe("basic personal amount is a credit at the lowest rate (CRA line 30000, 
     for (const province of PROVINCE_CODES) {
       const p = PROVINCES[province];
       const r = calculateTax(build({ province, employment: 30000 }));
-      expect(r.provincial.credits).toBeCloseTo(p.provBPA * p.provCreditRate, 6);
+      expect(r.provincial.credits).toBeCloseTo(provincialBasicPersonalAmount(province, 30000) * p.provCreditRate, 6);
       expect(p.provCreditRate).toBe(p.provBrackets[0][1]);
     }
   });
@@ -78,16 +79,64 @@ describe("basic personal amount is a credit at the lowest rate (CRA line 30000, 
     }
   });
 
-  it("works out Ontario and PEI surtax after credits", () => {
-    for (const province of ["ON", "PE"] as const) {
+  it("works out Ontario surtax after credits", () => {
+    for (const province of ["ON"] as const) {
       const r = calculateTax(build({ province, employment: 250000, donations: 5000 }));
       const afterCredits = r.provincial.grossTax - r.provincial.credits;
       expect(r.provincial.tax).toBeCloseTo(afterCredits + provincialSurtax(afterCredits, province), 6);
       expect(provincialSurtax(afterCredits, province)).toBeGreaterThan(0);
     }
-    expect(provincialSurtax(5000, "ON")).toBe(0);
-    expect(provincialSurtax(6000, "ON")).toBeCloseTo(137, 6);
     expect(provincialSurtax(99999, "AB")).toBe(0);
+  });
+});
+
+describe("2025 provincial figures (CRA T4127 2025, Revenu Québec 2025)", () => {
+  const top = (code: keyof typeof PROVINCES, n: number) =>
+    PROVINCES[code].provBrackets.slice(0, n).reduce((sum, [w]) => sum + w, 0);
+
+  it("uses each province's 2025 bracket thresholds", () => {
+    expect(top("QC", 1)).toBe(53255);
+    expect(top("QC", 2)).toBe(106495);
+    expect(top("QC", 3)).toBe(129590);
+    expect(top("ON", 1)).toBe(52886);
+    expect(top("ON", 2)).toBe(105775);
+    expect(top("BC", 6)).toBe(259829);
+    expect(top("AB", 2)).toBe(151234);
+    expect(top("MB", 2)).toBe(100000);
+    expect(top("SK", 2)).toBe(152750);
+    expect(top("NS", 4)).toBe(154650);
+    expect(top("NB", 3)).toBe(190060);
+    expect(top("PE", 4)).toBe(140000);
+    expect(top("NL", 7)).toBe(1128858);
+  });
+
+  it("uses each province's 2025 basic personal amount", () => {
+    const expected = { QC: 18571, ON: 12747, BC: 12932, AB: 22323, MB: 15780, SK: 19491, NS: 11744, NB: 13396, PE: 14650, NL: 11067 };
+    for (const code of PROVINCE_CODES) expect(PROVINCES[code].provBPA).toBe(expected[code]);
+  });
+
+  it("taxes Alberta's first $60,000 at 8%, with credits at 8%", () => {
+    const r = calculateTax(build({ province: "AB", employment: 60000 }));
+    expect(r.provincial.grossTax).toBeCloseTo(4800, 6);
+    expect(r.provincial.tax).toBeCloseTo(4800 - 22323 * 0.08, 6);
+  });
+
+  it("applies Ontario's 2025 surtax thresholds of $5,710 and $7,307", () => {
+    expect(provincialSurtax(5710, "ON")).toBe(0);
+    expect(provincialSurtax(7000, "ON")).toBeCloseTo(258, 6);
+    expect(provincialSurtax(8000, "ON")).toBeCloseTo(458 + 249.48, 6);
+  });
+
+  it("has no PEI surtax for 2025", () => {
+    expect(PROVINCES.PE.hasSurtax).toBe(false);
+    expect(provincialSurtax(50000, "PE")).toBe(0);
+  });
+
+  it("reduces Manitoba's basic personal amount between $200,000 and $400,000", () => {
+    expect(provincialBasicPersonalAmount("MB", 200000)).toBe(15780);
+    expect(provincialBasicPersonalAmount("MB", 300000)).toBeCloseTo(7890, 6);
+    expect(provincialBasicPersonalAmount("MB", 450000)).toBe(0);
+    expect(provincialBasicPersonalAmount("ON", 450000)).toBe(12747);
   });
 });
 

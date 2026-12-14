@@ -174,6 +174,18 @@ export function federalTax(taxable: number): number {
   return applyBrackets(taxable, FEDERAL_BRACKETS);
 }
 
+/**
+ * Provincial basic personal amount for a given net income. Manitoba's 2025
+ * amount ($15,780) is reduced in a straight line to zero between net incomes
+ * of $200,000 and $400,000 (CRA T4127, 2025, BPAMB). Others are flat.
+ */
+export function provincialBasicPersonalAmount(code: ProvinceCode, netIncome: number): number {
+  const bpa = PROVINCES[code].provBPA;
+  if (code !== "MB" || netIncome <= 200000) return bpa;
+  if (netIncome >= 400000) return 0;
+  return bpa * (1 - (netIncome - 200000) / 200000);
+}
+
 /** Provincial tax from the brackets alone, before any credit or surtax. */
 export function provincialTax(taxable: number, code: ProvinceCode): number {
   return applyBrackets(taxable, PROVINCES[code].provBrackets);
@@ -182,18 +194,15 @@ export function provincialTax(taxable: number, code: ProvinceCode): number {
 /**
  * Ontario and PEI surtax, added to provincial tax that is already net of
  * non-refundable credits (ON428 and PE428 compute it after those credits).
- * The Ontario thresholds and tiers here are still the original calculator's;
- * checking them against 2025 is a separate defect in docs/STATUS.md.
+ * PEI has had no surtax since 2024, so only Ontario applies for 2025.
  */
 export function provincialSurtax(taxAfterCredits: number, code: ProvinceCode): number {
   const p = PROVINCES[code];
   const tax = Math.max(0, taxAfterCredits);
   if (p.hasSurtax && code === "ON") {
-    const surtax =
-      (tax > 12000 ? (tax - 12000) * 0.36 : 0) +
-      (tax > 6802 ? (Math.min(tax, 12000) - 6802) * 0.2 : 0) +
-      (tax > 5315 ? (Math.min(tax, 6802) - 5315) * 0.2 : 0);
-    return surtax;
+    // 2025: 20% of tax above $5,710 plus 36% of tax above $7,307
+    // (CRA T4127, 120th edition, Ontario surtax V1).
+    return (tax > 5710 ? (tax - 5710) * 0.2 : 0) + (tax > 7307 ? (tax - 7307) * 0.36 : 0);
   }
   if (p.hasSurtax && code === "PE") {
     return tax > 12500 ? (tax - 12500) * 0.1 : 0;
@@ -289,7 +298,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   // at the province's lowest rate (provCreditRate). Surtax comes after credits.
   const provGross = provincialTax(taxableIncome, code);
   const provCredits =
-    p.provBPA * p.provCreditRate +
+    provincialBasicPersonalAmount(code, taxableIncome) * p.provCreditRate +
     Math.min(pension, p.pensionMax) * p.pensionProvCreditRate +
     (sePension / 2) * p.pensionProvCreditRate +
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +

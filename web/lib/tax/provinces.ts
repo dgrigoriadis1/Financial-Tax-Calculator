@@ -1,9 +1,21 @@
 /**
  * Province and territory tax parameters for the 2025 tax year.
  *
- * Ported unchanged from the original static calculator (repo root index.html,
- * Feb 2026). Values are the inputs the original engine used; see
- * docs/STATUS.md for figures the tester has flagged for review.
+ * Brackets, basic personal amounts and lowest-rate credit rates are the
+ * full-year 2025 figures (audited Dec 14, 2026). Sources:
+ * - CRA T4127 Payroll Deductions Formulas, 120th edition (Jan 1, 2025),
+ *   Tables 8.1 and 8.2, and 121st edition (Jul 1, 2025) for mid-year changes:
+ *   Alberta's new 8% bracket on the first $60,000 (credits now at 8%; the
+ *   2% supplemental credit on credits above $60,000 is not modelled yet),
+ *   Saskatchewan BPA $19,491, PEI BPA $14,650, Nova Scotia BPA $11,744 for
+ *   all incomes, Manitoba thresholds and BPA frozen at 2024 levels.
+ *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jan-120th-edition-effective-january-1-2025/t4127-jan-payroll-deductions-formulas-computer-programs.html
+ *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jul-121st-edition-effective-july-1-2025/t4127-jul-payroll-deductions-formulas.html
+ * - Québec: Revenu Québec income tax rates (2025) and line 350 ($18,571).
+ *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/
+ * PEI has no surtax for 2025. Other values (pension, EI, donation rates
+ * above $200, provincial refundable credits) are still the original
+ * calculator's and are audited separately; see docs/STATUS.md.
  */
 export type ProvinceCode = "QC" | "ON" | "BC" | "AB" | "MB" | "SK" | "NS" | "NB" | "PE" | "NL";
 
@@ -59,11 +71,11 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": true,
       "hasSurtax": false,
       "abatement": 0.165,
-      "provBPA": 17183,
+      "provBPA": 18571,
       "provBrackets": [
         [53255, 0.14],
-        [53255, 0.19],
-        [18210, 0.24],
+        [53240, 0.19],
+        [23095, 0.24],
         [Infinity, 0.2575]
       ],
       "topProvRate": 0.2575,
@@ -91,11 +103,11 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": false,
       "hasSurtax": true,
       "abatement": 0,
-      "provBPA": 11865,
+      "provBPA": 12747,
       "provBrackets": [
-        [51446, 0.0505],
-        [51446, 0.0915],
-        [65397, 0.1116],
+        [52886, 0.0505],
+        [52889, 0.0915],
+        [44225, 0.1116],
         [70000, 0.1216],
         [Infinity, 0.1316]
       ],
@@ -124,13 +136,14 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": false,
       "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 11981,
+      "provBPA": 12932,
       "provBrackets": [
-        [45654, 0.0506],
-        [45654, 0.077],
-        [14962, 0.105],
-        [21985, 0.1229],
-        [53578, 0.147],
+        [49279, 0.0506],
+        [49281, 0.077],
+        [14598, 0.105],
+        [24249, 0.1229],
+        [48899, 0.147],
+        [73523, 0.168],
         [Infinity, 0.205]
       ],
       "topProvRate": 0.205,
@@ -150,29 +163,30 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "pensionMax": 3867,
       "pensionSEMax": 7735,
       "pensionCeiling": 68500,
-      "pensionProvCreditRate": 0.1,
+      "pensionProvCreditRate": 0.08,
       "eiRate": 0.0166,
       "eiMax": 1049,
       "eiCeiling": 63200,
-      "eiProvCreditRate": 0.1,
+      "eiProvCreditRate": 0.08,
       "hasQPIP": false,
       "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 21003,
+      "provBPA": 22323,
       "provBrackets": [
-        [148269, 0.1],
-        [12292, 0.12],
-        [24588, 0.13],
-        [49294, 0.14],
+        [60000, 0.08],
+        [91234, 0.1],
+        [30247, 0.12],
+        [60493, 0.13],
+        [120987, 0.14],
         [Infinity, 0.15]
       ],
       "topProvRate": 0.15,
-      "provCreditRate": 0.1,
-      "provDonationRate1": 0.1,
+      "provCreditRate": 0.08,
+      "provDonationRate1": 0.08,
       "provDonationRate2": 0.21,
-      "provMedicalRate": 0.1,
-      "provTuitionRate": 0.1,
-      "provStudentLoanRate": 0.1,
+      "provMedicalRate": 0.08,
+      "provTuitionRate": 0.08,
+      "provStudentLoanRate": 0.08,
       "provCredits": []
     },
     "MB": {
@@ -194,7 +208,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provBPA": 15780,
       "provBrackets": [
         [47000, 0.108],
-        [50900, 0.1275],
+        [53000, 0.1275],
         [Infinity, 0.174]
       ],
       "topProvRate": 0.174,
@@ -222,10 +236,10 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": false,
       "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 17661,
+      "provBPA": 19491,
       "provBrackets": [
-        [49720, 0.105],
-        [92338, 0.125],
+        [53463, 0.105],
+        [99287, 0.125],
         [Infinity, 0.145]
       ],
       "topProvRate": 0.145,
@@ -253,12 +267,12 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": false,
       "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 8481,
+      "provBPA": 11744,
       "provBrackets": [
-        [29590, 0.0879],
-        [29590, 0.1495],
-        [33820, 0.1667],
-        [57000, 0.175],
+        [30507, 0.0879],
+        [30508, 0.1495],
+        [34868, 0.1667],
+        [58767, 0.175],
         [Infinity, 0.21]
       ],
       "topProvRate": 0.21,
@@ -286,11 +300,11 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": false,
       "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 12458,
+      "provBPA": 13396,
       "provBrackets": [
-        [47715, 0.094],
-        [47715, 0.14],
-        [19570, 0.16],
+        [51306, 0.094],
+        [51308, 0.14],
+        [87446, 0.16],
         [Infinity, 0.195]
       ],
       "topProvRate": 0.195,
@@ -310,27 +324,29 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "pensionMax": 3867,
       "pensionSEMax": 7735,
       "pensionCeiling": 68500,
-      "pensionProvCreditRate": 0.0965,
+      "pensionProvCreditRate": 0.095,
       "eiRate": 0.0166,
       "eiMax": 1049,
       "eiCeiling": 63200,
-      "eiProvCreditRate": 0.0965,
+      "eiProvCreditRate": 0.095,
       "hasQPIP": false,
-      "hasSurtax": true,
+      "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 12000,
+      "provBPA": 14650,
       "provBrackets": [
-        [32656, 0.0965],
-        [63852, 0.1363],
-        [Infinity, 0.1665]
+        [33328, 0.095],
+        [31328, 0.1347],
+        [40344, 0.166],
+        [35000, 0.1762],
+        [Infinity, 0.19]
       ],
-      "topProvRate": 0.1665,
-      "provCreditRate": 0.0965,
-      "provDonationRate1": 0.0965,
+      "topProvRate": 0.19,
+      "provCreditRate": 0.095,
+      "provDonationRate1": 0.095,
       "provDonationRate2": 0.1665,
-      "provMedicalRate": 0.0965,
-      "provTuitionRate": 0.0965,
-      "provStudentLoanRate": 0.0965,
+      "provMedicalRate": 0.095,
+      "provTuitionRate": 0.095,
+      "provStudentLoanRate": 0.095,
       "provCredits": []
     },
     "NL": {
@@ -349,15 +365,18 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "hasQPIP": false,
       "hasSurtax": false,
       "abatement": 0,
-      "provBPA": 10818,
+      "provBPA": 11067,
       "provBrackets": [
-        [43198, 0.087],
-        [43198, 0.145],
-        [71806, 0.158],
-        [71806, 0.178],
-        [Infinity, 0.213]
+        [44192, 0.087],
+        [44190, 0.145],
+        [69410, 0.158],
+        [63118, 0.178],
+        [61304, 0.198],
+        [282215, 0.208],
+        [564429, 0.213],
+        [Infinity, 0.218]
       ],
-      "topProvRate": 0.213,
+      "topProvRate": 0.218,
       "provCreditRate": 0.087,
       "provDonationRate1": 0.087,
       "provDonationRate2": 0.213,

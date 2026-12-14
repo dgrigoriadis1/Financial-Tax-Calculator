@@ -10,9 +10,9 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Basic personal amount fix (`anna/fix-basic-personal-amount`) | In review |
-| Tester | Checking the basic personal amount fix against CRA; next, auditing 2025 figures for every province | In progress |
-| Back end and security | Dependabot and CodeQL set up; stricter row-level security check | Done Dec 14 |
-| Fixer | Waiting for the tester's 2025 figures audit | Idle |
+| Tester | 2025 figures audit done; next, auditing pension, EI, donation and refundable-credit figures | Next |
+| Back end and security | Dependabot and CodeQL set up; checked the database after its move to its own organization | Done Dec 14 |
+| Fixer | 2025 provincial figures (`anna/fix-2025-provincial-figures`) | In review |
 
 ## Daily log format
 
@@ -28,7 +28,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 ## Backlog (top is next)
 
-1. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount: in review. Next: 2025 figures for every province, then union dues, then the federal credit rate.
+1. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount and 2025 provincial figures: in review. Next: union dues, the federal credit rate, then pension, EI, donation and refundable-credit figures.
 2. **Credit card optimizer**: rebuild in `web/` from the original `credit-cards.html`. Blocked: that file is not in this repository; Dimitri needs to add it (or the repo that holds it).
 3. **Feedback form** on every page, stored in Supabase with row-level security.
 4. **Full French review** of all copy by a French reader.
@@ -52,10 +52,11 @@ Found while porting the original calculator. The port keeps the original behavio
 
 - [major] Basic personal amount is subtracted from income before the brackets, instead of being a credit at the lowest rate. This shifts every bracket up and understates tax for anyone above the first bracket. Applies to federal and provincial.
 - [major] Union and professional dues are entered but never deducted.
-- [major] Ontario surtax: thresholds look like 2024 figures and the formula has an extra $12,000 tier; check against Ontario's 2025 surtax rules. Surtax should also apply after non-refundable credits.
+- [fixed, in review] Ontario surtax: now 2025 thresholds ($5,710 and $7,307) and worked out after credits.
 - [minor] Federal non-refundable credits use 15%; check the 2025 rate (the lowest bracket rate changed mid-2025).
 - [minor] Tax year is 2025; decide when to add 2026 figures.
-- [major] Several provincial figures are from 2023 or 2024, not 2025 (found Dec 14 by the tester). Confirmed against CRA's 2025 payroll rates page: Alberta's 2025 lowest rate is 10% then 6% on the first $60,000 from July 1 (the calculator has 10% on the first $148,269), and PEI's lowest rate is 9.5% (calculator: 9.65%). Likely stale, to check against T4127 and Revenu Québec: Québec's basic personal amount (17,183 is the 2023 amount) and Ontario's first bracket (51,446 is the 2024 width). Audit every province's brackets and basic personal amount for 2025, one PR, every figure sourced.
+- [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
+- [minor] Still to audit for 2025: CPP/QPP and EI maximums, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled.
 
 ## Log
 
@@ -65,9 +66,11 @@ Found while porting the original calculator. The port keeps the original behavio
   - Back end and security: row-level security check now also requires a policy scoped to the signed-in user; added Dependabot (weekly) and CodeQL scanning.
   - Builder: basic personal amount is now a credit at the lowest rate instead of an income deduction, with the federal reduction above $177,882; Ontario and PEI surtax now apply after credits. Branch `anna/fix-basic-personal-amount`. Effect on the sample scenarios: tax rises for anyone above the first bracket, for example +$2,046 for an Ontario employee at $120,000; nothing changes at low incomes.
   - Tester: 33 tests pass, including hand-checked federal figures; found that several provincial figures are from 2023 or 2024 (see Defects).
-- **On deck, by role:** Tester audits 2025 brackets and basic personal amounts for every province; Fixer updates them once the audit lists them; Builder starts the feedback form; Security reviews the feedback form's table.
+  - Tester: audited every province's 2025 brackets and basic personal amounts against CRA and Revenu Québec; Fixer: updated them (`anna/fix-2025-provincial-figures`, 39 tests). At $75,000 of employment income, tax drops by $0 (Manitoba) to $885 (Alberta).
+  - Back end and security: confirmed the Anna database left the DJ-D organization and the preview still builds against the same database address.
+- **On deck, by role:** Tester audits pension, EI, donation and refundable-credit figures; Fixer fixes union dues and the federal credit rate; Builder starts the feedback form; Security reviews the feedback form's table.
 - **Next 24 hours:** basic personal amount fix through review; 2025 figures audit done; feedback form started.
-- **Resources used:** GitHub (branches, CI), CRA web pages for sources. No cost.
+- **Resources used:** GitHub (branches, CI, CodeQL), Vercel preview builds, CRA and Revenu Québec web pages. No cost.
 - **Needs from Dimitri:** see "Waiting on Dimitri".
 
 ### 2026-12-13
