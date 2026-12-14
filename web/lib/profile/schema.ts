@@ -1,11 +1,12 @@
 /**
  * The shared profile: what you tell Anna once, so every tool can read it.
  * One change (a raise, new spending) carries into every tool. See docs/MVP.md.
- * Kept in this browser only for now; nothing is sent to Anna's servers.
+ * Kept in this browser, and in the account for signed-in users (own row only, RLS).
  */
 import { z } from "zod";
 import { SPEND_CATEGORIES, type MonthlySpend, type TravelHabit } from "../cards/engine";
 import { PROVINCE_CODES, type ProvinceCode } from "../tax/provinces";
+import { EMPTY_BUDGET, hasBudget, parseBudget, type Budget } from "../budget/schema";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -20,6 +21,8 @@ export interface Profile {
   /** Card id from Anna's list, "none" for no rewards, "other" for one Anna doesn't have yet. */
   currentCard: string;
   travel: TravelHabit;
+  /** The living budget: pay schedule, regular costs, planned expenses and changes. */
+  budget: Budget;
 }
 
 export const EMPTY_PROFILE: Profile = {
@@ -29,6 +32,7 @@ export const EMPTY_PROFILE: Profile = {
   spend: {},
   currentCard: "none",
   travel: "sometimes",
+  budget: EMPTY_BUDGET,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -53,6 +57,7 @@ const profileSchema = z.object({
   spend: spendSchema,
   currentCard: z.string().regex(/^[a-z0-9-]{1,60}$/).catch(EMPTY_PROFILE.currentCard),
   travel: z.enum(["no", "sometimes", "often"]).catch(EMPTY_PROFILE.travel),
+  budget: z.unknown().transform(parseBudget),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -71,5 +76,5 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none";
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || hasBudget(p.budget);
 }

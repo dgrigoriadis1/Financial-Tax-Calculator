@@ -83,3 +83,9 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Living budget: 12-month table. Functional only; the final look is decided with Dimitri. */
+.months { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+.months th, .months td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.months th[scope="row"], .months thead th:first-child { text-align: left; }
+.months thead th { color: var(--muted); font-weight: 600; }

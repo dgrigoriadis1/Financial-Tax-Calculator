@@ -19,7 +19,7 @@ it. One change (a raise, new rent) updates every tool. Nobody retypes.
 | Tool | State | Reads from the profile | Passes on |
 | --- | --- | --- | --- |
 | 1. Tax and take-home | Live (tax calculator) | Province, income, deductions | Pay per payday to the budget; marginal tax rate to the RRSP check and card optimizer |
-| 2. Living budget | To build | Pay from tool 1, bills, coming-up expenses | Spending by category to the card optimizer; monthly surplus to the RRSP/TFSA check |
+| 2. Living budget | In review (`/budget`) | Pay from tool 1, bills, coming-up expenses | Spending by category to the card optimizer; monthly surplus to the RRSP/TFSA check |
 | 3. Card optimizer | Live | Spending by category from tool 2, current card | Yearly rewards gap, also as pre-tax pay |
 | 4. RRSP, TFSA and FHSA room | Small build | Income and room from the notice of assessment | Room left, deadlines, refund from a contribution |
 | 5. Dashboard | To build | Everything above | One "Anna found $X a year" figure with its math, plus a "coming up" list |

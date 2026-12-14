@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_PROFILE, hasDetails, parseProfile } from "../lib/profile/schema";
+import { EMPTY_BUDGET } from "../lib/budget/schema";
 
 describe("shared profile", () => {
   it("falls back to the empty profile for missing or broken data", () => {
@@ -10,7 +11,7 @@ describe("shared profile", () => {
 
   it("keeps valid details and reads them back from JSON", () => {
     const p = parseProfile(JSON.stringify({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no" }));
-    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no" });
+    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", budget: EMPTY_BUDGET });
   });
 
   it("cleans each field on its own instead of dropping the whole profile", () => {
