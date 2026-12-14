@@ -20,6 +20,8 @@ export interface Household {
   id: string;
   data: SharedData;
   members: Member[];
+  /** When the shared items were last saved, to catch two people saving at once. */
+  updatedAt: string;
 }
 
 /** The signed-in person's household, or null. Members see nicknames only. */
@@ -29,14 +31,15 @@ export async function getHousehold(): Promise<Household | null> {
   const { data: mine } = await supabase.from("household_members").select("household_id").eq("user_id", user.id).maybeSingle();
   if (!mine) return null;
   const [{ data: home }, { data: rows }] = await Promise.all([
-    supabase.from("households").select("id, data").eq("id", mine.household_id).maybeSingle(),
-    supabase.from("household_members").select("user_id, nickname, joined_at").eq("household_id", mine.household_id).order("joined_at"),
+    supabase.from("households").select("id, data, updated_at").eq("id", mine.household_id).maybeSingle(),
+    supabase.from("household_members").select("user_id, nickname, joined_at, can_edit").eq("household_id", mine.household_id).order("joined_at"),
   ]);
   if (!home) return null;
   return {
     id: home.id,
     data: parseShared(home.data),
-    members: (rows ?? []).map((r) => ({ userId: r.user_id, nickname: r.nickname, isMe: r.user_id === user.id })),
+    members: (rows ?? []).map((r) => ({ userId: r.user_id, nickname: r.nickname, isMe: r.user_id === user.id, canEdit: r.can_edit !== false })),
+    updatedAt: String(home.updated_at),
   };
 }
 
@@ -65,14 +68,38 @@ export async function makeInvite(): Promise<{ token: string; expires: string } |
   return { token, expires: data };
 }
 
-export async function saveShared(raw: unknown): Promise<boolean> {
+export type SaveResult = { ok: true; updatedAt: string } | { ok: false; reason: "conflict" | "lookOnly" | "error" };
+
+/**
+ * Saves the shared items, but only if nobody else saved since `seenUpdatedAt`,
+ * so one person's save never quietly wipes out another's.
+ */
+export async function saveShared(raw: unknown, seenUpdatedAt: string): Promise<SaveResult> {
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return false;
+  if (!supabase || !user) return { ok: false, reason: "error" };
   const home = await getHousehold();
-  if (!home) return false;
+  if (!home) return { ok: false, reason: "error" };
+  if (!home.members.find((m) => m.isMe)?.canEdit) return { ok: false, reason: "lookOnly" };
+  if (String(seenUpdatedAt ?? "") !== home.updatedAt) return { ok: false, reason: "conflict" };
   const data = cleanForSave(raw, home.members.map((m) => m.userId));
-  const { error } = await supabase.from("households").update({ data }).eq("id", home.id);
-  return !error;
+  const { data: rows, error } = await supabase
+    .from("households")
+    .update({ data })
+    .eq("id", home.id)
+    .eq("updated_at", home.updatedAt)
+    .select("updated_at");
+  if (error) return { ok: false, reason: "error" };
+  if (!rows || rows.length === 0) return { ok: false, reason: "conflict" };
+  return { ok: true, updatedAt: String(rows[0].updated_at) };
+}
+
+/** Lets a member change the shared items, or makes them look only. One person always keeps it up. */
+export async function setMemberCanEdit(memberId: string, allowed: boolean): Promise<"ok" | "lastEditor" | "error"> {
+  const { supabase, user } = await getUser();
+  if (!supabase || !user || !/^[0-9a-f-]{36}$/i.test(String(memberId ?? ""))) return "error";
+  const { error } = await supabase.rpc("set_member_can_edit", { member: memberId, allowed: allowed === true });
+  if (!error) return "ok";
+  return /keep it up/.test(error.message) ? "lastEditor" : "error";
 }
 
 export async function setNickname(nickname: string): Promise<boolean> {

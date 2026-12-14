@@ -28,6 +28,8 @@ export interface Member {
   userId: string;
   nickname: string;
   isMe: boolean;
+  /** False when this member can only look at the shared items. */
+  canEdit: boolean;
 }
 
 /** Reads shared data safely: the same cleaning as a person's own budget, item by item. */
