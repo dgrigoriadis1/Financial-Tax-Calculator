@@ -262,7 +262,10 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
 
       <fieldset>
         <legend>{b.everydayHeading}</legend>
-        <p>{everydayTotal > 0 ? <RichText text={fill(b.everydayLine, { amount: money(everydayTotal) })} /> : b.everydayNone}</p>
+        <p>
+          {everydayTotal > 0 ? <RichText text={fill(b.everydayLine, { amount: money(everydayTotal) })} /> : b.everydayNone}{" "}
+          <Link href="/budget/statement">{b.everydayFromStatement}</Link>
+        </p>
         <details>
           <summary>{b.everydayEdit}</summary>
           <div className="form-grid">

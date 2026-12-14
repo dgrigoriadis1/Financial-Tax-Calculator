@@ -1,0 +1,136 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { SPEND_CATEGORIES, type SpendCategory } from "@/lib/cards/engine";
+import { useProfile } from "@/lib/profile/ProfileProvider";
+import { MAX_FILE_BYTES, monthlyByCategory, parseStatement, summarize, type ParseResult } from "@/lib/statement/parse";
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+
+/** Reads the file in this browser only: nothing is uploaded, and nothing is kept unless the person applies the totals. */
+export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }) {
+  const s = t.statement;
+  const { update } = useProfile();
+  const [result, setResult] = useState<ParseResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [overrides, setOverrides] = useState<Record<string, SpendCategory>>({});
+  const [applied, setApplied] = useState(false);
+
+  const summary = useMemo(() => (result ? summarize(result.transactions, overrides) : null), [result, overrides]);
+  const monthly = useMemo(() => (summary ? monthlyByCategory(summary) : {}), [summary]);
+
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const dateName = (d: string) =>
+    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+
+  const onFile = async (file: File | undefined) => {
+    setError(null);
+    setResult(null);
+    setOverrides({});
+    setApplied(false);
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) return setError(s.tooBig);
+    if (!/\.csv$/i.test(file.name) && file.type !== "text/csv") return setError(s.notCsv);
+    const parsed = parseStatement(await file.text());
+    if (parsed.transactions.length === 0) return setError(s.nothingFound);
+    setResult(parsed);
+  };
+
+  return (
+    <div>
+      <fieldset>
+        <legend>{s.fileHeading}</legend>
+        <p className="muted"><RichText text={s.privacy} /></p>
+        <label>
+          {s.fileLabel}
+          <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
+        </label>
+        <p className="muted">{s.howTo}</p>
+      </fieldset>
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      {summary && result && (
+        <section aria-live="polite">
+          <h2>{s.resultHeading}</h2>
+          <p>
+            {fill(s.coverage, { count: String(result.transactions.length), from: dateName(summary.from), to: dateName(summary.to), total: money(summary.total) })}
+          </p>
+          {(result.skipped > 0 || result.unreadable > 0) && (
+            <p className="muted">{fill(s.leftOut, { skipped: String(result.skipped), unreadable: String(result.unreadable) })}</p>
+          )}
+
+          <h3>{s.monthlyHeading}</h3>
+          <ul className="list">
+            {SPEND_CATEGORIES.filter((c) => (monthly[c] ?? 0) > 0).map((c) => (
+              <li key={c}>
+                <span>{t.cards.categories[c]}</span>
+                <strong>{money(monthly[c] ?? 0)}</strong>
+              </li>
+            ))}
+          </ul>
+
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                update({ spend: monthly });
+                setApplied(true);
+              }}
+            >
+              {s.apply}
+            </button>
+          </div>
+          <p className="muted">{s.applyNote}</p>
+          {applied && (
+            <p className="notice">
+              {s.applied} <Link href="/budget">{s.back}</Link>
+            </p>
+          )}
+
+          <details>
+            <summary>{s.merchantsHeading}</summary>
+            <p className="muted">{s.merchantsHint}</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>{s.colMerchant}</th>
+                  <th>{s.colTotal}</th>
+                  <th>{s.colCategory}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.merchants.map((m) => (
+                  <tr key={m.key}>
+                    <td>{m.key === "…" ? s.restMerchants : m.key}</td>
+                    <td>{money(m.total)}</td>
+                    <td>
+                      <select
+                        aria-label={fill(s.categoryFor, { merchant: m.key })}
+                        value={m.category}
+                        onChange={(e) => {
+                          setOverrides({ ...overrides, [m.key]: e.target.value as SpendCategory });
+                          setApplied(false);
+                        }}
+                      >
+                        {SPEND_CATEGORIES.map((c) => (
+                          <option key={c} value={c}>{t.cards.categories[c]}</option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </section>
+      )}
+    </div>
+  );
+}
