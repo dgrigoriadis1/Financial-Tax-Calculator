@@ -13,18 +13,17 @@
  *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/calculating-source-deductions-and-contributions/qpip-premiums/maximum-insurable-earnings-and-premium-rate/
  * - EI: rate, ceiling and maximum from provinces.ts.
  *
- * Known gap: the CPP2/QPP2 deduction (line 22215) isn't passed to the tax
- * engine yet, so tax is overstated by at most about $200 a year for salaries
- * above $71,300. Benefits, workplace pensions and other pay-stub deductions
- * are entered by the user.
+ * CPP2/QPP2 is deducted for income tax (line 22215) by the tax engine.
+ * Benefits, workplace pensions and other pay-stub deductions are entered by
+ * the user.
  */
-import { EMPTY_INPUTS, QPIP_MAX, calculateTax } from "../tax/engine";
+import { EMPTY_INPUTS, PENSION2_MAX, QPIP_MAX, calculateTax } from "../tax/engine";
 import { PROVINCES, type ProvinceCode } from "../tax/provinces";
 
 export const PENSION_BASIC_EXEMPTION = 3500;
 export const PENSION2_CEILING = 81200;
 export const PENSION2_RATE = 0.04;
-export const PENSION2_MAX = 396;
+export { PENSION2_MAX };
 export const QPIP_RATE = 0.00494;
 export const QPIP_CEILING = 98000;
 
@@ -48,7 +47,7 @@ export function takeHome(province: ProvinceCode, salary: number): TakeHome {
   const pension2 = round2(Math.min(Math.max(0, Math.min(s, PENSION2_CEILING) - p.pensionCeiling) * PENSION2_RATE, PENSION2_MAX));
   const ei = round2(Math.min(Math.min(s, p.eiCeiling) * p.eiRate, p.eiMax));
   const qpip = p.hasQPIP ? round2(Math.min(Math.min(s, QPIP_CEILING) * QPIP_RATE, QPIP_MAX)) : 0;
-  const incomeTax = s > 0 ? calculateTax({ ...EMPTY_INPUTS, province, employment: s, pensionContrib: pension, ei, qpip }).totalTax : 0;
+  const incomeTax = s > 0 ? calculateTax({ ...EMPTY_INPUTS, province, employment: s, pensionContrib: pension, pension2Contrib: pension2, ei, qpip }).totalTax : 0;
   const net = Math.max(0, s - incomeTax - pension - pension2 - ei - qpip);
   return { salary: s, pension, pension2, ei, qpip, incomeTax, net };
 }
