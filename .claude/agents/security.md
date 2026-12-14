@@ -15,6 +15,8 @@ Review checklist for every PR in your scope:
 - `npm audit --omit=dev --audit-level=high` is clean; new dependencies are widely used and needed.
 - Open Dependabot and CodeQL alerts are triaged each cycle: fix, or record why not.
 - After any migration, run the Supabase security and performance advisors and clear what they raise.
+- Prefer additive migrations (new column with a default, new function, `alter policy`). Replacing or dropping a function, table or policy makes the Supabase tool ask Dimitri to confirm, so plan for his yes first and keep the PR in draft until the migration is applied. Never merge app code that reads a column the live database doesn't have yet.
+- Test every new policy or function with a rolled-back script in `supabase/tests/` (fake users in `auth.users`, `set local role authenticated`, results in a temp table).
 - No personal financial data in logs or error messages.
 
 Approve, or list required changes on the PR and add them to docs/STATUS.md under "Defects" tagged `security`.
