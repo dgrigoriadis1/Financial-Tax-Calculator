@@ -1,0 +1,307 @@
+/**
+ * Canadian personal income tax estimate (federal + one province), 2025.
+ *
+ * A pure, framework-free port of `calculate()` from the original static
+ * calculator. It takes plain numbers and returns plain numbers, so it can be
+ * unit tested, run on the server, and reused by future tools.
+ *
+ * Behaviour is deliberately identical to the original page (see
+ * tests/legacy-parity.test.ts). Known accuracy issues are tracked in
+ * docs/STATUS.md and are fixed in their own reviewed pull requests, never
+ * silently.
+ *
+ * Not financial or tax advice.
+ */
+import { PROVINCES, type Bracket, type ProvinceCode, type ProvinceParams } from "./provinces";
+
+export const FEDERAL_BRACKETS: readonly Bracket[] = [
+  [57375, 0.145],
+  [57375, 0.205],
+  [63132, 0.26],
+  [75532, 0.29],
+  [Infinity, 0.33],
+];
+export const FEDERAL_BPA = 16129;
+
+export interface TaxInputs {
+  province: ProvinceCode;
+  employment: number;
+  federalWithheld: number;
+  provincialWithheld: number;
+  pensionContrib: number;
+  ei: number;
+  qpip: number;
+  dues: number;
+  seRevenue: number;
+  /** Self-employment expenses. Meals are entered in full; 50% is applied here. */
+  expEquip: number;
+  expFees: number;
+  expMeals: number;
+  expPhone: number;
+  expCCA: number;
+  seOtherExpenses: number;
+  homeOffice: number;
+  vehicle: number;
+  interest: number;
+  eligDiv: number;
+  nonEligDiv: number;
+  capGains: number;
+  capLosses: number;
+  rrsp: number;
+  fhsa: number;
+  childcare: number;
+  moving: number;
+  studentLoan: number;
+  medical: number;
+  donations: number;
+  tuition: number;
+  /** Province-specific credit inputs, keyed by ProvinceParams.provCredits ids. */
+  provCredits: Record<string, number>;
+}
+
+export const EMPTY_INPUTS: TaxInputs = {
+  province: "QC",
+  employment: 0,
+  federalWithheld: 0,
+  provincialWithheld: 0,
+  pensionContrib: 0,
+  ei: 0,
+  qpip: 0,
+  dues: 0,
+  seRevenue: 0,
+  expEquip: 0,
+  expFees: 0,
+  expMeals: 0,
+  expPhone: 0,
+  expCCA: 0,
+  seOtherExpenses: 0,
+  homeOffice: 0,
+  vehicle: 0,
+  interest: 0,
+  eligDiv: 0,
+  nonEligDiv: 0,
+  capGains: 0,
+  capLosses: 0,
+  rrsp: 0,
+  fhsa: 0,
+  childcare: 0,
+  moving: 0,
+  studentLoan: 0,
+  medical: 0,
+  donations: 0,
+  tuition: 0,
+  provCredits: {},
+};
+
+export interface TaxResult {
+  province: ProvinceCode;
+  seNet: number;
+  sePension: number;
+  sePensionDeduct: number;
+  investmentIncome: number;
+  totalIncome: number;
+  totalDeductions: number;
+  taxableIncome: number;
+  federal: {
+    grossTax: number;
+    credits: number;
+    abatement: number;
+    tax: number;
+    withheld: number;
+    balance: number;
+  };
+  provincial: {
+    grossTax: number;
+    credits: number;
+    refundableCredits: number;
+    tax: number;
+    withheld: number;
+    balance: number;
+  };
+  totalTax: number;
+  combinedBalance: number;
+  /** Percent, e.g. 23.4 */
+  effectiveRate: number;
+}
+
+const nonNeg = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
+
+export function applyBrackets(amount: number, brackets: readonly Bracket[]): number {
+  let tax = 0;
+  let remaining = Math.max(0, amount);
+  for (const [width, rate] of brackets) {
+    const slice = Math.min(remaining, width);
+    tax += slice * rate;
+    remaining -= slice;
+    if (remaining <= 0) break;
+  }
+  return tax;
+}
+
+export function federalTax(taxable: number): number {
+  return applyBrackets(taxable, FEDERAL_BRACKETS);
+}
+
+export function provincialTax(taxable: number, code: ProvinceCode): number {
+  const p = PROVINCES[code];
+  let tax = applyBrackets(taxable, p.provBrackets);
+  if (p.hasSurtax && code === "ON") {
+    const surtax =
+      (tax > 12000 ? (tax - 12000) * 0.36 : 0) +
+      (tax > 6802 ? (Math.min(tax, 12000) - 6802) * 0.2 : 0) +
+      (tax > 5315 ? (Math.min(tax, 6802) - 5315) * 0.2 : 0);
+    tax += surtax;
+  }
+  if (p.hasSurtax && code === "PE") {
+    if (tax > 12500) tax += (tax - 12500) * 0.1;
+  }
+  return tax;
+}
+
+export function seExpensesTotal(i: TaxInputs): number {
+  return (
+    nonNeg(i.expEquip) +
+    nonNeg(i.expFees) +
+    nonNeg(i.expMeals) * 0.5 +
+    nonNeg(i.expPhone) +
+    nonNeg(i.expCCA) +
+    nonNeg(i.seOtherExpenses)
+  );
+}
+
+/** Highest federal (after abatement) and provincial rates at a given income. */
+export function marginalRates(totalIncome: number, code: ProvinceCode) {
+  const p: ProvinceParams = PROVINCES[code];
+  let fedRate = FEDERAL_BRACKETS[0][1];
+  let cum = FEDERAL_BPA;
+  for (const [s, r] of FEDERAL_BRACKETS) {
+    cum += s;
+    fedRate = r;
+    if (totalIncome < cum) break;
+  }
+  const federal = fedRate * (1 - p.abatement);
+  let provincial = p.provBrackets[0][1];
+  let cumP = p.provBPA;
+  for (const [s, r] of p.provBrackets) {
+    cumP += s;
+    provincial = r;
+    if (totalIncome < cumP) break;
+  }
+  return { federal, provincial, combined: federal + provincial };
+}
+
+export function calculateTax(raw: TaxInputs): TaxResult {
+  const code = raw.province;
+  const p = PROVINCES[code];
+  const isQC = p.pensionPlan === "QPP";
+  const v = (k: keyof Omit<TaxInputs, "province" | "provCredits">) => nonNeg(raw[k]);
+  const cr = (id: string) => nonNeg(raw.provCredits?.[id] ?? 0);
+
+  const employment = v("employment");
+  const fedWithheld = v("federalWithheld");
+  const provWithheld = v("provincialWithheld");
+  const pension = v("pensionContrib");
+  const ei = v("ei");
+  const qpip = isQC ? v("qpip") : 0;
+  const seNet = Math.max(0, v("seRevenue") - seExpensesTotal(raw) - v("homeOffice") - v("vehicle"));
+  const interest = v("interest");
+  const medical = v("medical");
+  const donations = v("donations");
+  const tuition = v("tuition");
+  const studentLoan = v("studentLoan");
+
+  const sePension = Math.min(seNet * p.pensionSERate, p.pensionSEMax);
+  const sePensionDeduct = sePension / 2;
+
+  const eligGross = v("eligDiv") * 1.38;
+  const nonEligGross = v("nonEligDiv") * 1.15;
+  const netCapGains = Math.max(0, v("capGains") - v("capLosses")) * 0.5;
+  const investmentIncome = interest + eligGross + nonEligGross + netCapGains;
+
+  const totalIncome = employment + seNet + investmentIncome;
+  const totalDeductions = v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct;
+  const taxableIncome = Math.max(0, totalIncome - totalDeductions);
+
+  // Federal
+  const fedTaxableNet = Math.max(0, taxableIncome - FEDERAL_BPA);
+  const fedGross = federalTax(fedTaxableNet);
+  const fedCredits =
+    Math.min(pension, p.pensionMax) * 0.15 +
+    (sePension / 2) * 0.15 +
+    Math.min(ei, p.eiMax) * 0.15 +
+    Math.max(0, medical - taxableIncome * 0.03) * 0.15 +
+    (Math.min(donations, 200) * 0.15 + Math.max(0, donations - 200) * 0.29) +
+    tuition * 0.15 +
+    studentLoan * 0.15 +
+    eligGross * 0.150198 +
+    nonEligGross * 0.090301;
+  const fedAfterCredits = Math.max(0, fedGross - fedCredits);
+  const abatement = fedAfterCredits * p.abatement;
+  const fedTax = fedAfterCredits - abatement;
+  const fedBalance = fedTax - fedWithheld;
+
+  // Provincial
+  const provTaxableNet = Math.max(0, taxableIncome - p.provBPA);
+  const provGross = provincialTax(provTaxableNet, code);
+  const provCredits =
+    Math.min(pension, p.pensionMax) * p.pensionProvCreditRate +
+    (sePension / 2) * p.pensionProvCreditRate +
+    Math.min(ei, p.eiMax) * p.eiProvCreditRate +
+    (isQC ? qpip * 0.14 : 0) +
+    Math.max(0, medical - taxableIncome * 0.03) * p.provMedicalRate +
+    (Math.min(donations, 200) * p.provDonationRate1 + Math.max(0, donations - 200) * p.provDonationRate2) +
+    tuition * p.provTuitionRate +
+    studentLoan * p.provStudentLoanRate +
+    (isQC ? eligGross * 0.1172 : eligGross * 0.0903) +
+    (isQC ? nonEligGross * 0.0585 : nonEligGross * 0.0456);
+  const provTax = Math.max(0, provGross - provCredits);
+
+  let refundable = 0;
+  if (isQC) {
+    const rent = cr("rent");
+    const political = cr("political");
+    const wpIncome = cr("workPremiumIncome");
+    const solidarity = 103 + Math.min(rent * 0.02, 1953 - 103) + 345;
+    let polCredit: number;
+    if (political <= 400) polCredit = political * 0.75;
+    else if (political <= 750) polCredit = 300 + (political - 400) * 0.5;
+    else polCredit = 300 + 175 + Math.min(political - 750, 525) * 0.333;
+    const workPremium = Math.min(Math.max(0, (wpIncome - 2400) * 0.09), 817);
+    refundable = solidarity + polCredit + workPremium;
+  } else if (p.provCredits.includes("rent")) {
+    refundable = Math.min(525, cr("rent") * 0.2);
+  }
+
+  const provBalance = provTax - refundable - provWithheld;
+  const totalTax = fedTax + provTax;
+
+  return {
+    province: code,
+    seNet,
+    sePension,
+    sePensionDeduct,
+    investmentIncome,
+    totalIncome,
+    totalDeductions,
+    taxableIncome,
+    federal: {
+      grossTax: fedGross,
+      credits: fedCredits,
+      abatement,
+      tax: fedTax,
+      withheld: fedWithheld,
+      balance: fedBalance,
+    },
+    provincial: {
+      grossTax: provGross,
+      credits: provCredits,
+      refundableCredits: refundable,
+      tax: provTax,
+      withheld: provWithheld,
+      balance: provBalance,
+    },
+    totalTax,
+    combinedBalance: fedBalance + provBalance,
+    effectiveRate: totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0,
+  };
+}

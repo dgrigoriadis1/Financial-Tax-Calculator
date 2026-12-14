@@ -1,0 +1,66 @@
+# Anna: rules for every Claude working in this repo
+
+Anna is a Canadian personal finance platform: "the financial operating system
+Canadians never had." Dimitri is the founder and product owner. He sets
+direction and approves releases. He is a finance professional, not a
+developer, so every update to him is plain language, short, and leads with
+what changed for a user.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `web/` | The app: Next.js (App Router, TypeScript), deployed on Vercel with `web` as the root directory |
+| `web/lib/tax/` | Tax engine: pure functions, no React, no network. All money logic lives in `lib/`, never in components |
+| `web/lib/i18n/dictionaries.ts` | Every user-facing string, English and French |
+| `web/lib/supabase/` | Supabase clients (publishable key only) |
+| `supabase/migrations/` | Database schema. The only way the database changes |
+| `docs/PHASE1.md` | What a tester must be able to do by Dec 31, 2026 |
+| `docs/STATUS.md` | Build log, backlog, known issues. Read first, update last |
+| `index.html` (root) | The original static calculator, still served by GitHub Pages. Do not edit or delete it without Dimitri's approval |
+
+## The team
+
+Four roles. One Claude session may play several in turn, but never reviews its own work in the same role.
+
+1. **Builder** (`.claude/agents/builder.md`): takes the top unblocked item from `docs/STATUS.md`, builds it on its own branch, opens a pull request.
+2. **Tester** (`.claude/agents/tester.md`): writes and runs tests for each pull request, checks numbers against official sources, records defects.
+3. **Back end and security** (`.claude/agents/security.md`): owns the schema, sign-in and data protection. Reviews every pull request that touches data, auth, dependencies or headers.
+4. **Fixer** (`.claude/agents/fixer.md`): clears defects the tester and security reviewer raise, smallest change first.
+
+## Workflow
+
+- `main` is protected in spirit: **never push to `main`, never merge, never deploy to production.** Dimitri merges.
+- One branch per item: `anna/<short-name>`. One focused pull request per branch.
+- Every pull request: what changed for a user (before/after), how it was tested, anything Dimitri must decide.
+- A pull request is ready only when `cd web && npm run check` passes locally and CI is green.
+- Never change a tax figure, rate or formula silently. Each change cites its official source (CRA, Revenu Québec, provincial finance ministry) in the code comment and the PR, and updates the parity fixtures on purpose.
+- After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
+- Escalate to Dimitri only for: scope or pivot decisions, anything that costs money, anything public, merging and releases.
+
+## Must-pass checks (CI enforces these)
+
+- `npm run typecheck`, `npm run test`, `npm run build` in `web/`.
+- `node scripts/check-rls.mjs`: every table in a migration enables row-level security.
+- `npm audit --omit=dev --audit-level=high` in `web/`.
+- No secrets in the repo: no service role key, no `.env` files.
+
+## Security rules
+
+- The browser only ever gets the Supabase **publishable** key. The service role key is never used in this app.
+- Every table has row-level security, with policies scoped to `auth.uid()`.
+- Validate every input from the browser with zod on the server. Recompute results on the server; never store numbers the browser sent as results.
+- Sign-in is by email link. No passwords stored by Anna.
+- Keep the security headers in `web/next.config.ts`. Loosening the CSP needs the security reviewer's sign-off in the PR.
+- Never log personal financial data.
+
+## Product and brand rules (from Dimitri, non-negotiable)
+
+- The word **Anna** always renders in Anna red `#C4634F`. In code, use `<AnnaWord />` or the `{anna}` token with `<RichText>`. Never "Anna Finance", just "Anna".
+- Palette: cream `#F7F3EE`, forest green `#1B3A2D`, gold accents, Anna red `#C4634F`. Tokens live in `web/app/globals.css`; do not hard-code colours elsewhere.
+- Bilingual EN/FR from launch: no hard-coded user-facing text in components. Add both languages to `dictionaries.ts` (a test fails otherwise). Canadian English and Québec French.
+- "Not financial advice" framing throughout. The footer carries it on every page; tools that compute numbers show their own disclaimer too.
+- Pure subscription: no affiliate links, no product promotion, no dark patterns. Anna works only for the user.
+- Navigation and footer are identical on every page: they exist once, in `web/app/layout.tsx`. Never copy them into a page.
+- Use event handlers (`onClick`, `addEventListener`), never inline HTML `onclick` strings. Use double quotes for strings that contain apostrophes.
+- Warm, direct, non-corporate voice; always "you" and "your".

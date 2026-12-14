@@ -1,0 +1,288 @@
+[
+  {
+    "name": "QC employee 60k",
+    "inputs": {
+      "province": "QC",
+      "employment": 60000,
+      "federalWithheld": 6000,
+      "provincialWithheld": 7000,
+      "pensionContrib": 3600,
+      "ei": 786,
+      "qpip": 295
+    },
+    "expected": {
+      "totalTax": 10101.374825,
+      "fedTax": 4762.334825,
+      "pTax": 5339.040000000001,
+      "fedBalance": -1237.665175,
+      "provBalance": -2108.959999999999,
+      "combinedBalance": -3346.625174999999,
+      "taxableIncome": 60000,
+      "totalIncome": 60000,
+      "effectiveRate": 16.835624708333334,
+      "provRefundable": 448
+    }
+  },
+  {
+    "name": "QC referee with side income",
+    "inputs": {
+      "province": "QC",
+      "employment": 45000,
+      "seRevenue": 12000,
+      "expEquip": 400,
+      "expFees": 250,
+      "expMeals": 300,
+      "vehicle": 1800,
+      "rrsp": 3000,
+      "fhsa": 8000,
+      "provCredits": {
+        "rent": 14400,
+        "political": 100
+      }
+    },
+    "expected": {
+      "totalTax": 6655.579205,
+      "fedTax": 3153.647205,
+      "pTax": 3501.9320000000002,
+      "fedBalance": 3153.647205,
+      "provBalance": 2690.9320000000002,
+      "combinedBalance": 5844.579205,
+      "taxableIncome": 42798.4,
+      "totalIncome": 54400,
+      "effectiveRate": 12.23452059742647,
+      "provRefundable": 811
+    }
+  },
+  {
+    "name": "ON employee 120k with surtax",
+    "inputs": {
+      "province": "ON",
+      "employment": 120000,
+      "federalWithheld": 20000,
+      "provincialWithheld": 0,
+      "pensionContrib": 3867,
+      "ei": 1049,
+      "donations": 1500
+    },
+    "expected": {
+      "totalTax": 24708.75796,
+      "fedTax": 16706.655,
+      "pTax": 8002.10296,
+      "fedBalance": -3293.345000000001,
+      "provBalance": 8002.10296,
+      "combinedBalance": 4708.757959999999,
+      "taxableIncome": 120000,
+      "totalIncome": 120000,
+      "effectiveRate": 20.59063163333333,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "ON high income 300k",
+    "inputs": {
+      "province": "ON",
+      "employment": 300000,
+      "rrsp": 31560
+    },
+    "expected": {
+      "totalTax": 89807.001728,
+      "fedTax": 58079.979999999996,
+      "pTax": 31727.021728000003,
+      "fedBalance": 58079.979999999996,
+      "provBalance": 31727.021728000003,
+      "combinedBalance": 89807.001728,
+      "taxableIncome": 268440,
+      "totalIncome": 300000,
+      "effectiveRate": 29.935667242666668,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "BC investor",
+    "inputs": {
+      "province": "BC",
+      "employment": 80000,
+      "interest": 2000,
+      "eligDiv": 5000,
+      "nonEligDiv": 1000,
+      "capGains": 10000,
+      "capLosses": 2000
+    },
+    "expected": {
+      "totalTax": 15829.63005,
+      "fedTax": 11391.09265,
+      "pTax": 4438.537399999999,
+      "fedBalance": 11391.09265,
+      "provBalance": 4438.537399999999,
+      "combinedBalance": 15829.63005,
+      "taxableIncome": 94050,
+      "totalIncome": 94050,
+      "effectiveRate": 16.831079266347686,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "AB student",
+    "inputs": {
+      "province": "AB",
+      "employment": 18000,
+      "tuition": 6000,
+      "studentLoan": 400
+    },
+    "expected": {
+      "totalTax": 0,
+      "fedTax": 0,
+      "pTax": 0,
+      "fedBalance": 0,
+      "provBalance": 0,
+      "combinedBalance": 0,
+      "taxableIncome": 18000,
+      "totalIncome": 18000,
+      "effectiveRate": 0,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "MB renter",
+    "inputs": {
+      "province": "MB",
+      "employment": 40000,
+      "provCredits": {
+        "rent": 12000
+      }
+    },
+    "expected": {
+      "totalTax": 6077.054999999999,
+      "fedTax": 3461.2949999999996,
+      "pTax": 2615.7599999999998,
+      "fedBalance": 3461.2949999999996,
+      "provBalance": 2090.7599999999998,
+      "combinedBalance": 5552.054999999999,
+      "taxableIncome": 40000,
+      "totalIncome": 40000,
+      "effectiveRate": 15.192637499999998,
+      "provRefundable": 525
+    }
+  },
+  {
+    "name": "SK self-employed",
+    "inputs": {
+      "province": "SK",
+      "seRevenue": 70000,
+      "expEquip": 2000,
+      "expPhone": 900,
+      "homeOffice": 1500
+    },
+    "expected": {
+      "totalTax": 10253.8025,
+      "fedTax": 6032.3825,
+      "pTax": 4221.42,
+      "fedBalance": 6032.3825,
+      "provBalance": 4221.42,
+      "combinedBalance": 10253.8025,
+      "taxableIncome": 61732.5,
+      "totalIncome": 65600,
+      "effectiveRate": 15.630796493902437,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "NS medical",
+    "inputs": {
+      "province": "NS",
+      "employment": 55000,
+      "medical": 4000
+    },
+    "expected": {
+      "totalTax": 10209.0765,
+      "fedTax": 5283.794999999999,
+      "pTax": 4925.2815,
+      "fedBalance": 5283.794999999999,
+      "provBalance": 4925.2815,
+      "combinedBalance": 10209.0765,
+      "taxableIncome": 55000,
+      "totalIncome": 55000,
+      "effectiveRate": 18.561957272727273,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "NB childcare and moving",
+    "inputs": {
+      "province": "NB",
+      "employment": 65000,
+      "childcare": 5000,
+      "moving": 2500
+    },
+    "expected": {
+      "totalTax": 10232.742999999999,
+      "fedTax": 5998.794999999999,
+      "pTax": 4233.948,
+      "fedBalance": 5998.794999999999,
+      "provBalance": 4233.948,
+      "combinedBalance": 10232.742999999999,
+      "taxableIncome": 57500,
+      "totalIncome": 65000,
+      "effectiveRate": 15.742681538461536,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "PE high income surtax",
+    "inputs": {
+      "province": "PE",
+      "employment": 200000
+    },
+    "expected": {
+      "totalTax": 66778.90456,
+      "fedTax": 38232.38,
+      "pTax": 28546.52456,
+      "fedBalance": 38232.38,
+      "provBalance": 28546.52456,
+      "combinedBalance": 66778.90456,
+      "taxableIncome": 200000,
+      "totalIncome": 200000,
+      "effectiveRate": 33.38945228,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "NL zero income",
+    "inputs": {
+      "province": "NL"
+    },
+    "expected": {
+      "totalTax": 0,
+      "fedTax": 0,
+      "pTax": 0,
+      "fedBalance": 0,
+      "provBalance": 0,
+      "combinedBalance": 0,
+      "taxableIncome": 0,
+      "totalIncome": 0,
+      "effectiveRate": 0,
+      "provRefundable": 0
+    }
+  },
+  {
+    "name": "QC capital losses exceed gains",
+    "inputs": {
+      "province": "QC",
+      "employment": 30000,
+      "capGains": 1000,
+      "capLosses": 5000
+    },
+    "expected": {
+      "totalTax": 3473.8113249999997,
+      "fedTax": 1679.4313249999998,
+      "pTax": 1794.38,
+      "fedBalance": 1679.4313249999998,
+      "provBalance": 1346.38,
+      "combinedBalance": 3025.8113249999997,
+      "taxableIncome": 30000,
+      "totalIncome": 30000,
+      "effectiveRate": 11.579371083333333,
+      "provRefundable": 448
+    }
+  }
+]

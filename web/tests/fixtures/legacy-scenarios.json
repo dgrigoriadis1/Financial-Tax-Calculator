@@ -1,0 +1,15 @@
+[
+ {"name":"QC employee 60k","inputs":{"province":"QC","employment":60000,"federalWithheld":6000,"provincialWithheld":7000,"pensionContrib":3600,"ei":786,"qpip":295}},
+ {"name":"QC referee with side income","inputs":{"province":"QC","employment":45000,"seRevenue":12000,"expEquip":400,"expFees":250,"expMeals":300,"vehicle":1800,"rrsp":3000,"fhsa":8000,"provCredits":{"rent":14400,"political":100}}},
+ {"name":"ON employee 120k with surtax","inputs":{"province":"ON","employment":120000,"federalWithheld":20000,"provincialWithheld":0,"pensionContrib":3867,"ei":1049,"donations":1500}},
+ {"name":"ON high income 300k","inputs":{"province":"ON","employment":300000,"rrsp":31560}},
+ {"name":"BC investor","inputs":{"province":"BC","employment":80000,"interest":2000,"eligDiv":5000,"nonEligDiv":1000,"capGains":10000,"capLosses":2000}},
+ {"name":"AB student","inputs":{"province":"AB","employment":18000,"tuition":6000,"studentLoan":400}},
+ {"name":"MB renter","inputs":{"province":"MB","employment":40000,"provCredits":{"rent":12000}}},
+ {"name":"SK self-employed","inputs":{"province":"SK","seRevenue":70000,"expEquip":2000,"expPhone":900,"homeOffice":1500}},
+ {"name":"NS medical","inputs":{"province":"NS","employment":55000,"medical":4000}},
+ {"name":"NB childcare and moving","inputs":{"province":"NB","employment":65000,"childcare":5000,"moving":2500}},
+ {"name":"PE high income surtax","inputs":{"province":"PE","employment":200000}},
+ {"name":"NL zero income","inputs":{"province":"NL"}},
+ {"name":"QC capital losses exceed gains","inputs":{"province":"QC","employment":30000,"capGains":1000,"capLosses":5000}}
+]

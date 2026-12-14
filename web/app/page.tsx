@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { RichText } from "@/components/RichText";
+import { getDictionary } from "@/lib/i18n/server";
+
+export default async function HomePage() {
+  const { t } = await getDictionary();
+  return (
+    <>
+      <p className="eyebrow">{t.home.eyebrow}</p>
+      <h1>{t.home.heading}</h1>
+      <p style={{ maxWidth: 640, fontSize: "1.1rem" }}><RichText text={t.home.lead} /></p>
+      <div className="btn-row">
+        <Link className="btn" href="/tools/tax-calculator">{t.home.ctaTax}</Link>
+        <Link className="btn secondary" href="/sign-in">{t.home.ctaAccount}</Link>
+      </div>
+      <h2>{t.home.toolsHeading}</h2>
+      <div className="cards">
+        <div className="card">
+          <h3>{t.home.taxTitle}</h3>
+          <p>{t.home.taxBody}</p>
+          <Link href="/tools/tax-calculator">{t.home.ctaTax}</Link>
+        </div>
+        <div className="card">
+          <h3>{t.home.cardsTitle}</h3>
+          <p>{t.home.cardsBody}</p>
+          <span className="badge">{t.home.comingSoon}</span>
+        </div>
+      </div>
+    </>
+  );
+}
