@@ -10,7 +10,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Card optimizer and feedback form merged; next, each card's value as pre-tax income, then the card gap | Next |
-| Tester | CPP2, donation rates and refundable credits fixed (in review); next, self-employed basic exemption and provincial medical thresholds | Next |
+| Tester | CPP2, donation rates, refundable credits and self-employed CPP fixed and merged; retests main after every merge; next, provincial medical thresholds | Next |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
 | Data steward | 2 cards loaded (Amex Cobalt, Tangerine Money-Back); next, the big-six banks | In progress |
@@ -30,7 +30,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 ## Backlog (top is next)
 
 1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). In main (Dec 14). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap and the RRSP refund first, other parts as they're built. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
-2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. CPP2 deduction, donation rates and refundable credits: in review. Next: self-employed basic exemption, provincial medical thresholds.
+2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. CPP2 deduction, donation rates, refundable credits and self-employed CPP: merged. Next: provincial medical thresholds.
 3. **Credit card data**: 9 verified cards (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard, plus Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard, in review), with shared yearly caps. The data steward loads the rest (more Amex, other Desjardins cards, then the original list), each checked on the issuer's page.
 4. **Shared profile** (MVP core, see docs/MVP.md). In main (Dec 14): kept in the browser and, for signed-in users, in their own account row; read and updated by the money check, tax calculator, card optimizer, budget and savings room, with a "Your details" page. Signed-in profiles are private to you (RLS).
 5. **Card gap**: in the money check (Dec 14). Next, the same gap on the card optimizer page: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
@@ -84,12 +84,13 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
 - [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
-- [minor] Still to audit for 2025: the self-employed basic exemption, provincial medical thresholds, and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
+- [minor] Still to audit for 2025: provincial medical thresholds, and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
 
 ### 2026-12-14
 - **Done, by role:**
+  - Tester: self-employed CPP and QPP fixed (branch `anna/se-cpp-exemption`): the $3,500 basic exemption now applies, employment earnings use the exemption and ceiling first, and self-employed CPP2/QPP2 (8% up to $81,200, max $792) is added and deducted. Someone with $50,000 of business income was charged $416.50 too much CPP. 4 new tests (124 pass after the other tax merges).
   - Tester: refundable credits fixed (branch `anna/refundable-credits`): the Québec solidarity credit is out of the tax balance (it's paid from July 2026 to June 2027, outside the return); the work premium now follows the 2025 rules (11.6% above $2,400, up to $1,185.52, less 10% of income above $12,620) instead of up to $817 at any income; Manitoba's renters credit is up to $575; the Ontario Trillium and BC climate credit inputs, which changed nothing, are gone (the BC credit ended in April 2025). 6 new tests (120 pass after the CPP2 and donation merges).
   - Lead: added the benefits and credits check and the calendar feed to the backlog (Dimitri said "Add both" to the strategy agent's two ideas).
   - Tester: donation credits fixed for 2025 (branch `anna/donation-rates`): federal 33% and Québec 25.75% on the part of income in the top bracket; BC 16.8% (20.5% top); Alberta 60% on the first $200; NB 17.95%, PEI 19%, NL 21.8% above $200. Each from the law or the government's own page. 6 new tests (114 pass after the CPP2 merge).
