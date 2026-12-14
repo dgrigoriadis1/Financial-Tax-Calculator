@@ -7,7 +7,8 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
-import { addMonths, buildPlan, todayIso } from "@/lib/budget/engine";
+import { addMonths, buildPlan, checkInQuestions, todayIso } from "@/lib/budget/engine";
+import { CheckIns } from "./CheckIns";
 import { takeHome } from "@/lib/budget/takehome";
 import { splitPaycheque } from "@/lib/budget/split";
 import {
@@ -37,6 +38,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const today = useMemo(() => todayIso(), []);
   const plan = useMemo(() => buildPlan({ province, income, spend, budget }, today), [province, income, spend, budget, today]);
   const pay = useMemo(() => takeHome(province, income), [province, income]);
+  const questions = useMemo(() => checkInQuestions(budget, today), [budget, today]);
   const split = useMemo(() => splitPaycheque(plan, budget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, budget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -112,6 +114,18 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           </>
         )}
       </section>
+
+      {ready && (
+        <CheckIns
+          t={t}
+          questions={questions}
+          budget={budget}
+          today={today}
+          setBudget={(next) => update({ budget: next })}
+          money={money}
+          dateName={dateName}
+        />
+      )}
 
       {ready && income > 0 && (
         <section className="card" style={{ marginBottom: 18 }}>
