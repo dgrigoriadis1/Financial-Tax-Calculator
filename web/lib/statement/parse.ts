@@ -128,7 +128,7 @@ function findColumns(header: string[]): Columns | null {
   let amount = find(/^(cad\$?|amount|montant|transaction amount|montant \(\$\))$/);
   if (amount < 0) amount = find(/amount|montant|cad/);
   const description = h
-    .map((x, i) => (/desc|merchant|marchand|payee|détail|detail|libell|name|transaction$/.test(x) && i !== date && i !== amount ? i : -1))
+    .map((x, i) => ((/desc|merchant|marchand|payee|détail|detail|libell|name/.test(x) || /^transaction$/.test(x)) && i !== date && i !== amount ? i : -1))
     .filter((i) => i >= 0);
   return {
     date,
