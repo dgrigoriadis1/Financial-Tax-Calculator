@@ -12,6 +12,7 @@ import type { MonthlySpend } from "../cards/engine";
 import type { ProvinceCode } from "../tax/provinces";
 import { takeHome } from "./takehome";
 import { unevenIncome } from "./uneven";
+import { taxYearFor } from "../tax/years";
 import { MAX_ITEMS, type Bill, type BillEvery, type Budget, type PayFrequency, type Planned, type PlannedKind } from "./schema";
 
 const DAY = 86_400_000;
@@ -188,10 +189,10 @@ export function amountIn(budget: Budget, target: string, base: number, month: st
 export const hasPay = (income: number, budget: Budget): boolean => income > 0 || budget.selfEmployedNet > 0;
 
 /** Monthly pay after tax: the salary's take-home plus, when self-employed, the steady pay left after setting tax aside. */
-const monthlyPay = (input: PlanInput, salary: number) =>
+const monthlyPay = (input: PlanInput, salary: number, month?: string) =>
   Math.max(
     0,
-    (salary > 0 ? takeHome(input.province, salary).net / 12 : 0) +
+    (salary > 0 ? takeHome(input.province, salary, month ? taxYearFor(month) : undefined).net / 12 : 0) +
       (input.budget.selfEmployedNet > 0 ? unevenIncome(input.province, salary, input.budget.selfEmployedNet).steadyMonthly : 0) -
       input.budget.otherDeductions,
   );
@@ -284,7 +285,7 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     const from = Math.max(today, dayIn(y, m, 1));
     const to = dayIn(y, m, 31);
     const salary = amountIn(budget, "salary", input.income, month);
-    const pay = monthlyPay(input, salary);
+    const pay = monthlyPay(input, salary, month);
     let regular = 0;
     const due: Occurrence[] = [];
     for (const b of budget.bills) {
@@ -320,7 +321,7 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
       const prevMonth = addMonths(c.from, -1);
       if (c.target === "salary") {
         const before = amountIn(budget, "salary", input.income, prevMonth);
-        return { id: c.id, target: c.target, name: "salary", from: c.from, before, after: c.amount, monthlyEffect: monthlyPay(input, c.amount) - monthlyPay(input, before) };
+        return { id: c.id, target: c.target, name: "salary", from: c.from, before, after: c.amount, monthlyEffect: monthlyPay(input, c.amount, c.from) - monthlyPay(input, before, c.from) };
       }
       const bill = budget.bills.find((b) => b.id === c.target);
       const before = bill ? amountIn(budget, bill.id, bill.amount, prevMonth) : 0;
@@ -332,7 +333,7 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     today: todayStr,
     nextPayday: nextPay != null ? isoOf(nextPay) : null,
     paydaysPerYear: perYear,
-    payPerPayday: (monthlyPay(input, amountIn(budget, "salary", input.income, firstMonth)) * 12) / perYear,
+    payPerPayday: (monthlyPay(input, amountIn(budget, "salary", input.income, firstMonth), firstMonth) * 12) / perYear,
     setAsidePerPayday: setAsideNext,
     months,
     comingUp,

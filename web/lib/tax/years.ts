@@ -38,10 +38,31 @@
  *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html
  * - Not re-checked for 2026 yet, carried from 2025: provincial medical
  *   expense thresholds and provincial donation credit rates (see STATUS).
+ *
+ * 2027 sources, read Dec 14, 2026 (used for take-home pay in 2027 months):
+ * - Federal brackets from $60,044, $120,088, $186,157, $265,203; basic personal
+ *   amount $16,879 down to $15,214; Canada employment amount $1,540; medical
+ *   threshold $2,966: CRA indexation page above (modified 2026-11-26).
+ * - CPP 2027: base rate cut from 9.90% to 9.50%, so employees pay 5.75%;
+ *   $76,700, maximum $4,209 (self-employed $8,418); CPP2 $87,400, maximum $428.
+ *   EI: $70,800, 1.64% ($1,161.12), Québec 1.29% ($913.32). CRA pages above and
+ *   T4127, 124th edition (Jan 1, 2027, modified 2026-11-30), Tables 8.1, 8.2,
+ *   8.3, 8.7 and 8.8, which also give every province's 2027 brackets, basic
+ *   amounts and Ontario's surtax thresholds ($5,940 and $7,603). B.C. pauses
+ *   indexing for 2027 to 2030, so its 2026 brackets and amount carry on.
+ *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html
+ * - Québec 2027 (Revenu Québec, "Employers: Principal Changes for 2027",
+ *   updated 2026-11-25): brackets 14% to $56,055, 19% to $112,105, 24% to
+ *   $136,410, 25.75% above; basic personal amount $19,549; QPP $76,700 at
+ *   6.30%, maximum $4,611.60; QPP2 $87,400, maximum $428; QPIP $106,000 at
+ *   0.430%, maximum $455.80.
+ *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-kit/principal-changes-for-2026-employers-kit/
+ * - Carried from 2026: Manitoba (frozen), and the same items listed as not
+ *   re-checked for 2026.
  */
 import { PROVINCES, type Bracket, type ProvinceCode, type ProvinceParams } from "./provinces";
 
-export const TAX_YEARS = [2025, 2026] as const;
+export const TAX_YEARS = [2025, 2026, 2027] as const;
 export type TaxYear = (typeof TAX_YEARS)[number];
 /** What the engine assumes when no year is given. */
 export const DEFAULT_TAX_YEAR: TaxYear = 2025;
@@ -113,10 +134,37 @@ export const FEDERAL_BY_YEAR: Record<TaxYear, FederalParams> = {
     qpipCeiling: 103000,
     onSurtax: [5818, 7446],
   },
+  2027: {
+    brackets: brackets([0, 60044, 120088, 186157, 265203], [0.14, 0.205, 0.26, 0.29, 0.33]),
+    bpa: 16879,
+    bpaMin: 15214,
+    bpaReductionStart: 186157,
+    bpaReductionEnd: 265203,
+    lowestRate: 0.14,
+    canadaEmploymentAmount: 1540,
+    medicalThreshold: 2966,
+    pension2Upper: 87400,
+    pension2Max: 428,
+    qpipMax: 455.8,
+    qpipRate: 0.0043,
+    qpipCeiling: 106000,
+    onSurtax: [5940, 7603],
+  },
 };
+
+/** The tax year whose figures apply to a month (YYYY-MM): its own year when Anna has it, otherwise the nearest. */
+export function taxYearFor(month: string): TaxYear {
+  const y = Number(month.slice(0, 4));
+  const known = [...TAX_YEARS].sort((a, b) => a - b);
+  let best: TaxYear = known[0];
+  for (const k of known) if (k <= y) best = k;
+  return best;
+}
 
 const CPP_2026 = { pensionRate: 0.0595, pensionSERate: 0.119, pensionMax: 4230.45, pensionSEMax: 8460.9, pensionCeiling: 74600 };
 const EI_2026 = { eiRate: 0.0163, eiMax: 1123.07, eiCeiling: 68900 };
+const CPP_2027 = { pensionRate: 0.0575, pensionSERate: 0.115, pensionMax: 4209, pensionSEMax: 8418, pensionCeiling: 76700 };
+const EI_2027 = { eiRate: 0.0164, eiMax: 1161.12, eiCeiling: 70800 };
 
 /** A province's 2026 parameters: 2025 with the 2026 brackets, basic amount and payroll figures. */
 function year2026(code: ProvinceCode, starts: number[], rates: number[], provBPA: number, creditRate?: number): ProvinceParams {
@@ -134,9 +182,7 @@ function year2026(code: ProvinceCode, starts: number[], rates: number[], provBPA
   };
 }
 
-export const PROVINCES_BY_YEAR: Record<TaxYear, Record<ProvinceCode, ProvinceParams>> = {
-  2025: PROVINCES,
-  2026: {
+const PROVINCES_2026: Record<ProvinceCode, ProvinceParams> = {
     QC: {
       ...year2026("QC", [0, 54345, 108680, 132245], [0.14, 0.19, 0.24, 0.2575], 18952),
       pensionRate: 0.063,
@@ -161,6 +207,50 @@ export const PROVINCES_BY_YEAR: Record<TaxYear, Record<ProvinceCode, ProvincePar
       [0, 44678, 89354, 159528, 223340, 285319, 570638, 1141275],
       [0.087, 0.145, 0.158, 0.178, 0.198, 0.208, 0.213, 0.218],
       13094,
+    ),
+};
+
+/** A province's 2027 parameters: its 2026 parameters with the 2027 brackets, basic amount and payroll figures. */
+function year2027(code: ProvinceCode, starts: number[], rates: number[], provBPA: number): ProvinceParams {
+  const base = PROVINCES_2026[code];
+  return {
+    ...base,
+    ...(code === "QC" ? {} : CPP_2027),
+    ...(code === "QC" ? {} : EI_2027),
+    provBPA,
+    provBrackets: brackets(starts, rates),
+    topProvRate: rates[rates.length - 1],
+  };
+}
+
+export const PROVINCES_BY_YEAR: Record<TaxYear, Record<ProvinceCode, ProvinceParams>> = {
+  2025: PROVINCES,
+  2026: PROVINCES_2026,
+  2027: {
+    QC: {
+      ...year2027("QC", [0, 56055, 112105, 136410], [0.14, 0.19, 0.24, 0.2575], 19549),
+      pensionRate: 0.063,
+      pensionSERate: 0.126,
+      pensionMax: 4611.6,
+      pensionSEMax: 9223.2,
+      pensionCeiling: 76700,
+      eiRate: 0.0129,
+      eiMax: 913.32,
+      eiCeiling: 70800,
+    },
+    ON: year2027("ON", [0, 55023, 110049, 150000, 220000], [0.0505, 0.0915, 0.1116, 0.1216, 0.1316], 13261),
+    BC: year2027("BC", [0, 50363, 100728, 115648, 140430, 190405, 265545], [0.056, 0.077, 0.105, 0.1229, 0.147, 0.168, 0.205], 13216),
+    AB: year2027("AB", [0, 62424, 157344, 188813, 251750, 377625], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15], 23225),
+    MB: year2027("MB", [0, 47000, 100000], [0.108, 0.1275, 0.174], 15780),
+    SK: year2027("SK", [0, 55950, 159856], [0.105, 0.125, 0.145], 21411),
+    NS: year2027("NS", [0, 32080, 64160, 100827, 162624], [0.0879, 0.1495, 0.1667, 0.175, 0.21], 12350),
+    NB: year2027("NB", [0, 53693, 107388, 198902], [0.094, 0.14, 0.16, 0.195], 14019),
+    PE: year2027("PE", [0, 33928, 65820, 106890, 142520, 200000], [0.095, 0.1347, 0.166, 0.1762, 0.19, 0.2], 15000),
+    NL: year2027(
+      "NL",
+      [0, 46152, 92303, 164792, 230710, 294734, 589469, 1178938],
+      [0.087, 0.145, 0.158, 0.178, 0.198, 0.208, 0.213, 0.218],
+      15495,
     ),
   },
 };

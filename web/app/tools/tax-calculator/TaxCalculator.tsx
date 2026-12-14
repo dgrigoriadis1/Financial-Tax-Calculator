@@ -78,7 +78,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
               if (isTaxYear(y)) setInputs((prev) => ({ ...prev, year: y }));
             }}
           >
-            {[...TAX_YEARS].reverse().map((y) => (
+            {[...TAX_YEARS].filter((y) => y <= CURRENT_TAX_YEAR).reverse().map((y) => (
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
