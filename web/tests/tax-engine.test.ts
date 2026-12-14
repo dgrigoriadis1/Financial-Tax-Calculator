@@ -39,18 +39,19 @@ describe("legacy parity: income side still matches the original calculator", () 
 
 describe("basic personal amount is a credit at the lowest rate (CRA line 30000, 2025)", () => {
   it("leaves federal tax unchanged inside the first bracket", () => {
-    // $40,000: (40,000 - 16,129) x 14.5% = 16,129 credit on 40,000 x 14.5%.
+    // $40,000: 40,000 x 14.5% minus the basic personal amount (16,129) and
+    // the Canada employment amount (1,471) at 14.5%.
     const r = calculateTax(build({ province: "ON", employment: 40000 }));
-    expect(r.federal.tax).toBeCloseTo(40000 * 0.145 - 16129 * 0.145, 6);
+    expect(r.federal.tax).toBeCloseTo((40000 - 16129 - 1471) * 0.145, 6);
   });
 
   it("no longer shifts the brackets for income above the first bracket", () => {
     // $120,000 in Ontario, no other credits:
     // 57,375 x 14.5% + 57,375 x 20.5% + 5,250 x 26% = 21,446.25 gross,
-    // minus 16,129 x 14.5% = 2,338.705 -> 19,107.545.
+    // minus (16,129 + 1,471 employment amount) x 14.5% = 2,552 -> 18,894.25.
     const r = calculateTax(build({ province: "ON", employment: 120000 }));
     expect(r.federal.grossTax).toBeCloseTo(21446.25, 6);
-    expect(r.federal.tax).toBeCloseTo(19107.545, 6);
+    expect(r.federal.tax).toBeCloseTo(18894.25, 6);
   });
 
   it("reduces the federal amount between $177,882 and $253,414", () => {
@@ -183,5 +184,38 @@ describe("engine invariants", () => {
       expect(combined).toBeGreaterThan(0.2);
       expect(combined).toBeLessThan(0.6);
     }
+  });
+});
+
+describe("union dues, federal credit rate and employment amount (2025)", () => {
+  it("deducts union dues from income federally (CRA line 21200)", () => {
+    const r = calculateTax(build({ province: "ON", employment: 70000, dues: 1000 }));
+    expect(r.taxableIncome).toBe(69000);
+  });
+
+  it("gives Québec a 10% credit for dues instead of a deduction (line 397)", () => {
+    const withDues = calculateTax(build({ province: "QC", employment: 70000, dues: 1000 }));
+    const without = calculateTax(build({ province: "QC", employment: 70000 }));
+    expect(withDues.provincial.grossTax).toBeCloseTo(without.provincial.grossTax, 6);
+    expect(withDues.provincial.credits - without.provincial.credits).toBeCloseTo(100, 6);
+    expect(withDues.taxableIncome).toBe(69000);
+  });
+
+  it("uses 14.5% for federal credits such as tuition", () => {
+    const a = calculateTax(build({ province: "ON", employment: 90000 }));
+    const b = calculateTax(build({ province: "ON", employment: 90000, tuition: 1000 }));
+    expect(b.federal.credits - a.federal.credits).toBeCloseTo(145, 6);
+  });
+
+  it("caps the Canada employment amount at $1,471", () => {
+    const small = calculateTax(build({ province: "ON", employment: 1000 }));
+    expect(small.federal.credits).toBeCloseTo((16129 + 1000) * 0.145, 6);
+  });
+
+  it("caps the federal medical threshold at $2,834", () => {
+    // At $200,000, 3% would be $6,000; the threshold is $2,834 instead.
+    const a = calculateTax(build({ province: "ON", employment: 200000 }));
+    const b = calculateTax(build({ province: "ON", employment: 200000, medical: 5000 }));
+    expect(b.federal.credits - a.federal.credits).toBeCloseTo((5000 - 2834) * 0.145, 6);
   });
 });

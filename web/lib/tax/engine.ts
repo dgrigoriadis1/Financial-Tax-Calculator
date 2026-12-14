@@ -39,10 +39,25 @@ export const FEDERAL_BPA_REDUCTION_END = 253414;
  * For 2025 the full-year rate is 14.5% (15% to June 30, 14% from July 1).
  * Source: CRA, Income tax rates and income thresholds (2025).
  * https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/income-tax/reducing-remuneration-subject-income-tax.html
- * The other federal credits below still use 15%; that is a separate defect
- * in docs/STATUS.md.
+ * All federal non-refundable credits at the lowest rate use it, not only the
+ * basic personal amount (CRA T4127, 121st edition: the credit rate follows
+ * the lowest rate). Donations above $200 keep their own 29% rate.
  */
 export const FEDERAL_LOWEST_RATE = 0.145;
+
+/**
+ * Canada employment amount, 2025: the lesser of $1,471 and employment income,
+ * as a credit at the lowest rate. Source: CRA line 31260 (2025).
+ * https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31260-canada-employment-amount.html
+ */
+export const CANADA_EMPLOYMENT_AMOUNT = 1471;
+
+/**
+ * Federal medical expense threshold, 2025: the lesser of $2,834 and 3% of net
+ * income. Source: CRA RC4065 Medical Expenses 2025.
+ * https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4065/medical-expenses.html
+ */
+export const FEDERAL_MEDICAL_THRESHOLD = 2834;
 
 /** Federal basic personal amount for a given net income. */
 export function federalBasicPersonalAmount(netIncome: number): number {
@@ -271,22 +286,32 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const investmentIncome = interest + eligGross + nonEligGross + netCapGains;
 
   const totalIncome = employment + seNet + investmentIncome;
-  const totalDeductions = v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct;
+  // Union and professional dues are a deduction federally (CRA line 21200,
+  // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21200-annual-union-professional-like-dues.html).
+  // Québec instead gives a 10% credit (Revenu Québec line 397, 2025,
+  // https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/350-to-398-1-non-refundable-tax-credits/line-397/),
+  // so dues are added back for Québec's own taxable income.
+  const dues = v("dues");
+  const totalDeductions = v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + dues;
   const taxableIncome = Math.max(0, totalIncome - totalDeductions);
+  const provTaxableIncome = isQC ? Math.max(0, totalIncome - (totalDeductions - dues)) : taxableIncome;
 
   // Federal. The basic personal amount is a non-refundable credit at the
   // lowest rate, not a deduction from income.
   const federalBPA = federalBasicPersonalAmount(taxableIncome);
   const fedGross = federalTax(taxableIncome);
   const fedCredits =
-    federalBPA * FEDERAL_LOWEST_RATE +
-    Math.min(pension, p.pensionMax) * 0.15 +
-    (sePension / 2) * 0.15 +
-    Math.min(ei, p.eiMax) * 0.15 +
-    Math.max(0, medical - taxableIncome * 0.03) * 0.15 +
-    (Math.min(donations, 200) * 0.15 + Math.max(0, donations - 200) * 0.29) +
-    tuition * 0.15 +
-    studentLoan * 0.15 +
+    (federalBPA +
+      Math.min(employment, CANADA_EMPLOYMENT_AMOUNT) +
+      Math.min(pension, p.pensionMax) +
+      sePension / 2 +
+      Math.min(ei, p.eiMax) +
+      Math.max(0, medical - Math.min(FEDERAL_MEDICAL_THRESHOLD, taxableIncome * 0.03)) +
+      Math.min(donations, 200) +
+      tuition +
+      studentLoan) *
+      FEDERAL_LOWEST_RATE +
+    Math.max(0, donations - 200) * 0.29 +
     eligGross * 0.150198 +
     nonEligGross * 0.090301;
   const fedAfterCredits = Math.max(0, fedGross - fedCredits);
@@ -296,14 +321,15 @@ export function calculateTax(raw: TaxInputs): TaxResult {
 
   // Provincial. Same rule: the provincial basic personal amount is a credit
   // at the province's lowest rate (provCreditRate). Surtax comes after credits.
-  const provGross = provincialTax(taxableIncome, code);
+  const provGross = provincialTax(provTaxableIncome, code);
   const provCredits =
-    provincialBasicPersonalAmount(code, taxableIncome) * p.provCreditRate +
+    provincialBasicPersonalAmount(code, provTaxableIncome) * p.provCreditRate +
+    (isQC ? dues * 0.1 : 0) +
     Math.min(pension, p.pensionMax) * p.pensionProvCreditRate +
     (sePension / 2) * p.pensionProvCreditRate +
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +
     (isQC ? qpip * 0.14 : 0) +
-    Math.max(0, medical - taxableIncome * 0.03) * p.provMedicalRate +
+    Math.max(0, medical - provTaxableIncome * 0.03) * p.provMedicalRate +
     (Math.min(donations, 200) * p.provDonationRate1 + Math.max(0, donations - 200) * p.provDonationRate2) +
     tuition * p.provTuitionRate +
     studentLoan * p.provStudentLoanRate +
