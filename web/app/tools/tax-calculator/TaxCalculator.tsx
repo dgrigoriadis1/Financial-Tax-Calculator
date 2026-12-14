@@ -12,7 +12,7 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 type NumericKey = keyof Omit<TaxInputs, "province" | "provCredits">;
 
 const SECTIONS: { key: "employmentSection" | "seSection" | "investSection" | "deductionSection"; fields: NumericKey[] }[] = [
-  { key: "employmentSection", fields: ["employment", "federalWithheld", "provincialWithheld", "pensionContrib", "ei", "qpip", "dues"] },
+  { key: "employmentSection", fields: ["employment", "federalWithheld", "provincialWithheld", "pensionContrib", "pension2Contrib", "ei", "qpip", "dues"] },
   { key: "seSection", fields: ["seRevenue", "expEquip", "expFees", "expMeals", "expPhone", "expCCA", "seOtherExpenses", "homeOffice", "vehicle"] },
   { key: "investSection", fields: ["interest", "eligDiv", "nonEligDiv", "capGains", "capLosses"] },
   { key: "deductionSection", fields: ["rrsp", "fhsa", "childcare", "moving", "studentLoan", "medical", "donations", "tuition"] },
