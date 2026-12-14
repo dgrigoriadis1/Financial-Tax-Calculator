@@ -6,10 +6,11 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { EMPTY_INPUTS, calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
+import { CURRENT_TAX_YEAR, TAX_YEARS, isTaxYear } from "@/lib/tax/years";
 import { saveScenario } from "./actions";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 
-type NumericKey = keyof Omit<TaxInputs, "province" | "provCredits">;
+type NumericKey = keyof Omit<TaxInputs, "province" | "provCredits" | "year">;
 
 const SECTIONS: { key: "employmentSection" | "seSection" | "investSection" | "deductionSection"; fields: NumericKey[] }[] = [
   { key: "employmentSection", fields: ["employment", "federalWithheld", "provincialWithheld", "pensionContrib", "pension2Contrib", "ei", "qpip", "dues"] },
@@ -20,7 +21,7 @@ const SECTIONS: { key: "employmentSection" | "seSection" | "investSection" | "de
 
 export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
   const { profile, ready, update } = useProfile();
-  const [inputs, setInputs] = useState<TaxInputs>(EMPTY_INPUTS);
+  const [inputs, setInputs] = useState<TaxInputs>({ ...EMPTY_INPUTS, year: CURRENT_TAX_YEAR });
   // Fill in what the shared profile already knows, once it has loaded.
   const seeded = useRef(false);
   useEffect(() => {
@@ -33,7 +34,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   const [pending, startTransition] = useTransition();
 
   const result = useMemo(() => calculateTax(inputs), [inputs]);
-  const marginal = useMemo(() => marginalRates(result.totalIncome, inputs.province), [result.totalIncome, inputs.province]);
+  const marginal = useMemo(() => marginalRates(result.totalIncome, inputs.province, inputs.year), [result.totalIncome, inputs.province, inputs.year]);
   const province = PROVINCES[inputs.province];
 
   const money = (n: number) =>
@@ -68,6 +69,21 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
       <fieldset>
         <legend>{t.tax.province}</legend>
+        <label>
+          {t.tax.year}
+          <select
+            value={inputs.year ?? CURRENT_TAX_YEAR}
+            onChange={(e) => {
+              const y = Number(e.target.value);
+              if (isTaxYear(y)) setInputs((prev) => ({ ...prev, year: y }));
+            }}
+          >
+            {[...TAX_YEARS].reverse().map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+          <span className="muted">{(inputs.year ?? CURRENT_TAX_YEAR) === CURRENT_TAX_YEAR ? t.tax.yearHintNext : t.tax.yearHintPast}</span>
+        </label>
         <label>
           {t.tax.province}
           <select

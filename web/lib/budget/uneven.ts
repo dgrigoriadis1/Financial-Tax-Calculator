@@ -16,6 +16,7 @@
  * December 15 (CRA "Required tax instalments for individuals").
  */
 import { EMPTY_INPUTS, calculateTax } from "../tax/engine";
+import { CURRENT_TAX_YEAR } from "../tax/years";
 import type { ProvinceCode } from "../tax/provinces";
 
 export const INSTALMENT_THRESHOLD = 3000;
@@ -42,8 +43,8 @@ export function unevenIncome(province: ProvinceCode, salary: number, yearlyNet: 
   const net = nonNeg(yearlyNet);
   const employment = nonNeg(salary);
   if (net === 0) return { yearlyNet: 0, owing: 0, setAsideShare: 0, steadyMonthly: 0, instalmentsLikely: false };
-  const withBusiness = calculateTax({ ...EMPTY_INPUTS, province, employment, seRevenue: net });
-  const salaryOnly = calculateTax({ ...EMPTY_INPUTS, province, employment });
+  const withBusiness = calculateTax({ ...EMPTY_INPUTS, province, year: CURRENT_TAX_YEAR, employment, seRevenue: net });
+  const salaryOnly = calculateTax({ ...EMPTY_INPUTS, province, year: CURRENT_TAX_YEAR, employment });
   const extraTax = Math.max(0, withBusiness.totalTax - salaryOnly.totalTax);
   const owing = Math.round((extraTax + withBusiness.sePension + withBusiness.sePension2) * 100) / 100;
   // The CRA's test uses net tax owing to the CRA: in Québec that's federal tax only (QPP goes to Revenu Québec).

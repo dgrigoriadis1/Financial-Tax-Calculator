@@ -13,7 +13,10 @@
  *
  * Not financial or tax advice.
  */
-import { PROVINCES, type Bracket, type ProvinceCode, type ProvinceParams } from "./provinces";
+import { type Bracket, type ProvinceCode, type ProvinceParams } from "./provinces";
+import { DEFAULT_TAX_YEAR, FEDERAL_BY_YEAR, PROVINCES_BY_YEAR, type TaxYear } from "./years";
+
+export type { TaxYear } from "./years";
 
 export const FEDERAL_BRACKETS: readonly Bracket[] = [
   [57375, 0.145],
@@ -80,12 +83,12 @@ export function pensionBaseShare(pensionRate: number): number {
 }
 
 /** Federal basic personal amount for a given net income. */
-export function federalBasicPersonalAmount(netIncome: number): number {
-  if (netIncome <= FEDERAL_BPA_REDUCTION_START) return FEDERAL_BPA;
-  if (netIncome >= FEDERAL_BPA_REDUCTION_END) return FEDERAL_BPA_MIN;
-  const share =
-    (netIncome - FEDERAL_BPA_REDUCTION_START) / (FEDERAL_BPA_REDUCTION_END - FEDERAL_BPA_REDUCTION_START);
-  return FEDERAL_BPA - (FEDERAL_BPA - FEDERAL_BPA_MIN) * share;
+export function federalBasicPersonalAmount(netIncome: number, year: TaxYear = DEFAULT_TAX_YEAR): number {
+  const f = FEDERAL_BY_YEAR[year];
+  if (netIncome <= f.bpaReductionStart) return f.bpa;
+  if (netIncome >= f.bpaReductionEnd) return f.bpaMin;
+  const share = (netIncome - f.bpaReductionStart) / (f.bpaReductionEnd - f.bpaReductionStart);
+  return f.bpa - (f.bpa - f.bpaMin) * share;
 }
 
 /**
@@ -101,6 +104,8 @@ export const PENSION2_MAX = 396;
 
 export interface TaxInputs {
   province: ProvinceCode;
+  /** Tax year; 2025 when left out. */
+  year?: TaxYear;
   employment: number;
   federalWithheld: number;
   provincialWithheld: number;
@@ -174,6 +179,7 @@ export const EMPTY_INPUTS: TaxInputs = {
 
 export interface TaxResult {
   province: ProvinceCode;
+  year: TaxYear;
   /** Federal basic personal amount used, after any high-income reduction. */
   federalBPA: number;
   seNet: number;
@@ -299,8 +305,8 @@ export function donationsAbove200(
   return atTop * (topRate ?? 0) + (excess - atTop) * rate;
 }
 
-export function federalTax(taxable: number): number {
-  return applyBrackets(taxable, FEDERAL_BRACKETS);
+export function federalTax(taxable: number, year: TaxYear = DEFAULT_TAX_YEAR): number {
+  return applyBrackets(taxable, FEDERAL_BY_YEAR[year].brackets);
 }
 
 /**
@@ -308,16 +314,16 @@ export function federalTax(taxable: number): number {
  * amount ($15,780) is reduced in a straight line to zero between net incomes
  * of $200,000 and $400,000 (CRA T4127, 2025, BPAMB). Others are flat.
  */
-export function provincialBasicPersonalAmount(code: ProvinceCode, netIncome: number): number {
-  const bpa = PROVINCES[code].provBPA;
+export function provincialBasicPersonalAmount(code: ProvinceCode, netIncome: number, year: TaxYear = DEFAULT_TAX_YEAR): number {
+  const bpa = PROVINCES_BY_YEAR[year][code].provBPA;
   if (code !== "MB" || netIncome <= 200000) return bpa;
   if (netIncome >= 400000) return 0;
   return bpa * (1 - (netIncome - 200000) / 200000);
 }
 
 /** Provincial tax from the brackets alone, before any credit or surtax. */
-export function provincialTax(taxable: number, code: ProvinceCode): number {
-  return applyBrackets(taxable, PROVINCES[code].provBrackets);
+export function provincialTax(taxable: number, code: ProvinceCode, year: TaxYear = DEFAULT_TAX_YEAR): number {
+  return applyBrackets(taxable, PROVINCES_BY_YEAR[year][code].provBrackets);
 }
 
 /**
@@ -325,13 +331,15 @@ export function provincialTax(taxable: number, code: ProvinceCode): number {
  * non-refundable credits (ON428 and PE428 compute it after those credits).
  * PEI has had no surtax since 2024, so only Ontario applies for 2025.
  */
-export function provincialSurtax(taxAfterCredits: number, code: ProvinceCode): number {
-  const p = PROVINCES[code];
+export function provincialSurtax(taxAfterCredits: number, code: ProvinceCode, year: TaxYear = DEFAULT_TAX_YEAR): number {
+  const p = PROVINCES_BY_YEAR[year][code];
   const tax = Math.max(0, taxAfterCredits);
   if (p.hasSurtax && code === "ON") {
-    // 2025: 20% of tax above $5,710 plus 36% of tax above $7,307
-    // (CRA T4127, 120th edition, Ontario surtax V1).
-    return (tax > 5710 ? (tax - 5710) * 0.2 : 0) + (tax > 7307 ? (tax - 7307) * 0.36 : 0);
+    // 20% of tax above the first threshold plus 36% above the second: 2025
+    // $5,710 and $7,307 (T4127, 120th edition); 2026 $5,818 and $7,446
+    // (T4127, 123rd edition), Ontario surtax V1.
+    const [t1, t2] = FEDERAL_BY_YEAR[year].onSurtax;
+    return (tax > t1 ? (tax - t1) * 0.2 : 0) + (tax > t2 ? (tax - t2) * 0.36 : 0);
   }
   if (p.hasSurtax && code === "PE") {
     return tax > 12500 ? (tax - 12500) * 0.1 : 0;
@@ -351,11 +359,12 @@ export function seExpensesTotal(i: TaxInputs): number {
 }
 
 /** Highest federal (after abatement) and provincial rates at a given income. */
-export function marginalRates(totalIncome: number, code: ProvinceCode) {
-  const p: ProvinceParams = PROVINCES[code];
-  let fedRate = FEDERAL_BRACKETS[0][1];
+export function marginalRates(totalIncome: number, code: ProvinceCode, year: TaxYear = DEFAULT_TAX_YEAR) {
+  const p: ProvinceParams = PROVINCES_BY_YEAR[year][code];
+  const fb = FEDERAL_BY_YEAR[year].brackets;
+  let fedRate = fb[0][1];
   let cum = 0;
-  for (const [s, r] of FEDERAL_BRACKETS) {
+  for (const [s, r] of fb) {
     cum += s;
     fedRate = r;
     if (totalIncome < cum) break;
@@ -373,18 +382,20 @@ export function marginalRates(totalIncome: number, code: ProvinceCode) {
 
 export function calculateTax(raw: TaxInputs): TaxResult {
   const code = raw.province;
-  const p = PROVINCES[code];
+  const year: TaxYear = raw.year ?? DEFAULT_TAX_YEAR;
+  const p = PROVINCES_BY_YEAR[year][code];
+  const f = FEDERAL_BY_YEAR[year];
   const isQC = p.pensionPlan === "QPP";
-  const v = (k: keyof Omit<TaxInputs, "province" | "provCredits">) => nonNeg(raw[k]);
+  const v = (k: keyof Omit<TaxInputs, "province" | "provCredits" | "year">) => nonNeg(raw[k]);
   const cr = (id: string) => nonNeg(raw.provCredits?.[id] ?? 0);
 
   const employment = v("employment");
   const fedWithheld = v("federalWithheld");
   const provWithheld = v("provincialWithheld");
   const pension = v("pensionContrib");
-  const pension2Deduct = Math.min(v("pension2Contrib"), PENSION2_MAX);
+  const pension2Deduct = Math.min(v("pension2Contrib"), f.pension2Max);
   const ei = v("ei");
-  const qpip = isQC ? Math.min(v("qpip"), QPIP_MAX) : 0;
+  const qpip = isQC ? Math.min(v("qpip"), f.qpipMax) : 0;
   const seNet = Math.max(0, v("seRevenue") - seExpensesTotal(raw) - v("homeOffice") - v("vehicle"));
   const interest = v("interest");
   const medical = v("medical");
@@ -404,7 +415,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const sePension = Math.min(selfEmployedBand(employment, seNet, PENSION_EXEMPTION, p.pensionCeiling) * p.pensionSERate, p.pensionSEMax);
   // Self-employed CPP2/QPP2: 8% between the ceiling and $81,200, max $792,
   // deducted in full.
-  const sePension2 = selfEmployedBand(employment, seNet, p.pensionCeiling, PENSION2_UPPER) * SE_PENSION2_RATE;
+  const sePension2 = selfEmployedBand(employment, seNet, p.pensionCeiling, f.pension2Upper) * SE_PENSION2_RATE;
   const seEmployeeHalf = sePension / 2;
   const sePensionCredit = seEmployeeHalf * baseShare;
   const sePensionDeduct = sePension - sePensionCredit;
@@ -428,21 +439,21 @@ export function calculateTax(raw: TaxInputs): TaxResult {
 
   // Federal. The basic personal amount is a non-refundable credit at the
   // lowest rate, not a deduction from income.
-  const federalBPA = federalBasicPersonalAmount(taxableIncome);
-  const fedGross = federalTax(taxableIncome);
+  const federalBPA = federalBasicPersonalAmount(taxableIncome, year);
+  const fedGross = federalTax(taxableIncome, year);
   const fedCredits =
     (federalBPA +
-      Math.min(employment, CANADA_EMPLOYMENT_AMOUNT) +
+      Math.min(employment, f.canadaEmploymentAmount) +
       pensionCredit +
       sePensionCredit +
       Math.min(ei, p.eiMax) +
       qpip +
-      Math.max(0, medical - Math.min(FEDERAL_MEDICAL_THRESHOLD, taxableIncome * 0.03)) +
+      Math.max(0, medical - Math.min(f.medicalThreshold, taxableIncome * 0.03)) +
       Math.min(donations, 200) +
       tuition +
       studentLoan) *
-      FEDERAL_LOWEST_RATE +
-    donationsAbove200(donations, taxableIncome, topThreshold(FEDERAL_BRACKETS), 0.29, FEDERAL_TOP_DONATION_RATE) +
+      f.lowestRate +
+    donationsAbove200(donations, taxableIncome, topThreshold(f.brackets), 0.29, FEDERAL_TOP_DONATION_RATE) +
     eligGross * 0.150198 +
     nonEligGross * 0.090301;
   const fedAfterCredits = Math.max(0, fedGross - fedCredits);
@@ -452,9 +463,9 @@ export function calculateTax(raw: TaxInputs): TaxResult {
 
   // Provincial. Same rule: the provincial basic personal amount is a credit
   // at the province's lowest rate (provCreditRate). Surtax comes after credits.
-  const provGross = provincialTax(provTaxableIncome, code);
+  const provGross = provincialTax(provTaxableIncome, code, year);
   const provCredits =
-    provincialBasicPersonalAmount(code, provTaxableIncome) * p.provCreditRate +
+    provincialBasicPersonalAmount(code, provTaxableIncome, year) * p.provCreditRate +
     (isQC ? dues * 0.1 : 0) +
     pensionCredit * p.pensionProvCreditRate +
     sePensionCredit * p.pensionProvCreditRate +
@@ -468,7 +479,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
     (isQC ? eligGross * 0.1172 : eligGross * 0.0903) +
     (isQC ? nonEligGross * 0.0585 : nonEligGross * 0.0456);
   const provAfterCredits = Math.max(0, provGross - provCredits);
-  const provTax = provAfterCredits + provincialSurtax(provAfterCredits, code);
+  const provTax = provAfterCredits + provincialSurtax(provAfterCredits, code, year);
 
   // Refundable credits claimed on the return itself. Benefits paid outside
   // the return (GST/HST credit, Ontario Trillium benefit, Québec solidarity
@@ -485,6 +496,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
 
   return {
     province: code,
+    year,
     federalBPA,
     seNet,
     sePension,

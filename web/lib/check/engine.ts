@@ -10,6 +10,7 @@
  */
 import { calcCardValue, rankCards, preTaxEquivalent, type Card, type MonthlySpend, type TravelHabit } from "../cards/engine";
 import { EMPTY_INPUTS, calculateTax, marginalRates } from "../tax/engine";
+import { CURRENT_TAX_YEAR } from "../tax/years";
 import type { ProvinceCode } from "../tax/provinces";
 
 /** "none": a card or account with no rewards. "other": a card Anna doesn't have yet. */
@@ -61,12 +62,12 @@ const round = (n: number) => Math.round(n);
  * between the two runs barely moves.
  */
 function taxOn(province: ProvinceCode, income: number, rrsp: number): number {
-  return calculateTax({ ...EMPTY_INPUTS, province, employment: income, rrsp }).totalTax;
+  return calculateTax({ ...EMPTY_INPUTS, province, year: CURRENT_TAX_YEAR, employment: income, rrsp }).totalTax;
 }
 
 export function cardPart(inputs: CheckInputs, cards: Card[]): CardPart {
   const income = nonNeg(inputs.income);
-  const marginalRate = income > 0 ? marginalRates(income, inputs.province).combined : 0;
+  const marginalRate = income > 0 ? marginalRates(income, inputs.province, CURRENT_TAX_YEAR).combined : 0;
   const hasSpend = Object.values(inputs.spend).some((v) => nonNeg(v ?? 0) > 0);
   const empty: CardPart = {
     id: "cards",

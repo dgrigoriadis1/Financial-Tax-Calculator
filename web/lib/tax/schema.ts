@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { EMPTY_INPUTS, type TaxInputs } from "./engine";
 import { PROVINCE_CODES } from "./provinces";
+import { TAX_YEARS } from "./years";
 
 const amount = z.number().finite().min(0).max(1_000_000_000);
 
 const numericKeys = Object.keys(EMPTY_INPUTS).filter(
   (k) => k !== "province" && k !== "provCredits",
-) as Array<keyof Omit<TaxInputs, "province" | "provCredits">>;
+) as Array<keyof Omit<TaxInputs, "province" | "provCredits" | "year">>;
 
 const numericShape = Object.fromEntries(numericKeys.map((k) => [k, amount.default(0)])) as Record<
   (typeof numericKeys)[number],
@@ -17,6 +18,7 @@ const numericShape = Object.fromEntries(numericKeys.map((k) => [k, amount.defaul
 export const taxInputsSchema = z
   .object({
     province: z.enum(PROVINCE_CODES as [string, ...string[]]),
+    year: z.number().refine((n) => (TAX_YEARS as readonly number[]).includes(n)).optional(),
     provCredits: z.record(z.string().regex(/^[a-zA-Z]{1,40}$/), amount).default({}),
     ...numericShape,
   })

@@ -4,6 +4,7 @@
  * budget can cover by then. Not advice on which account to use.
  */
 import { calculateTax, EMPTY_INPUTS, marginalRates } from "../tax/engine";
+import { CURRENT_TAX_YEAR } from "../tax/years";
 import type { ProvinceCode } from "../tax/provinces";
 import { dayOf } from "../budget/engine";
 import { FHSA_ANNUAL, FHSA_CARRYFORWARD_MAX, RRSP_DEADLINE, TFSA_LIMIT } from "./limits";
@@ -41,7 +42,7 @@ export interface RoomResult {
 /** The refund from deducting `amount` from employment income, using the tax calculator's figures. */
 export function refundFor(province: ProvinceCode, income: number, amount: number): number {
   if (income <= 0 || amount <= 0) return 0;
-  const base = { ...EMPTY_INPUTS, province, employment: income };
+  const base = { ...EMPTY_INPUTS, province, year: CURRENT_TAX_YEAR, employment: income };
   return Math.max(0, calculateTax(base).totalTax - calculateTax({ ...base, rrsp: Math.min(amount, income) }).totalTax);
 }
 
@@ -90,7 +91,7 @@ export function runRoom(input: RoomInput, today: string): RoomResult {
       daysLeft,
       contribution: rrspContribution,
       refund: refundFor(input.province, input.income, rrspContribution),
-      marginalRate: input.income > 0 ? marginalRates(input.income, input.province).combined : 0,
+      marginalRate: input.income > 0 ? marginalRates(input.income, input.province, CURRENT_TAX_YEAR).combined : 0,
       budgetCanCover: rrspCover,
     },
     tfsa,
