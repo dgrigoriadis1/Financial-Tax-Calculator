@@ -6,12 +6,12 @@ pull request by Vercel. Keep this file current whenever a page or feature
 changes, so anyone asking "what does this part do?" gets the right answer.
 
 Preview of main (everything merged): https://anna-git-main-dimitrios-projects1.vercel.app
-Preview of the living budget, until it merges: https://anna-git-anna-living-budget-dimitrios-projects1.vercel.app
-Preview of the savings room, until it merges: https://anna-git-anna-savings-room-dimitrios-projects1.vercel.app
+Preview of the dashboard, until it merges: https://anna-git-anna-dashboard-dimitrios-projects1.vercel.app
 
 | Page | Path | What you can do | State |
 | --- | --- | --- | --- |
-| Home | `/` | Leads with the free money check; links to each tool and to sign in | Works |
+| Home | `/` | Leads with the free money check; links to the dashboard, each tool and sign in | Works |
+| Dashboard | `/dashboard` | One page that pulls every tool together: "Anna found $X a year" (the money check's total), pay per payday, this month's left over and next set-aside, savings room, and a dated "coming up" list (bills, planned expenses, RRSP and FHSA deadlines, TFSA increase), each linking to its tool; plus what's left to fill in | In review |
 | Your details | `/profile` | See what you've told Anna once (province, salary, RRSP plan, card spending, your card, budget); clear it. Saved to your account when signed in. Every tool fills in from it and saves changes to it | In review |
 | Money check | `/check` | Enter province, salary, RRSP amount, monthly card spending and your card; see "Anna found $X a year", with each part (card gap, RRSP refund) opening to its math and source | Works |
 | Living budget | `/budget` | Pay after tax per payday (from the tax engine, with the math), regular costs (rent, phone, yearly insurance, lunches out), everyday spending shared with the card optimizer, things to plan for (gifts, birthdays, trips) spread over the paydays before them, "something changing?" (raise, new rent) that updates every later month, the next 60 days, and a 12-month table | In review |
