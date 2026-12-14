@@ -8,7 +8,7 @@ import { addMonths, todayIso } from "@/lib/budget/engine";
 import { BILL_EVERY, MAX_ITEMS, PLANNED_KINDS, newId, type Bill, type BillEvery, type Planned, type PlannedKind } from "@/lib/budget/schema";
 import { MAX_MEMBERS, customSplitAddsUp, myShared, type SharedData } from "@/lib/household/schema";
 import { useMyShared } from "@/lib/household/SharedProvider";
-import { createHousehold, leaveHousehold, makeInvite, saveShared, setNickname, type Household } from "./actions";
+import { createHousehold, leaveHousehold, makeInvite, saveShared, setMemberCanEdit, setNickname, type Household } from "./actions";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -20,7 +20,8 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const router = useRouter();
   const { refresh } = useMyShared();
   const [pending, start] = useTransition();
-  const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "saved" | "error" | "conflict" | "lastEditor">("idle");
+  const [seen, setSeen] = useState(household?.updatedAt ?? "");
   const [nick, setNick] = useState(household?.members.find((m) => m.isMe)?.nickname ?? "");
   const [data, setData] = useState<SharedData | null>(household?.data ?? null);
   const [invite, setInvite] = useState<{ link: string; expires: string } | null>(null);
@@ -78,6 +79,14 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   };
   const setBill = (id: string, c: Partial<Bill>) => change({ bills: data.bills.map((x) => (x.id === id ? { ...x, ...c } : x)) });
   const setPlanned = (id: string, c: Partial<Planned>) => change({ planned: data.planned.map((x) => (x.id === id ? { ...x, ...c } : x)) });
+  const canEdit = me?.canEdit !== false;
+  const keepers = household.members.filter((m) => m.canEdit).map((m) => m.nickname || s.noNickname);
+  const switchAccess = (memberId: string, allowed: boolean) =>
+    start(async () => {
+      const r = await setMemberCanEdit(memberId, allowed);
+      if (r === "lastEditor") return setStatus("lastEditor");
+      done(r === "ok");
+    });
 
   return (
     <div>
@@ -85,9 +94,23 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         <h2>{s.membersHeading}</h2>
         <ul>
           {household.members.map((m) => (
-            <li key={m.userId}>
-              {m.nickname || s.noNickname}
-              {m.isMe && <span className="muted"> ({s.you})</span>}
+            <li key={m.userId} className="member-row">
+              <span>
+                {m.nickname || s.noNickname}
+                {m.isMe && <span className="muted"> ({s.you})</span>}
+                <span className="muted"> · {m.canEdit ? s.canEdit : s.lookOnly}</span>
+              </span>
+              {canEdit && (
+                <button
+                  className="btn btn-small secondary"
+                  type="button"
+                  disabled={pending}
+                  onClick={() => switchAccess(m.userId, !m.canEdit)}
+                  aria-label={`${m.canEdit ? s.makeLookOnly : s.letChange}: ${m.nickname || s.noNickname}`}
+                >
+                  {m.canEdit ? s.makeLookOnly : s.letChange}
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -103,7 +126,10 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
           </div>
         </div>
 
-        {household.members.length < MAX_MEMBERS ? (
+        {status === "lastEditor" && <p className="notice">{s.lastEditor}</p>}
+        {!canEdit ? (
+          <p className="notice">{fill(s.lookOnlyNote, { names: keepers.join(", ") })}</p>
+        ) : household.members.length < MAX_MEMBERS ? (
           <>
             <p className="muted"><RichText text={s.inviteHint} /></p>
             <button
@@ -142,7 +168,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         )}
       </section>
 
-      <fieldset>
+      <fieldset disabled={!canEdit}>
         <legend>{s.splitHeading}</legend>
         <label className="checkbox">
           <input type="radio" name="split" checked={data.split === "equal"} onChange={() => change({ split: "equal" })} /> {s.splitEqual}
@@ -170,7 +196,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         {!splitOk && <p className="notice">{s.splitNot100}</p>}
       </fieldset>
 
-      <fieldset>
+      <fieldset disabled={!canEdit}>
         <legend>{s.billsHeading}</legend>
         <p className="muted">{s.billsHint}</p>
         {data.bills.map((bill) => (
@@ -214,7 +240,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
             </div>
           </div>
         ))}
-        {data.bills.length < MAX_ITEMS && (
+        {canEdit && data.bills.length < MAX_ITEMS && (
           <button
             type="button"
             className="btn secondary"
@@ -225,7 +251,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         )}
       </fieldset>
 
-      <fieldset>
+      <fieldset disabled={!canEdit}>
         <legend>{s.plannedHeading}</legend>
         <p className="muted">{s.plannedHint}</p>
         {data.planned.map((p) => (
@@ -261,7 +287,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
             </div>
           </div>
         ))}
-        {data.planned.length < MAX_ITEMS && (
+        {canEdit && data.planned.length < MAX_ITEMS && (
           <button
             type="button"
             className="btn secondary"
@@ -274,14 +300,39 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
 
       <section aria-live="polite">
         {mine && <p><strong>{fill(s.yourShareLine, { amount: money(mine.monthly), share: pct(mine.fraction), count: String(mine.bills.length + mine.planned.length) })}</strong></p>}
-        <p className="muted">{s.countedNote}</p>
-        <div className="btn-row">
-          <button className="btn" type="button" disabled={pending} onClick={() => start(async () => done(await saveShared(data)))}>
-            {s.save}
-          </button>
-        </div>
+        <p className="muted">{canEdit ? s.countedNote : s.countedNoteLookOnly}</p>
+        {canEdit && (
+          <div className="btn-row">
+            <button
+              className="btn"
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await saveShared(data, seen);
+                  if (r.ok) {
+                    setSeen(r.updatedAt);
+                    return done(true);
+                  }
+                  if (r.reason === "conflict") return setStatus("conflict");
+                  done(false);
+                })
+              }
+            >
+              {s.save}
+            </button>
+          </div>
+        )}
         {status === "saved" && <p role="status">{s.saved}</p>}
         {status === "error" && <p className="error">{s.error}</p>}
+        {status === "conflict" && (
+          <div className="notice">
+            <p>{s.conflict}</p>
+            <button className="btn btn-small" type="button" onClick={() => window.location.reload()}>
+              {s.loadLatest}
+            </button>
+          </div>
+        )}
       </section>
 
       <section>
