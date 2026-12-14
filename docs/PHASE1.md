@@ -13,5 +13,9 @@ A tester can:
 5. Leave feedback from any page (a short form that goes to Dimitri), so the conversations he has with people turn into data.
 6. See clearly, everywhere, that Anna is not financial advice and earns nothing from affiliates.
 
+Not in Phase 1: the final look. The UI design will be worked out with Dimitri
+in a dedicated conversation, so pages stay functional and easy to restyle until
+then (see CLAUDE.md, "The look is Dimitri's call").
+
 Out of Phase 1 (later phases): bank connections, expense logger, investment
 tracker, Ask Anna chat, payments and subscriptions, the archetype onboarding.

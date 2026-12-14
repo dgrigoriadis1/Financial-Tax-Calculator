@@ -81,3 +81,11 @@ Five roles, listed with their skills and tools in `docs/TEAM.md`. One Claude ses
 - Navigation and footer are identical on every page: they exist once, in `web/app/layout.tsx`. Never copy them into a page.
 - Use event handlers (`onClick`, `addEventListener`), never inline HTML `onclick` strings. Use double quotes for strings that contain apostrophes.
 - Warm, direct, non-corporate voice; always "you" and "your".
+
+## The look is Dimitri's call (from Dimitri, Dec 14, 2026)
+
+The look and feel of Anna matters a great deal to him, and the final UI design will be worked out in a conversation with him later. Until then:
+
+- Keep pages functional, clean and easy to restyle. Put every colour, font, spacing and radius in the tokens in `web/app/globals.css`; no one-off styles in components.
+- Don't lock in a final visual design, redesign pages, or add a design system or UI library without asking him first.
+- When a page's layout or look needs a decision, write it under "Waiting on Dimitri" (design) and keep building the function.
