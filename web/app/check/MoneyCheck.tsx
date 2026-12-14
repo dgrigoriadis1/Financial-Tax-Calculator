@@ -1,5 +1,6 @@
 "use client";
 
+import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -141,6 +142,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
           </>
         )}
       </section>
+      <WasThisUseful t={t} tool="money_check" shown={ready} />
     </div>
   );
 }

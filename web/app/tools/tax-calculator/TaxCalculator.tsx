@@ -1,5 +1,6 @@
 "use client";
 
+import { WasThisUseful } from "@/components/WasThisUseful";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -173,6 +174,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
           <p><Link href="/sign-in">{t.tax.signInToSave}</Link></p>
         )}
       </section>
+      <WasThisUseful t={t} tool="tax" shown={result.totalIncome > 0} />
     </div>
   );
 }

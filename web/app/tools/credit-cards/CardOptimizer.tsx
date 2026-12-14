@@ -1,5 +1,6 @@
 "use client";
 
+import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -182,6 +183,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
           )}
         </section>
       )}
+      <WasThisUseful t={t} tool="cards" shown={hasSpend} />
     </div>
   );
 }
