@@ -31,12 +31,13 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). In main (Dec 14). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap and the RRSP refund first, other parts as they're built. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
 2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. Next: donation and refundable-credit figures.
-3. **Credit card data**: 7 verified cards in main (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard), with shared yearly caps. The data steward loads the rest (more Amex, Desjardins, then the original list), each checked on the issuer's page.
+3. **Credit card data**: 9 verified cards (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard, plus Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard, in review), with shared yearly caps. The data steward loads the rest (more Amex, other Desjardins cards, then the original list), each checked on the issuer's page.
 4. **Shared profile** (MVP core, see docs/MVP.md). In main (Dec 14): kept in the browser and, for signed-in users, in their own account row; read and updated by the money check, tax calculator, card optimizer, budget and savings room, with a "Your details" page. Signed-in profiles are private to you (RLS).
 5. **Card gap**: in the money check (Dec 14). Next, the same gap on the card optimizer page: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
 6. **RRSP, TFSA and FHSA room and deadlines** (MVP tool 4). First version in main (Dec 14, `/tools/savings-room`), reading the budget's monthly leftover. Original plan: room left from the notice of assessment, deadlines, and "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
 7. **Living budget: a budget that builds itself** (Dimitri, Dec 14: budgets fail because people stop updating them; Anna should make changes effortless and keep it current). First version in main (Dec 14, `/budget`): take-home pay per payday from the tax engine with 2025 CPP/QPP, CPP2/QPP2, EI and QPIP; regular costs; everyday spending shared with the card optimizer; a change (raise, new rent) carries into every later month with a "what changed" list; 12-month table. Free.
 8. **Coming up**: in the same version: add a gift, birthday, trip or outing (once or every year) and see what to set aside each payday until it's due, plus the next 60 days. Free. The savings room already reads the monthly leftover.
+8a. **Paycheque split plan** (Dimitri said yes, Dec 14). In main (Dec 14, on `/budget`). Anna turns the budget into one instruction per payday, like "each pay: $X to bills, $Y to Coming up, $Z to your TFSA", which you set up yourself as automatic transfers at your bank. Anna gives the numbers only and moves no money. Builds on the living budget and savings room. Free.
 9. **Reminders**: a weekly "what's coming" email and a heads-up a few days before each bill. Opt-in only. Free.
 10. **One-tap check-ins**: "Did Hydro come out at $X?" instead of logging every expense. Free.
 11. **Statement upload**: sort an uploaded bank statement file into categories in under a minute. The file is processed, not kept, unless the user chooses to save it. Free.
@@ -61,6 +62,7 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## Data to check
 
+- Amex SimplyCash Preferred: the card page caps grocery at $1,200 cash back a year; the benefits page applies a $30,000 cap to the 4% category without saying if gas shares it. Anna counts one shared $30,000 cap until the Cardmember Agreement's information box confirms. The 2.5% conversion fee isn't shown on either page; confirm it there too.
 - BMO CashBack Mastercard: the foreign currency conversion fee is from BMO's general fees page ("typically 2.5 percent"); confirm on the card's own disclosure. Its welcome offer amount didn't load on the page, so none is counted.
 
 - Amex Cobalt: does 5X "eats & drinks" include grocery stores, and is there a monthly cap? The card page doesn't say; check the footnote or Cardmember Agreement. Until then groceries earn 1X. The page copy read was dated Oct 27, 2026; re-check live.
@@ -86,6 +88,7 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ### 2026-12-14
 - **Done, by role:**
+  - Data steward: loaded Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard (9 verified cards in the database), each from the issuer's page read Dec 14; Desjardins conversion fee from its disclosure form in effect Oct 13, 2026.
   - Builder: paycheque split plan on the budget page (`anna/paycheque-split`): each payday split into bills, Coming up savings, everyday spending and the rest (to chequing, TFSA, RRSP or FHSA, your pick), adding up to the pay; shows how many paydays the chosen account's room lasts. Anna moves no money. 3 new tests (106 pass).
   - Builder: "Your details" page now shows the budget and savings room, each with a link, and points to the dashboard (branch `anna/details-page`).
   - Builder: dashboard (`/dashboard`, branch `anna/dashboard`), in the menu and on the home page; home page now lists the budget and savings room too. 3 new tests (103 pass).
