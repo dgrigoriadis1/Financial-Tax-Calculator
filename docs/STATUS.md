@@ -42,7 +42,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 11. **Statement upload**: sort an uploaded bank statement file into categories in under a minute. The file is processed, not kept, unless the user chooses to save it. Free.
 12. **Shared budget** with a partner or roommate, each with their own sign-in. Free.
 13. **Uneven-income mode** for the self-employed. Free.
-14. **Dashboard**: first version in review (`anna/dashboard`, `/dashboard`): the money check's total, pay, this month, savings room and a dated "coming up" list, each linking to its tool. Look stays functional until the design conversation.
+14. **Dashboard**: first version in main (Dec 14, `/dashboard`): the money check's total, pay, this month, savings room and a dated "coming up" list, each linking to its tool. Look stays functional until the design conversation.
 15. **2027 tax year and take-home pay**: a 2027 switch and a take-home pay view. Use 2027 figures only once CRA and Revenu Québec publish them, each with link and date. (Strategy review.)
 16. **Rate-hike cost card**: the user enters variable debts by hand; show the yearly cost of the latest prime change, from the Bank of Canada and the banks' published prime. No bank sign-in. (Strategy review.)
 17. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful?" on results, tied to the feedback form. No pricing questions for now (Dimitri, Dec 14: everything free, MVP first). (Strategy review.)
@@ -84,6 +84,7 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ### 2026-12-14
 - **Done, by role:**
+  - Builder: "Your details" page now shows the budget and savings room, each with a link, and points to the dashboard (branch `anna/details-page`).
   - Builder: dashboard (`/dashboard`, branch `anna/dashboard`), in the menu and on the home page; home page now lists the budget and savings room too. 3 new tests (103 pass).
   - Lead: brought the TD, RBC and BMO cards change up to date with main after Dimitri merged the profile, budget and savings room.
   - Builder: living budget first version (`/budget`, branch `anna/living-budget`): take-home pay from the tax engine, regular costs, everyday spending shared with the card optimizer, planned expenses spread over paydays, changes that carry forward, next 60 days, 12-month table. 16 new tests (93 pass).
