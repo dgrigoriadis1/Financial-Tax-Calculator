@@ -14,6 +14,7 @@ Preview (newest branch): https://anna-git-anna-foundation-dimitrios-projects1.ve
 | Sign in | `/sign-in` | Get an emailed sign-in link | Redirect setting added by Dimitri Dec 14; not yet tested end to end |
 | Your account | `/account` | See saved tax estimates and delete them | Works once signed in |
 | Language switch | Header, every page | Switch between English and French | Works |
-| Footer | Every page | "Not financial advice" notice | Works |
+| Footer | Every page | "Not financial advice" notice and a Send feedback link | Works |
+| Feedback | `/feedback` | Send a message to Dimitri (stored privately; nobody can read it back through the app) | In review |
 
-Not built yet: credit card optimizer, feedback form.
+Not built yet: credit card optimizer (needs the original file).

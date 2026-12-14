@@ -1,0 +1,89 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { SPEND_CATEGORIES, type Card, type PerkCondition, type SpendCategory } from "./engine";
+
+type Row = {
+  id: string;
+  issuer: string;
+  name: string;
+  kind: "points" | "cashback";
+  annual_fee: number;
+  income_personal: number | null;
+  fx_fee_pct: number;
+  welcome_points: number | null;
+  welcome_cashback: number | null;
+  welcome_min_spend: number | null;
+  welcome_months: number | null;
+  welcome_ends_on: string | null;
+  apply_url: string | null;
+  choice_count: number | null;
+  choice_rate: number | null;
+  choice_categories: string[] | null;
+  source_url: string;
+  checked_on: string;
+  reward_programs: { cents_per_point: number; name: string } | null;
+  card_earn_rates: { category: string; rate: number; monthly_cap: number | null }[];
+  card_perks: { label_en: string; label_fr: string; est_value: number; condition: string }[];
+};
+
+export type LoadedCard = Card & { programName: string | null; applyUrl: string | null; welcomeEndsOn: string | null };
+
+/** Active cards with their earn rates, perks and program value, read from Supabase. Empty when accounts are off. */
+export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("cards")
+    .select(
+      "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition)",
+    )
+    .eq("active", true)
+    .order("issuer");
+  if (error || !data) return [];
+  const today = new Date().toISOString().slice(0, 10);
+  return (data as unknown as Row[]).map((r) => {
+    const earn: Card["earn"] = {};
+    for (const e of r.card_earn_rates) {
+      if ((SPEND_CATEGORIES as readonly string[]).includes(e.category)) {
+        earn[e.category as SpendCategory] = { rate: Number(e.rate), monthlyCap: e.monthly_cap == null ? null : Number(e.monthly_cap) };
+      }
+    }
+    // An offer past its end date is not counted.
+    const offerLive = !r.welcome_ends_on || r.welcome_ends_on >= today;
+    return {
+      id: r.id,
+      issuer: r.issuer,
+      name: r.name,
+      kind: r.kind,
+      annualFee: Number(r.annual_fee),
+      incomePersonal: r.income_personal == null ? null : Number(r.income_personal),
+      fxFeePct: Number(r.fx_fee_pct),
+      centsPerPoint: r.reward_programs ? Number(r.reward_programs.cents_per_point) : null,
+      programName: r.reward_programs?.name ?? null,
+      earn,
+      welcomePoints: offerLive ? r.welcome_points : null,
+      welcomeCashback: offerLive && r.welcome_cashback != null ? Number(r.welcome_cashback) : null,
+      welcomeMinSpend: r.welcome_min_spend == null ? null : Number(r.welcome_min_spend),
+      welcomeMonths: r.welcome_months,
+      welcomeEndsOn: r.welcome_ends_on,
+      perks: r.card_perks.map((p) => ({
+        label: locale === "fr" ? p.label_fr : p.label_en,
+        estValue: Number(p.est_value),
+        condition: p.condition as PerkCondition,
+      })),
+      chosenCategories:
+        r.choice_count && r.choice_rate != null && r.choice_categories
+          ? {
+              count: r.choice_count,
+              rate: Number(r.choice_rate),
+              eligible: r.choice_categories.filter((c): c is SpendCategory =>
+                (SPEND_CATEGORIES as readonly string[]).includes(c),
+              ),
+            }
+          : null,
+      applyUrl: r.apply_url,
+      sourceUrl: r.source_url,
+      checkedOn: r.checked_on,
+    };
+  });
+}

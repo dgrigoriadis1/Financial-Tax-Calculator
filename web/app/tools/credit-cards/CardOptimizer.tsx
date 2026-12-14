@@ -1,0 +1,145 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import {
+  SPEND_CATEGORIES,
+  projectValue,
+  rankCards,
+  type MonthlySpend,
+  type RankMethod,
+  type SpendCategory,
+  type TravelHabit,
+} from "@/lib/cards/engine";
+import type { LoadedCard } from "@/lib/cards/load";
+
+export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
+  const [spend, setSpend] = useState<MonthlySpend>({});
+  const [income, setIncome] = useState(0);
+  const [travel, setTravel] = useState<TravelHabit>("sometimes");
+  const [method, setMethod] = useState<RankMethod>("net");
+  const [months, setMonths] = useState<12 | 24>(12);
+
+  const ranked = useMemo(() => rankCards(cards, spend, { method, income, travel }), [cards, spend, method, income, travel]);
+  const hasSpend = SPEND_CATEGORIES.some((c) => (spend[c] ?? 0) > 0);
+
+  const money = (n: number) =>
+    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const num = (n: number) => new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { maximumFractionDigits: 0 }).format(n);
+
+  const setCat = (c: SpendCategory, raw: string) => {
+    const v = raw === "" ? 0 : Number(raw);
+    setSpend((prev) => ({ ...prev, [c]: Number.isFinite(v) && v > 0 ? v : 0 }));
+  };
+
+  const top = ranked[0];
+  const projection = top && hasSpend ? projectValue(top.value, months) : null;
+
+  return (
+    <div>
+      <fieldset>
+        <legend>{t.cards.spendHeading}</legend>
+        <div className="form-grid">
+          {SPEND_CATEGORIES.map((c) => (
+            <label key={c}>
+              {t.cards.categories[c]}
+              <input type="number" inputMode="decimal" min={0} step={10} onChange={(e) => setCat(c, e.target.value)} />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t.cards.aboutYou}</legend>
+        <label>
+          {t.cards.income}
+          <input type="number" inputMode="decimal" min={0} step={1000} onChange={(e) => setIncome(Number(e.target.value) || 0)} />
+        </label>
+        <label>
+          {t.cards.travel}
+          <select value={travel} onChange={(e) => setTravel(e.target.value as TravelHabit)}>
+            <option value="no">{t.cards.travelNo}</option>
+            <option value="sometimes">{t.cards.travelSometimes}</option>
+            <option value="often">{t.cards.travelOften}</option>
+          </select>
+        </label>
+        <label>
+          {t.cards.rankBy}
+          <select value={method} onChange={(e) => setMethod(e.target.value as RankMethod)}>
+            <option value="net">{t.cards.rankNet}</option>
+            <option value="firstYear">{t.cards.rankFirstYear}</option>
+            <option value="perks">{t.cards.rankPerks}</option>
+            <option value="points">{t.cards.rankPoints}</option>
+          </select>
+        </label>
+      </fieldset>
+
+      {!hasSpend ? (
+        <p className="muted">{t.cards.enterSpend}</p>
+      ) : (
+        <section aria-live="polite">
+          <h2>{t.cards.results}</h2>
+          <ol className="results">
+            {ranked.map(({ card, value, eligible }) => (
+              <li key={card.id}>
+                <h3>
+                  {card.issuer} {card.name}
+                </h3>
+                {!eligible && <p className="notice">{t.cards.incomeTooLow}</p>}
+                <dl>
+                  <dt>{t.cards.netAnnual}</dt>
+                  <dd>{money(value.netAnnual)}</dd>
+                  <dt>{t.cards.firstYear}</dt>
+                  <dd>{money(value.firstYear)}</dd>
+                  <dt>{t.cards.annualFee}</dt>
+                  <dd>{money(value.fee)}</dd>
+                  {card.kind === "points" && (
+                    <>
+                      <dt>{t.cards.pointsPerYear}</dt>
+                      <dd>{num(value.annualPoints)}</dd>
+                    </>
+                  )}
+                  {value.fxCost > 0 && (
+                    <>
+                      <dt>{t.cards.fxCost}</dt>
+                      <dd>{money(-value.fxCost)}</dd>
+                    </>
+                  )}
+                </dl>
+                {card.perks.length > 0 && (
+                  <ul>
+                    {card.perks.map((p) => (
+                      <li key={p.label}>{p.label}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="muted">
+                  {t.cards.checkedOn} {card.checkedOn}.{" "}
+                  <a href={card.sourceUrl} rel="noopener noreferrer" target="_blank">
+                    {t.cards.source}
+                  </a>
+                </p>
+              </li>
+            ))}
+          </ol>
+
+          {top && projection && (
+            <>
+              <h2>{t.cards.projection}</h2>
+              <label>
+                {t.cards.period}
+                <select value={months} onChange={(e) => setMonths(Number(e.target.value) === 24 ? 24 : 12)}>
+                  <option value={12}>{t.cards.months12}</option>
+                  <option value={24}>{t.cards.months24}</option>
+                </select>
+              </label>
+              <p>
+                {top.card.issuer} {top.card.name}: {money(projection.total)}
+              </p>
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

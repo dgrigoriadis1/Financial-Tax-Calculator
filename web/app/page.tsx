@@ -23,7 +23,7 @@ export default async function HomePage() {
         <div className="card">
           <h3>{t.home.cardsTitle}</h3>
           <p>{t.home.cardsBody}</p>
-          <span className="badge">{t.home.comingSoon}</span>
+          <Link href="/tools/credit-cards">{t.home.ctaCards}</Link>
         </div>
       </div>
     </>
