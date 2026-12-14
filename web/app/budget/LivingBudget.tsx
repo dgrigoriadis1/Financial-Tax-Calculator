@@ -7,7 +7,8 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
-import { addMonths, buildPlan, checkInQuestions, todayIso } from "@/lib/budget/engine";
+import { addMonths, buildPlan, checkInQuestions, hasPay, todayIso } from "@/lib/budget/engine";
+import { INSTALMENT_SOURCE, unevenIncome } from "@/lib/budget/uneven";
 import { CheckIns } from "./CheckIns";
 import { takeHome } from "@/lib/budget/takehome";
 import { splitPaycheque } from "@/lib/budget/split";
@@ -39,6 +40,9 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const plan = useMemo(() => buildPlan({ province, income, spend, budget }, today), [province, income, spend, budget, today]);
   const pay = useMemo(() => takeHome(province, income), [province, income]);
   const questions = useMemo(() => checkInQuestions(budget, today), [budget, today]);
+  const paid = hasPay(income, budget);
+  const uneven = useMemo(() => unevenIncome(province, income, budget.selfEmployedNet), [province, income, budget.selfEmployedNet]);
+  const [selfEmployed, setSelfEmployed] = useState(budget.selfEmployedNet > 0);
   const split = useMemo(() => splitPaycheque(plan, budget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, budget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -48,6 +52,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
   const dateName = (d: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 0 }).format(n);
   const num = (raw: string) => {
     const v = Number(raw);
     return Number.isFinite(v) && v > 0 ? v : 0;
@@ -87,7 +92,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
 
       <section aria-live="polite" className="results" style={{ marginBottom: 18 }}>
-        {!ready ? null : income <= 0 ? (
+        {!ready ? null : !paid ? (
           <p className="notice"><RichText text={b.needSalary} /></p>
         ) : (
           <>
@@ -127,7 +132,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
         />
       )}
 
-      {ready && income > 0 && (
+      {ready && paid && (
         <section className="card" style={{ marginBottom: 18 }}>
           <h2 style={{ marginTop: 0 }}>{b.splitHeading}</h2>
           <p className="muted"><RichText text={fill(b.splitIntro, { pay: money(split.pay) })} /></p>
@@ -202,6 +207,47 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
             </ul>
             <p className="muted">{b.mathSource}</p>
           </details>
+        )}
+        <label>
+          <input
+            type="checkbox"
+            checked={selfEmployed}
+            onChange={(e) => {
+              setSelfEmployed(e.target.checked);
+              if (!e.target.checked) setBudget({ selfEmployedNet: 0 });
+            }}
+          />{" "}
+          {b.selfEmployed}
+        </label>
+        {selfEmployed && (
+          <div>
+            <label>
+              {b.selfEmployedNet}
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step={1000}
+                aria-describedby="se-hint"
+                value={budget.selfEmployedNet || ""}
+                onChange={(e) => setBudget({ selfEmployedNet: num(e.target.value) })}
+              />
+              <span id="se-hint" className="muted">{b.selfEmployedHint}</span>
+            </label>
+            {uneven.yearlyNet > 0 && (
+              <ul>
+                <li><strong>{fill(b.seSetAside, { share: pct(uneven.setAsideShare), amount: money(uneven.owing) })}</strong></li>
+                <li>{fill(b.seSteady, { amount: money(uneven.steadyMonthly) })}</li>
+                <li>{b.seUneven}</li>
+                {uneven.instalmentsLikely && (
+                  <li>
+                    {b.seInstalments}{" "}
+                    <a href={INSTALMENT_SOURCE} rel="noopener noreferrer" target="_blank">{b.seInstalmentsLink}</a>
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
         )}
       </fieldset>
 
@@ -394,7 +440,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
         )}
       </fieldset>
 
-      {income > 0 && (
+      {paid && (
         <section>
           <h2>{b.monthsHeading}</h2>
           <div style={{ overflowX: "auto" }}>

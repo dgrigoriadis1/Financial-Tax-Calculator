@@ -6,7 +6,7 @@
  * Nothing here is calculated anew: the dates come from the budget and the
  * savings room engines, so the feed matches the pages.
  */
-import { buildPlan, type Occurrence } from "../budget/engine";
+import { buildPlan, type Occurrence, hasPay } from "../budget/engine";
 import { hasBudget } from "../budget/schema";
 import type { Profile } from "../profile/schema";
 import { runRoom } from "../room/engine";
@@ -65,7 +65,7 @@ export function plainLabels(labels: FeedLabels): FeedLabels {
 export function feedEvents(profile: Profile, today: string, labels: FeedLabels, money: (n: number) => string, base: string): FeedEvent[] {
   const { province, income, spend, budget, rrsp, rrspRoom, tfsaRoom, fhsaRoom } = profile;
   const events: FeedEvent[] = [];
-  if (income > 0 && hasBudget(budget)) {
+  if (hasPay(income, budget) && hasBudget(budget)) {
     const plan = buildPlan({ province, income, spend, budget }, today);
     for (const o of plan.yearAhead as Occurrence[]) {
       events.push({

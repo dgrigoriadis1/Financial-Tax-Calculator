@@ -69,7 +69,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           <h3>{d.payTitle}</h3>
           {dash.plan ? (
             <p className="stat-value">{fill(d.payLine, { amount: money(dash.plan.payPerPayday) })}</p>
-          ) : profile.income > 0 ? (
+          ) : profile.income > 0 || profile.budget.selfEmployedNet > 0 ? (
             <p className="muted"><RichText text={d.budgetNone} /></p>
           ) : (
             <p className="muted">{d.payNone}</p>

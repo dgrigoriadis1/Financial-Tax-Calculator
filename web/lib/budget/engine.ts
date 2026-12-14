@@ -11,6 +11,7 @@
 import type { MonthlySpend } from "../cards/engine";
 import type { ProvinceCode } from "../tax/provinces";
 import { takeHome } from "./takehome";
+import { unevenIncome } from "./uneven";
 import { MAX_ITEMS, type Bill, type BillEvery, type Budget, type PayFrequency, type Planned, type PlannedKind } from "./schema";
 
 const DAY = 86_400_000;
@@ -183,8 +184,17 @@ export function amountIn(budget: Budget, target: string, base: number, month: st
   return best ? best.amount : base;
 }
 
+/** True when there's pay to budget with: a salary or business income. */
+export const hasPay = (income: number, budget: Budget): boolean => income > 0 || budget.selfEmployedNet > 0;
+
+/** Monthly pay after tax: the salary's take-home plus, when self-employed, the steady pay left after setting tax aside. */
 const monthlyPay = (input: PlanInput, salary: number) =>
-  Math.max(0, takeHome(input.province, salary).net / 12 - input.budget.otherDeductions);
+  Math.max(
+    0,
+    (salary > 0 ? takeHome(input.province, salary).net / 12 : 0) +
+      (input.budget.selfEmployedNet > 0 ? unevenIncome(input.province, salary, input.budget.selfEmployedNet).steadyMonthly : 0) -
+      input.budget.otherDeductions,
+  );
 
 /** A cost's share of one month: weekly and every-two-weeks costs averaged, quarterly and yearly costs spread evenly. */
 export const monthlyShare = (amount: number, every: BillEvery) => (amount * TIMES_PER_YEAR[every]) / 12;
