@@ -20,13 +20,24 @@
  *   so Anna says "reduced" above the threshold and gives no end point.
  * - Québec work premium and the Manitoba renters credit come from the tax
  *   engine, which carries their sources.
+ * - Ontario energy and property tax credit, July 2026 to June 2027 (2025 base
+ *   year), single, under 64, no children (CRA 2026 OEPTC calculation sheet,
+ *   modified 2026-07-30): occupancy cost is 20% of rent plus property tax;
+ *   energy component is the lesser of that and $290; property tax component
+ *   is the lesser of the occupancy cost and $73 plus 10% of it (capped at
+ *   $944); the total drops by 2% of adjusted family net income above
+ *   $29,047. Maximum for non-seniors $1,307 (CRA OEPTC questions and answers,
+ *   modified 2026-11-10).
+ * - Ontario sales tax credit, same period: $378 per adult, reduced by 4% of
+ *   adjusted family net income above $29,047 for a single person (CRA
+ *   Province of Ontario page, modified 2026-07-30).
  */
 import { MB_RENTERS_CREDIT_MAX, QC_WORK_PREMIUM, quebecWorkPremium } from "../tax/engine";
 import type { ProvinceCode } from "../tax/provinces";
 
 export const BENEFITS_CHECKED_ON = "2026-12-14";
 
-export type BenefitId = "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters";
+export type BenefitId = "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. */
 export type BenefitStatus = "likely" | "reduced" | "no";
 
@@ -46,6 +57,10 @@ export interface BenefitsInputs {
   income: number;
   /** Work income; with only a salary, the same as income. */
   workIncome: number;
+  /** Rent paid for the home in 2025, if known (Ontario credit). */
+  rentPaid?: number;
+  /** Property tax paid for the home in 2025, if known (Ontario credit). */
+  propertyTax?: number;
 }
 
 export const CGEB = {
@@ -65,11 +80,52 @@ export const QC_SOLIDARITY = {
   reducedAbove: 43195,
   source: "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2026.pdf",
 };
+const nonNeg = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
+
+export const OEPTC = {
+  energyMax: 290,
+  propertyBase: 73,
+  propertyRate: 0.1,
+  propertyCap: 944,
+  rentShare: 0.2,
+  reducedAbove: 29047,
+  reductionRate: 0.02,
+  max: 1307,
+  source:
+    "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheet-single-individuals-no-children.html",
+};
+export const OSTC = {
+  max: 378,
+  reducedAbove: 29047,
+  reductionRate: 0.04,
+  source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html",
+};
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** OEPTC before the income reduction, from 2025 rent and property tax (CRA 2026 sheet, steps 1 to 3). */
+export function ontarioEnergyPropertyBase(rentPaid: number, propertyTax: number): number {
+  const occupancy = OEPTC.rentShare * nonNeg(rentPaid) + nonNeg(propertyTax);
+  const energy = Math.min(occupancy, OEPTC.energyMax);
+  const property = Math.min(occupancy, OEPTC.propertyBase + Math.min(OEPTC.propertyRate * occupancy, OEPTC.propertyCap));
+  return occupancy > 0 ? energy + property : 0;
+}
+
+/** Yearly OEPTC for a single person under 64 with no children (CRA 2026 sheet, step 4). */
+export function ontarioEnergyPropertyCredit(rentPaid: number, propertyTax: number, income: number): number {
+  const base = ontarioEnergyPropertyBase(rentPaid, propertyTax);
+  return round2(Math.max(0, base - OEPTC.reductionRate * Math.max(0, nonNeg(income) - OEPTC.reducedAbove)));
+}
+
+/** Yearly Ontario sales tax credit for a single person with no children. */
+export function ontarioSalesTaxCredit(income: number): number {
+  return round2(Math.max(0, OSTC.max - OSTC.reductionRate * Math.max(0, nonNeg(income) - OSTC.reducedAbove)));
+}
+
 const QC_WORK_PREMIUM_SOURCE =
   "https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/451-to-480-refund-or-balance-due/line-456/";
 const MB_RENTERS_SOURCE = "https://www.gov.mb.ca/finance/personal/pcredits.html";
 
-const nonNeg = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 
 export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   const income = nonNeg(raw.income);
@@ -109,6 +165,41 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
       upTo: QC_WORK_PREMIUM.max,
       estimate: Math.round(wp * 100) / 100,
       sourceUrl: QC_WORK_PREMIUM_SOURCE,
+    });
+  }
+
+  if (raw.province === "ON") {
+    const rent = nonNeg(raw.rentPaid ?? 0);
+    const tax = nonNeg(raw.propertyTax ?? 0);
+    const reducedOver = income > OEPTC.reducedAbove;
+    if (rent > 0 || tax > 0) {
+      const est = ontarioEnergyPropertyCredit(rent, tax, income);
+      out.push({
+        id: "onEnergyProperty",
+        status: est <= 0 ? "no" : reducedOver ? "reduced" : "likely",
+        upTo: Math.min(OEPTC.max, ontarioEnergyPropertyBase(rent, tax)),
+        estimate: est,
+        sourceUrl: OEPTC.source,
+      });
+    } else {
+      // Without the home cost, only the income side is known: the most
+      // anyone under 64 can get runs out at $29,047 + $1,307 / 2%.
+      const endsAt = OEPTC.reducedAbove + OEPTC.max / OEPTC.reductionRate;
+      out.push({
+        id: "onEnergyProperty",
+        status: income >= endsAt ? "no" : reducedOver ? "reduced" : "likely",
+        upTo: OEPTC.max,
+        estimate: null,
+        sourceUrl: OEPTC.source,
+      });
+    }
+    const sales = ontarioSalesTaxCredit(income);
+    out.push({
+      id: "onSales",
+      status: sales <= 0 ? "no" : sales >= OSTC.max ? "likely" : "reduced",
+      upTo: OSTC.max,
+      estimate: sales,
+      sourceUrl: OSTC.source,
     });
   }
 
