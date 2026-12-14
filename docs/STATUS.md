@@ -9,9 +9,9 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Role | Current item | State |
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
-| Builder | Basic personal amount fix (`anna/fix-basic-personal-amount`) | In review |
+| Builder | Feedback form (`anna/feedback-form`) | In review |
 | Tester | CPP, QPP, EI and QPIP audit done; next, donation rates and refundable credits | Next |
-| Back end and security | Dependabot and CodeQL set up; checked the database after its move to its own organization | Done Dec 14 |
+| Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP (`anna/fix-2025-contributions`) | In review |
 
 ## Daily log format
@@ -30,7 +30,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 1. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues and federal credits: in review. Next: pension, EI, donation and refundable-credit figures.
 2. **Credit card optimizer**: rebuild in `web/` from the original `credit-cards.html`. Blocked: that file is not in this repository; Dimitri needs to add it (or the repo that holds it).
-3. **Feedback form** on every page, stored in Supabase with row-level security.
+3. **Feedback form**: in review (`anna/feedback-form`). Later: email Dimitri a daily digest of new feedback so he never has to open Supabase.
 4. **Full French review** of all copy by a French reader.
 5. **Accessibility pass** (keyboard, contrast, screen reader labels).
 6. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
@@ -75,7 +75,8 @@ Found while porting the original calculator. The port keeps the original behavio
   - Lead: added Dimitri's rules to CLAUDE.md (every figure from the latest official source with link and date; the final look is decided with him later). Dimitri merged the foundation into main.
   - Tester and Fixer: CPP, QPP and EI updated to 2025 (CRA, Revenu Québec); enhanced contributions now a deduction; QPIP now a federal credit (`anna/fix-2025-contributions`, 48 tests).
   - Dimitri merged the union dues fix into the 2025 figures branch; the lead pointed the open pull requests at main.
-- **On deck, by role:** Tester audits donation rates and refundable credits; Builder starts the feedback form; Security reviews the feedback form's table.
+  - Builder: feedback page in English and French, linked from every page's footer (`anna/feedback-form`, 53 tests). Security: feedback table added to the database, insert-only with row-level security; tested that a signed-out visitor can send but not read; advisors clean.
+- **On deck, by role:** Tester audits donation rates and refundable credits; Builder plans a daily feedback digest by email; Security reviews it.
 - **Next 24 hours:** basic personal amount fix through review; 2025 figures audit done; feedback form started.
 - **Resources used:** GitHub (branches, CI, CodeQL), Vercel preview builds, CRA and Revenu Québec web pages. No cost.
 - **Needs from Dimitri:** see "Waiting on Dimitri".
