@@ -97,3 +97,39 @@ test("statement: a changed category is remembered for the next statement", async
   await page.getByRole("button", { name: s.forget }).click();
   await expect(page.getByText(plain(s.rememberedCount.replace("{count}", "1")))).toBeHidden();
 });
+
+// The MVP promise (strategy file 06): enter it once, change one number, and
+// every tool that uses it updates, with no retyping.
+test("one salary change updates the tax calculator, budget and dashboard", async ({ page }) => {
+  const errors = watchErrors(page);
+  const payText = (body: string) => {
+    const [before, after] = t.budget.summaryPay.split("{amount}");
+    const m = body.match(new RegExp(`${before}(\\$[\\d,.]+)${after}`));
+    return m ? Number(m[1].replace(/[$,]/g, "")) : NaN;
+  };
+  const payOnBudget = async () => {
+    await page.goto("/budget");
+    await expect(page.getByText(t.budget.summaryPay.split("{amount}")[1]).first()).toBeVisible();
+    return payText(await page.locator("main").innerText());
+  };
+
+  await page.goto("/check");
+  await page.getByLabel(t.check.province).selectOption("ON");
+  await page.getByLabel(t.check.income).fill("60000");
+  await page.getByLabel(t.check.rrsp).fill("3000");
+  const lower = await payOnBudget();
+  expect(lower).toBeGreaterThan(0);
+
+  await page.goto("/check");
+  await page.getByLabel(t.check.income).fill("90000");
+  const higher = await payOnBudget();
+  expect(higher).toBeGreaterThan(lower);
+
+  await page.goto("/tools/tax-calculator");
+  await expect(page.getByLabel(t.fields.employment)).toHaveValue("90000");
+
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: plain(t.dash.foundTitle) })).toBeVisible();
+  await expect(page.getByText(t.dash.foundNone)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

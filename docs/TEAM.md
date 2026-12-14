@@ -35,7 +35,7 @@ Dimitri" and on the task, and the team moves to the next item that doesn't need 
 - Every form field has a visible label; everything works by keyboard alone.
 - Colours come from the tokens in `globals.css`; the word Anna is red.
 - Anything that computes a number has tests, and tools show the "not financial advice" notice.
-- `cd web && npm run check` passes.
+- `cd web && npm run check` passes, `npm run a11y` finds nothing, and the `browser` CI job is green.
 
 ## Gaps, and how each is covered
 
@@ -45,7 +45,7 @@ Dimitri" and on the task, and the team moves to the next item that doesn't need 
 | Tax figures had no list of official sources, and several are from earlier years | Tester | `docs/SOURCES.md` added; stale figures recorded as a defect |
 | RLS check only looked for "enabled", not for a policy scoped to the user | Security | `check-rls.mjs` now also requires a policy using `auth.uid()` on every table |
 | No automatic dependency updates or code scanning | Security | Dependabot and CodeQL added (free for public repositories) |
-| No browser tests: nobody clicks through pages automatically | Tester | In the backlog (Playwright) |
+| No browser tests: nobody clicks through pages automatically | Tester | Playwright tests on every page in both languages plus key flows, in CI (#52, #56); axe scan on every build (#51) |
 | Card data goes stale as issuers change offers | Data steward | Data steward role added (Dec 14); weekly check of every card |
 | `main` can be pushed to directly | Dimitri | Needs branch protection on GitHub (his step, see STATUS) |
 | Supabase sign-in settings can't be changed by any connected tool | Dimitri | His step, see STATUS |
