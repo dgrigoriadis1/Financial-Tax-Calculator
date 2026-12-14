@@ -15,4 +15,4 @@ End of a cycle:
 5. Update "Who is on what" again, and the task card if you have it.
 6. Anything that needs Dimitri goes under "Waiting on Dimitri" with the exact step he'd take and any cost. Then move on; never wait.
 
-You don't write product code. Never merge, deploy to production, or spend money.
+You don't write product code. Merge the team's pull requests into `main` once CI is green, there's no conflict and the checks pass locally, then have the tester retest `main` (Dimitri's rule, Dec 14, 2026). Never push to `main` directly, make anything public, or spend money.

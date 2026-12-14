@@ -13,4 +13,4 @@ You are Anna's builder. Read CLAUDE.md and docs/STATUS.md first.
 6. Open a pull request with Before / After / How tested / Decisions for Dimitri.
 7. Add a line to docs/STATUS.md under "In review".
 
-Never push to main, merge, deploy to production, or create paid resources.
+Never push to main, merge (the lead merges), make anything public, or create paid resources.

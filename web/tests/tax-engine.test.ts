@@ -8,8 +8,8 @@ import {
   provincialBasicPersonalAmount,
   provincialSurtax,
   marginalRates,
-  type TaxInputs,
   quebecWorkPremium,
+  type TaxInputs,
 } from "../lib/tax/engine";
 import { PROVINCE_CODES, PROVINCES } from "../lib/tax/provinces";
 
@@ -266,6 +266,43 @@ describe("CPP, QPP, EI and QPIP (2025)", () => {
     const a = calculateTax(build({ province: "QC", employment: 90000 }));
     const b = calculateTax(build({ province: "QC", employment: 90000, qpip: 1000 }));
     expect(b.federal.credits - a.federal.credits).toBeCloseTo(484.12 * 0.145, 6);
+  });
+});
+
+describe("donation credits (2025)", () => {
+  const credit = (province: "ON" | "AB" | "BC" | "QC" | "NB" | "PE" | "NL", employment: number, donations: number) => {
+    const a = calculateTax(build({ province, employment }));
+    const b = calculateTax(build({ province, employment, donations }));
+    return { fed: b.federal.credits - a.federal.credits, prov: b.provincial.credits - a.provincial.credits };
+  };
+
+  it("uses 29% federally above $200 below the top bracket", () => {
+    expect(credit("ON", 100000, 1200).fed).toBeCloseTo(200 * 0.145 + 1000 * 0.29, 6);
+  });
+
+  // Income Tax Act s. 118.1(3): 33% on the lesser of the excess and taxable
+  // income above $253,414.
+  it("uses 33% federally on the part in the top bracket", () => {
+    expect(credit("ON", 254414, 5200).fed).toBeCloseTo(200 * 0.145 + 1000 * 0.33 + 4000 * 0.29, 6);
+  });
+
+  it("gives Alberta 60% on the first $200 (SA 2022 c18)", () => {
+    expect(credit("AB", 80000, 200).prov).toBeCloseTo(120, 6);
+  });
+
+  it("uses 2025 rates above $200 in BC, NB, PE and NL", () => {
+    expect(credit("BC", 80000, 1200).prov).toBeCloseTo(200 * 0.0506 + 1000 * 0.168, 6);
+    expect(credit("NB", 80000, 1200).prov).toBeCloseTo(200 * 0.094 + 1000 * 0.1795, 6);
+    expect(credit("PE", 80000, 1200).prov).toBeCloseTo(200 * 0.095 + 1000 * 0.19, 6);
+    expect(credit("NL", 80000, 1200).prov).toBeCloseTo(200 * 0.087 + 1000 * 0.218, 6);
+  });
+
+  it("uses BC 20.5% on the part above $259,829", () => {
+    expect(credit("BC", 260829, 5200).prov).toBeCloseTo(200 * 0.0506 + 1000 * 0.205 + 4000 * 0.168, 6);
+  });
+
+  it("uses Québec 25.75% on the part above $129,590", () => {
+    expect(credit("QC", 130590, 5200).prov).toBeCloseTo(200 * 0.2 + 1000 * 0.2575 + 4000 * 0.24, 6);
   });
 });
 
