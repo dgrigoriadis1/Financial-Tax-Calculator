@@ -65,6 +65,8 @@ export interface Budget {
   splitTo: SplitTarget;
   /** Check-ins already answered: "did this cost come out on this date?" */
   checkIns: CheckIn[];
+  /** Business income after expenses for the year, when self-employed (0 when not). */
+  selfEmployedNet: number;
 }
 
 /** One answered check-in: a cost and the due date it was asked about. */
@@ -83,6 +85,7 @@ export const EMPTY_BUDGET: Budget = {
   changes: [],
   splitTo: "chequing",
   checkIns: [],
+  selfEmployedNet: 0,
 };
 
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_AMOUNT) : 0));
@@ -146,6 +149,7 @@ export const budgetSchema = z
     changes: listOf(changeSchema),
     splitTo: z.enum(SPLIT_TARGETS).catch("chequing"),
     checkIns: listOf(checkInSchema),
+    selfEmployedNet: amount,
   })
   .transform((b) => {
     // A change can only point at salary or a cost that still exists.
@@ -164,7 +168,7 @@ export function parseBudget(raw: unknown): Budget {
 }
 
 export function hasBudget(b: Budget): boolean {
-  return b.bills.length > 0 || b.planned.length > 0 || b.changes.length > 0 || b.otherDeductions > 0 || b.nextPayday !== "";
+  return b.bills.length > 0 || b.planned.length > 0 || b.changes.length > 0 || b.otherDeductions > 0 || b.nextPayday !== "" || b.selfEmployedNet > 0;
 }
 
 export function newId(): string {

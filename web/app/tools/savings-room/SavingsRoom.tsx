@@ -6,7 +6,7 @@ import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
-import { buildPlan, todayIso } from "@/lib/budget/engine";
+import { buildPlan, todayIso, hasPay } from "@/lib/budget/engine";
 import { hasBudget } from "@/lib/budget/schema";
 import { runRoom, tfsaRoomNeverContributed } from "@/lib/room/engine";
 import { CHECKED_ON, DATES_SOURCE, FHSA_SOURCE, LIMITS_SOURCE } from "@/lib/room/limits";
@@ -22,7 +22,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
 
   // Average left over per month across the budget's next 12 months.
   const monthlyLeftover = useMemo(() => {
-    if (!hasBudget(budget) || income <= 0) return 0;
+    if (!hasBudget(budget) || !hasPay(income, budget)) return 0;
     const months = buildPlan({ province, income, spend, budget }, today).months;
     return Math.max(0, months.reduce((s, m) => s + m.leftOver, 0) / months.length);
   }, [province, income, spend, budget, today]);

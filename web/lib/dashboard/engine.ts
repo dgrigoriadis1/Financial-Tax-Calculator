@@ -6,7 +6,7 @@
  */
 import type { Card } from "../cards/engine";
 import { runMoneyCheck, type CheckResult } from "../check/engine";
-import { buildPlan, dayOf, type Plan } from "../budget/engine";
+import { buildPlan, dayOf, hasPay, type Plan } from "../budget/engine";
 import { hasBudget } from "../budget/schema";
 import type { Profile } from "../profile/schema";
 import { runRoom, type RoomResult } from "../room/engine";
@@ -40,8 +40,9 @@ export const DEADLINE_DAYS = 90;
 export function buildDashboard(profile: Profile, cards: Card[], today: string): Dashboard {
   const { province, income, rrsp, spend, currentCard, travel, budget, rrspRoom, tfsaRoom, fhsaRoom } = profile;
   const check = runMoneyCheck({ province, income, rrsp, spend, currentCard, travel }, cards);
-  const withBudget = hasBudget(budget) && income > 0;
-  const plan = income > 0 ? buildPlan({ province, income, spend, budget }, today) : null;
+  const paid = hasPay(income, budget);
+  const withBudget = hasBudget(budget) && paid;
+  const plan = paid ? buildPlan({ province, income, spend, budget }, today) : null;
   const monthlyLeftover = withBudget && plan ? Math.max(0, plan.months.reduce((s, m) => s + m.leftOver, 0) / plan.months.length) : 0;
   const room = runRoom({ province, income, rrspRoom, rrspPlanned: rrsp, tfsaRoom, fhsaRoom, monthlyLeftover }, today);
 
