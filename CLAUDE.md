@@ -45,7 +45,7 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 ## Free first, MVP first (from Dimitri, Dec 14, 2026)
 
 - Everything in Anna starts free. Charging now would raise the barrier to entry and kill the platform.
-- The focus is an MVP: the tools themselves and how they connect to each other. Build and stand it up before any business or pricing work.
+- The focus is an MVP: the tools themselves and how they connect to each other. Build and stand it up before any business or pricing work. The MVP map is in `docs/MVP.md`: one shared profile that every tool reads.
 - No paywall, pricing, payments, "would you pay" prompts or subscription work until Dimitri asks for it. Much later, a freemium model (free to use, a small subscription for full use, like Spotify) is the likely shape; he decides when and what.
 
 ## Phases (from Dimitri, Dec 14, 2026)
