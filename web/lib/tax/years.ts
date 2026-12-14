@@ -36,8 +36,21 @@
  *   basic personal amount ($15,780, reduced between $200,000 and $400,000)
  *   stay frozen; Manitoba's own page shows $15,780 for 2024 and 2025.
  *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html
- * - Not re-checked for 2026 yet, carried from 2025: provincial medical
- *   expense thresholds and provincial donation credit rates (see STATUS).
+ * - 2026 medical expense thresholds (the lesser of 3% of net income and):
+ *   Ontario $2,940 (Ontario 2026 Fall Statement, indexed amounts); B.C. $2,748
+ *   (B.C. basic credits, updated Apr 20, 2026); Saskatchewan $2,735 (2026
+ *   Personal Income Tax Structure); Newfoundland and Labrador $2,437 (NL
+ *   Finance, modified 2026-09-29), which also confirms its basic amount of
+ *   $13,094. Donation rates confirmed for 2026: Ontario 5.05% and 11.16%,
+ *   Saskatchewan 10.5% and 14.5%, NL 8.7% and 21.8%, B.C. 20.5% on the part
+ *   above $265,545. P.E.I. ($1,678) and Nova Scotia ($1,637) set theirs in
+ *   statute, not indexed. Carried from 2025 until checked: Manitoba's medical
+ *   threshold and donation rates (Manitoba froze indexing; its page shows
+ *   2025 only), and Alberta's and New Brunswick's thresholds (not applied).
+ *   https://budget.ontario.ca/2026/fallstatement/provisions.html
+ *   https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/credits/basic
+ *   https://www.saskatchewan.ca/residents/taxes-and-investments/personal-income-tax/personal-income-tax-structure
+ *   https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/
  *
  * 2027 sources, read Dec 14, 2026 (used for take-home pay in 2027 months):
  * - Federal brackets from $60,044, $120,088, $186,157, $265,203; basic personal
@@ -194,20 +207,23 @@ const PROVINCES_2026: Record<ProvinceCode, ProvinceParams> = {
       eiMax: 895.7,
       eiCeiling: 68900,
     },
-    ON: year2026("ON", [0, 53891, 107785, 150000, 220000], [0.0505, 0.0915, 0.1116, 0.1216, 0.1316], 12989),
-    BC: year2026("BC", [0, 50363, 100728, 115648, 140430, 190405, 265545], [0.056, 0.077, 0.105, 0.1229, 0.147, 0.168, 0.205], 13216, 0.056),
+    ON: { ...year2026("ON", [0, 53891, 107785, 150000, 220000], [0.0505, 0.0915, 0.1116, 0.1216, 0.1316], 12989), provMedicalThreshold: 2940 },
+    BC: { ...year2026("BC", [0, 50363, 100728, 115648, 140430, 190405, 265545], [0.056, 0.077, 0.105, 0.1229, 0.147, 0.168, 0.205], 13216, 0.056), provMedicalThreshold: 2748 },
     AB: year2026("AB", [0, 61200, 154259, 185111, 246813, 370220], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15], 22769),
     MB: year2026("MB", [0, 47000, 100000], [0.108, 0.1275, 0.174], 15780),
-    SK: year2026("SK", [0, 54532, 155805], [0.105, 0.125, 0.145], 20381),
+    SK: { ...year2026("SK", [0, 54532, 155805], [0.105, 0.125, 0.145], 20381), provMedicalThreshold: 2735 },
     NS: year2026("NS", [0, 30995, 61991, 97417, 157124], [0.0879, 0.1495, 0.1667, 0.175, 0.21], 11932),
     NB: year2026("NB", [0, 52333, 104666, 193861], [0.094, 0.14, 0.16, 0.195], 13664),
     PE: year2026("PE", [0, 33928, 65820, 106890, 142520, 200000], [0.095, 0.1347, 0.166, 0.1762, 0.19, 0.2], 15000),
-    NL: year2026(
-      "NL",
-      [0, 44678, 89354, 159528, 223340, 285319, 570638, 1141275],
-      [0.087, 0.145, 0.158, 0.178, 0.198, 0.208, 0.213, 0.218],
-      13094,
-    ),
+    NL: {
+      ...year2026(
+        "NL",
+        [0, 44678, 89354, 159528, 223340, 285319, 570638, 1141275],
+        [0.087, 0.145, 0.158, 0.178, 0.198, 0.208, 0.213, 0.218],
+        13094,
+      ),
+      provMedicalThreshold: 2437,
+    },
 };
 
 /** A province's 2027 parameters: its 2026 parameters with the 2027 brackets, basic amount and payroll figures. */

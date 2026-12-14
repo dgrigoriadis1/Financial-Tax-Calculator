@@ -106,7 +106,7 @@ export const en = {
     medical: "Medical expenses",
     donations: "Donations",
     tuition: "Tuition",
-    rent: "Rent paid in the year (renters credit, up to $575)",
+    rent: "Rent paid in the year (Manitoba renters credit)",
   },
   auth: {
     title: "Sign in to {anna}",
@@ -681,7 +681,7 @@ export const fr: Dictionary = {
     medical: "Frais médicaux",
     donations: "Dons",
     tuition: "Frais de scolarité",
-    rent: "Loyer payé dans l'année (crédit pour locataires, jusqu'à 575 $)",
+    rent: "Loyer payé dans l'année (crédit pour locataires du Manitoba)",
   },
   auth: {
     title: "Se connecter à {anna}",
