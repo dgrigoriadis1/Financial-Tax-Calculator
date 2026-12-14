@@ -7,7 +7,7 @@ import { EMPTY_INPUTS, calculateTax } from "../lib/tax/engine";
 describe("uneven income for the self-employed", () => {
   it("sets aside the tax and both halves of CPP on business income", () => {
     const r = unevenIncome("ON", 0, 60000);
-    const t = calculateTax({ ...EMPTY_INPUTS, province: "ON", seRevenue: 60000 });
+    const t = calculateTax({ ...EMPTY_INPUTS, province: "ON", year: 2026, seRevenue: 60000 });
     expect(r.owing).toBeCloseTo(t.totalTax + t.sePension + t.sePension2, 2);
     expect(r.setAsideShare).toBeGreaterThan(0.15);
     expect(r.setAsideShare).toBeLessThan(0.4);

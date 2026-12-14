@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { calculateTax, type TaxInputs } from "@/lib/tax/engine";
-import { TAX_YEAR } from "@/lib/tax/provinces";
+import { DEFAULT_TAX_YEAR } from "@/lib/tax/years";
 import { saveScenarioSchema } from "@/lib/tax/schema";
 import { getUser } from "@/lib/supabase/server";
 
@@ -21,7 +21,7 @@ export async function saveScenario(name: string, inputs: unknown): Promise<SaveR
   const { error } = await supabase.from("tax_scenarios").insert({
     user_id: user.id,
     name: parsed.data.name,
-    tax_year: TAX_YEAR,
+    tax_year: cleanInputs.year ?? DEFAULT_TAX_YEAR,
     province: cleanInputs.province,
     inputs: cleanInputs,
     result,

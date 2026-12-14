@@ -10,7 +10,7 @@ const base = { province: "ON" as const, income: 80000, spend: { grocery: 600, di
 
 describe("take-home pay", () => {
   it("takes off CPP, CPP2, EI and income tax (Ontario, $80,000)", () => {
-    const t = takeHome("ON", 80000);
+    const t = takeHome("ON", 80000, 2025);
     expect(t.pension).toBeCloseTo(4034.1, 2); // capped at the 2025 maximum
     expect(t.pension2).toBeCloseTo(348, 2); // 4% of $80,000 - $71,300
     expect(t.ei).toBeCloseTo(1077.48, 2);
@@ -21,7 +21,7 @@ describe("take-home pay", () => {
   });
 
   it("uses QPP, Québec EI and QPIP in Québec", () => {
-    const t = takeHome("QC", 50000);
+    const t = takeHome("QC", 50000, 2025);
     expect(t.pension).toBeCloseTo((50000 - 3500) * 0.064, 2);
     expect(t.pension2).toBe(0);
     expect(t.ei).toBeCloseTo(50000 * 0.0131, 2);

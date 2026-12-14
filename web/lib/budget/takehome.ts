@@ -17,8 +17,9 @@
  * Benefits, workplace pensions and other pay-stub deductions are entered by
  * the user.
  */
-import { EMPTY_INPUTS, PENSION2_MAX, QPIP_MAX, calculateTax } from "../tax/engine";
-import { PROVINCES, type ProvinceCode } from "../tax/provinces";
+import { EMPTY_INPUTS, PENSION2_MAX, calculateTax } from "../tax/engine";
+import { type ProvinceCode } from "../tax/provinces";
+import { CURRENT_TAX_YEAR, FEDERAL_BY_YEAR, PROVINCES_BY_YEAR, type TaxYear } from "../tax/years";
 
 export const PENSION_BASIC_EXEMPTION = 3500;
 export const PENSION2_CEILING = 81200;
@@ -36,18 +37,22 @@ export interface TakeHome {
   incomeTax: number;
   /** Yearly take-home after tax and payroll deductions. */
   net: number;
+  /** The tax year the figures are for. */
+  year: TaxYear;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function takeHome(province: ProvinceCode, salary: number): TakeHome {
+export function takeHome(province: ProvinceCode, salary: number, year: TaxYear = CURRENT_TAX_YEAR): TakeHome {
   const s = Number.isFinite(salary) && salary > 0 ? salary : 0;
-  const p = PROVINCES[province];
+  const p = PROVINCES_BY_YEAR[year][province];
+  const f = FEDERAL_BY_YEAR[year];
   const pension = round2(Math.min(Math.max(0, Math.min(s, p.pensionCeiling) - PENSION_BASIC_EXEMPTION) * p.pensionRate, p.pensionMax));
-  const pension2 = round2(Math.min(Math.max(0, Math.min(s, PENSION2_CEILING) - p.pensionCeiling) * PENSION2_RATE, PENSION2_MAX));
+  const pension2 = round2(Math.min(Math.max(0, Math.min(s, f.pension2Upper) - p.pensionCeiling) * PENSION2_RATE, f.pension2Max));
   const ei = round2(Math.min(Math.min(s, p.eiCeiling) * p.eiRate, p.eiMax));
-  const qpip = p.hasQPIP ? round2(Math.min(Math.min(s, QPIP_CEILING) * QPIP_RATE, QPIP_MAX)) : 0;
-  const incomeTax = s > 0 ? calculateTax({ ...EMPTY_INPUTS, province, employment: s, pensionContrib: pension, pension2Contrib: pension2, ei, qpip }).totalTax : 0;
+  const qpip = p.hasQPIP ? round2(Math.min(Math.min(s, f.qpipCeiling) * f.qpipRate, f.qpipMax)) : 0;
+  const incomeTax =
+    s > 0 ? calculateTax({ ...EMPTY_INPUTS, province, year, employment: s, pensionContrib: pension, pension2Contrib: pension2, ei, qpip }).totalTax : 0;
   const net = Math.max(0, s - incomeTax - pension - pension2 - ei - qpip);
-  return { salary: s, pension, pension2, ei, qpip, incomeTax, net };
+  return { salary: s, pension, pension2, ei, qpip, incomeTax, net, year };
 }
