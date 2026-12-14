@@ -40,7 +40,8 @@
  *   NL 21.8% (NL Finance, personal income tax, 2025):
  *   https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/
  *   ON, MB, SK, NS are the original calculator's and still to be checked.
- * Provincial refundable credits are audited separately; see docs/STATUS.md.
+ * Refundable credits (Québec work premium, Manitoba renters credit) are in
+ * engine.ts with their sources.
  */
 export type ProvinceCode = "QC" | "ON" | "BC" | "AB" | "MB" | "SK" | "NS" | "NB" | "PE" | "NL";
 
@@ -116,7 +117,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.2,
       "provTuitionRate": 0.2,
       "provStudentLoanRate": 0.2,
-      "provCredits": ["rent", "political", "workPremiumIncome"]
+      "provCredits": []
     },
     "ON": {
       "name": "Ontario",
@@ -149,7 +150,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.0505,
       "provTuitionRate": 0.0505,
       "provStudentLoanRate": 0.0505,
-      "provCredits": ["otb"]
+      "provCredits": []
     },
     "BC": {
       "name": "British Columbia",
@@ -185,7 +186,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.0506,
       "provTuitionRate": 0.0506,
       "provStudentLoanRate": 0.0506,
-      "provCredits": ["catc"]
+      "provCredits": []
     },
     "AB": {
       "name": "Alberta",

@@ -69,6 +69,7 @@ export const en = {
     signInToSave: "Sign in to save estimates.",
     scenarioName: "Name this estimate",
     disclaimer: "This is an estimate for planning, not tax advice. Check figures against your slips and the CRA or Revenu Québec before filing.",
+    benefitsNote: "Benefits paid outside your return, like the GST/HST credit, the Ontario Trillium benefit and Québec's solidarity credit, aren't in these balances. In Québec, the work premium is worked out for a person living alone.",
   },
   fields: {
     employment: "Employment income (T4 box 14)",
@@ -101,11 +102,7 @@ export const en = {
     medical: "Medical expenses",
     donations: "Donations",
     tuition: "Tuition",
-    rent: "Rent paid",
-    political: "Political contributions",
-    workPremiumIncome: "Work income for the work premium",
-    otb: "Rent or property tax paid (Trillium)",
-    catc: "Family size (climate action credit)",
+    rent: "Rent paid in 2025 (renters credit, up to $575)",
   },
   auth: {
     title: "Sign in to {anna}",
@@ -486,6 +483,7 @@ export const fr: Dictionary = {
     signInToSave: "Connectez-vous pour enregistrer vos estimations.",
     scenarioName: "Nommez cette estimation",
     disclaimer: "Ceci est une estimation pour la planification, pas un conseil fiscal. Vérifiez les montants avec vos feuillets et l'ARC ou Revenu Québec avant de produire votre déclaration.",
+    benefitsNote: "Les prestations versées en dehors de la déclaration, comme le crédit pour la TPS/TVH, la prestation Trillium de l'Ontario et le crédit d'impôt pour solidarité du Québec, ne sont pas dans ces soldes. Au Québec, la prime au travail est calculée pour une personne vivant seule.",
   },
   fields: {
     employment: "Revenu d'emploi (T4 case 14)",
@@ -518,11 +516,7 @@ export const fr: Dictionary = {
     medical: "Frais médicaux",
     donations: "Dons",
     tuition: "Frais de scolarité",
-    rent: "Loyer payé",
-    political: "Contributions politiques",
-    workPremiumIncome: "Revenu de travail pour la prime au travail",
-    otb: "Loyer ou impôt foncier payé (Trillium)",
-    catc: "Taille de la famille (crédit climatique)",
+    rent: "Loyer payé en 2025 (crédit pour locataires, jusqu'à 575 $)",
   },
   auth: {
     title: "Se connecter à {anna}",
