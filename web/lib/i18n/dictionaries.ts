@@ -43,7 +43,7 @@ export const en = {
   },
   tax: {
     title: "Canadian tax calculator, 2025",
-    intro: "Enter what you know. Empty fields count as zero. Everything stays in your browser unless you sign in and save.",
+    intro: "Enter what you know. Empty fields count as zero. Your answers stay in this browser unless you sign in and save an estimate.",
     province: "Province",
     employmentSection: "Employment",
     seSection: "Self-employment",
@@ -172,7 +172,7 @@ export const en = {
   },
   check: {
     title: "Your free money check",
-    intro: "Answer a few questions and {anna} adds up what it finds, in dollars a year. Nothing is saved, and {anna} earns nothing from any card or bank.",
+    intro: "Answer a few questions and {anna} adds up what it finds, in dollars a year. Your answers stay in this browser, and {anna} earns nothing from any card or bank.",
     aboutYou: "About you",
     province: "Province",
     income: "Your yearly salary before tax",
@@ -403,7 +403,7 @@ export const fr: Dictionary = {
   },
   check: {
     title: "Votre bilan d'argent gratuit",
-    intro: "Répondez à quelques questions et {anna} additionne ce qu'elle trouve, en dollars par année. Rien n'est enregistré, et {anna} ne gagne rien d'aucune carte ni d'aucune banque.",
+    intro: "Répondez à quelques questions et {anna} additionne ce qu'elle trouve, en dollars par année. Vos réponses restent dans ce navigateur, et {anna} ne gagne rien d'aucune carte ni d'aucune banque.",
     aboutYou: "À propos de vous",
     province: "Province",
     income: "Votre salaire annuel avant impôt",
