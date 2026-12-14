@@ -87,12 +87,25 @@ export function federalBasicPersonalAmount(netIncome: number): number {
   return FEDERAL_BPA - (FEDERAL_BPA - FEDERAL_BPA_MIN) * share;
 }
 
+/**
+ * CPP2 and QPP2 (second additional contributions), 2025: 4% on earnings from
+ * the first ceiling up to $81,200, maximum $396. The whole amount is a
+ * deduction: CRA line 22215 uses boxes 16, 16A, 17 and 17A of the T4, and
+ * its maximum of $1,074 is $678 first additional plus $396 second additional
+ * (2025 Income Tax and Benefit Guide, line 22215, page modified 2026-01-20,
+ * read Dec 14, 2026,
+ * https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/non-residents/5013-g/guide-non-residents-deemed-residents-deductions-net-income-taxable-income.html).
+ */
+export const PENSION2_MAX = 396;
+
 export interface TaxInputs {
   province: ProvinceCode;
   employment: number;
   federalWithheld: number;
   provincialWithheld: number;
   pensionContrib: number;
+  /** CPP2 or QPP2 (second additional) contributions, T4 box 16A or 17A. */
+  pension2Contrib: number;
   ei: number;
   qpip: number;
   dues: number;
@@ -129,6 +142,7 @@ export const EMPTY_INPUTS: TaxInputs = {
   federalWithheld: 0,
   provincialWithheld: 0,
   pensionContrib: 0,
+  pension2Contrib: 0,
   ei: 0,
   qpip: 0,
   dues: 0,
@@ -306,6 +320,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const fedWithheld = v("federalWithheld");
   const provWithheld = v("provincialWithheld");
   const pension = v("pensionContrib");
+  const pension2Deduct = Math.min(v("pension2Contrib"), PENSION2_MAX);
   const ei = v("ei");
   const qpip = isQC ? Math.min(v("qpip"), QPIP_MAX) : 0;
   const seNet = Math.max(0, v("seRevenue") - seExpensesTotal(raw) - v("homeOffice") - v("vehicle"));
@@ -345,7 +360,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   // so dues are added back for Québec's own taxable income.
   const dues = v("dues");
   const totalDeductions =
-    v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + sePension2 + pensionEnhancedDeduct + dues;
+    v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + sePension2 + pensionEnhancedDeduct + pension2Deduct + dues;
   const taxableIncome = Math.max(0, totalIncome - totalDeductions);
   const provTaxableIncome = isQC ? Math.max(0, totalIncome - (totalDeductions - dues)) : taxableIncome;
 
