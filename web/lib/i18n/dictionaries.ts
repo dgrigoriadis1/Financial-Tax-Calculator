@@ -43,7 +43,7 @@ export const en = {
   },
   tax: {
     title: "Canadian tax calculator, 2025",
-    intro: "Enter what you know. Empty fields count as zero. Your answers stay in this browser unless you sign in and save an estimate.",
+    intro: "Enter what you know. Empty fields count as zero. Only you can see your answers.",
     province: "Province",
     employmentSection: "Employment",
     seSection: "Self-employment",
@@ -172,7 +172,7 @@ export const en = {
   },
   check: {
     title: "Your free money check",
-    intro: "Answer a few questions and {anna} adds up what it finds, in dollars a year. Your answers stay in this browser, and {anna} earns nothing from any card or bank.",
+    intro: "Answer a few questions and {anna} adds up what it finds, in dollars a year. Only you can see your answers, and {anna} earns nothing from any card or bank.",
     aboutYou: "About you",
     province: "Province",
     income: "Your yearly salary before tax",
@@ -206,7 +206,8 @@ export const en = {
   profile: {
     title: "Your details",
     intro: "You tell {anna} these once, and every tool uses them. Change something in any tool and it updates everywhere.",
-    privacy: "Your details stay in this browser. Nothing is sent to {anna}'s servers, and clearing them removes them from this device.",
+    privacy: "Your details stay in this browser. Nothing is sent to {anna}'s servers, and clearing them removes them from this device. Sign in if you want them to follow you to other devices.",
+    privacySignedIn: "Your details are saved to your account so they follow you to other devices. Only you can read them, and clearing them removes them from your account and this browser.",
     empty: "Nothing saved yet. Start with the money check, and your answers will show up here and in every tool.",
     province: "Province",
     income: "Yearly salary before tax",
@@ -218,7 +219,7 @@ export const en = {
     usedBy: "Used by",
     tools: "Money check, tax calculator, credit card optimizer",
     clear: "Clear my details",
-    cleared: "Your details were cleared from this browser.",
+    cleared: "Your details were cleared.",
     sharedNote: "{anna} fills in what you've already told it, and remembers changes for every tool.",
     linkShort: "Your details",
   },
@@ -274,7 +275,7 @@ export const fr: Dictionary = {
   },
   tax: {
     title: "Calculateur d'impôt canadien, 2025",
-    intro: "Entrez ce que vous savez. Les champs vides comptent pour zéro. Tout reste dans votre navigateur, sauf si vous vous connectez et enregistrez.",
+    intro: "Entrez ce que vous savez. Les champs vides comptent pour zéro. Vous seul voyez vos réponses.",
     province: "Province",
     employmentSection: "Emploi",
     seSection: "Travail autonome",
@@ -403,7 +404,7 @@ export const fr: Dictionary = {
   },
   check: {
     title: "Votre bilan d'argent gratuit",
-    intro: "Répondez à quelques questions et {anna} additionne ce qu'elle trouve, en dollars par année. Vos réponses restent dans ce navigateur, et {anna} ne gagne rien d'aucune carte ni d'aucune banque.",
+    intro: "Répondez à quelques questions et {anna} additionne ce qu'elle trouve, en dollars par année. Vous seul voyez vos réponses, et {anna} ne gagne rien d'aucune carte ni d'aucune banque.",
     aboutYou: "À propos de vous",
     province: "Province",
     income: "Votre salaire annuel avant impôt",
@@ -437,7 +438,8 @@ export const fr: Dictionary = {
   profile: {
     title: "Vos renseignements",
     intro: "Vous les donnez une seule fois à {anna}, et chaque outil s'en sert. Changez quelque chose dans un outil et c'est mis à jour partout.",
-    privacy: "Vos renseignements restent dans ce navigateur. Rien n'est envoyé aux serveurs d'{anna}, et les effacer les retire de cet appareil.",
+    privacy: "Vos renseignements restent dans ce navigateur. Rien n'est envoyé aux serveurs d'{anna}, et les effacer les retire de cet appareil. Connectez-vous si vous voulez les retrouver sur vos autres appareils.",
+    privacySignedIn: "Vos renseignements sont enregistrés dans votre compte pour vous suivre sur vos autres appareils. Vous seul pouvez les lire, et les effacer les retire de votre compte et de ce navigateur.",
     empty: "Rien d'enregistré pour l'instant. Commencez par le bilan d'argent, et vos réponses apparaîtront ici et dans chaque outil.",
     province: "Province",
     income: "Salaire annuel avant impôt",
@@ -449,7 +451,7 @@ export const fr: Dictionary = {
     usedBy: "Utilisé par",
     tools: "Bilan d'argent, calculateur d'impôt, optimiseur de cartes de crédit",
     clear: "Effacer mes renseignements",
-    cleared: "Vos renseignements ont été effacés de ce navigateur.",
+    cleared: "Vos renseignements ont été effacés.",
     sharedNote: "{anna} remplit ce que vous lui avez déjà dit et retient vos changements pour chaque outil.",
     linkShort: "Vos renseignements",
   },

@@ -18,7 +18,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale === "fr" ? "fr-CA" : "en-CA"}>
       <body>
-        <ProfileProvider>
+        <ProfileProvider signedIn={Boolean(user)}>
           <SiteHeader t={t} locale={locale} signedIn={Boolean(user)} />
           <main>
             <div className="wrap">{children}</div>
