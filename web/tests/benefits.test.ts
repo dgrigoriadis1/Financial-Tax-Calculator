@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, canadaChildBenefit, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
@@ -86,9 +86,6 @@ describe("benefits check with a household", () => {
 
   it("points families to the official page where Anna has no family figure", () => {
     const household = { partner: true, partnerIncome: 10000, childrenUnder6: 0, children6to17: 0 };
-    const qc = checkBenefits({ province: "QC", income: 20000, workIncome: 20000, household });
-    expect(qc.find((b) => b.id === "qcSolidarity")?.upTo).toBeNull();
-    expect(qc.find((b) => b.id === "qcSolidarity")?.status).toBe("check");
     const on = checkBenefits({ province: "ON", income: 20000, workIncome: 20000, household, rentPaid: 15000 });
     expect(on.find((b) => b.id === "onEnergyProperty")?.estimate).toBeNull();
   });
@@ -97,5 +94,37 @@ describe("benefits check with a household", () => {
     const p = parseProfile({ household: { partner: false, partnerIncome: 50000, childrenUnder6: 2.7, children6to17: 99 } });
     expect(p.household).toEqual({ partner: false, partnerIncome: 0, childrenUnder6: 2, children6to17: 10 });
     expect(parseProfile({}).household.partner).toBe(false);
+  });
+});
+
+describe("Québec family benefits (2026)", () => {
+  // Each maximum is (reduction threshold - exclusion) x rate, as published.
+  it("matches Revenu Québec's 2026 maximums", () => {
+    const w = QC_WORK_PREMIUM_2026;
+    for (const p of [w.single, w.couple, w.singleParent, w.coupleWithChildren]) {
+      expect(Math.round((p.threshold - p.exclusion) * p.rate * 100) / 100).toBe(p.max);
+    }
+  });
+
+  it("works out the premium for each household", () => {
+    // Single parent, $20,000 of work: full $3,122.40 less 10% of $7,192 above $12,808.
+    expect(quebecWorkPremium2026(20000, 20000, false, 1)).toBe(2403.2);
+    // Couple with children, $30,000 together: $4,057 less 10% of $10,172.
+    expect(quebecWorkPremium2026(30000, 30000, true, 2)).toBe(3039.8);
+    // Couple without children past the end ($19,828 + $18,824.50).
+    expect(quebecWorkPremium2026(40000, 40000, true, 0)).toBe(0);
+    // Single, work income under the $2,400 exclusion.
+    expect(quebecWorkPremium2026(2000, 2000, false, 0)).toBe(0);
+  });
+
+  it("uses both partners' work income and gives family solidarity amounts", () => {
+    const household = { partner: true, partnerIncome: 12000, childrenUnder6: 1, children6to17: 1 };
+    const r = checkBenefits({ province: "QC", income: 18000, workIncome: 18000, household });
+    expect(find(r, "qcWorkPremium")?.estimate).toBe(quebecWorkPremium2026(30000, 30000, true, 2));
+    expect(find(r, "qcWorkPremium")?.upTo).toBe(4057);
+    expect(find(r, "qcSolidarity")?.upTo).toBe(quebecSolidarityFamilyMax(true, 2));
+    expect(quebecSolidarityFamilyMax(true, 2)).toBe(363 * 2 + 906 + 158 * 2);
+    expect(quebecSolidarityFamilyMax(false, 1)).toBe(363 + 746 + 158);
+    expect(find(r, "qcSolidarity")?.status).toBe("likely");
   });
 });
