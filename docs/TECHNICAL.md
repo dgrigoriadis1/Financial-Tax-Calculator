@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 2.0 (living document)**
+**Version 2.1 (living document)**
 **Last updated:** December 14, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -15,10 +15,14 @@ in `docs/PREVIEW.md`; the build log and backlog are in `docs/STATUS.md`.
 ## 1. Summary
 
 Anna is a bilingual (English and French) web app for Canadian personal
-finance. Users get tools (tax calculator, credit card optimizer, money check)
-that work without an account, and can sign in by email link to save results.
-All money logic is pure TypeScript with tests; the database enforces
-row-level security on every table.
+finance. You enter your details once, in a shared profile, and every tool
+reads them: the tax calculator, the living budget, the credit card
+optimizer, savings room, the benefits check, the rate change cost and the
+money check, all pulled together on a dashboard. Tools work without an
+account (the profile stays in the browser); signing in by email link saves
+the profile, tax estimates and a shared budget to your account. All money
+logic is pure TypeScript with tests; the database enforces row-level
+security on every table. The MVP map in `docs/MVP.md` is built.
 
 ## 2. Stack
 
@@ -28,26 +32,36 @@ row-level security on every table.
 | Validation | zod | Every browser input is validated on the server and results are recomputed there |
 | Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch |
 | Database and sign-in | Supabase (Postgres, Auth), project `anna`, Canada Central region | In its own Supabase organization, separate from Dimitri's other projects |
-| Tests | Vitest | 73 tests on `main` (Dec 14, 2026) |
+| Tests | Vitest (unit), Playwright (browser), an accessibility scan | Browser tests open every page in English and French and walk the main flows |
 | Code scanning | GitHub CodeQL, Dependabot (weekly) | Security role triages alerts |
 | Legacy | `index.html` at the repo root on GitHub Pages | The original calculator; untouched until Dimitri says otherwise |
 
-Cost: $0. Every service is on a free plan.
+Cost: $0. Every service is on a free plan. Reminder emails are built but
+sending is off, so no email service is connected yet.
 
 ## 3. Repository layout
 
 | Path | What lives there |
 | --- | --- |
-| `web/app/` | Pages and server actions: home `/`, money check `/check`, `/tools/tax-calculator`, `/tools/credit-cards`, `/sign-in`, `/auth/callback`, `/account`, `/feedback` |
+| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/usage` |
+| `web/app/api/calendar/[token]` | Private calendar feed (iCalendar) for "Coming up" and savings deadlines |
 | `web/app/layout.tsx` | The one navigation bar and footer (with "not financial advice" and the feedback link) |
 | `web/app/globals.css` | Design tokens: every colour, font, spacing and radius |
-| `web/lib/tax/` | Tax engine (`engine.ts`), province tables with sources (`provinces.ts`), input schema |
+| `web/lib/profile/` | The shared profile: schema and the provider every tool reads from and writes to |
+| `web/lib/tax/` | Tax engine, province tables with sources, tax years (`years.ts`: 2025, 2026, and 2027 figures for budget months) |
+| `web/lib/budget/` | Living budget engine, take-home pay per payday, paycheque split, uneven-income mode |
 | `web/lib/cards/` | Card optimizer engine and the database loader |
-| `web/lib/check/` | Money check engine, built on the tax and card engines |
-| `web/lib/feedback/` | Feedback schema |
+| `web/lib/room/` | RRSP, TFSA and FHSA room, limits and deadlines |
+| `web/lib/benefits/` | Benefits and credits check |
+| `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
+| `web/lib/check/`, `web/lib/dashboard/` | Money check and the dashboard that combines every tool |
+| `web/lib/household/` | Shared budget (households, members, invites) |
+| `web/lib/statement/` | CSV statement parsing and category sorting, in the browser |
+| `web/lib/calendar/`, `web/lib/reminders/` | Calendar feed builder; reminder digest (preview only, sending off) |
+| `web/lib/usage/`, `web/lib/feedback/` | Anonymous check counts and "Was this useful?"; feedback schema |
 | `web/lib/i18n/` | Every user-facing string in English and French (`dictionaries.ts`); a test fails if one language is missing |
 | `web/lib/supabase/` | Supabase clients (publishable key only) |
-| `web/tests/` | Unit tests and parity fixtures from the original calculator |
+| `web/tests/`, `web/e2e/` | Unit tests and parity fixtures; Playwright browser tests |
 | `supabase/migrations/` | Database schema; the only way the schema changes |
 | `supabase/data/` | Dated, reviewed SQL loads of card data, each row traceable to the issuer's page |
 | `scripts/check-rls.mjs` | CI check: every table has row-level security and a policy scoped to the user |
@@ -57,40 +71,67 @@ Cost: $0. Every service is on a free plan.
 
 All money logic is pure functions in `web/lib/`, with no React and no network
 calls, so it can be tested and reused by any page (or, later, an assistant).
-This keeps the v1 spec's "API-first" principle.
+This keeps the v1 spec's "API-first" principle. Each figure carries its
+official source and check date in the code; `docs/SOURCES.md` lists the
+sources and when each set was last checked.
 
-- **Tax engine** (`lib/tax/engine.ts`): federal and provincial income tax for
-  all ten provinces (territories not yet), 2025 tax year. Basic personal amount as a
-  credit at the lowest rate (with the federal reduction at high incomes),
-  2025 brackets for every province, Ontario surtax, union dues, CPP/QPP/EI
-  with the enhanced share deducted, QPIP credited. Every figure carries its
-  CRA or Revenu Québec source and check date in `provinces.ts`; the list of
-  sources and when each set was last checked is in `docs/SOURCES.md`. Known
-  gaps (donation rates, refundable credits, CPP2/QPP2) are in
-  `docs/STATUS.md` under Defects.
-- **Card engine** (`lib/cards/engine.ts`): yearly value of a card from
-  monthly spending by category, after the annual fee. Handles earn caps,
-  shared yearly caps across categories, chosen bonus categories, welcome
-  bonuses only when the minimum spend is reachable, and perks weighted by
-  travel habits. `preTaxEquivalent` turns a dollar gap into the salary you'd
-  need to earn the same, using the marginal rate.
-- **Money check** (`lib/check/engine.ts`): "Anna found $X a year". Parts so
-  far: the card gap (best eligible card minus your current card) and the RRSP
-  refund (tax with and without the contribution). Each part keeps its own
-  math and source so the page can open it.
+- **Shared profile** (`lib/profile/`): province, income and pay frequency,
+  employment type, RRSP plan, card spending and current card, budget,
+  savings room and household. Kept in the browser when signed out and in
+  `profiles.details` when signed in. Every tool fills in from it and saves
+  changes back, so one change updates every tool.
+- **Tax engine** (`lib/tax/`): federal and provincial income tax for all ten
+  provinces (territories not yet), tax years 2025 and 2026, plus 2027
+  figures used for budget months in 2027. Basic personal amount as a credit,
+  Ontario surtax, union dues, CPP/QPP/EI with the enhanced share and CPP2/QPP2
+  deducted, self-employed basic exemption, QPIP credit, provincial medical
+  thresholds, 2025 donation rates, and refundable credits that are on the
+  return. Known gaps are in `docs/STATUS.md` under Defects.
+- **Living budget** (`lib/budget/`): take-home pay per payday from the tax
+  engine; regular costs that roll forward; planned expenses (gifts,
+  birthdays, trips) spread over the paydays before them; "something
+  changing?" updates every later month; one-tap check-ins that correct
+  later months; a 12-month view; a paycheque split (instructions only, no
+  money moves); uneven-income mode with a tax set-aside for the
+  self-employed.
+- **Card engine** (`lib/cards/`): yearly value of a card from monthly
+  spending by category, after the annual fee, with earn caps, shared yearly
+  caps, chosen categories, reachable welcome bonuses and perks weighted by
+  travel habits; the yearly gap to the best card, also as pre-tax pay.
+  9 verified cards (Dec 14, 2026), checked weekly by the data steward.
+- **Savings room** (`lib/room/`): RRSP, TFSA and FHSA room, the next
+  deadline for each, the tax back from a contribution, the TFSA increase on
+  January 1, and how much the budget can cover by each deadline.
+- **Benefits check** (`lib/benefits/`): federal and provincial benefits and
+  credits from province, income and household, each with its amount,
+  official page and check date; points to the official page where Anna
+  doesn't have the amount yet.
+- **Rate change cost** (`lib/rates/`): the extra yearly interest from the
+  latest Bank of Canada change on debt that follows prime; updated after
+  each announcement.
+- **Money check and dashboard** (`lib/check/`, `lib/dashboard/`): "Anna found
+  $X a year" (card gap and RRSP refund so far), pay per payday, this month's
+  left over, savings room and a dated "coming up" list, each linking to its
+  tool and opening to its math.
+- **Statement sorting** (`lib/statement/`): a bank or card CSV export sorted
+  by merchant into categories in the browser; corrections are remembered.
+  The file never leaves the browser.
 
 ## 5. Data model (Supabase)
 
 | Table | Holds | Who can read or write |
 | --- | --- | --- |
-| `profiles` | One row per signed-in user (language) | Only that user |
+| `profiles` | One row per signed-in user: language and the shared profile (`details`) | Only that user |
 | `tax_scenarios` | Saved tax estimates | Only that user; deleted with the account |
+| `calendar_feeds` | One secret token per user for their private calendar link | Only that user; the feed route reads details for that token alone through a database function |
+| `households`, `household_members`, `household_invites` | Shared budgets, who's in them (with look-only members), one-time invite links | Members of that household only |
+| `check_counts` | Anonymous counts: tool, result or useful/not useful, language, day. No personal data | Insert only; the app adds one only after the person opts in |
 | `feedback` | Messages from the feedback form | Anyone can send; nobody can read it back through the app |
 | `reward_programs`, `cards`, `card_earn_rates`, `card_perks`, `card_cap_groups` | Verified card data with source link and check date | Public read-only; written only by reviewed SQL loads |
 | `card_data_changes` | Log of every card data change | No app access |
 
-Migrations, in order: initial schema, lock new-user function, feedback,
-credit cards, chosen card categories, card cap groups (all Dec 14, 2026).
+Migrations are in `supabase/migrations/`, in date order (13 as of
+Dec 14, 2026).
 
 ## 6. Security and privacy
 
@@ -98,30 +139,28 @@ credit cards, chosen card categories, card cap groups (all Dec 14, 2026).
 - The browser only ever gets the Supabase publishable key. No service role key in the app.
 - Row-level security on every table, checked in CI.
 - Security headers in `web/next.config.ts`: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, camera/microphone/location turned off. Loosening the CSP needs the security role's sign-off.
-- No personal financial data in logs. Opt-in only; nothing pre-ticked.
+- No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
+- The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
 - Québec Law 25 and PIPEDA are the privacy baseline (from the v1 spec and the strategy). A written privacy notice and consent checklist come before public launch.
 
 ## 7. How work gets built and checked
 
-- Agent roles (Lead, Builder, Tester, Back end and security, Fixer, Data steward) are in `docs/TEAM.md`; a strategy agent works alongside them on the plan.
-- One branch and one pull request per item (`anna/<short-name>`). `main` is protected: a pull request plus the `web` and `security` checks are required, and the lead merges once checks pass, with the tester retesting `main` after each merge (Dimitri's rule, Dec 14, 2026).
-- CI on every pull request: type check, tests, build, `npm audit` (high and above), row-level security check, no secrets or `.env` files. CodeQL runs separately. Vercel builds a private preview for each pull request.
+- Agent roles are in `docs/TEAM.md`: Lead, Builder, Tester, Back end and security, Fixer, Data steward, Growth and marketing, User research, Design prep and Scout; a strategy agent works alongside them on the plan.
+- One branch and one pull request per item (`anna/<short-name>`). `main` is protected: a pull request plus the `web` and `security` checks are required. The lead merges once checks pass and there's no conflict, then the tester retests `main` (Dimitri's rule, Dec 14, 2026). After every merge the lead fixes conflicts on the other open pull requests. Going public, anything that costs money and the live site still need Dimitri's yes.
+- CI on every pull request: type check, unit tests, build, accessibility scan of every page in English and French, `npm audit` (high and above), Playwright browser tests of every page and the main flows, row-level security check, no secrets or `.env` files. CodeQL runs separately. Vercel builds a private preview for each pull request.
 - A build cycle runs twice a day; Dimitri gets a progress update at 7 PM Toronto time.
 
-## 8. What's next (planned architecture)
+## 8. What's next
 
-The MVP map (`docs/MVP.md`, in review on Dec 14, 2026) sets the order:
+The MVP map in `docs/MVP.md` is built: shared profile, tools that read it,
+living budget, savings room and dashboard. Next steps are in the backlog in
+`docs/STATUS.md`. Known items that need more than code:
 
-1. **Shared profile.** One profile every tool reads: province, income and pay
-   frequency, employment type, household. Stored per user with row-level
-   security when signed in; kept in the browser when not. This is the v1
-   spec's "shared data layer", rebuilt as a typed profile.
-2. **Tools read the profile:** tax calculator, money check, card optimizer.
-3. **Living budget** built on the profile: take-home pay from the tax engine,
-   bills that roll forward, planned expenses spread over paydays, opt-in
-   reminders, one-tap check-ins.
-4. **TFSA, RRSP and FHSA room,** using the tax engine's marginal rate.
-5. **Dashboard** with the money check and a "coming up" list.
+- Reminder emails: built, sending off until an email service is chosen
+  (may cost money; Dimitri's call).
+- Calendar links work only once the site is public, because calendar apps
+  can't sign in to Vercel.
+- The final look, decided with Dimitri.
 
 **Tool standard (adapted from the v1 spec's seven-component anatomy).** A
 new tool is an Anna tool only if it: has a pure engine in `web/lib/<tool>/`
@@ -141,8 +180,8 @@ another tool or the dashboard; shows its math and sources; shows the
 | i18next | Own dictionaries with a completeness test | Small, typed, and a test catches missing French |
 | 2026 tax figures from secondary sources | 2025 figures from CRA and Revenu Québec, each with link and date | Dimitri's official-source rule (Dec 13, 2026); 2026/2027 added once published officially |
 | Flinks bank data (phase 2), Stripe payments (phase 2) | Not built | Free first, MVP first (Dec 14, 2026); both cost money and wait on Dimitri |
-| Plausible analytics, Sentry errors, Resend email | Not yet | Added only when needed, with consent and privacy review |
-| Bento dashboard with five tiles | Money check first; dashboard after the living budget | Lead with the check (Dec 14, 2026) |
+| Plausible analytics, Sentry errors, Resend email | Own anonymous, opt-in check counts; no error tracker or email service yet | Added only when needed, with consent and privacy review |
+| Bento dashboard with five tiles | Money check first, then a dashboard that combines every tool (built Dec 14, 2026) | Lead with the check (Dec 14, 2026) |
 | Brand palette and four UX laws | Kept as tokens and rules; final look decided with Dimitri later | The look is his call |
 
 Kept from v1: pure-function engines, Canadian-first terms, privacy by design,
@@ -167,6 +206,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 14, 2026 | 2.1 | Daily docs update: sections 1 to 8 brought in line with `main` after pull requests #18 to #58: shared profile, living budget (check-ins, statement upload, reminders preview, uneven income, shared budget, calendar feed), savings room, benefits check, rate change cost, dashboard, 2026 and 2027 tax years, 9 verified cards, anonymous check counts, browser and accessibility tests, new tables, new agent roles, and the lead-merges rule. |
 | Dec 14, 2026 | 2.0.2 | Paycheque split plan (`web/lib/budget/split.ts`): splits each pay into bills, Coming up, everyday and the rest, from the living budget; `budget.splitTo` added to the profile. Instructions only, no money movement. |
 | Dec 14, 2026 | 2.0.1 | Team rule (CLAUDE.md, Workflow): the lead fixes merge conflicts on open pull requests after every merge; updates list pull requests as linked bullets with their state. |
 | Dec 14, 2026 | 2.0 | Rebuilt from the v1 Technical Build Specification (May 2026) to match what is built: stack, layout, engines, data model, security, workflow, the MVP plan, and what changed from v1 and why. |
