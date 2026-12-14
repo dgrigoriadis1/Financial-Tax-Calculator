@@ -20,3 +20,7 @@ then (see CLAUDE.md, "The look is Dimitri's call").
 
 Out of Phase 1 (later phases): bank connections, expense logger, investment
 tracker, Ask Anna chat, payments and subscriptions, the archetype onboarding.
+
+## Added Dec 14, 2026 (Dimitri: "Lead with the check")
+
+- Money check: one free result, "Anna found $X a year", adding up the card gap and the RRSP refund (more parts as they are built), each part opening to its math and official source. The home page leads with it.

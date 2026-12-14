@@ -87,6 +87,13 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 - Use event handlers (`onClick`, `addEventListener`), never inline HTML `onclick` strings. Use double quotes for strings that contain apostrophes.
 - Warm, direct, non-corporate voice; always "you" and "your".
 
+## Compliance by design (from the strategy review, Dec 14, 2026; Dimitri can change these)
+
+- Opt-in only: nothing is turned on, saved, shared or sent without the user ticking or pressing it themselves. Consent is in plain words, never pre-ticked.
+- No promised outcomes: never "boost your score", "guaranteed savings" or the like. Results are calculations and options, each with its math and source one tap away.
+- Never pay for, reward or filter reviews or testimonials.
+- Every result carries "not financial advice" next to it, as well as in the footer.
+
 ## The look is Dimitri's call (from Dimitri, Dec 14, 2026)
 
 The look and feel of Anna matters a great deal to him, and the final UI design will be worked out in a conversation with him later. Until then:

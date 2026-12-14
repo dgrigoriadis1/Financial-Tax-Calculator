@@ -9,10 +9,10 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Role | Current item | State |
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
-| Builder | Credit card optimizer (`anna/credit-card-optimizer`); feedback form in review | In review; waiting for verified card data |
+| Builder | Card optimizer and feedback form merged; next, each card's value as pre-tax income, then the card gap | Next |
 | Tester | CPP, QPP, EI and QPIP audit done; next, donation rates and refundable credits | Next |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
-| Fixer | 2025 CPP, QPP, EI and QPIP (`anna/fix-2025-contributions`) | In review |
+| Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
 | Data steward | 2 cards loaded (Amex Cobalt, Tangerine Money-Back); next, the big-six banks | In progress |
 
 ## Daily log format
@@ -29,19 +29,24 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 ## Backlog (top is next)
 
-1. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues and federal credits: in review. Next: pension, EI, donation and refundable-credit figures.
-2. **Credit card optimizer**: engine, database tables and page in review (`anna/credit-card-optimizer`). Next: the data steward loads the first verified cards (big-six banks, Amex, Desjardins, then the rest from the original list), each checked on the issuer's page.
-3. **Feedback form**: in review (`anna/feedback-form`). Later: email Dimitri a daily digest of new feedback so he never has to open Supabase.
-4. **Full French review** of all copy by a French reader.
-5. **Accessibility pass** (keyboard, contrast, screen reader labels).
-6. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
+1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap (item 4) and the RRSP refund (item 5) first, other parts as they're built; items 3 to 5 feed it. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
+2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. Next: donation and refundable-credit figures.
+3. **Credit card data**: the optimizer is in main with 2 verified cards. The data steward loads the rest (big-six banks, Amex, Desjardins, then the original list), each checked on the issuer's page. Then show each card's value as pre-tax income.
+4. **Card gap**: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
+5. **RRSP and TFSA deadline check**: "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
+6. **2027 tax year and take-home pay**: a 2027 switch and a take-home pay view. Use 2027 figures only once CRA and Revenu Québec publish them, each with link and date. (Strategy review.)
+7. **Rate-hike cost card**: the user enters variable debts by hand; show the yearly cost of the latest prime change, from the Bank of Canada and the banks' published prime. No bank sign-in. (Strategy review.)
+8. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful? Would you pay for Anna to keep checking?" on results, tied to the feedback form. (Strategy review.)
+9. **Feedback digest**: email Dimitri a daily digest of new feedback so he never has to open Supabase.
+10. **Full French review** of all copy by a French reader.
+11. **Accessibility pass** (keyboard, contrast, screen reader labels).
+12. **Browser tests** (Playwright) that click through every page in English and French, run in CI.
 
 ## Waiting on Dimitri (his to-do list)
 
 Only what the team can't do itself. Each item is a yes/no or at most three steps. Remove items once done.
 
-1. **Merge the open pull requests** when you're ready: the 2025 CPP and EI fix, the feedback form and the credit card optimizer (each includes the one before it, so merging the newest brings all three). On GitHub: open it, click **Merge pull request**, then **Confirm merge**.
-2. **Protect main** (GitHub refused the team's tools): repository **Settings** > **Rules** > **Rulesets** > **New branch ruleset**; name "Protect main", **Active**, target the **default branch**; tick **Require a pull request before merging** and **Require status checks to pass** (`web`, `security`), then **Create**.
+Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimizer, and protected main; the team checked the ruleset is active with a pull request and the web and security checks required.)
 
 ## Data to check
 
@@ -49,7 +54,7 @@ Only what the team can't do itself. Each item is a yes/no or at most three steps
 
 ## In review
 
-- `anna/foundation`: Next.js app, accounts, saved estimates, ported tax calculator, team rules, CI.
+- `anna/backlog-strategy`: compliance rules and the strategy review's backlog items.
 
 ## Defects
 
