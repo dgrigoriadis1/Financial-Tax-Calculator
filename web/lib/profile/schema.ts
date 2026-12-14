@@ -21,6 +21,12 @@ export interface Profile {
   /** Card id from Anna's list, "none" for no rewards, "other" for one Anna doesn't have yet. */
   currentCard: string;
   travel: TravelHabit;
+  /** RRSP deduction limit from the latest notice of assessment. */
+  rrspRoom: number;
+  /** TFSA contribution room, from CRA My Account. */
+  tfsaRoom: number;
+  /** FHSA participation room this year. */
+  fhsaRoom: number;
   /** The living budget: pay schedule, regular costs, planned expenses and changes. */
   budget: Budget;
 }
@@ -32,6 +38,9 @@ export const EMPTY_PROFILE: Profile = {
   spend: {},
   currentCard: "none",
   travel: "sometimes",
+  rrspRoom: 0,
+  tfsaRoom: 0,
+  fhsaRoom: 0,
   budget: EMPTY_BUDGET,
 };
 
@@ -57,6 +66,9 @@ const profileSchema = z.object({
   spend: spendSchema,
   currentCard: z.string().regex(/^[a-z0-9-]{1,60}$/).catch(EMPTY_PROFILE.currentCard),
   travel: z.enum(["no", "sometimes", "often"]).catch(EMPTY_PROFILE.travel),
+  rrspRoom: amount,
+  tfsaRoom: amount,
+  fhsaRoom: amount,
   budget: z.unknown().transform(parseBudget),
 });
 
@@ -76,5 +88,5 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || hasBudget(p.budget);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget);
 }

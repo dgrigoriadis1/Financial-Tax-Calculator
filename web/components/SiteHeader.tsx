@@ -18,6 +18,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
           <ul className="nav-list">
             <li><Link href="/check">{t.nav.moneyCheck}</Link></li>
             <li><Link href="/budget">{t.nav.budget}</Link></li>
+            <li><Link href="/tools/savings-room">{t.nav.savingsRoom}</Link></li>
             <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>
             <li><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
             <li><Link href="/profile">{t.nav.myDetails}</Link></li>
