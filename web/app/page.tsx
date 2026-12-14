@@ -10,7 +10,7 @@ export default async function HomePage() {
       <h1>{t.home.heading}</h1>
       <p style={{ maxWidth: 640, fontSize: "1.1rem" }}><RichText text={t.home.lead} /></p>
       <div className="btn-row">
-        <Link className="btn" href="/tools/tax-calculator">{t.home.ctaTax}</Link>
+        <Link className="btn" href="/check">{t.home.ctaCheck}</Link>
         <Link className="btn secondary" href="/sign-in">{t.home.ctaAccount}</Link>
       </div>
       <h2>{t.home.toolsHeading}</h2>
