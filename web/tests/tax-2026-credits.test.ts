@@ -26,3 +26,21 @@ describe("2026 credits checked against official pages", () => {
     expect(PROVINCES_BY_YEAR[2027].ON.provMedicalThreshold).toBe(2940);
   });
 });
+
+describe("Alberta medical expense threshold", () => {
+  // CRA AB428 2025: whichever is less, $2,884 or 3% of net income; up 2% a year after.
+  it("caps the threshold for higher incomes", () => {
+    expect(PROVINCES_BY_YEAR[2025].AB.provMedicalThreshold).toBe(2884);
+    expect(PROVINCES_BY_YEAR[2026].AB.provMedicalThreshold).toBe(2942);
+    expect(PROVINCES_BY_YEAR[2027].AB.provMedicalThreshold).toBe(3001);
+  });
+
+  it("gives a high earner the credit above $2,884, not above 3% of income", () => {
+    const base = { ...EMPTY_INPUTS, province: "AB" as const, employment: 200000 };
+    const without = calculateTax(base);
+    const withMedical = calculateTax({ ...base, medical: 5000 });
+    // Alberta part: (5,000 - 2,884) x 8%.
+    const albertaDrop = withMedical.provincial.credits - without.provincial.credits;
+    expect(albertaDrop).toBeCloseTo((5000 - 2884) * 0.08, 0);
+  });
+});
