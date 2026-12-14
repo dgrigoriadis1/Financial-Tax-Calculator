@@ -6,6 +6,8 @@ import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { useMyShared } from "@/lib/household/SharedProvider";
+import { withShared } from "@/lib/household/schema";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { addMonths, buildPlan, checkInQuestions, hasPay, todayIso } from "@/lib/budget/engine";
 import { INSTALMENT_SOURCE, unevenIncome } from "@/lib/budget/uneven";
@@ -36,14 +38,17 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const b = t.budget;
   const { profile, ready, update } = useProfile();
   const { province, income, spend, budget, tfsaRoom, rrspRoom, fhsaRoom } = profile;
+  const { mine: shared } = useMyShared();
+  // Plans include the person's share of a shared budget; the lists below edit only their own items.
+  const planBudget = useMemo(() => withShared(budget, shared), [budget, shared]);
   const today = useMemo(() => todayIso(), []);
-  const plan = useMemo(() => buildPlan({ province, income, spend, budget }, today), [province, income, spend, budget, today]);
+  const plan = useMemo(() => buildPlan({ province, income, spend, budget: planBudget }, today), [province, income, spend, planBudget, today]);
   const pay = useMemo(() => takeHome(province, income), [province, income]);
   const questions = useMemo(() => checkInQuestions(budget, today), [budget, today]);
   const paid = hasPay(income, budget);
   const uneven = useMemo(() => unevenIncome(province, income, budget.selfEmployedNet), [province, income, budget.selfEmployedNet]);
   const [selfEmployed, setSelfEmployed] = useState(budget.selfEmployedNet > 0);
-  const split = useMemo(() => splitPaycheque(plan, budget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, budget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
+  const split = useMemo(() => splitPaycheque(plan, planBudget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, planBudget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
@@ -305,6 +310,17 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           </button>
         )}
       </fieldset>
+
+      <p className="muted">
+        {shared ? (
+          <>
+            {fill(t.shared.yourShareLine, { amount: money(shared.monthly), share: pct(shared.fraction), count: String(shared.bills.length + shared.planned.length) })}{" "}
+            <Link href="/budget/shared">{t.shared.open}</Link>
+          </>
+        ) : (
+          <Link href="/budget/shared">{t.shared.invitePrompt}</Link>
+        )}
+      </p>
 
       <fieldset>
         <legend>{b.everydayHeading}</legend>

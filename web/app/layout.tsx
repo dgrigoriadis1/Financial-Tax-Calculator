@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getDictionary } from "@/lib/i18n/server";
 import { getUser } from "@/lib/supabase/server";
 import { ProfileProvider } from "@/lib/profile/ProfileProvider";
+import { SharedProvider } from "@/lib/household/SharedProvider";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,11 +20,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale === "fr" ? "fr-CA" : "en-CA"}>
       <body>
         <ProfileProvider signedIn={Boolean(user)}>
+          <SharedProvider signedIn={Boolean(user)}>
           <SiteHeader t={t} locale={locale} signedIn={Boolean(user)} />
           <main>
             <div className="wrap">{children}</div>
           </main>
           <SiteFooter t={t} />
+          </SharedProvider>
         </ProfileProvider>
       </body>
     </html>
