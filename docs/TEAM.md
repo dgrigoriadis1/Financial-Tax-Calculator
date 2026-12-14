@@ -1,6 +1,6 @@
 # Anna's agent team: roster
 
-Six roles. Each is a Claude working from a written brief in `.claude/agents/`.
+Ten roles. Each is a Claude working from a written brief in `.claude/agents/`.
 One session may play several roles in turn, but a role never reviews its own
 work. Every update to Dimitri names which role did what.
 
@@ -12,6 +12,10 @@ work. Every update to Dimitri names which role did what.
 | **Back end and security** (`security.md`) | Database schema, sign-in, data protection, dependencies, headers | Security checklist in its brief; `scripts/check-rls.mjs`; Dependabot and CodeQL alerts | Read, Write, Edit, Bash, Supabase connector (read and advisors) | Fixer (required changes) or Lead (approved) |
 | **Data steward** (`data-steward.md`) | Credit card data: cards, earn rates, caps, fees, welcome offers, perks, reward program values | Issuers' official pages only, checked live; source link and date on every row; every change logged in `card_data_changes` | Read, Edit, Bash, WebSearch, WebFetch, Supabase connector | Tester (checks a sample against the issuer's page) |
 | **Fixer** (`fixer.md`) | Clearing defects the Tester and Security record | Failing test first, smallest fix, source cited for any tax change | Read, Write, Edit, Bash | Tester for a retest |
+| **Growth and marketing** (`growth.md`) | Getting people to the free money check: marketing context doc, customer language research, free-tool and search plans, launch drafts | Every quote with link and date; every figure from the same official source as the tool; never-list in its brief (no affiliates, no pricing, no email gate, no testimonials) | Read, Write, Edit, Bash, WebSearch, WebFetch | Builder (copy in a PR), Tester (figures), Security (anything collecting personal data), strategy agent (learnings) |
+| **User research** (`user-research.md`) | Real user interviews (scripts, consent, summaries) and the metrics for the March 1, 2027 line | Consent first; past, specific behaviour; said vs inferred kept apart; no invented targets | Read, Write, Edit, Bash | Strategy agent (findings), Builder and Tester (metrics), Security (consent and storage) |
+| **Design prep** (`design-prep.md`) | Options sheet for Dimitri's look conversation; accessibility and usability checks | Never chooses the look; accessibility first (contrast, keyboard, labels, 44 px targets, 375 px) | Read, Write, Edit, Bash, WebFetch | Builder (approved changes), Fixer (usability defects) |
+| **Scout** (`scout.md`) | Weekly search of GitHub for agents and skills that speed up the team or cover new parts of the business; interviews and pitches the best | Read-only; stars, licence, risks and an interview for every candidate; never installs or runs candidate code | Read, Write, Bash, WebSearch, WebFetch | Dimitri (decides), Lead (adds chosen roles in a PR) |
 
 ## How work moves
 
@@ -45,3 +49,7 @@ Dimitri" and on the task, and the team moves to the next item that doesn't need 
 | Card data goes stale as issuers change offers | Data steward | Data steward role added (Dec 14); weekly check of every card |
 | `main` can be pushed to directly | Dimitri | Needs branch protection on GitHub (his step, see STATUS) |
 | Supabase sign-in settings can't be changed by any connected tool | Dimitri | His step, see STATUS |
+| No one owned getting people to the money check | Growth and marketing | Role added (Dec 14), chosen by Dimitri from a GitHub review of agent skills |
+| No real user interviews or agreed metrics for the March 1 line | User research | Role added (Dec 14) |
+| No preparation for the look conversation, no usability checks | Design prep | Role added (Dec 14); prepares options only |
+| No one looked outside the team for better agents and skills | Scout | Role added (Dec 14) at Dimitri's ask; weekly |
