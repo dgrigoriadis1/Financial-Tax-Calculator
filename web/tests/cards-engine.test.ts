@@ -114,3 +114,41 @@ describe("ranking and projections", () => {
     expect(preTaxEquivalent(100, 1.2)).toBe(100);
   });
 });
+
+describe("shared yearly caps", () => {
+  // Test card only: 4% on groceries and gas up to $20,000 a year combined, 1% after.
+  const capped: Card = {
+    id: "test-capped",
+    issuer: "Test Bank",
+    name: "Capped Card",
+    kind: "cashback",
+    annualFee: 0,
+    fxFeePct: 0,
+    earn: { grocery: { rate: 4 }, gas: { rate: 4 }, dining: { rate: 2 }, other: { rate: 1 } },
+    perks: [],
+    capGroups: [
+      { categories: ["grocery", "gas"], annualCap: 20000 },
+      { categories: ["grocery", "gas", "dining"], annualCap: 30000 },
+    ],
+    sourceUrl: "https://example.test/capped",
+    checkedOn: "2026-12-14",
+  };
+
+  it("leaves earnings alone under the cap", () => {
+    expect(calcCardValue(capped, { grocery: 1000, gas: 500 }, "no").earn).toBeCloseTo(18000 * 0.04, 6);
+  });
+
+  it("drops spending above a shared cap to the base rate", () => {
+    // $30,000 a year on groceries and gas: $20,000 at 4%, $10,000 at 1%.
+    expect(calcCardValue(capped, { grocery: 2000, gas: 500 }, "no").earn).toBeCloseTo(20000 * 0.04 + 10000 * 0.01, 6);
+  });
+
+  it("applies a wider cap after the narrow one", () => {
+    // Groceries and gas $24,000 (capped to $20,000), dining $15,000: the
+    // $30,000 total cap keeps 30/35 of the $35,000 boosted spending.
+    const v = calcCardValue(capped, { grocery: 1500, gas: 500, dining: 1250 }, "no");
+    const keep = 30000 / 35000;
+    const expected = 20000 * keep * 0.04 + 15000 * keep * 0.02 + (4000 + 35000 * (1 - keep)) * 0.01;
+    expect(v.earn).toBeCloseTo(expected, 6);
+  });
+});

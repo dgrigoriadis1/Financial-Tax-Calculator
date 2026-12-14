@@ -66,6 +66,14 @@ export interface Card {
   perks: Perk[];
   /** Cards where you pick your own bonus categories (e.g. "2% in 3 categories you choose"). */
   chosenCategories?: { count: number; rate: number; eligible: SpendCategory[] } | null;
+  /**
+   * Yearly spending limits shared by several bonus categories (e.g. "4% on the
+   * first $20,000 a year at grocery stores and gas stations combined"). Above
+   * the limit those purchases earn the base ("other") rate. Applied in order,
+   * narrowest first; when a limit is hit, every category in it is cut back in
+   * proportion to its spending.
+   */
+  capGroups?: { categories: SpendCategory[]; annualCap: number }[] | null;
   sourceUrl: string;
   checkedOn: string;
 }
@@ -139,16 +147,40 @@ export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHab
   let annualPoints = 0;
   const categories: CategoryEarn[] = [];
 
+  // Yearly spending that earns each category's own rate, and the rest at the base rate.
+  const boosted: Partial<Record<SpendCategory, number>> = {};
+  const atBase: Partial<Record<SpendCategory, number>> = {};
   for (const category of SPEND_CATEGORIES) {
     const monthly = nonNeg(spend[category]);
     if (!monthly) continue;
     const r = rates[category] ?? base;
     const capped = r.monthlyCap != null ? Math.min(monthly, r.monthlyCap) : monthly;
-    const rest = monthly - capped;
+    boosted[category] = 12 * capped;
+    atBase[category] = 12 * (monthly - capped);
+  }
+  for (const group of card.capGroups ?? []) {
+    const cap = nonNeg(group.annualCap);
+    const total = group.categories.reduce((sum, c) => sum + (boosted[c] ?? 0), 0);
+    if (total <= cap) continue;
+    const keep = total > 0 ? cap / total : 0;
+    for (const c of group.categories) {
+      const b = boosted[c] ?? 0;
+      if (!b) continue;
+      boosted[c] = b * keep;
+      atBase[c] = (atBase[c] ?? 0) + b * (1 - keep);
+    }
+  }
+
+  for (const category of SPEND_CATEGORIES) {
+    const monthly = nonNeg(spend[category]);
+    if (!monthly) continue;
+    const r = rates[category] ?? base;
     const main = valuePerDollar(card, r.rate);
     const over = valuePerDollar(card, base.rate);
-    const annualValue = 12 * (capped * main.value + rest * over.value);
-    const pts = 12 * (capped * main.points + rest * over.points);
+    const b = boosted[category] ?? 0;
+    const rest = atBase[category] ?? 0;
+    const annualValue = b * main.value + rest * over.value;
+    const pts = b * main.points + rest * over.points;
     earn += annualValue;
     annualPoints += pts;
     categories.push({ category, monthly, annualValue, annualPoints: pts });
