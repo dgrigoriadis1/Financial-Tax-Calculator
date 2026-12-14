@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categorize, monthlyByCategory, parseStatement, readAmount, readDate, summarize } from "../lib/statement/parse";
+import { MAX_REMEMBERED, categorize, monthlyByCategory, parseStatement, readAmount, readDate, rememberCategories, summarize } from "../lib/statement/parse";
+import { parseProfile } from "../lib/profile/schema";
 
 // Made-up rows in the shapes Canadian banks export.
 const headerNegative = `Account Type,Account Number,Transaction Date,Cheque Number,Description 1,Description 2,CAD$,USD$
@@ -73,5 +74,26 @@ describe("statement sorting", () => {
     expect(monthlyByCategory(s)).toEqual({ pharmacy: 12, entertainment: 15, gas: 28 });
     const moved = summarize(transactions, { "CINEPLEX ODEON": "other" })!;
     expect(monthlyByCategory(moved).other).toBe(15);
+  });
+});
+
+describe("remembered categories", () => {
+  it("keeps earlier choices, updates changed ones and puts them last", () => {
+    const out = rememberCategories({ "METRO": "grocery", "UBER": "transit" }, { "UBER": "dining", "IGA": "grocery" });
+    expect(out).toEqual({ "METRO": "grocery", "UBER": "dining", "IGA": "grocery" });
+    expect(Object.keys(out)).toEqual(["METRO", "UBER", "IGA"]);
+  });
+
+  it("drops the oldest past the limit, and anything that isn't a merchant name or category", () => {
+    const many = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`SHOP ${i}`, "other" as const]));
+    expect(Object.keys(rememberCategories(many, { "NEW": "gas" }, 3))).toEqual(["SHOP 3", "SHOP 4", "NEW"]);
+    const bad = rememberCategories({}, { "…": "gas", "<b>": "gas", "OK": "nope" as never, "FINE": "gas" });
+    expect(bad).toEqual({ "FINE": "gas" });
+  });
+
+  it("is read back safely from a saved profile", () => {
+    expect(parseProfile({ merchantCategories: { "METRO": "grocery", "X": 5 } }).merchantCategories).toEqual({ "METRO": "grocery" });
+    expect(parseProfile({}).merchantCategories).toEqual({});
+    expect(Object.keys(parseProfile({ merchantCategories: Object.fromEntries(Array.from({ length: MAX_REMEMBERED + 20 }, (_, i) => [`S${i}`, "other"])) }).merchantCategories)).toHaveLength(MAX_REMEMBERED);
   });
 });

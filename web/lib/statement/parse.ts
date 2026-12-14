@@ -298,3 +298,28 @@ export function monthlyByCategory(summary: StatementSummary): MonthlySpend {
   }
   return out;
 }
+
+/** How many merchant category choices are remembered between statements. */
+export const MAX_REMEMBERED = 100;
+
+/** A merchant name as remembered: what merchantKey makes, never the "other merchants" row. */
+export const isRememberableMerchant = (key: string) => key.length > 0 && key.length <= 40 && key !== "…" && key !== "?" && !/[<>]/.test(key);
+
+/**
+ * The category choices to keep after a statement is applied: earlier ones,
+ * updated by this statement's, newest last, at most MAX_REMEMBERED.
+ */
+export function rememberCategories(
+  existing: Record<string, SpendCategory>,
+  changes: Record<string, SpendCategory>,
+  max = MAX_REMEMBERED,
+): Record<string, SpendCategory> {
+  const merged = new Map<string, SpendCategory>();
+  for (const [k, v] of Object.entries(existing)) if (isRememberableMerchant(k) && SPEND_CATEGORIES.includes(v)) merged.set(k, v);
+  for (const [k, v] of Object.entries(changes)) {
+    if (!isRememberableMerchant(k) || !SPEND_CATEGORIES.includes(v)) continue;
+    merged.delete(k);
+    merged.set(k, v);
+  }
+  return Object.fromEntries([...merged].slice(-max));
+}

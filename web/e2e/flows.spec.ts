@@ -68,3 +68,32 @@ test("the language switch shows the page in French", async ({ page }) => {
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(plain(DICT.fr.check.title));
 });
+
+test("statement: a changed category is remembered for the next statement", async ({ page }) => {
+  const csv = [
+    "Transaction Date,Description 1,CAD$",
+    "10/1/2026,METRO #123 MONTREAL,-82.15",
+    "10/3/2026,CAFE OLIMPICO,-12.50",
+    "11/2/2026,METRO #123 MONTREAL,-64.30",
+  ].join("\n");
+  const file = { name: "statement.csv", mimeType: "text/csv", buffer: Buffer.from(csv) };
+  const s = t.statement;
+  const select = () => page.getByLabel(s.categoryFor.replace("{merchant}", "CAFE OLIMPICO"));
+
+  await page.goto("/budget/statement");
+  await page.getByLabel(s.fileLabel).setInputFiles(file);
+  await page.getByText(s.merchantsHeading).click();
+  await select().selectOption("other");
+  await page.getByRole("button", { name: s.apply }).click();
+  await expect(page.getByText(s.applied)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText(plain(s.rememberedCount.replace("{count}", "1")))).toBeVisible();
+  await page.getByLabel(s.fileLabel).setInputFiles(file);
+  await page.getByText(s.merchantsHeading).click();
+  await expect(select()).toHaveValue("other");
+  await expectNoAxeProblems(page);
+
+  await page.getByRole("button", { name: s.forget }).click();
+  await expect(page.getByText(plain(s.rememberedCount.replace("{count}", "1")))).toBeHidden();
+});
