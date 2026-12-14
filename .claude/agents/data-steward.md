@@ -16,3 +16,5 @@ Every run:
 8. Report in the daily log: cards checked, changes found, anything unclear.
 
 Never sign in to an issuer's site, apply for a card, or use affiliate links. Anna earns nothing from any card.
+
+PDF tools: the Pagespool converter has 2 free runs a day; after that it costs credits, so never go past 2 without Dimitri's yes. CRA PDFs block automated fetches, so save them for those runs and try the HTML page first.
