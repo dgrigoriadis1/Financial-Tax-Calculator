@@ -89,3 +89,4 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
 .months th, .months td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
 .months th[scope="row"], .months thead th:first-child { text-align: left; }
 .months thead th { color: var(--muted); font-weight: 600; }
+.stat-value { font-family: var(--font-serif); font-size: 1.5rem; color: var(--forest); margin: 0.2em 0; }

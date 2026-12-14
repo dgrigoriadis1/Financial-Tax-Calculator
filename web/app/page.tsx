@@ -11,10 +11,21 @@ export default async function HomePage() {
       <p style={{ maxWidth: 640, fontSize: "1.1rem" }}><RichText text={t.home.lead} /></p>
       <div className="btn-row">
         <Link className="btn" href="/check">{t.home.ctaCheck}</Link>
+        <Link className="btn secondary" href="/dashboard">{t.nav.dashboard}</Link>
         <Link className="btn secondary" href="/sign-in">{t.home.ctaAccount}</Link>
       </div>
       <h2>{t.home.toolsHeading}</h2>
       <div className="cards">
+        <div className="card">
+          <h3>{t.nav.budget}</h3>
+          <p><RichText text={t.budget.intro} /></p>
+          <Link href="/budget">{t.budget.title}</Link>
+        </div>
+        <div className="card">
+          <h3>{t.nav.savingsRoom}</h3>
+          <p><RichText text={t.room.intro} /></p>
+          <Link href="/tools/savings-room">{t.room.title}</Link>
+        </div>
         <div className="card">
           <h3>{t.home.taxTitle}</h3>
           <p>{t.home.taxBody}</p>

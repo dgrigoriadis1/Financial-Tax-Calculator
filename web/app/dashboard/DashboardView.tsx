@@ -1,0 +1,135 @@
+"use client";
+
+import { useMemo } from "react";
+import Link from "next/link";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import type { LoadedCard } from "@/lib/cards/load";
+import { todayIso } from "@/lib/budget/engine";
+import { buildDashboard, type AgendaItem } from "@/lib/dashboard/engine";
+import { hasDetails } from "@/lib/profile/schema";
+import { useProfile } from "@/lib/profile/ProfileProvider";
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+
+export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
+  const d = t.dash;
+  const { profile, ready } = useProfile();
+  const today = useMemo(() => todayIso(), []);
+  const dash = useMemo(() => buildDashboard(profile, cards, today), [profile, cards, today]);
+
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const dateName = (s: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
+
+  if (!ready) return null;
+  if (!hasDetails(profile)) {
+    return (
+      <div className="notice">
+        <p><RichText text={d.empty} /></p>
+        <Link className="btn" href="/check">{d.start}</Link>
+      </div>
+    );
+  }
+
+  const [cardsPart, rrspPart] = dash.check.parts;
+  const thisMonth = dash.plan?.months[0];
+  const agendaLabel = (a: AgendaItem) => {
+    if (a.kind === "rrspDeadline") return fill(d.agendaRrsp, { year: String(dash.room.rrsp.taxYear ?? "") });
+    if (a.kind === "fhsaDeadline") return d.agendaFhsa;
+    if (a.kind === "tfsaIncrease") return d.agendaTfsa;
+    return a.name;
+  };
+  const steps = [
+    dash.missing.income && { href: "/check", label: d.stepIncome },
+    dash.missing.spend && { href: "/check", label: d.stepSpend },
+    dash.missing.budget && { href: "/budget", label: d.stepBudget },
+    dash.missing.room && { href: "/tools/savings-room", label: d.stepRoom },
+  ].filter(Boolean) as { href: string; label: string }[];
+
+  return (
+    <div>
+      <section className="cards" aria-live="polite">
+        <div className="card">
+          <h3><RichText text={d.foundTitle} /></h3>
+          {dash.check.total > 0 ? (
+            <>
+              <p className="stat-value">{fill(d.foundLine, { amount: money(dash.check.total) })}</p>
+              <p className="muted">{fill(d.foundParts, { cards: money(cardsPart.amount), rrsp: money(rrspPart.amount) })}</p>
+            </>
+          ) : (
+            <p className="muted">{d.foundNone}</p>
+          )}
+          <Link href="/check">{d.foundOpen}</Link>
+        </div>
+
+        <div className="card">
+          <h3>{d.payTitle}</h3>
+          {dash.plan ? (
+            <p className="stat-value">{fill(d.payLine, { amount: money(dash.plan.payPerPayday) })}</p>
+          ) : profile.income > 0 ? (
+            <p className="muted"><RichText text={d.budgetNone} /></p>
+          ) : (
+            <p className="muted">{d.payNone}</p>
+          )}
+          {thisMonth && (
+            <>
+              <h3>{d.monthTitle}</h3>
+              <p className={thisMonth.leftOver < 0 ? "error" : undefined}>
+                {thisMonth.leftOver < 0 ? fill(d.shortLine, { amount: money(-thisMonth.leftOver) }) : fill(d.leftLine, { amount: money(thisMonth.leftOver) })}
+              </p>
+              {dash.plan && dash.plan.setAsidePerPayday > 0 && dash.plan.nextPayday && (
+                <p>{fill(d.setAsideLine, { amount: money(dash.plan.setAsidePerPayday), date: dateName(dash.plan.nextPayday) })}</p>
+              )}
+            </>
+          )}
+          <Link href="/budget">{d.budgetOpen}</Link>
+        </div>
+
+        <div className="card">
+          <h3>{d.roomTitle}</h3>
+          {dash.missing.room ? (
+            <p className="muted">{d.roomNone}</p>
+          ) : (
+            <ul className="list">
+              {profile.rrspRoom > 0 && <li>{fill(d.roomRrsp, { room: money(profile.rrspRoom) })}</li>}
+              {profile.tfsaRoom > 0 && <li>{fill(d.roomTfsa, { room: money(profile.tfsaRoom) })}</li>}
+              {profile.fhsaRoom > 0 && <li>{fill(d.roomFhsa, { room: money(profile.fhsaRoom) })}</li>}
+            </ul>
+          )}
+          <Link href="/tools/savings-room">{d.roomOpen}</Link>
+        </div>
+      </section>
+
+      <section>
+        <h2>{d.agendaTitle}</h2>
+        {dash.agenda.length === 0 ? (
+          <p className="muted">{d.agendaNone}</p>
+        ) : (
+          <ul className="list">
+            {dash.agenda.map((a) => (
+              <li key={`${a.kind}-${a.name}-${a.date}`}>
+                <span>
+                  {dateName(a.date)}: <Link href={a.href}>{agendaLabel(a)}</Link>
+                </span>
+                {a.amount > 0 && <strong>{money(a.amount)}</strong>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {steps.length > 0 && (
+        <section>
+          <h2>{d.nextSteps}</h2>
+          <ul>
+            {steps.map((s) => (
+              <li key={s.label}><Link href={s.href}>{s.label}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
