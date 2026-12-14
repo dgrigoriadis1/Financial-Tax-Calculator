@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
@@ -126,5 +126,23 @@ describe("Québec family benefits (2026)", () => {
     expect(quebecSolidarityFamilyMax(true, 2)).toBe(363 * 2 + 906 + 158 * 2);
     expect(quebecSolidarityFamilyMax(false, 1)).toBe(363 + 746 + 158);
     expect(find(r, "qcSolidarity")?.status).toBe("likely");
+  });
+});
+
+describe("Ontario sales tax credit for families", () => {
+  // CRA: $378 per adult and child, 4% over $36,309 of family income.
+  it("adds $378 per person and reduces above $36,309", () => {
+    expect(ontarioSalesTaxCreditFamily(30000, 2, 2)).toBe(1512);
+    expect(ontarioSalesTaxCreditFamily(46309, 2, 0)).toBe(756 - 400);
+    expect(ontarioSalesTaxCreditFamily(90000, 1, 1)).toBe(0);
+  });
+
+  it("shows the family amount in the benefits check", () => {
+    const household = { partner: true, partnerIncome: 10000, childrenUnder6: 1, children6to17: 0 };
+    const r = checkBenefits({ province: "ON", income: 30000, workIncome: 30000, household });
+    expect(find(r, "onSales")?.upTo).toBe(378 * 3);
+    expect(find(r, "onSales")?.estimate).toBe(ontarioSalesTaxCreditFamily(40000, 2, 1));
+    expect(find(r, "onSales")?.status).toBe("reduced");
+    expect(find(r, "onEnergyProperty")?.status).toBe("check");
   });
 });
