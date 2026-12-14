@@ -15,14 +15,17 @@ what changed for a user.
 | `web/lib/i18n/dictionaries.ts` | Every user-facing string, English and French |
 | `web/lib/supabase/` | Supabase clients (publishable key only) |
 | `supabase/migrations/` | Database schema. The only way the database changes |
-| `docs/PHASE1.md` | What a tester must be able to do by Dec 31, 2026 |
+| `docs/PHASE1.md` | What a tester must be able to do in Phase 1 (no deadline) |
+| `docs/TEAM.md` | The agent roster: roles, what each owns, skills, tools, hand-offs |
+| `docs/SOURCES.md` | Official sources every tax figure must be checked against |
 | `docs/STATUS.md` | Build log, backlog, known issues. Read first, update last |
 | `index.html` (root) | The original static calculator, still served by GitHub Pages. Do not edit or delete it without Dimitri's approval |
 
 ## The team
 
-Four roles. One Claude session may play several in turn, but never reviews its own work in the same role.
+Five roles, listed with their skills and tools in `docs/TEAM.md`. One Claude session may play several in turn, but never reviews its own work in the same role. Every update to Dimitri names which role did what, and `docs/STATUS.md` keeps a "Who is on what" table current.
 
+0. **Lead** (`.claude/agents/lead.md`): runs each build cycle, picks the next item, assigns the other roles, keeps STATUS and the daily update current.
 1. **Builder** (`.claude/agents/builder.md`): takes the top unblocked item from `docs/STATUS.md`, builds it on its own branch, opens a pull request.
 2. **Tester** (`.claude/agents/tester.md`): writes and runs tests for each pull request, checks numbers against official sources, records defects.
 3. **Back end and security** (`.claude/agents/security.md`): owns the schema, sign-in and data protection. Reviews every pull request that touches data, auth, dependencies or headers.
@@ -47,7 +50,8 @@ Four roles. One Claude session may play several in turn, but never reviews its o
 ## Must-pass checks (CI enforces these)
 
 - `npm run typecheck`, `npm run test`, `npm run build` in `web/`.
-- `node scripts/check-rls.mjs`: every table in a migration enables row-level security.
+- `node scripts/check-rls.mjs`: every table in a migration enables row-level security and has at least one policy scoped to `auth.uid()`.
+- CodeQL code scanning and Dependabot dependency updates run on GitHub; the security role triages their alerts.
 - `npm audit --omit=dev --audit-level=high` in `web/`.
 - No secrets in the repo: no service role key, no `.env` files.
 

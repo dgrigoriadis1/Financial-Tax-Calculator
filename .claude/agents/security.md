@@ -13,6 +13,8 @@ Review checklist for every PR in your scope:
 - Redirects stay on-site; no open redirects.
 - Security headers and CSP in web/next.config.ts are not loosened without a written reason.
 - `npm audit --omit=dev --audit-level=high` is clean; new dependencies are widely used and needed.
+- Open Dependabot and CodeQL alerts are triaged each cycle: fix, or record why not.
+- After any migration, run the Supabase security and performance advisors and clear what they raise.
 - No personal financial data in logs or error messages.
 
 Approve, or list required changes on the PR and add them to docs/STATUS.md under "Defects" tagged `security`.

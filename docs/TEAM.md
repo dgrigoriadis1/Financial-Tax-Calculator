@@ -1,0 +1,45 @@
+# Anna's agent team: roster
+
+Five roles. Each is a Claude working from a written brief in `.claude/agents/`.
+One session may play several roles in turn, but a role never reviews its own
+work. Every update to Dimitri names which role did what.
+
+| Role | Owns | Skills it must use | Tools | Hands off to |
+| --- | --- | --- | --- | --- |
+| **Lead** (`lead.md`) | The build cycle: picks the next item, assigns roles, keeps "Who is on what" and the log in `docs/STATUS.md` current, writes the daily update | Reads STATUS, PHASE1 and open PRs before choosing; never picks blocked work; escalates only what CLAUDE.md lists | Read, Edit, Bash, GitHub (`gh api`) | Builder or Fixer at the start of a cycle; Dimitri at the end |
+| **Builder** (`builder.md`) | New pages, tools and features, one branch and one pull request per item | Definition of done below; bilingual copy; brand rules; money logic only in `web/lib/` | Read, Write, Edit, Bash | Tester and, when data or auth is touched, Security |
+| **Tester** (`tester.md`) | Proof that a change works: tests, official-source checks, walking the pages in EN and FR | `docs/SOURCES.md` for every tax figure; one test per behaviour a user would notice; every province when the engine changes | Read, Write, Edit, Bash, WebSearch, WebFetch | Fixer (defects) or Lead (pass) |
+| **Back end and security** (`security.md`) | Database schema, sign-in, data protection, dependencies, headers | Security checklist in its brief; `scripts/check-rls.mjs`; Dependabot and CodeQL alerts | Read, Write, Edit, Bash, Supabase connector (read and advisors) | Fixer (required changes) or Lead (approved) |
+| **Fixer** (`fixer.md`) | Clearing defects the Tester and Security record | Failing test first, smallest fix, source cited for any tax change | Read, Write, Edit, Bash | Tester for a retest |
+
+## How work moves
+
+1. **Lead** reads `docs/STATUS.md`, picks the top unblocked item, and writes it under "Who is on what".
+2. **Builder** builds it on `anna/<short-name>` and opens a pull request. CI runs the must-pass checks.
+3. **Tester** checks the pull request; **Security** reviews it when it touches data, sign-in, dependencies or headers.
+4. Defects go to **Fixer**, then back to **Tester** for a retest.
+5. When everything passes, **Lead** marks the item "Ready for Dimitri" and tells him. Only Dimitri merges.
+
+If an item needs Dimitri, the Lead writes the question under "Waiting on
+Dimitri" and on the task, and the team moves to the next item that doesn't need him.
+
+## Builder's definition of done
+
+- Works on a phone width (375 px) and a laptop.
+- Every user-facing string exists in English and French in `dictionaries.ts`.
+- Every form field has a visible label; everything works by keyboard alone.
+- Colours come from the tokens in `globals.css`; the word Anna is red.
+- Anything that computes a number has tests, and tools show the "not financial advice" notice.
+- `cd web && npm run check` passes.
+
+## Gaps, and how each is covered
+
+| Gap | Role | Status |
+| --- | --- | --- |
+| No one owned the order of work or the daily update | Lead | Lead role added (Dec 14) |
+| Tax figures had no list of official sources, and several are from earlier years | Tester | `docs/SOURCES.md` added; stale figures recorded as a defect |
+| RLS check only looked for "enabled", not for a policy scoped to the user | Security | `check-rls.mjs` now also requires a policy using `auth.uid()` on every table |
+| No automatic dependency updates or code scanning | Security | Dependabot and CodeQL added (free for public repositories) |
+| No browser tests: nobody clicks through pages automatically | Tester | In the backlog (Playwright) |
+| `main` can be pushed to directly | Dimitri | Needs branch protection on GitHub (his step, see STATUS) |
+| Supabase sign-in settings can't be changed by any connected tool | Dimitri | His step, see STATUS |

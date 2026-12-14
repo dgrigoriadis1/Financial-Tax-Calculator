@@ -1,4 +1,5 @@
-// Fails if any table created in supabase/migrations lacks row-level security.
+// Fails if any table created in supabase/migrations lacks row-level security,
+// or has no policy scoped to the signed-in user (auth.uid()).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,12 +12,22 @@ const sql = readdirSync(dir)
   .toLowerCase();
 
 const created = [...sql.matchAll(/create table (?:if not exists )?(?:public\.)?([a-z_][a-z0-9_]*)/g)].map((m) => m[1]);
-const missing = created.filter(
+
+const noRls = created.filter(
   (t) => !new RegExp(`alter table (?:public\\.)?${t} enable row level security`).test(sql),
 );
 
-if (missing.length) {
-  console.error(`Row-level security is missing on: ${missing.join(", ")}`);
+// Each `create policy ... on <table> ... ;` statement, keyed by table.
+const policies = [...sql.matchAll(/create policy [^;]*? on (?:public\.)?([a-z_][a-z0-9_]*)([^;]*);/g)];
+const noUserPolicy = created.filter(
+  (t) => !policies.some(([, table, body]) => table === t && /auth\.uid\(\)/.test(body)),
+);
+
+const problems = [];
+if (noRls.length) problems.push(`Row-level security is missing on: ${noRls.join(", ")}`);
+if (noUserPolicy.length) problems.push(`No policy scoped to auth.uid() on: ${noUserPolicy.join(", ")}`);
+if (problems.length) {
+  console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`Row-level security on all ${created.length} tables: ${created.join(", ")}`);
+console.log(`Row-level security and user-scoped policies on all ${created.length} tables: ${created.join(", ")}`);
