@@ -43,6 +43,8 @@ Ten roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 - One branch per item: `anna/<short-name>`. One focused pull request per branch.
 - Every pull request: what changed for a user (before/after), how it was tested, anything Dimitri must decide.
 - A pull request is ready only when `cd web && npm run check` passes locally and CI is green.
+- Merge conflicts are the team's job, not Dimitri's (from Dimitri, Dec 14, 2026). After every merge to `main`, the lead checks every open pull request, Dependabot's included. If one conflicts, the lead merges `main` into its branch (never a rebase or force-push), re-runs the checks, and says so in the next update. Until it's fixed, that pull request is listed as "has a conflict, being fixed", never as ready.
+- Every update that has pull requests waiting lists them as bullets, each linked to its GitHub page, with its state: checks green, checks running, or has a conflict (from Dimitri, Dec 14, 2026).
 - Never change a tax figure, rate or formula silently. Each change cites its official source (CRA, Revenu Québec, provincial finance ministry) in the code comment and the PR, and updates the parity fixtures on purpose.
 - After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
 - Escalate to Dimitri only for: scope or pivot decisions, anything that costs money, anything public, merging and releases.
