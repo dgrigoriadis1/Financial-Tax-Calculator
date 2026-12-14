@@ -86,6 +86,7 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ### 2026-12-14
 - **Done, by role:**
+  - Builder: paycheque split plan on the budget page (`anna/paycheque-split`): each payday split into bills, Coming up savings, everyday spending and the rest (to chequing, TFSA, RRSP or FHSA, your pick), adding up to the pay; shows how many paydays the chosen account's room lasts. Anna moves no money. 3 new tests (106 pass).
   - Builder: "Your details" page now shows the budget and savings room, each with a link, and points to the dashboard (branch `anna/details-page`).
   - Builder: dashboard (`/dashboard`, branch `anna/dashboard`), in the menu and on the home page; home page now lists the budget and savings room too. 3 new tests (103 pass).
   - Lead: brought the TD, RBC and BMO cards change up to date with main after Dimitri merged the profile, budget and savings room.

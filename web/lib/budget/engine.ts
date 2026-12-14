@@ -40,7 +40,7 @@ export const addMonths = (month: string, n: number): string => {
 
 export const PAYDAYS_PER_YEAR: Record<PayFrequency, number> = { weekly: 52, biweekly: 26, semimonthly: 24, monthly: 12 };
 export const TIMES_PER_YEAR: Record<BillEvery, number> = { week: 52, "2weeks": 26, month: 12, quarter: 4, year: 1 };
-const LUMPY: BillEvery[] = ["quarter", "year"];
+export const LUMPY: BillEvery[] = ["quarter", "year"];
 
 /** Paydays from `from` to `to`, both included. Without a next payday, today stands in for it. */
 export function paydays(freq: PayFrequency, nextPayday: string, today: number, from: number, to: number): number[] {
