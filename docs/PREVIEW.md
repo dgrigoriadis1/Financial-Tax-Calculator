@@ -21,5 +21,5 @@ Preview of main (everything merged): https://anna-git-main-dimitrios-projects1.v
 | Language switch | Header, every page | Switch between English and French | Works |
 | Footer | Every page | "Not financial advice" notice and a Send feedback link | Works |
 | Feedback | `/feedback` | Send a message to Dimitri (stored privately; nobody can read it back through the app) | Works |
-| Credit card optimizer | `/tools/credit-cards` | Enter monthly spending, income and travel habits; see verified cards ranked by value after fees, with source and check date | Works; 9 verified cards |
+| Credit card optimizer | `/tools/credit-cards` | Enter monthly spending, income, travel habits and the card you use; see the yearly gap to the best card and verified cards ranked by value after fees, with source and check date | Works; 9 verified cards |
 

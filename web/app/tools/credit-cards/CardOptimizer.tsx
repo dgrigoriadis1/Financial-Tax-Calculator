@@ -14,10 +14,14 @@ import {
 } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { cardPart } from "@/lib/check/engine";
+
+const fill = (text: string, vars: Record<string, string>) =>
+  text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? vars[k] : m));
 
 export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
   const { profile, update } = useProfile();
-  const { spend, income, travel } = profile;
+  const { spend, income, travel, province, currentCard } = profile;
   const [method, setMethod] = useState<RankMethod>("net");
   const [months, setMonths] = useState<12 | 24>(12);
 
@@ -32,6 +36,14 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
     const v = raw === "" ? 0 : Number(raw);
     update({ spend: { ...spend, [c]: Number.isFinite(v) && v > 0 ? v : 0 } });
   };
+
+  // The same card gap the money check shows: your card against the best
+  // eligible card, after fees, and as pre-tax salary.
+  const gap = useMemo(
+    () => cardPart({ province, income, rrsp: 0, spend, currentCard, travel }, cards),
+    [province, income, spend, currentCard, travel, cards],
+  );
+  const pct = (n: number) => new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "percent", maximumFractionDigits: 1 }).format(n);
 
   const top = ranked[0];
   const projection = top && hasSpend ? projectValue(top.value, months) : null;
@@ -66,6 +78,16 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
           </select>
         </label>
         <label>
+          {t.check.currentCard}
+          <select value={currentCard} onChange={(e) => update({ currentCard: e.target.value })}>
+            <option value="none">{t.check.cardNone}</option>
+            {cards.map((card) => (
+              <option key={card.id} value={card.id}>{card.issuer} {card.name}</option>
+            ))}
+            <option value="other">{t.check.cardOther}</option>
+          </select>
+        </label>
+        <label>
           {t.cards.rankBy}
           <select value={method} onChange={(e) => setMethod(e.target.value as RankMethod)}>
             <option value="net">{t.cards.rankNet}</option>
@@ -80,12 +102,30 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
         <p className="muted">{t.cards.enterSpend}</p>
       ) : (
         <section aria-live="polite">
+          <div className="card">
+            <h2>{t.cards.gapHeading}</h2>
+            {!gap.counted || !gap.best ? (
+              <p className="muted"><RichText text={t.check.cardsSkipped} /></p>
+            ) : gap.amount === 0 ? (
+              <p><RichText text={t.check.cardsSame} /></p>
+            ) : (
+              <>
+                <p><strong>{fill(t.check.cardsLine, { best: `${gap.best.issuer} ${gap.best.name}`, amount: money(gap.amount) })}</strong></p>
+                <p>{gap.current.name ? fill(t.check.cardsMine, { amount: money(gap.current.netAnnual) }) : t.check.cardsNoRewards}</p>
+                {income > 0 && (
+                  <p>{fill(t.check.cardsPreTax, { amount: money(gap.amount), preTax: money(gap.preTax), rate: pct(gap.marginalRate) })}</p>
+                )}
+              </>
+            )}
+            <p className="muted"><RichText text={t.check.noAffiliate} /></p>
+          </div>
           <h2>{t.cards.results}</h2>
           <ol className="results">
             {ranked.map(({ card, value, eligible }) => (
               <li key={card.id}>
                 <h3>
                   {card.issuer} {card.name}
+                  {card.id === currentCard && <span className="muted"> ({t.cards.yourCard})</span>}
                 </h3>
                 {!eligible && <p className="notice">{t.cards.incomeTooLow}</p>}
                 <dl>
