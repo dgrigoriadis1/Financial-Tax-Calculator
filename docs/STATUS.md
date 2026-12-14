@@ -9,10 +9,11 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Role | Current item | State |
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
-| Builder | Feedback form (`anna/feedback-form`) | In review |
+| Builder | Credit card optimizer (`anna/credit-card-optimizer`); feedback form in review | In review; waiting for verified card data |
 | Tester | CPP, QPP, EI and QPIP audit done; next, donation rates and refundable credits | Next |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP (`anna/fix-2025-contributions`) | In review |
+| Data steward | First verified cards from issuers' official pages | Next |
 
 ## Daily log format
 
@@ -29,7 +30,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 ## Backlog (top is next)
 
 1. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues and federal credits: in review. Next: pension, EI, donation and refundable-credit figures.
-2. **Credit card optimizer**: rebuild in `web/` from the original `credit-cards.html`. Blocked: that file is not in this repository; Dimitri needs to add it (or the repo that holds it).
+2. **Credit card optimizer**: engine, database tables and page in review (`anna/credit-card-optimizer`). Next: the data steward loads the first verified cards (big-six banks, Amex, Desjardins, then the rest from the original list), each checked on the issuer's page.
 3. **Feedback form**: in review (`anna/feedback-form`). Later: email Dimitri a daily digest of new feedback so he never has to open Supabase.
 4. **Full French review** of all copy by a French reader.
 5. **Accessibility pass** (keyboard, contrast, screen reader labels).
@@ -39,10 +40,8 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 Only what the team can't do itself. Each item is a yes/no or at most three steps. Remove items once done.
 
-1. **Merge the 2025 figures pull request (#4).** It carries the roster and all tax fixes to main. On GitHub: open pull request #4, click **Merge pull request**, then **Confirm merge**.
+1. **Merge the open pull requests** when you're ready: the 2025 CPP and EI fix, the feedback form and the credit card optimizer (each includes the one before it, so merging the newest brings all three). On GitHub: open it, click **Merge pull request**, then **Confirm merge**.
 2. **Protect main** (GitHub refused the team's tools): repository **Settings** > **Rules** > **Rulesets** > **New branch ruleset**; name "Protect main", **Active**, target the **default branch**; tick **Require a pull request before merging** and **Require status checks to pass** (`web`, `security`), then **Create**.
-3. **Credit card optimizer:** upload `credit-cards.html` in the Anna channel, or say which repository holds it.
-4. **Phase 1 list:** reply yes, or say what to change, in docs/PHASE1.md.
 
 ## In review
 
@@ -76,7 +75,8 @@ Found while porting the original calculator. The port keeps the original behavio
   - Tester and Fixer: CPP, QPP and EI updated to 2025 (CRA, Revenu Québec); enhanced contributions now a deduction; QPIP now a federal credit (`anna/fix-2025-contributions`, 48 tests).
   - Dimitri merged the union dues fix into the 2025 figures branch; the lead pointed the open pull requests at main.
   - Builder: feedback page in English and French, linked from every page's footer (`anna/feedback-form`, 53 tests). Security: feedback table added to the database, insert-only with row-level security; tested that a signed-out visitor can send but not read; advisors clean.
-- **On deck, by role:** Tester audits donation rates and refundable credits; Builder plans a daily feedback digest by email; Security reviews it.
+  - Dimitri approved Phase 1 and asked for the credit card optimizer now, with card data kept current. Lead: added the data steward role and the phase rule. Builder: optimizer engine ported from the original page with fixes (welcome bonus only if its minimum spend is reachable, earn caps), page in English and French (`anna/credit-card-optimizer`, 61 tests). Security: card tables added, public read-only, writes only through reviewed changes; advisors: one info note, intended (the change log has no app access).
+- **On deck, by role:** Data steward loads the first verified cards; Tester checks them against issuers' pages; Tester audits donation rates and refundable credits; Builder plans a daily feedback digest by email.
 - **Next 24 hours:** basic personal amount fix through review; 2025 figures audit done; feedback form started.
 - **Resources used:** GitHub (branches, CI, CodeQL), Vercel preview builds, CRA and Revenu Québec web pages. No cost.
 - **Needs from Dimitri:** see "Waiting on Dimitri".

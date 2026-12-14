@@ -14,6 +14,8 @@ figure with no official source is a defect.
 | CPP and EI maximums | CRA, CPP contribution rates and maximums; EI premium rates and maximums |
 | QPP and QPIP maximums | Retraite Québec; Conseil de gestion de l'assurance parentale |
 
+Credit cards: only the issuer's own product page for that card (fees, income requirement, earn rates and caps, welcome offer and its end date, perks, foreign transaction fee), never comparison or affiliate sites. Reward program values are Anna's documented estimates.
+
 Also official for non-tax figures: Finance Canada and provincial budgets, the Bank of Canada (policy rate, exchange rates), Statistics Canada (inflation), and banks' and card issuers' own published rates and fees. Reputable news only tells you something changed; confirm it on the official page.
 
 ## When each set was last checked
@@ -24,6 +26,7 @@ Also official for non-tax figures: Finance Canada and provincial budgets, the Ba
 | Provincial brackets and basic personal amounts (2025) | Dec 14, 2026 | Each provincial budget; each January |
 | CPP/QPP, EI, QPIP maximums and rates (2025) | Dec 14, 2026 | Each November, when CRA and Revenu Québec publish next year's figures |
 | Federal credits (employment amount, medical threshold, dues) (2025) | Dec 14, 2026 | Federal budget; each January |
+| Credit card data | Weekly, by the data steward | Every Monday; also whenever an issuer announces a change |
 | Donation rates, refundable credits | Not yet (original calculator's values) | Next audit |
 
 Rules: always look the figure up live; never from memory, older code or a third-party calculator. Use the page for the tax year the calculator says it covers, and when a

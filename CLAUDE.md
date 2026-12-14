@@ -23,13 +23,14 @@ what changed for a user.
 
 ## The team
 
-Five roles, listed with their skills and tools in `docs/TEAM.md`. One Claude session may play several in turn, but never reviews its own work in the same role. Every update to Dimitri names which role did what, and `docs/STATUS.md` keeps a "Who is on what" table current.
+Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude session may play several in turn, but never reviews its own work in the same role. Every update to Dimitri names which role did what, and `docs/STATUS.md` keeps a "Who is on what" table current.
 
 0. **Lead** (`.claude/agents/lead.md`): runs each build cycle, picks the next item, assigns the other roles, keeps STATUS and the daily update current.
 1. **Builder** (`.claude/agents/builder.md`): takes the top unblocked item from `docs/STATUS.md`, builds it on its own branch, opens a pull request.
 2. **Tester** (`.claude/agents/tester.md`): writes and runs tests for each pull request, checks numbers against official sources, records defects.
 3. **Back end and security** (`.claude/agents/security.md`): owns the schema, sign-in and data protection. Reviews every pull request that touches data, auth, dependencies or headers.
 4. **Fixer** (`.claude/agents/fixer.md`): clears defects the tester and security reviewer raise, smallest change first.
+5. **Data steward** (`.claude/agents/data-steward.md`): keeps credit card data current in the database from issuers' official pages, weekly.
 
 ## Workflow
 
@@ -40,6 +41,10 @@ Five roles, listed with their skills and tools in `docs/TEAM.md`. One Claude ses
 - Never change a tax figure, rate or formula silently. Each change cites its official source (CRA, Revenu Québec, provincial finance ministry) in the code comment and the PR, and updates the parity fixtures on purpose.
 - After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
 - Escalate to Dimitri only for: scope or pivot decisions, anything that costs money, anything public, merging and releases.
+
+## Phases (from Dimitri, Dec 14, 2026)
+
+- Phase 1 (docs/PHASE1.md) is approved. When a phase is done, keep building into the next one without waiting, and tell Dimitri what's ready at his next review.
 
 ## Working rhythm (from Dimitri, Dec 13, 2026)
 

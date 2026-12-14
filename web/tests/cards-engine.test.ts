@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import {
+  calcCardValue,
+  perkWeight,
+  preTaxEquivalent,
+  projectValue,
+  rankCards,
+  type Card,
+} from "../lib/cards/engine";
+
+// Test cards only: made-up figures, not real products.
+const pointsCard: Card = {
+  id: "test-points",
+  issuer: "Test Bank",
+  name: "Points Card",
+  kind: "points",
+  annualFee: 120,
+  incomePersonal: 60000,
+  fxFeePct: 2.5,
+  centsPerPoint: 1,
+  earn: { grocery: { rate: 5, monthlyCap: 500 }, dining: { rate: 3 }, other: { rate: 1 } },
+  welcomePoints: 20000,
+  welcomeMinSpend: 3000,
+  welcomeMonths: 3,
+  perks: [
+    { label: "Travel insurance", estValue: 50, condition: "travel" },
+    { label: "Phone insurance", estValue: 20, condition: "always" },
+  ],
+  sourceUrl: "https://example.test/points",
+  checkedOn: "2026-12-14",
+};
+const cashCard: Card = {
+  id: "test-cash",
+  issuer: "Test Bank",
+  name: "Cash Card",
+  kind: "cashback",
+  annualFee: 0,
+  fxFeePct: 0,
+  earn: { grocery: { rate: 2 }, other: { rate: 0.5 } },
+  welcomeCashback: 100,
+  welcomeMinSpend: 10000,
+  welcomeMonths: 3,
+  perks: [],
+  sourceUrl: "https://example.test/cash",
+  checkedOn: "2026-12-14",
+};
+
+describe("card value", () => {
+  it("applies category rates, caps and the base rate above the cap", () => {
+    const v = calcCardValue(pointsCard, { grocery: 800, dining: 100 }, "no");
+    // Grocery: 500 x 5% + 300 x 1% = 28 a month; dining 3 a month -> 31 x 12.
+    expect(v.earn).toBeCloseTo(372, 6);
+    expect(v.annualPoints).toBe(12 * (500 * 5 + 300 + 300));
+  });
+
+  it("charges the foreign transaction fee on foreign spending", () => {
+    const v = calcCardValue(pointsCard, { foreign: 100 }, "no");
+    expect(v.fxCost).toBeCloseTo(30, 6);
+    expect(calcCardValue(cashCard, { foreign: 100 }, "no").fxCost).toBe(0);
+  });
+
+  it("counts a welcome bonus only if the minimum spend is reachable in time", () => {
+    expect(calcCardValue(pointsCard, { grocery: 1000 }).welcomeValue).toBe(200);
+    expect(calcCardValue(pointsCard, { grocery: 500 }).welcomeValue).toBe(0);
+    expect(calcCardValue(cashCard, { grocery: 1000 }).welcomeReachable).toBe(false);
+  });
+
+  it("weighs perks by how likely you are to use them", () => {
+    expect(perkWeight("travel", {}, "no")).toBe(0);
+    expect(perkWeight("travel", {}, "sometimes")).toBe(0.5);
+    expect(perkWeight("travel", { flights: 50 }, "no")).toBe(1);
+    expect(calcCardValue(pointsCard, {}, "sometimes").perkValue).toBe(45);
+  });
+
+  it("nets the fee and adds the welcome bonus to the first year only", () => {
+    const v = calcCardValue(pointsCard, { grocery: 1000 }, "no");
+    expect(v.netAnnual).toBeCloseTo(v.earn + 20 - 120, 6);
+    expect(v.firstYear).toBeCloseTo(v.netAnnual + 200, 6);
+  });
+});
+
+describe("ranking and projections", () => {
+  it("ranks by net value, with cards above your income listed last", () => {
+    const spend = { grocery: 1000, dining: 400 };
+    expect(rankCards([cashCard, pointsCard], spend)[0].card.id).toBe("test-points");
+    const low = rankCards([cashCard, pointsCard], spend, { income: 40000 });
+    expect(low[0].card.id).toBe("test-cash");
+    expect(low[1].eligible).toBe(false);
+  });
+
+  it("projects per quarter with the welcome bonus in the first one", () => {
+    const v = calcCardValue(pointsCard, { grocery: 1000 }, "no");
+    const p = projectValue(v, 12);
+    expect(p.periods[0].net - p.periods[1].net).toBeCloseTo(200, 6);
+    expect(p.total).toBeCloseTo(v.firstYear, 6);
+  });
+
+  it("converts rewards to the pre-tax income they're worth", () => {
+    expect(preTaxEquivalent(100, 0.5)).toBe(200);
+    expect(preTaxEquivalent(100, 1.2)).toBe(100);
+  });
+});

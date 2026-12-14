@@ -1,6 +1,6 @@
 # Anna's agent team: roster
 
-Five roles. Each is a Claude working from a written brief in `.claude/agents/`.
+Six roles. Each is a Claude working from a written brief in `.claude/agents/`.
 One session may play several roles in turn, but a role never reviews its own
 work. Every update to Dimitri names which role did what.
 
@@ -10,6 +10,7 @@ work. Every update to Dimitri names which role did what.
 | **Builder** (`builder.md`) | New pages, tools and features, one branch and one pull request per item | Definition of done below; bilingual copy; brand rules; money logic only in `web/lib/` | Read, Write, Edit, Bash | Tester and, when data or auth is touched, Security |
 | **Tester** (`tester.md`) | Proof that a change works: tests, official-source checks, walking the pages in EN and FR | `docs/SOURCES.md` for every tax figure; one test per behaviour a user would notice; every province when the engine changes | Read, Write, Edit, Bash, WebSearch, WebFetch | Fixer (defects) or Lead (pass) |
 | **Back end and security** (`security.md`) | Database schema, sign-in, data protection, dependencies, headers | Security checklist in its brief; `scripts/check-rls.mjs`; Dependabot and CodeQL alerts | Read, Write, Edit, Bash, Supabase connector (read and advisors) | Fixer (required changes) or Lead (approved) |
+| **Data steward** (`data-steward.md`) | Credit card data: cards, earn rates, caps, fees, welcome offers, perks, reward program values | Issuers' official pages only, checked live; source link and date on every row; every change logged in `card_data_changes` | Read, Edit, Bash, WebSearch, WebFetch, Supabase connector | Tester (checks a sample against the issuer's page) |
 | **Fixer** (`fixer.md`) | Clearing defects the Tester and Security record | Failing test first, smallest fix, source cited for any tax change | Read, Write, Edit, Bash | Tester for a retest |
 
 ## How work moves
@@ -41,5 +42,6 @@ Dimitri" and on the task, and the team moves to the next item that doesn't need 
 | RLS check only looked for "enabled", not for a policy scoped to the user | Security | `check-rls.mjs` now also requires a policy using `auth.uid()` on every table |
 | No automatic dependency updates or code scanning | Security | Dependabot and CodeQL added (free for public repositories) |
 | No browser tests: nobody clicks through pages automatically | Tester | In the backlog (Playwright) |
+| Card data goes stale as issuers change offers | Data steward | Data steward role added (Dec 14); weekly check of every card |
 | `main` can be pushed to directly | Dimitri | Needs branch protection on GitHub (his step, see STATUS) |
 | Supabase sign-in settings can't be changed by any connected tool | Dimitri | His step, see STATUS |

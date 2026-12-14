@@ -1,0 +1,228 @@
+/**
+ * Credit card optimizer engine: pure functions, no React, no network.
+ *
+ * Ported from the original credit-cards.html logic (Feb 2026), with fixes:
+ * - a welcome bonus only counts if your spending reaches its minimum in time;
+ * - monthly earn caps are respected;
+ * - every card carries its official source link and the date it was checked.
+ *
+ * Card data itself lives in Supabase (tables cards, card_earn_rates,
+ * card_perks, reward_programs), kept current by the data steward role from
+ * issuers' official pages only. Not financial advice.
+ */
+
+export const SPEND_CATEGORIES = [
+  "grocery",
+  "dining",
+  "gas",
+  "transit",
+  "pharmacy",
+  "streaming",
+  "online",
+  "utilities",
+  "flights",
+  "hotels",
+  "foreign",
+  "entertainment",
+  "other",
+] as const;
+export type SpendCategory = (typeof SPEND_CATEGORIES)[number];
+export type MonthlySpend = Partial<Record<SpendCategory, number>>;
+
+export type PerkCondition = "always" | "travel" | "flights" | "hotels" | "dining" | "entertainment";
+export type TravelHabit = "no" | "sometimes" | "often";
+
+export interface EarnRate {
+  /** Points per dollar for a points card, or percent back for a cash back card. */
+  rate: number;
+  /** Most monthly spending in this category that earns this rate; the rest earns the card's base ("other") rate. */
+  monthlyCap?: number | null;
+}
+
+export interface Perk {
+  label: string;
+  /** Anna's estimate of the yearly value to someone who uses it, in dollars. */
+  estValue: number;
+  condition: PerkCondition;
+}
+
+export interface Card {
+  id: string;
+  issuer: string;
+  name: string;
+  kind: "points" | "cashback";
+  annualFee: number;
+  /** Minimum personal income to apply, if the issuer sets one. */
+  incomePersonal?: number | null;
+  /** Foreign transaction fee in percent; 0 when there is none. */
+  fxFeePct: number;
+  /** Cents per point for the card's program (points cards only). */
+  centsPerPoint?: number | null;
+  earn: Partial<Record<SpendCategory, EarnRate>>;
+  welcomePoints?: number | null;
+  welcomeCashback?: number | null;
+  welcomeMinSpend?: number | null;
+  welcomeMonths?: number | null;
+  perks: Perk[];
+  sourceUrl: string;
+  checkedOn: string;
+}
+
+export interface CategoryEarn {
+  category: SpendCategory;
+  monthly: number;
+  annualValue: number;
+  annualPoints: number;
+}
+
+export interface CardValue {
+  earn: number;
+  fxCost: number;
+  perkValue: number;
+  relevantPerks: number;
+  fee: number;
+  annualPoints: number;
+  welcomeValue: number;
+  welcomeReachable: boolean;
+  netAnnual: number;
+  firstYear: number;
+  categories: CategoryEarn[];
+}
+
+const nonNeg = (n: number | undefined | null) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0);
+
+/** How relevant a perk is to someone with this spending: 1 full value, 0.5 maybe, 0 not at all. */
+export function perkWeight(condition: PerkCondition, spend: MonthlySpend, travel: TravelHabit): number {
+  const flights = nonNeg(spend.flights) > 0;
+  const hotels = nonNeg(spend.hotels) > 0;
+  switch (condition) {
+    case "always":
+      return 1;
+    case "travel":
+      return flights || hotels || travel === "often" ? 1 : travel === "sometimes" ? 0.5 : 0;
+    case "flights":
+      return flights ? 1 : hotels ? 0.5 : 0;
+    case "hotels":
+      return hotels ? 1 : flights ? 0.5 : 0;
+    case "dining":
+      return nonNeg(spend.dining) > 0 ? 1 : 0;
+    case "entertainment":
+      return nonNeg(spend.entertainment) > 0 ? 1 : 0;
+  }
+}
+
+function valuePerDollar(card: Card, rate: number): { value: number; points: number } {
+  if (card.kind === "cashback") return { value: rate / 100, points: 0 };
+  return { value: (rate * nonNeg(card.centsPerPoint)) / 100, points: rate };
+}
+
+export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHabit = "sometimes"): CardValue {
+  const base = card.earn.other ?? { rate: 0 };
+  let earn = 0;
+  let annualPoints = 0;
+  const categories: CategoryEarn[] = [];
+
+  for (const category of SPEND_CATEGORIES) {
+    const monthly = nonNeg(spend[category]);
+    if (!monthly) continue;
+    const r = card.earn[category] ?? base;
+    const capped = r.monthlyCap != null ? Math.min(monthly, r.monthlyCap) : monthly;
+    const rest = monthly - capped;
+    const main = valuePerDollar(card, r.rate);
+    const over = valuePerDollar(card, base.rate);
+    const annualValue = 12 * (capped * main.value + rest * over.value);
+    const pts = 12 * (capped * main.points + rest * over.points);
+    earn += annualValue;
+    annualPoints += pts;
+    categories.push({ category, monthly, annualValue, annualPoints: pts });
+  }
+
+  const fxCost = (12 * nonNeg(spend.foreign) * nonNeg(card.fxFeePct)) / 100;
+
+  let perkValue = 0;
+  let relevantPerks = 0;
+  for (const p of card.perks) {
+    const w = perkWeight(p.condition, spend, travel);
+    perkValue += nonNeg(p.estValue) * w;
+    if (w === 1) relevantPerks += 1;
+  }
+
+  const monthlyTotal = SPEND_CATEGORIES.reduce((s, c) => s + nonNeg(spend[c]), 0);
+  const minSpend = nonNeg(card.welcomeMinSpend);
+  const months = nonNeg(card.welcomeMonths) || 12;
+  const welcomeReachable = monthlyTotal * months >= minSpend;
+  const welcomeRaw =
+    nonNeg(card.welcomePoints) > 0
+      ? (nonNeg(card.welcomePoints) * nonNeg(card.centsPerPoint)) / 100
+      : nonNeg(card.welcomeCashback);
+  const welcomeValue = welcomeReachable ? welcomeRaw : 0;
+
+  const fee = nonNeg(card.annualFee);
+  const netAnnual = earn - fxCost + perkValue - fee;
+  return {
+    earn,
+    fxCost,
+    perkValue,
+    relevantPerks,
+    fee,
+    annualPoints,
+    welcomeValue,
+    welcomeReachable,
+    netAnnual,
+    firstYear: netAnnual + welcomeValue,
+    categories,
+  };
+}
+
+export type RankMethod = "net" | "firstYear" | "perks" | "points";
+
+export interface RankedCard {
+  card: Card;
+  value: CardValue;
+  /** False when the card's income requirement is above the income you gave. */
+  eligible: boolean;
+}
+
+export function rankCards(
+  cards: Card[],
+  spend: MonthlySpend,
+  opts: { method?: RankMethod; income?: number; travel?: TravelHabit } = {},
+): RankedCard[] {
+  const method = opts.method ?? "net";
+  const income = nonNeg(opts.income);
+  const ranked = cards.map((card) => ({
+    card,
+    value: calcCardValue(card, spend, opts.travel),
+    eligible: income === 0 || income >= nonNeg(card.incomePersonal),
+  }));
+  const key = (r: RankedCard) =>
+    method === "firstYear"
+      ? r.value.firstYear
+      : method === "perks"
+        ? r.value.relevantPerks
+        : method === "points"
+          ? r.value.annualPoints
+          : r.value.netAnnual;
+  return ranked.sort((a, b) => Number(b.eligible) - Number(a.eligible) || key(b) - key(a));
+}
+
+/** Net value per period over 12 or 24 months; the welcome bonus lands in the first period. */
+export function projectValue(value: CardValue, months: 12 | 24) {
+  const periodMonths = months === 12 ? 3 : 6;
+  const perMonth = (value.earn - value.fxCost + value.perkValue - value.fee) / 12;
+  const periods = Array.from({ length: 4 }, (_, i) => ({
+    index: i,
+    net: perMonth * periodMonths + (i === 0 ? value.welcomeValue : 0),
+  }));
+  return { periods, total: perMonth * months + value.welcomeValue };
+}
+
+/**
+ * Pre-tax income you would need to earn to end up with the same money, at
+ * your combined marginal rate from the tax calculator. Personal rewards
+ * aren't taxed, so $100 of rewards is worth $100 / (1 - rate) of salary.
+ */
+export function preTaxEquivalent(afterTaxValue: number, marginalRate: number): number {
+  if (!(marginalRate >= 0 && marginalRate < 1)) return afterTaxValue;
+  return afterTaxValue / (1 - marginalRate);
+}
