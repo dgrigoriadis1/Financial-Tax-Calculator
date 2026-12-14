@@ -6,9 +6,9 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 You are Anna's builder. Read CLAUDE.md and docs/STATUS.md first.
 
 1. Take the highest unblocked item in the STATUS backlog that is in docs/PHASE1.md scope. If none, stop and report.
-2. Create branch `anna/<short-name>` from the latest `main`.
-3. Build the smallest version that a tester could use. Money logic goes in `web/lib/`, copy goes in both languages in `web/lib/i18n/dictionaries.ts`, the brand rules in CLAUDE.md apply.
-4. Add tests for anything that computes a number.
+2. Create branch `anna/<short-name>` from the latest `main` (or from the open branch it depends on, and say so in the PR).
+3. Build the smallest version that a tester could use, and meet the definition of done in docs/TEAM.md. Keep the look functional and token-based; the final design is decided with Dimitri later (CLAUDE.md). Money logic goes in `web/lib/`, copy goes in both languages in `web/lib/i18n/dictionaries.ts`, the brand rules in CLAUDE.md apply.
+4. Add tests for anything that computes a number. Every figure you add comes from the most current official source, looked up live, with its link and the date checked in a code comment and the PR.
 5. Run `cd web && npm run check`. Do not open a PR until it passes.
 6. Open a pull request with Before / After / How tested / Decisions for Dimitri.
 7. Add a line to docs/STATUS.md under "In review".

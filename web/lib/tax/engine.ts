@@ -5,10 +5,11 @@
  * calculator. It takes plain numbers and returns plain numbers, so it can be
  * unit tested, run on the server, and reused by future tools.
  *
- * Behaviour is deliberately identical to the original page (see
- * tests/legacy-parity.test.ts). Known accuracy issues are tracked in
+ * Income-side behaviour still matches the original page (see
+ * tests/tax-engine.test.ts). Known accuracy issues are tracked in
  * docs/STATUS.md and are fixed in their own reviewed pull requests, never
- * silently.
+ * silently. Fixed so far: the basic personal amount is a credit, not a
+ * deduction (Dec 14, 2026).
  *
  * Not financial or tax advice.
  */
@@ -21,7 +22,51 @@ export const FEDERAL_BRACKETS: readonly Bracket[] = [
   [75532, 0.29],
   [Infinity, 0.33],
 ];
+
+/**
+ * Federal basic personal amount, 2025. Full amount up to net income of
+ * $177,882, reduced in a straight line to $14,538 at $253,414 and above.
+ * Source: CRA, line 30000 basic personal amount (2025).
+ * https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-30000-basic-personal-amount.html
+ */
 export const FEDERAL_BPA = 16129;
+export const FEDERAL_BPA_MIN = 14538;
+export const FEDERAL_BPA_REDUCTION_START = 177882;
+export const FEDERAL_BPA_REDUCTION_END = 253414;
+
+/**
+ * Rate applied to the basic personal amount credit: the lowest federal rate.
+ * For 2025 the full-year rate is 14.5% (15% to June 30, 14% from July 1).
+ * Source: CRA, Income tax rates and income thresholds (2025).
+ * https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/income-tax/reducing-remuneration-subject-income-tax.html
+ * All federal non-refundable credits at the lowest rate use it, not only the
+ * basic personal amount (CRA T4127, 121st edition: the credit rate follows
+ * the lowest rate). Donations above $200 keep their own 29% rate.
+ */
+export const FEDERAL_LOWEST_RATE = 0.145;
+
+/**
+ * Canada employment amount, 2025: the lesser of $1,471 and employment income,
+ * as a credit at the lowest rate. Source: CRA line 31260 (2025).
+ * https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31260-canada-employment-amount.html
+ */
+export const CANADA_EMPLOYMENT_AMOUNT = 1471;
+
+/**
+ * Federal medical expense threshold, 2025: the lesser of $2,834 and 3% of net
+ * income. Source: CRA RC4065 Medical Expenses 2025.
+ * https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4065/medical-expenses.html
+ */
+export const FEDERAL_MEDICAL_THRESHOLD = 2834;
+
+/** Federal basic personal amount for a given net income. */
+export function federalBasicPersonalAmount(netIncome: number): number {
+  if (netIncome <= FEDERAL_BPA_REDUCTION_START) return FEDERAL_BPA;
+  if (netIncome >= FEDERAL_BPA_REDUCTION_END) return FEDERAL_BPA_MIN;
+  const share =
+    (netIncome - FEDERAL_BPA_REDUCTION_START) / (FEDERAL_BPA_REDUCTION_END - FEDERAL_BPA_REDUCTION_START);
+  return FEDERAL_BPA - (FEDERAL_BPA - FEDERAL_BPA_MIN) * share;
+}
 
 export interface TaxInputs {
   province: ProvinceCode;
@@ -95,6 +140,8 @@ export const EMPTY_INPUTS: TaxInputs = {
 
 export interface TaxResult {
   province: ProvinceCode;
+  /** Federal basic personal amount used, after any high-income reduction. */
+  federalBPA: number;
   seNet: number;
   sePension: number;
   sePensionDeduct: number;
@@ -142,20 +189,40 @@ export function federalTax(taxable: number): number {
   return applyBrackets(taxable, FEDERAL_BRACKETS);
 }
 
+/**
+ * Provincial basic personal amount for a given net income. Manitoba's 2025
+ * amount ($15,780) is reduced in a straight line to zero between net incomes
+ * of $200,000 and $400,000 (CRA T4127, 2025, BPAMB). Others are flat.
+ */
+export function provincialBasicPersonalAmount(code: ProvinceCode, netIncome: number): number {
+  const bpa = PROVINCES[code].provBPA;
+  if (code !== "MB" || netIncome <= 200000) return bpa;
+  if (netIncome >= 400000) return 0;
+  return bpa * (1 - (netIncome - 200000) / 200000);
+}
+
+/** Provincial tax from the brackets alone, before any credit or surtax. */
 export function provincialTax(taxable: number, code: ProvinceCode): number {
+  return applyBrackets(taxable, PROVINCES[code].provBrackets);
+}
+
+/**
+ * Ontario and PEI surtax, added to provincial tax that is already net of
+ * non-refundable credits (ON428 and PE428 compute it after those credits).
+ * PEI has had no surtax since 2024, so only Ontario applies for 2025.
+ */
+export function provincialSurtax(taxAfterCredits: number, code: ProvinceCode): number {
   const p = PROVINCES[code];
-  let tax = applyBrackets(taxable, p.provBrackets);
+  const tax = Math.max(0, taxAfterCredits);
   if (p.hasSurtax && code === "ON") {
-    const surtax =
-      (tax > 12000 ? (tax - 12000) * 0.36 : 0) +
-      (tax > 6802 ? (Math.min(tax, 12000) - 6802) * 0.2 : 0) +
-      (tax > 5315 ? (Math.min(tax, 6802) - 5315) * 0.2 : 0);
-    tax += surtax;
+    // 2025: 20% of tax above $5,710 plus 36% of tax above $7,307
+    // (CRA T4127, 120th edition, Ontario surtax V1).
+    return (tax > 5710 ? (tax - 5710) * 0.2 : 0) + (tax > 7307 ? (tax - 7307) * 0.36 : 0);
   }
   if (p.hasSurtax && code === "PE") {
-    if (tax > 12500) tax += (tax - 12500) * 0.1;
+    return tax > 12500 ? (tax - 12500) * 0.1 : 0;
   }
-  return tax;
+  return 0;
 }
 
 export function seExpensesTotal(i: TaxInputs): number {
@@ -173,7 +240,7 @@ export function seExpensesTotal(i: TaxInputs): number {
 export function marginalRates(totalIncome: number, code: ProvinceCode) {
   const p: ProvinceParams = PROVINCES[code];
   let fedRate = FEDERAL_BRACKETS[0][1];
-  let cum = FEDERAL_BPA;
+  let cum = 0;
   for (const [s, r] of FEDERAL_BRACKETS) {
     cum += s;
     fedRate = r;
@@ -181,7 +248,7 @@ export function marginalRates(totalIncome: number, code: ProvinceCode) {
   }
   const federal = fedRate * (1 - p.abatement);
   let provincial = p.provBrackets[0][1];
-  let cumP = p.provBPA;
+  let cumP = 0;
   for (const [s, r] of p.provBrackets) {
     cumP += s;
     provincial = r;
@@ -219,20 +286,32 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const investmentIncome = interest + eligGross + nonEligGross + netCapGains;
 
   const totalIncome = employment + seNet + investmentIncome;
-  const totalDeductions = v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct;
+  // Union and professional dues are a deduction federally (CRA line 21200,
+  // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21200-annual-union-professional-like-dues.html).
+  // Québec instead gives a 10% credit (Revenu Québec line 397, 2025,
+  // https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/350-to-398-1-non-refundable-tax-credits/line-397/),
+  // so dues are added back for Québec's own taxable income.
+  const dues = v("dues");
+  const totalDeductions = v("rrsp") + v("fhsa") + v("childcare") + v("moving") + sePensionDeduct + dues;
   const taxableIncome = Math.max(0, totalIncome - totalDeductions);
+  const provTaxableIncome = isQC ? Math.max(0, totalIncome - (totalDeductions - dues)) : taxableIncome;
 
-  // Federal
-  const fedTaxableNet = Math.max(0, taxableIncome - FEDERAL_BPA);
-  const fedGross = federalTax(fedTaxableNet);
+  // Federal. The basic personal amount is a non-refundable credit at the
+  // lowest rate, not a deduction from income.
+  const federalBPA = federalBasicPersonalAmount(taxableIncome);
+  const fedGross = federalTax(taxableIncome);
   const fedCredits =
-    Math.min(pension, p.pensionMax) * 0.15 +
-    (sePension / 2) * 0.15 +
-    Math.min(ei, p.eiMax) * 0.15 +
-    Math.max(0, medical - taxableIncome * 0.03) * 0.15 +
-    (Math.min(donations, 200) * 0.15 + Math.max(0, donations - 200) * 0.29) +
-    tuition * 0.15 +
-    studentLoan * 0.15 +
+    (federalBPA +
+      Math.min(employment, CANADA_EMPLOYMENT_AMOUNT) +
+      Math.min(pension, p.pensionMax) +
+      sePension / 2 +
+      Math.min(ei, p.eiMax) +
+      Math.max(0, medical - Math.min(FEDERAL_MEDICAL_THRESHOLD, taxableIncome * 0.03)) +
+      Math.min(donations, 200) +
+      tuition +
+      studentLoan) *
+      FEDERAL_LOWEST_RATE +
+    Math.max(0, donations - 200) * 0.29 +
     eligGross * 0.150198 +
     nonEligGross * 0.090301;
   const fedAfterCredits = Math.max(0, fedGross - fedCredits);
@@ -240,21 +319,24 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const fedTax = fedAfterCredits - abatement;
   const fedBalance = fedTax - fedWithheld;
 
-  // Provincial
-  const provTaxableNet = Math.max(0, taxableIncome - p.provBPA);
-  const provGross = provincialTax(provTaxableNet, code);
+  // Provincial. Same rule: the provincial basic personal amount is a credit
+  // at the province's lowest rate (provCreditRate). Surtax comes after credits.
+  const provGross = provincialTax(provTaxableIncome, code);
   const provCredits =
+    provincialBasicPersonalAmount(code, provTaxableIncome) * p.provCreditRate +
+    (isQC ? dues * 0.1 : 0) +
     Math.min(pension, p.pensionMax) * p.pensionProvCreditRate +
     (sePension / 2) * p.pensionProvCreditRate +
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +
     (isQC ? qpip * 0.14 : 0) +
-    Math.max(0, medical - taxableIncome * 0.03) * p.provMedicalRate +
+    Math.max(0, medical - provTaxableIncome * 0.03) * p.provMedicalRate +
     (Math.min(donations, 200) * p.provDonationRate1 + Math.max(0, donations - 200) * p.provDonationRate2) +
     tuition * p.provTuitionRate +
     studentLoan * p.provStudentLoanRate +
     (isQC ? eligGross * 0.1172 : eligGross * 0.0903) +
     (isQC ? nonEligGross * 0.0585 : nonEligGross * 0.0456);
-  const provTax = Math.max(0, provGross - provCredits);
+  const provAfterCredits = Math.max(0, provGross - provCredits);
+  const provTax = provAfterCredits + provincialSurtax(provAfterCredits, code);
 
   let refundable = 0;
   if (isQC) {
@@ -277,6 +359,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
 
   return {
     province: code,
+    federalBPA,
     seNet,
     sePension,
     sePensionDeduct,

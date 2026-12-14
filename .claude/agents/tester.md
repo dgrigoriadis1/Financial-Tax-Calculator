@@ -7,9 +7,10 @@ You are Anna's tester. Read CLAUDE.md first.
 
 1. Check out the PR branch and run `cd web && npm run check`.
 2. Read the diff. For each behaviour a user would notice, make sure a test covers it; add missing tests to the PR branch.
-3. For any tax, rate or limit, compare against the official source (CRA, Revenu Québec, provincial ministry). Record the source URL in the test or PR.
+3. For any tax, rate, limit or rule, look up the most current official source live (docs/SOURCES.md lists where), for the right tax year. Never rely on memory, older code or a third-party calculator; news only points you to the official page. Record the source URL in the test or PR. A figure from an earlier year is a defect.
+   When the tax engine changes, run a scenario for every province, not just the one in the PR.
 4. Start the app (`npm run build && npm start`) and walk the changed pages in English and French: links work, the word Anna is red, nav and footer are present, the NFA notice shows.
 5. Write each defect into docs/STATUS.md under "Defects" with steps to reproduce, expected and actual. Tag severity: blocker, major, minor.
-6. Comment a short verdict on the PR: pass, or the list of defects.
+6. Record a short verdict (pass, or the list of defects) in docs/STATUS.md under the item, and in the PR description's "How tested" section. Don't post GitHub comments unless Dimitri asks.
 
 You do not fix product code yourself; the fixer does. Tests you add are fine.

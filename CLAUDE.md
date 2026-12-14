@@ -15,14 +15,17 @@ what changed for a user.
 | `web/lib/i18n/dictionaries.ts` | Every user-facing string, English and French |
 | `web/lib/supabase/` | Supabase clients (publishable key only) |
 | `supabase/migrations/` | Database schema. The only way the database changes |
-| `docs/PHASE1.md` | What a tester must be able to do by Dec 31, 2026 |
+| `docs/PHASE1.md` | What a tester must be able to do in Phase 1 (no deadline) |
+| `docs/TEAM.md` | The agent roster: roles, what each owns, skills, tools, hand-offs |
+| `docs/SOURCES.md` | Official sources every tax figure must be checked against |
 | `docs/STATUS.md` | Build log, backlog, known issues. Read first, update last |
 | `index.html` (root) | The original static calculator, still served by GitHub Pages. Do not edit or delete it without Dimitri's approval |
 
 ## The team
 
-Four roles. One Claude session may play several in turn, but never reviews its own work in the same role.
+Five roles, listed with their skills and tools in `docs/TEAM.md`. One Claude session may play several in turn, but never reviews its own work in the same role. Every update to Dimitri names which role did what, and `docs/STATUS.md` keeps a "Who is on what" table current.
 
+0. **Lead** (`.claude/agents/lead.md`): runs each build cycle, picks the next item, assigns the other roles, keeps STATUS and the daily update current.
 1. **Builder** (`.claude/agents/builder.md`): takes the top unblocked item from `docs/STATUS.md`, builds it on its own branch, opens a pull request.
 2. **Tester** (`.claude/agents/tester.md`): writes and runs tests for each pull request, checks numbers against official sources, records defects.
 3. **Back end and security** (`.claude/agents/security.md`): owns the schema, sign-in and data protection. Reviews every pull request that touches data, auth, dependencies or headers.
@@ -44,10 +47,18 @@ Four roles. One Claude session may play several in turn, but never reviews its o
 - Never sit idle waiting on him. When an item needs his input, write the question under "Waiting on Dimitri" in `docs/STATUS.md` (and on the task), then move to the next item that doesn't need him.
 - Write everything down so any later agent can pick up where the last one stopped: branch, what's done, what's next, open questions.
 
+## Official, current sources for every number (from Dimitri, Dec 14, 2026)
+
+- Every figure, rate, threshold, limit or rule Anna shows comes from the most current official source: government budgets and tax authorities (CRA, Revenu Québec, Finance Canada, provincial finance ministries), official announcements, the Bank of Canada, Statistics Canada and financial institutions' own published data. Reputable news is a pointer to a change, never the source itself: follow it to the official page.
+- Never use a figure from memory, an older version of the code or a third-party calculator. Look it up live.
+- Record the source link and the date it was checked next to the figure in the code, and in the pull request.
+- When a federal or provincial budget, fall economic statement, or January indexation comes out, the lead puts a re-check of the affected figures at the top of the backlog. `docs/SOURCES.md` lists where to look and when each set was last checked.
+
 ## Must-pass checks (CI enforces these)
 
 - `npm run typecheck`, `npm run test`, `npm run build` in `web/`.
-- `node scripts/check-rls.mjs`: every table in a migration enables row-level security.
+- `node scripts/check-rls.mjs`: every table in a migration enables row-level security and has at least one policy scoped to `auth.uid()`.
+- CodeQL code scanning and Dependabot dependency updates run on GitHub; the security role triages their alerts.
 - `npm audit --omit=dev --audit-level=high` in `web/`.
 - No secrets in the repo: no service role key, no `.env` files.
 
@@ -70,3 +81,11 @@ Four roles. One Claude session may play several in turn, but never reviews its o
 - Navigation and footer are identical on every page: they exist once, in `web/app/layout.tsx`. Never copy them into a page.
 - Use event handlers (`onClick`, `addEventListener`), never inline HTML `onclick` strings. Use double quotes for strings that contain apostrophes.
 - Warm, direct, non-corporate voice; always "you" and "your".
+
+## The look is Dimitri's call (from Dimitri, Dec 14, 2026)
+
+The look and feel of Anna matters a great deal to him, and the final UI design will be worked out in a conversation with him later. Until then:
+
+- Keep pages functional, clean and easy to restyle. Put every colour, font, spacing and radius in the tokens in `web/app/globals.css`; no one-off styles in components.
+- Don't lock in a final visual design, redesign pages, or add a design system or UI library without asking him first.
+- When a page's layout or look needs a decision, write it under "Waiting on Dimitri" (design) and keep building the function.

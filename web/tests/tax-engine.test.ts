@@ -4,6 +4,9 @@ import {
   EMPTY_INPUTS,
   applyBrackets,
   calculateTax,
+  federalBasicPersonalAmount,
+  provincialBasicPersonalAmount,
+  provincialSurtax,
   marginalRates,
   type TaxInputs,
 } from "../lib/tax/engine";
@@ -17,22 +20,125 @@ const build = (partial: Partial<TaxInputs>): TaxInputs => ({
   provCredits: { ...(partial.provCredits ?? {}) },
 });
 
-describe("legacy parity: the port matches the original calculator exactly", () => {
+describe("legacy parity: income side still matches the original calculator", () => {
+  // Tax figures intentionally differ from the original since the basic
+  // personal amount fix (Dec 14, 2026): see docs/STATUS.md. Income,
+  // deductions and refundable credits are untouched, so they must still match.
   for (const f of fixtures as Fixture[]) {
     it(f.name, () => {
       const r = calculateTax(build(f.inputs));
-      expect(r.totalTax).toBeCloseTo(f.expected.totalTax, 6);
-      expect(r.federal.tax).toBeCloseTo(f.expected.fedTax, 6);
-      expect(r.provincial.tax).toBeCloseTo(f.expected.pTax, 6);
-      expect(r.federal.balance).toBeCloseTo(f.expected.fedBalance, 6);
-      expect(r.provincial.balance).toBeCloseTo(f.expected.provBalance, 6);
-      expect(r.combinedBalance).toBeCloseTo(f.expected.combinedBalance, 6);
       expect(r.taxableIncome).toBeCloseTo(f.expected.taxableIncome, 6);
       expect(r.totalIncome).toBeCloseTo(f.expected.totalIncome, 6);
-      expect(r.effectiveRate).toBeCloseTo(f.expected.effectiveRate, 6);
       expect(r.provincial.refundableCredits).toBeCloseTo(f.expected.provRefundable, 6);
+      if (f.expected.totalIncome === 0) {
+        expect(r.totalTax).toBeCloseTo(f.expected.totalTax, 6);
+      }
     });
   }
+});
+
+describe("basic personal amount is a credit at the lowest rate (CRA line 30000, 2025)", () => {
+  it("leaves federal tax unchanged inside the first bracket", () => {
+    // $40,000: 40,000 x 14.5% minus the basic personal amount (16,129) and
+    // the Canada employment amount (1,471) at 14.5%.
+    const r = calculateTax(build({ province: "ON", employment: 40000 }));
+    expect(r.federal.tax).toBeCloseTo((40000 - 16129 - 1471) * 0.145, 6);
+  });
+
+  it("no longer shifts the brackets for income above the first bracket", () => {
+    // $120,000 in Ontario, no other credits:
+    // 57,375 x 14.5% + 57,375 x 20.5% + 5,250 x 26% = 21,446.25 gross,
+    // minus (16,129 + 1,471 employment amount) x 14.5% = 2,552 -> 18,894.25.
+    const r = calculateTax(build({ province: "ON", employment: 120000 }));
+    expect(r.federal.grossTax).toBeCloseTo(21446.25, 6);
+    expect(r.federal.tax).toBeCloseTo(18894.25, 6);
+  });
+
+  it("reduces the federal amount between $177,882 and $253,414", () => {
+    expect(federalBasicPersonalAmount(100000)).toBe(16129);
+    expect(federalBasicPersonalAmount(177882)).toBe(16129);
+    expect(federalBasicPersonalAmount((177882 + 253414) / 2)).toBeCloseTo(15333.5, 6);
+    expect(federalBasicPersonalAmount(253414)).toBe(14538);
+    expect(federalBasicPersonalAmount(400000)).toBe(14538);
+    expect(calculateTax(build({ province: "BC", employment: 400000 })).federalBPA).toBe(14538);
+  });
+
+  it("applies the provincial amount as a credit at the province's lowest rate", () => {
+    for (const province of PROVINCE_CODES) {
+      const p = PROVINCES[province];
+      const r = calculateTax(build({ province, employment: 30000 }));
+      expect(r.provincial.credits).toBeCloseTo(provincialBasicPersonalAmount(province, 30000) * p.provCreditRate, 6);
+      expect(p.provCreditRate).toBe(p.provBrackets[0][1]);
+    }
+  });
+
+  it("owes nothing on income below the basic personal amounts", () => {
+    for (const province of PROVINCE_CODES) {
+      const r = calculateTax(build({ province, employment: 8000 }));
+      expect(r.federal.tax).toBe(0);
+      expect(r.provincial.tax).toBe(0);
+    }
+  });
+
+  it("works out Ontario surtax after credits", () => {
+    for (const province of ["ON"] as const) {
+      const r = calculateTax(build({ province, employment: 250000, donations: 5000 }));
+      const afterCredits = r.provincial.grossTax - r.provincial.credits;
+      expect(r.provincial.tax).toBeCloseTo(afterCredits + provincialSurtax(afterCredits, province), 6);
+      expect(provincialSurtax(afterCredits, province)).toBeGreaterThan(0);
+    }
+    expect(provincialSurtax(99999, "AB")).toBe(0);
+  });
+});
+
+describe("2025 provincial figures (CRA T4127 2025, Revenu Québec 2025)", () => {
+  const top = (code: keyof typeof PROVINCES, n: number) =>
+    PROVINCES[code].provBrackets.slice(0, n).reduce((sum, [w]) => sum + w, 0);
+
+  it("uses each province's 2025 bracket thresholds", () => {
+    expect(top("QC", 1)).toBe(53255);
+    expect(top("QC", 2)).toBe(106495);
+    expect(top("QC", 3)).toBe(129590);
+    expect(top("ON", 1)).toBe(52886);
+    expect(top("ON", 2)).toBe(105775);
+    expect(top("BC", 6)).toBe(259829);
+    expect(top("AB", 2)).toBe(151234);
+    expect(top("MB", 2)).toBe(100000);
+    expect(top("SK", 2)).toBe(152750);
+    expect(top("NS", 4)).toBe(154650);
+    expect(top("NB", 3)).toBe(190060);
+    expect(top("PE", 4)).toBe(140000);
+    expect(top("NL", 7)).toBe(1128858);
+  });
+
+  it("uses each province's 2025 basic personal amount", () => {
+    const expected = { QC: 18571, ON: 12747, BC: 12932, AB: 22323, MB: 15780, SK: 19491, NS: 11744, NB: 13396, PE: 14650, NL: 11067 };
+    for (const code of PROVINCE_CODES) expect(PROVINCES[code].provBPA).toBe(expected[code]);
+  });
+
+  it("taxes Alberta's first $60,000 at 8%, with credits at 8%", () => {
+    const r = calculateTax(build({ province: "AB", employment: 60000 }));
+    expect(r.provincial.grossTax).toBeCloseTo(4800, 6);
+    expect(r.provincial.tax).toBeCloseTo(4800 - 22323 * 0.08, 6);
+  });
+
+  it("applies Ontario's 2025 surtax thresholds of $5,710 and $7,307", () => {
+    expect(provincialSurtax(5710, "ON")).toBe(0);
+    expect(provincialSurtax(7000, "ON")).toBeCloseTo(258, 6);
+    expect(provincialSurtax(8000, "ON")).toBeCloseTo(458 + 249.48, 6);
+  });
+
+  it("has no PEI surtax for 2025", () => {
+    expect(PROVINCES.PE.hasSurtax).toBe(false);
+    expect(provincialSurtax(50000, "PE")).toBe(0);
+  });
+
+  it("reduces Manitoba's basic personal amount between $200,000 and $400,000", () => {
+    expect(provincialBasicPersonalAmount("MB", 200000)).toBe(15780);
+    expect(provincialBasicPersonalAmount("MB", 300000)).toBeCloseTo(7890, 6);
+    expect(provincialBasicPersonalAmount("MB", 450000)).toBe(0);
+    expect(provincialBasicPersonalAmount("ON", 450000)).toBe(12747);
+  });
 });
 
 describe("engine invariants", () => {
@@ -78,5 +184,38 @@ describe("engine invariants", () => {
       expect(combined).toBeGreaterThan(0.2);
       expect(combined).toBeLessThan(0.6);
     }
+  });
+});
+
+describe("union dues, federal credit rate and employment amount (2025)", () => {
+  it("deducts union dues from income federally (CRA line 21200)", () => {
+    const r = calculateTax(build({ province: "ON", employment: 70000, dues: 1000 }));
+    expect(r.taxableIncome).toBe(69000);
+  });
+
+  it("gives Québec a 10% credit for dues instead of a deduction (line 397)", () => {
+    const withDues = calculateTax(build({ province: "QC", employment: 70000, dues: 1000 }));
+    const without = calculateTax(build({ province: "QC", employment: 70000 }));
+    expect(withDues.provincial.grossTax).toBeCloseTo(without.provincial.grossTax, 6);
+    expect(withDues.provincial.credits - without.provincial.credits).toBeCloseTo(100, 6);
+    expect(withDues.taxableIncome).toBe(69000);
+  });
+
+  it("uses 14.5% for federal credits such as tuition", () => {
+    const a = calculateTax(build({ province: "ON", employment: 90000 }));
+    const b = calculateTax(build({ province: "ON", employment: 90000, tuition: 1000 }));
+    expect(b.federal.credits - a.federal.credits).toBeCloseTo(145, 6);
+  });
+
+  it("caps the Canada employment amount at $1,471", () => {
+    const small = calculateTax(build({ province: "ON", employment: 1000 }));
+    expect(small.federal.credits).toBeCloseTo((16129 + 1000) * 0.145, 6);
+  });
+
+  it("caps the federal medical threshold at $2,834", () => {
+    // At $200,000, 3% would be $6,000; the threshold is $2,834 instead.
+    const a = calculateTax(build({ province: "ON", employment: 200000 }));
+    const b = calculateTax(build({ province: "ON", employment: 200000, medical: 5000 }));
+    expect(b.federal.credits - a.federal.credits).toBeCloseTo((5000 - 2834) * 0.145, 6);
   });
 });
