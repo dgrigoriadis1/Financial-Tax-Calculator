@@ -10,7 +10,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Card optimizer and feedback form merged; next, each card's value as pre-tax income, then the card gap | Next |
-| Tester | CPP2, donation rates, refundable credits and self-employed CPP fixed and merged; retests main after every merge; next, provincial medical thresholds | Next |
+| Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; next, Alberta and New Brunswick thresholds and the Québec medical credit rate | Working |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
 | Data steward | 2 cards loaded (Amex Cobalt, Tangerine Money-Back); next, the big-six banks | In progress |
@@ -84,12 +84,14 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
 - [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
-- [minor] Still to audit for 2025: provincial medical thresholds, and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
+- [minor] Still to audit for 2025: the medical expense thresholds for Alberta and New Brunswick (no cap applied yet), Québec's medical credit rate (20% in the code), and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
 
 ### 2026-12-14
 - **Done, by role:**
+  - Tester: retested `main` after the team merged #28 to #31 (Dimitri's new rule): 124 tests pass, CI green, the private site shows the new CPP2 field and benefits note.
+  - Tester: provincial medical expense thresholds for 2025 (branch `anna/medical-thresholds`): expenses now count above the lesser of 3% of net income and ON $2,885, BC $2,689, SK $2,681, MB $1,728, NL $2,410, PEI $1,678, NS $1,637; Québec has no cap. Before, no province had a cap, so higher earners got too little credit. 3 new tests (127 pass).
   - Tester: self-employed CPP and QPP fixed (branch `anna/se-cpp-exemption`): the $3,500 basic exemption now applies, employment earnings use the exemption and ceiling first, and self-employed CPP2/QPP2 (8% up to $81,200, max $792) is added and deducted. Someone with $50,000 of business income was charged $416.50 too much CPP. 4 new tests (124 pass after the other tax merges).
   - Tester: refundable credits fixed (branch `anna/refundable-credits`): the Québec solidarity credit is out of the tax balance (it's paid from July 2026 to June 2027, outside the return); the work premium now follows the 2025 rules (11.6% above $2,400, up to $1,185.52, less 10% of income above $12,620) instead of up to $817 at any income; Manitoba's renters credit is up to $575; the Ontario Trillium and BC climate credit inputs, which changed nothing, are gone (the BC credit ended in April 2025). 6 new tests (120 pass after the CPP2 and donation merges).
   - Lead: added the benefits and credits check and the calendar feed to the backlog (Dimitri said "Add both" to the strategy agent's two ideas).

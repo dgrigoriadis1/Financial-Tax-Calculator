@@ -40,6 +40,18 @@
  *   NL 21.8% (NL Finance, personal income tax, 2025):
  *   https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/
  *   ON, MB, SK, NS are the original calculator's and still to be checked.
+ * - Medical expense thresholds (2025), read Dec 14, 2026: the lesser of 3% of
+ *   net income and ON $2,885 (Ontario 2025 Fall Statement, indexed amounts,
+ *   https://budget.ontario.ca/2025/fallstatement/provisions.html), BC $2,689
+ *   (B.C. basic credits page), SK $2,681 (2025 Personal Income Tax Structure,
+ *   https://www.saskatchewan.ca/residents/taxes-and-investments/personal-income-tax/2025-personal-income-tax-structure),
+ *   MB $1,728 (https://www.gov.mb.ca/finance/personal/pcredits.html), NL $2,410
+ *   (NL Finance page above), PE $1,678 (PEI Income Tax Act s. 11), NS $1,637
+ *   (Nova Scotia Income Tax Act s. 12, not indexed, consolidated Sep 3, 2026,
+ *   https://nslegislature.ca/sites/default/files/legc/statutes/income%20tax.pdf).
+ *   Québec: 3% of family income with no dollar cap (Revenu Québec, line 381,
+ *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/350-to-398-1-non-refundable-tax-credits/line-381/).
+ *   Alberta and New Brunswick are still to be checked (no cap applied yet).
  * Refundable credits (Québec work premium, Manitoba renters credit) are in
  * engine.ts with their sources.
  */
@@ -76,6 +88,12 @@ export interface ProvinceParams {
    */
   provDonationRateTop?: number;
   provMedicalRate: number;
+  /**
+   * Medical expenses count above the lesser of 3% of net income and this
+   * amount (2025). Absent: 3% with no dollar cap (Québec), or not yet
+   * checked (Alberta, New Brunswick).
+   */
+  provMedicalThreshold?: number;
   provTuitionRate: number;
   provStudentLoanRate: number;
   /** Ids of province-specific credit inputs the calculator shows. */
@@ -148,6 +166,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.0505,
       "provDonationRate2": 0.1116,
       "provMedicalRate": 0.0505,
+      "provMedicalThreshold": 2885,
       "provTuitionRate": 0.0505,
       "provStudentLoanRate": 0.0505,
       "provCredits": []
@@ -184,6 +203,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate2": 0.168,
       "provDonationRateTop": 0.205,
       "provMedicalRate": 0.0506,
+      "provMedicalThreshold": 2689,
       "provTuitionRate": 0.0506,
       "provStudentLoanRate": 0.0506,
       "provCredits": []
@@ -249,6 +269,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.108,
       "provDonationRate2": 0.174,
       "provMedicalRate": 0.108,
+      "provMedicalThreshold": 1728,
       "provTuitionRate": 0.108,
       "provStudentLoanRate": 0.108,
       "provCredits": ["rent"]
@@ -280,6 +301,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.105,
       "provDonationRate2": 0.145,
       "provMedicalRate": 0.105,
+      "provMedicalThreshold": 2681,
       "provTuitionRate": 0.105,
       "provStudentLoanRate": 0.105,
       "provCredits": []
@@ -313,6 +335,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.0879,
       "provDonationRate2": 0.21,
       "provMedicalRate": 0.0879,
+      "provMedicalThreshold": 1637,
       "provTuitionRate": 0.0879,
       "provStudentLoanRate": 0.0879,
       "provCredits": []
@@ -378,6 +401,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.095,
       "provDonationRate2": 0.19,
       "provMedicalRate": 0.095,
+      "provMedicalThreshold": 1678,
       "provTuitionRate": 0.095,
       "provStudentLoanRate": 0.095,
       "provCredits": []
@@ -414,6 +438,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.087,
       "provDonationRate2": 0.218,
       "provMedicalRate": 0.087,
+      "provMedicalThreshold": 2410,
       "provTuitionRate": 0.087,
       "provStudentLoanRate": 0.087,
       "provCredits": []
