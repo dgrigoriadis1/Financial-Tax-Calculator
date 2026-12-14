@@ -47,6 +47,13 @@ Five roles, listed with their skills and tools in `docs/TEAM.md`. One Claude ses
 - Never sit idle waiting on him. When an item needs his input, write the question under "Waiting on Dimitri" in `docs/STATUS.md` (and on the task), then move to the next item that doesn't need him.
 - Write everything down so any later agent can pick up where the last one stopped: branch, what's done, what's next, open questions.
 
+## Official, current sources for every number (from Dimitri, Dec 14, 2026)
+
+- Every figure, rate, threshold, limit or rule Anna shows comes from the most current official source: government budgets and tax authorities (CRA, Revenu Québec, Finance Canada, provincial finance ministries), official announcements, the Bank of Canada, Statistics Canada and financial institutions' own published data. Reputable news is a pointer to a change, never the source itself: follow it to the official page.
+- Never use a figure from memory, an older version of the code or a third-party calculator. Look it up live.
+- Record the source link and the date it was checked next to the figure in the code, and in the pull request.
+- When a federal or provincial budget, fall economic statement, or January indexation comes out, the lead puts a re-check of the affected figures at the top of the backlog. `docs/SOURCES.md` lists where to look and when each set was last checked.
+
 ## Must-pass checks (CI enforces these)
 
 - `npm run typecheck`, `npm run test`, `npm run build` in `web/`.
