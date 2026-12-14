@@ -16,6 +16,9 @@ type Row = {
   welcome_months: number | null;
   welcome_ends_on: string | null;
   apply_url: string | null;
+  choice_count: number | null;
+  choice_rate: number | null;
+  choice_categories: string[] | null;
   source_url: string;
   checked_on: string;
   reward_programs: { cents_per_point: number; name: string } | null;
@@ -32,7 +35,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
   const { data, error } = await supabase
     .from("cards")
     .select(
-      "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition)",
+      "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition)",
     )
     .eq("active", true)
     .order("issuer");
@@ -68,6 +71,16 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
         estValue: Number(p.est_value),
         condition: p.condition as PerkCondition,
       })),
+      chosenCategories:
+        r.choice_count && r.choice_rate != null && r.choice_categories
+          ? {
+              count: r.choice_count,
+              rate: Number(r.choice_rate),
+              eligible: r.choice_categories.filter((c): c is SpendCategory =>
+                (SPEND_CATEGORIES as readonly string[]).includes(c),
+              ),
+            }
+          : null,
       applyUrl: r.apply_url,
       sourceUrl: r.source_url,
       checkedOn: r.checked_on,

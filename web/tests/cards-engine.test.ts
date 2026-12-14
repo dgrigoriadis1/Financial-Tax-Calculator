@@ -79,6 +79,20 @@ describe("card value", () => {
   });
 });
 
+describe("cards where you choose your categories", () => {
+  it("gives the bonus rate to your highest-spend eligible categories", () => {
+    const choose: Card = {
+      ...cashCard,
+      id: "test-choose",
+      earn: { other: { rate: 0.5 } },
+      chosenCategories: { count: 2, rate: 2, eligible: ["grocery", "gas", "dining"] },
+    };
+    // Grocery 500 and dining 300 get 2%; gas 100 and other 100 get 0.5%.
+    const v = calcCardValue(choose, { grocery: 500, dining: 300, gas: 100, other: 100 }, "no");
+    expect(v.earn).toBeCloseTo(12 * (800 * 0.02 + 200 * 0.005), 6);
+  });
+});
+
 describe("ranking and projections", () => {
   it("ranks by net value, with cards above your income listed last", () => {
     const spend = { grocery: 1000, dining: 400 };

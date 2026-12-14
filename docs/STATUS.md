@@ -13,7 +13,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Tester | CPP, QPP, EI and QPIP audit done; next, donation rates and refundable credits | Next |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP (`anna/fix-2025-contributions`) | In review |
-| Data steward | First verified cards from issuers' official pages | Next |
+| Data steward | 2 cards loaded (Amex Cobalt, Tangerine Money-Back); next, the big-six banks | In progress |
 
 ## Daily log format
 
@@ -42,6 +42,10 @@ Only what the team can't do itself. Each item is a yes/no or at most three steps
 
 1. **Merge the open pull requests** when you're ready: the 2025 CPP and EI fix, the feedback form and the credit card optimizer (each includes the one before it, so merging the newest brings all three). On GitHub: open it, click **Merge pull request**, then **Confirm merge**.
 2. **Protect main** (GitHub refused the team's tools): repository **Settings** > **Rules** > **Rulesets** > **New branch ruleset**; name "Protect main", **Active**, target the **default branch**; tick **Require a pull request before merging** and **Require status checks to pass** (`web`, `security`), then **Create**.
+
+## Data to check
+
+- Amex Cobalt: does 5X "eats & drinks" include grocery stores, and is there a monthly cap? The card page doesn't say; check the footnote or Cardmember Agreement. Until then groceries earn 1X. The page copy read was dated Oct 27, 2026; re-check live.
 
 ## In review
 

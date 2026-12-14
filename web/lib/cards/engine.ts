@@ -64,6 +64,8 @@ export interface Card {
   welcomeMinSpend?: number | null;
   welcomeMonths?: number | null;
   perks: Perk[];
+  /** Cards where you pick your own bonus categories (e.g. "2% in 3 categories you choose"). */
+  chosenCategories?: { count: number; rate: number; eligible: SpendCategory[] } | null;
   sourceUrl: string;
   checkedOn: string;
 }
@@ -116,8 +118,23 @@ function valuePerDollar(card: Card, rate: number): { value: number; points: numb
   return { value: (rate * nonNeg(card.centsPerPoint)) / 100, points: rate };
 }
 
+/** Earn rates with any chosen categories filled in: your highest-spend eligible categories get the bonus rate. */
+export function effectiveEarn(card: Card, spend: MonthlySpend): Card["earn"] {
+  const earn = { ...card.earn };
+  const choice = card.chosenCategories;
+  if (choice) {
+    const picks = [...choice.eligible]
+      .filter((c) => nonNeg(spend[c]) > 0)
+      .sort((a, b) => nonNeg(spend[b]) - nonNeg(spend[a]))
+      .slice(0, choice.count);
+    for (const c of picks) if ((earn[c]?.rate ?? 0) < choice.rate) earn[c] = { rate: choice.rate };
+  }
+  return earn;
+}
+
 export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHabit = "sometimes"): CardValue {
-  const base = card.earn.other ?? { rate: 0 };
+  const rates = effectiveEarn(card, spend);
+  const base = rates.other ?? { rate: 0 };
   let earn = 0;
   let annualPoints = 0;
   const categories: CategoryEarn[] = [];
@@ -125,7 +142,7 @@ export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHab
   for (const category of SPEND_CATEGORIES) {
     const monthly = nonNeg(spend[category]);
     if (!monthly) continue;
-    const r = card.earn[category] ?? base;
+    const r = rates[category] ?? base;
     const capped = r.monthlyCap != null ? Math.min(monthly, r.monthlyCap) : monthly;
     const rest = monthly - capped;
     const main = valuePerDollar(card, r.rate);
