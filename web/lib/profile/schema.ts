@@ -31,7 +31,21 @@ export interface Profile {
   budget: Budget;
   /** Who's in the household, for benefits that depend on family income and children. */
   household: Household;
+  /** Opt-in reminders. Sending is off until Dimitri picks an email service. */
+  reminders: Reminders;
 }
+
+export const HEADS_UP_DAYS = [0, 1, 3, 7] as const;
+export type HeadsUpDays = (typeof HEADS_UP_DAYS)[number];
+
+export interface Reminders {
+  /** A weekly "what's coming" email. */
+  weekly: boolean;
+  /** A heads-up this many days before each bill and planned expense; 0 is off. */
+  headsUpDays: HeadsUpDays;
+}
+
+export const EMPTY_REMINDERS: Reminders = { weekly: false, headsUpDays: 0 };
 
 export interface Household {
   /** Married or living common-law. */
@@ -59,6 +73,7 @@ export const EMPTY_PROFILE: Profile = {
   fhsaRoom: 0,
   budget: EMPTY_BUDGET,
   household: EMPTY_HOUSEHOLD,
+  reminders: EMPTY_REMINDERS,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -98,6 +113,15 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_HOUSEHOLD)
     .transform((h) => (h.partner ? h : { ...h, partnerIncome: 0 })),
+  reminders: z
+    .object({
+      weekly: z.boolean().catch(false),
+      headsUpDays: z.coerce
+        .number()
+        .catch(0)
+        .transform((n): HeadsUpDays => ((HEADS_UP_DAYS as readonly number[]).includes(n) ? (n as HeadsUpDays) : 0)),
+    })
+    .catch(EMPTY_REMINDERS),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
