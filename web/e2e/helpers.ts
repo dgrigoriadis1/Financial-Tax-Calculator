@@ -1,0 +1,48 @@
+import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { en, fr, type Dictionary } from "../lib/i18n/dictionaries";
+
+export type Locale = "en" | "fr";
+export const DICT: Record<Locale, Dictionary> = { en, fr };
+
+export const PAGES = [
+  "/",
+  "/dashboard",
+  "/check",
+  "/budget",
+  "/budget/statement",
+  "/budget/shared",
+  "/budget/shared/join",
+  "/profile",
+  "/tools/benefits",
+  "/tools/credit-cards",
+  "/tools/rate-change",
+  "/tools/savings-room",
+  "/tools/tax-calculator",
+  "/feedback",
+  "/sign-in",
+];
+
+/** Copy with the {anna} token turned into plain "Anna", as the page shows it. */
+export const plain = (text: string) => text.split("{anna}").join("Anna");
+
+export async function useLocale(context: BrowserContext, locale: Locale, baseURL: string) {
+  await context.addCookies([{ name: "anna_locale", value: locale, url: baseURL }]);
+}
+
+/** Runs axe-core in the real browser, colour contrast included, and fails on any WCAG 2.1 A or AA problem. */
+export async function expectNoAxeProblems(page: Page) {
+  await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  const violations = await page.evaluate(async () => {
+    const w = window as unknown as { axe: { run: (ctx: Document, opts: object) => Promise<{ violations: { id: string; help: string; nodes: { target: string[] }[] }[] }> } };
+    const r = await w.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
+    return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")})`);
+  });
+  expect(violations).toEqual([]);
+}
+
+/** Collects page errors (uncaught exceptions) so a test can check none happened. */
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}

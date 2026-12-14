@@ -11,7 +11,8 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        <Link href="/" className="logo" aria-label={t.nav.home}>
+        {/* The accessible name starts with the visible word "Anna" (WCAG 2.5.3), then says where it goes. */}
+        <Link href="/" className="logo" aria-label={`Anna, ${t.nav.home}`}>
           <AnnaWord />
         </Link>
         <nav aria-label={t.nav.menu}>
