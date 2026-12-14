@@ -28,6 +28,8 @@ jobs:
         run: npm run test
       - name: Build
         run: npm run build
+      - name: Accessibility scan (every page, English and French)
+        run: npm run a11y
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
 

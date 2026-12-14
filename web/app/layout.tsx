@@ -21,8 +21,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <ProfileProvider signedIn={Boolean(user)}>
           <SharedProvider signedIn={Boolean(user)}>
+          <a className="skip-link" href="#main">{t.nav.skip}</a>
           <SiteHeader t={t} locale={locale} signedIn={Boolean(user)} />
-          <main>
+          <main id="main" tabIndex={-1}>
             <div className="wrap">{children}</div>
           </main>
           <SiteFooter t={t} />

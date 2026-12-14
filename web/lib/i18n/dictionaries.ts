@@ -9,6 +9,7 @@ export const en = {
     description: "Anna is a Canadian personal finance platform that works only for you. Not financial advice.",
   },
   nav: {
+    skip: "Skip to content",
     home: "Home",
     dashboard: "Dashboard",
     moneyCheck: "Money check",
@@ -642,6 +643,7 @@ export const fr: Dictionary = {
     description: "Anna est une plateforme canadienne de finances personnelles qui travaille uniquement pour vous. Ceci n'est pas un conseil financier.",
   },
   nav: {
+    skip: "Aller au contenu",
     home: "Accueil",
     dashboard: "Tableau de bord",
     moneyCheck: "Bilan d'argent",

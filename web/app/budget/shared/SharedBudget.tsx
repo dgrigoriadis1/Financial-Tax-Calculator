@@ -208,7 +208,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               </label>
             )}
             <div style={{ alignSelf: "end" }}>
-              <button type="button" className="btn secondary" onClick={() => change({ bills: data.bills.filter((x) => x.id !== bill.id) })}>
+              <button type="button" className="btn secondary" onClick={() => change({ bills: data.bills.filter((x) => x.id !== bill.id) })} aria-label={`${b.remove}: ${bill.name}`}>
                 {b.remove}
               </button>
             </div>
@@ -255,7 +255,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               {b.yearly}
             </label>
             <div style={{ alignSelf: "end" }}>
-              <button type="button" className="btn secondary" onClick={() => change({ planned: data.planned.filter((x) => x.id !== p.id) })}>
+              <button type="button" className="btn secondary" onClick={() => change({ planned: data.planned.filter((x) => x.id !== p.id) })} aria-label={`${b.remove}: ${p.name}`}>
                 {b.remove}
               </button>
             </div>
