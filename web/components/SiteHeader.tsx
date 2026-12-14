@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { setLocale, signOut } from "@/app/actions";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { AnnaWord } from "./RichText";
+
+/**
+ * The one and only site navigation. Every page gets it from app/layout.tsx,
+ * so it is identical everywhere by construction.
+ */
+export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
+  return (
+    <header className="site-header">
+      <div className="wrap header-row">
+        <Link href="/" className="logo" aria-label={t.nav.home}>
+          <AnnaWord />
+        </Link>
+        <nav aria-label={t.nav.menu}>
+          <ul className="nav-list">
+            <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>
+            {signedIn ? (
+              <>
+                <li><Link href="/account">{t.nav.account}</Link></li>
+                <li>
+                  <form action={signOut}>
+                    <button type="submit" className="link-button">{t.nav.signOut}</button>
+                  </form>
+                </li>
+              </>
+            ) : (
+              <li><Link href="/sign-in">{t.nav.signIn}</Link></li>
+            )}
+            <li>
+              <form action={setLocale}>
+                <input type="hidden" name="locale" value={locale === "en" ? "fr" : "en"} />
+                <button type="submit" className="link-button" lang={locale === "en" ? "fr" : "en"}>
+                  {t.nav.language}
+                </button>
+              </form>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}

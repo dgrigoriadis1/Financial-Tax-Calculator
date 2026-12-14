@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { getDictionary } from "@/lib/i18n/server";
+import { getUser } from "@/lib/supabase/server";
+import "./globals.css";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getDictionary();
+  return { title: t.meta.title, description: t.meta.description, robots: { index: false, follow: false } };
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const { locale, t } = await getDictionary();
+  const { user } = await getUser();
+  return (
+    <html lang={locale === "fr" ? "fr-CA" : "en-CA"}>
+      <body>
+        <SiteHeader t={t} locale={locale} signedIn={Boolean(user)} />
+        <main>
+          <div className="wrap">{children}</div>
+        </main>
+        <SiteFooter t={t} />
+      </body>
+    </html>
+  );
+}
