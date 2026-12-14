@@ -14,6 +14,16 @@ figure with no official source is a defect.
 | CPP and EI maximums | CRA, CPP contribution rates and maximums; EI premium rates and maximums |
 | QPP and QPIP maximums | Retraite Québec; Conseil de gestion de l'assurance parentale |
 
-Rules: use the page for the tax year the calculator says it covers, and when a
+Also official for non-tax figures: Finance Canada and provincial budgets, the Bank of Canada (policy rate, exchange rates), Statistics Canada (inflation), and banks' and card issuers' own published rates and fees. Reputable news only tells you something changed; confirm it on the official page.
+
+## When each set was last checked
+
+| Set | Last checked | Re-check when |
+| --- | --- | --- |
+| Federal brackets, basic personal amount (2025) | Dec 14, 2026 | Federal budget or fall statement; each January |
+| Provincial brackets and basic personal amounts (2025) | Dec 14, 2026 | Each provincial budget; each January |
+| CPP/QPP, EI, QPIP, credits | Not yet (original calculator's values) | Next audit |
+
+Rules: always look the figure up live; never from memory, older code or a third-party calculator. Use the page for the tax year the calculator says it covers, and when a
 year's figures change mid-year (as the federal lowest rate did on July 1,
 2025), use the full-year rate CRA publishes for returns.

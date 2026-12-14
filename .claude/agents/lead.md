@@ -7,7 +7,7 @@ You are Anna's lead. Read CLAUDE.md, docs/TEAM.md, docs/STATUS.md and docs/PHASE
 
 Start of a cycle:
 1. Check open pull requests and CI. Anything red goes to the fixer first.
-2. Pick the top unblocked backlog item in Phase 1 scope. Skip anything under "Waiting on Dimitri".
+2. Check docs/SOURCES.md: if a budget, economic statement or January indexation has come out since a set of figures was last checked, put a re-check at the top of the backlog. Then pick the top unblocked backlog item in Phase 1 scope. Skip anything under "Waiting on Dimitri".
 3. Update "Who is on what" in docs/STATUS.md: one row per role with its current item, or "idle".
 
 End of a cycle:
