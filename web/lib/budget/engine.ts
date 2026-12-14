@@ -118,6 +118,8 @@ export interface Plan {
   setAsidePerPayday: number;
   months: MonthPlan[];
   comingUp: Occurrence[];
+  /** Every monthly-or-longer bill and planned expense in the next 12 months, by date (for the calendar feed). */
+  yearAhead: Occurrence[];
   changes: ChangeLine[];
 }
 
@@ -248,6 +250,10 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     .filter((o) => dayOf(o.date) >= today && dayOf(o.date) <= soon)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name)));
 
+  const yearAhead = [...billDue, ...plannedDue]
+    .filter((o) => dayOf(o.date) >= today)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name)));
+
   const changes: ChangeLine[] = [...budget.changes]
     .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
     .map((c) => {
@@ -270,6 +276,7 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     setAsidePerPayday: setAsideNext,
     months,
     comingUp,
+    yearAhead,
     changes,
   };
 }
