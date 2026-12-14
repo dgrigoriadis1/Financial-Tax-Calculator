@@ -41,7 +41,8 @@ export const FEDERAL_BPA_REDUCTION_END = 253414;
  * https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/income-tax/reducing-remuneration-subject-income-tax.html
  * All federal non-refundable credits at the lowest rate use it, not only the
  * basic personal amount (CRA T4127, 121st edition: the credit rate follows
- * the lowest rate). Donations above $200 keep their own 29% rate.
+ * the lowest rate). Donations above $200 keep their own 29% rate (33% for
+ * the part of taxable income in the top bracket).
  */
 export const FEDERAL_LOWEST_RATE = 0.145;
 
@@ -237,6 +238,67 @@ export function selfEmployedBand(employment: number, seNet: number, low: number,
   return Math.max(0, band(employment + seNet) - band(employment));
 }
 
+/**
+ * Québec work premium, 2025, for a person living alone (no spouse, no
+ * children): 11.6% of work income above $2,400, up to $1,185.52, reduced by
+ * 10% of family income above $12,620. Refundable (line 456).
+ * Sources, read Dec 14, 2026:
+ * - Maximum $1,185.52, exclusion $2,400, reduction threshold $12,620:
+ *   Québec Finance, Parameters of the Personal Income Tax System for 2025
+ *   (November 2024), https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2025.pdf
+ * - Refundable, and a person living alone stops qualifying at $23,857 of
+ *   family income (2024), which fixes the 10% reduction rate
+ *   ($12,334 + $1,152.34 / 10%): Revenu Québec, line 456,
+ *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/451-to-480-refund-or-balance-due/line-456/
+ * - The 11.6% rate follows from the same figures: the maximum is reached
+ *   exactly at the reduction threshold, $1,185.52 / ($12,620 - $2,400), and
+ *   $1,152.34 / ($12,334 - $2,400) for 2024.
+ * Couples and families get different amounts; Anna assumes a person living
+ * alone until the profile asks about household.
+ */
+export const QC_WORK_PREMIUM = { exclusion: 2400, rate: 0.116, max: 1185.52, threshold: 12620, reduction: 0.1 };
+
+export function quebecWorkPremium(workIncome: number, familyIncome: number): number {
+  const w = QC_WORK_PREMIUM;
+  if (workIncome <= w.exclusion) return 0;
+  const gross = Math.min((workIncome - w.exclusion) * w.rate, w.max);
+  return Math.max(0, gross - Math.max(0, familyIncome - w.threshold) * w.reduction);
+}
+
+/**
+ * Manitoba Renters Affordability Tax Credit, 2025: up to $575 (Manitoba
+ * Finance, personal tax credits, read Dec 14, 2026,
+ * https://www.gov.mb.ca/finance/personal/pcredits.html). Anna gives the full
+ * amount to anyone who paid at least that much rent; a part year can get less.
+ */
+export const MB_RENTERS_CREDIT_MAX = 575;
+
+/** Income where the last bracket starts. */
+export function topThreshold(brackets: readonly Bracket[]): number {
+  return brackets.slice(0, -1).reduce((sum, [width]) => sum + width, 0);
+}
+
+/**
+ * Federal gifts above $200: 33% on the lesser of that excess and taxable
+ * income above the top bracket threshold, 29% on the rest (Income Tax Act
+ * s. 118.1(3), current to 2026-05-26,
+ * https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.1.html).
+ */
+export const FEDERAL_TOP_DONATION_RATE = 0.33;
+
+/** Credit on gifts above $200, with an optional higher rate for the part in the top bracket. */
+export function donationsAbove200(
+  donations: number,
+  taxable: number,
+  top: number,
+  rate: number,
+  topRate?: number,
+): number {
+  const excess = Math.max(0, donations - 200);
+  const atTop = topRate ? Math.min(excess, Math.max(0, taxable - top)) : 0;
+  return atTop * (topRate ?? 0) + (excess - atTop) * rate;
+}
+
 export function federalTax(taxable: number): number {
   return applyBrackets(taxable, FEDERAL_BRACKETS);
 }
@@ -380,7 +442,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
       tuition +
       studentLoan) *
       FEDERAL_LOWEST_RATE +
-    Math.max(0, donations - 200) * 0.29 +
+    donationsAbove200(donations, taxableIncome, topThreshold(FEDERAL_BRACKETS), 0.29, FEDERAL_TOP_DONATION_RATE) +
     eligGross * 0.150198 +
     nonEligGross * 0.090301;
   const fedAfterCredits = Math.max(0, fedGross - fedCredits);
@@ -399,7 +461,8 @@ export function calculateTax(raw: TaxInputs): TaxResult {
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +
     (isQC ? qpip * 0.14 : 0) +
     Math.max(0, medical - provTaxableIncome * 0.03) * p.provMedicalRate +
-    (Math.min(donations, 200) * p.provDonationRate1 + Math.max(0, donations - 200) * p.provDonationRate2) +
+    (Math.min(donations, 200) * p.provDonationRate1 +
+      donationsAbove200(donations, provTaxableIncome, topThreshold(p.provBrackets), p.provDonationRate2, p.provDonationRateTop)) +
     tuition * p.provTuitionRate +
     studentLoan * p.provStudentLoanRate +
     (isQC ? eligGross * 0.1172 : eligGross * 0.0903) +
@@ -407,20 +470,14 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   const provAfterCredits = Math.max(0, provGross - provCredits);
   const provTax = provAfterCredits + provincialSurtax(provAfterCredits, code);
 
+  // Refundable credits claimed on the return itself. Benefits paid outside
+  // the return (GST/HST credit, Ontario Trillium benefit, Québec solidarity
+  // credit) are not part of the balance.
   let refundable = 0;
   if (isQC) {
-    const rent = cr("rent");
-    const political = cr("political");
-    const wpIncome = cr("workPremiumIncome");
-    const solidarity = 103 + Math.min(rent * 0.02, 1953 - 103) + 345;
-    let polCredit: number;
-    if (political <= 400) polCredit = political * 0.75;
-    else if (political <= 750) polCredit = 300 + (political - 400) * 0.5;
-    else polCredit = 300 + 175 + Math.min(political - 750, 525) * 0.333;
-    const workPremium = Math.min(Math.max(0, (wpIncome - 2400) * 0.09), 817);
-    refundable = solidarity + polCredit + workPremium;
+    refundable = quebecWorkPremium(employment + seNet, provTaxableIncome);
   } else if (p.provCredits.includes("rent")) {
-    refundable = Math.min(525, cr("rent") * 0.2);
+    refundable = Math.min(MB_RENTERS_CREDIT_MAX, cr("rent"));
   }
 
   const provBalance = provTax - refundable - provWithheld;

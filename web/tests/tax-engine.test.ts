@@ -8,6 +8,7 @@ import {
   provincialBasicPersonalAmount,
   provincialSurtax,
   marginalRates,
+  quebecWorkPremium,
   type TaxInputs,
 } from "../lib/tax/engine";
 import { PROVINCE_CODES, PROVINCES } from "../lib/tax/provinces";
@@ -23,13 +24,14 @@ const build = (partial: Partial<TaxInputs>): TaxInputs => ({
 describe("legacy parity: income side still matches the original calculator", () => {
   // Tax figures intentionally differ from the original since the basic
   // personal amount fix (Dec 14, 2026), and taxable income since enhanced
-  // CPP/QPP contributions became a deduction: see docs/STATUS.md. Total
-  // income and refundable credits are untouched, so they must still match.
+  // CPP/QPP contributions became a deduction, and refundable credits since
+  // the solidarity credit left the balance and the work premium and Manitoba
+  // renters credit got their 2025 rules: see docs/STATUS.md. Total income is
+  // untouched, so it must still match.
   for (const f of fixtures as Fixture[]) {
     it(f.name, () => {
       const r = calculateTax(build(f.inputs));
       expect(r.totalIncome).toBeCloseTo(f.expected.totalIncome, 6);
-      expect(r.provincial.refundableCredits).toBeCloseTo(f.expected.provRefundable, 6);
       if (f.expected.totalIncome === 0) {
         expect(r.totalTax).toBeCloseTo(f.expected.totalTax, 6);
       }
@@ -264,6 +266,78 @@ describe("CPP, QPP, EI and QPIP (2025)", () => {
     const a = calculateTax(build({ province: "QC", employment: 90000 }));
     const b = calculateTax(build({ province: "QC", employment: 90000, qpip: 1000 }));
     expect(b.federal.credits - a.federal.credits).toBeCloseTo(484.12 * 0.145, 6);
+  });
+});
+
+describe("donation credits (2025)", () => {
+  const credit = (province: "ON" | "AB" | "BC" | "QC" | "NB" | "PE" | "NL", employment: number, donations: number) => {
+    const a = calculateTax(build({ province, employment }));
+    const b = calculateTax(build({ province, employment, donations }));
+    return { fed: b.federal.credits - a.federal.credits, prov: b.provincial.credits - a.provincial.credits };
+  };
+
+  it("uses 29% federally above $200 below the top bracket", () => {
+    expect(credit("ON", 100000, 1200).fed).toBeCloseTo(200 * 0.145 + 1000 * 0.29, 6);
+  });
+
+  // Income Tax Act s. 118.1(3): 33% on the lesser of the excess and taxable
+  // income above $253,414.
+  it("uses 33% federally on the part in the top bracket", () => {
+    expect(credit("ON", 254414, 5200).fed).toBeCloseTo(200 * 0.145 + 1000 * 0.33 + 4000 * 0.29, 6);
+  });
+
+  it("gives Alberta 60% on the first $200 (SA 2022 c18)", () => {
+    expect(credit("AB", 80000, 200).prov).toBeCloseTo(120, 6);
+  });
+
+  it("uses 2025 rates above $200 in BC, NB, PE and NL", () => {
+    expect(credit("BC", 80000, 1200).prov).toBeCloseTo(200 * 0.0506 + 1000 * 0.168, 6);
+    expect(credit("NB", 80000, 1200).prov).toBeCloseTo(200 * 0.094 + 1000 * 0.1795, 6);
+    expect(credit("PE", 80000, 1200).prov).toBeCloseTo(200 * 0.095 + 1000 * 0.19, 6);
+    expect(credit("NL", 80000, 1200).prov).toBeCloseTo(200 * 0.087 + 1000 * 0.218, 6);
+  });
+
+  it("uses BC 20.5% on the part above $259,829", () => {
+    expect(credit("BC", 260829, 5200).prov).toBeCloseTo(200 * 0.0506 + 1000 * 0.205 + 4000 * 0.168, 6);
+  });
+
+  it("uses Québec 25.75% on the part above $129,590", () => {
+    expect(credit("QC", 130590, 5200).prov).toBeCloseTo(200 * 0.2 + 1000 * 0.2575 + 4000 * 0.24, 6);
+  });
+});
+
+describe("refundable credits on the return (2025)", () => {
+  // Québec Finance 2025 parameters: max $1,185.52, exclusion $2,400,
+  // reduction threshold $12,620; 10% reduction (Revenu Québec line 456).
+  it("gives the full Québec work premium at the reduction threshold", () => {
+    expect(quebecWorkPremium(12620, 12620)).toBeCloseTo(1185.52, 2);
+  });
+
+  it("reduces the work premium by 10% above $12,620 and ends near $24,475", () => {
+    expect(quebecWorkPremium(20000, 20000)).toBeCloseTo(1185.52 - 738, 2);
+    expect(quebecWorkPremium(25000, 25000)).toBe(0);
+    expect(quebecWorkPremium(2400, 2400)).toBe(0);
+  });
+
+  it("matches Revenu Québec's 2024 cut-off of $23,857 with 2024 figures", () => {
+    expect(12334 + 1152.34 / 0.1).toBeCloseTo(23857, 0);
+    expect(1152.34 / (12334 - 2400)).toBeCloseTo(0.116, 4);
+  });
+
+  it("puts only the work premium in Québec's balance, not the solidarity credit", () => {
+    const low = calculateTax(build({ province: "QC", employment: 12000 }));
+    expect(low.provincial.refundableCredits).toBeCloseTo(quebecWorkPremium(12000, low.taxableIncome), 6);
+    expect(calculateTax(build({ province: "QC", employment: 80000 })).provincial.refundableCredits).toBe(0);
+  });
+
+  it("gives Manitoba renters up to $575", () => {
+    expect(calculateTax(build({ province: "MB", employment: 50000, provCredits: { rent: 12000 } })).provincial.refundableCredits).toBe(575);
+    expect(calculateTax(build({ province: "MB", employment: 50000 })).provincial.refundableCredits).toBe(0);
+  });
+
+  it("has no refundable credits in Ontario or BC", () => {
+    expect(calculateTax(build({ province: "ON", employment: 30000 })).provincial.refundableCredits).toBe(0);
+    expect(calculateTax(build({ province: "BC", employment: 30000 })).provincial.refundableCredits).toBe(0);
   });
 });
 

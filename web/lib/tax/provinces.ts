@@ -21,8 +21,27 @@
  *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/calculating-source-deductions-and-contributions/qpp-contributions/maximum-pensionable-earnings-and-contribution-rate/
  * - EI: $65,700; 1.64% (max $1,077.48), Québec 1.31% (max $860.67).
  *   https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
- * Donation rates above $200 and provincial refundable credits are still the
- * original calculator's and are audited separately; see docs/STATUS.md.
+ * - Donation credit rates (2025), read Dec 14, 2026. First $200 at the lowest
+ *   rate unless noted; above $200:
+ *   QC 20% / 24%, 25.75% on the part in the top bracket (Revenu Québec, line 395):
+ *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/350-to-398-1-non-refundable-tax-credits/line-395/
+ *   BC 16.8%, 20.5% on the part of taxable income above $259,829 (B.C. basic
+ *   credits, updated Apr 20, 2026):
+ *   https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/credits/basic
+ *   AB 60% on the first $200, 21% above (Alberta Personal Income Tax
+ *   (Charitable and Other Gifts) Amendment Act, 2022, SA 2022 c18, in force
+ *   Jan 1, 2023 by Bill 10, 2023):
+ *   https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_30/session_4/20221129_bill-202.pdf
+ *   https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_30/session_4/20221129_bill-010.pdf
+ *   NB 17.95% (New Brunswick Income Tax Act s. 25):
+ *   https://laws.gnb.ca/en/document/cs/N-6.001
+ *   PE 19% (PEI Income Tax Act s. 10 and s. 7(e), current to Jul 1, 2025):
+ *   https://www.princeedwardisland.ca/sites/default/files/legislation/i-01-income_tax_act.pdf
+ *   NL 21.8% (NL Finance, personal income tax, 2025):
+ *   https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/
+ *   ON, MB, SK, NS are the original calculator's and still to be checked.
+ * Refundable credits (Québec work premium, Manitoba renters credit) are in
+ * engine.ts with their sources.
  */
 export type ProvinceCode = "QC" | "ON" | "BC" | "AB" | "MB" | "SK" | "NS" | "NB" | "PE" | "NL";
 
@@ -51,6 +70,11 @@ export interface ProvinceParams {
   provCreditRate: number;
   provDonationRate1: number;
   provDonationRate2: number;
+  /**
+   * Higher rate on gifts above $200, limited to the part of taxable income in
+   * the top bracket (Québec 25.75%, British Columbia 20.5%). Absent elsewhere.
+   */
+  provDonationRateTop?: number;
   provMedicalRate: number;
   provTuitionRate: number;
   provStudentLoanRate: number;
@@ -89,10 +113,11 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provCreditRate": 0.14,
       "provDonationRate1": 0.2,
       "provDonationRate2": 0.24,
+      "provDonationRateTop": 0.2575,
       "provMedicalRate": 0.2,
       "provTuitionRate": 0.2,
       "provStudentLoanRate": 0.2,
-      "provCredits": ["rent", "political", "workPremiumIncome"]
+      "provCredits": []
     },
     "ON": {
       "name": "Ontario",
@@ -125,7 +150,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provMedicalRate": 0.0505,
       "provTuitionRate": 0.0505,
       "provStudentLoanRate": 0.0505,
-      "provCredits": ["otb"]
+      "provCredits": []
     },
     "BC": {
       "name": "British Columbia",
@@ -156,11 +181,12 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "topProvRate": 0.205,
       "provCreditRate": 0.0506,
       "provDonationRate1": 0.0506,
-      "provDonationRate2": 0.165,
+      "provDonationRate2": 0.168,
+      "provDonationRateTop": 0.205,
       "provMedicalRate": 0.0506,
       "provTuitionRate": 0.0506,
       "provStudentLoanRate": 0.0506,
-      "provCredits": ["catc"]
+      "provCredits": []
     },
     "AB": {
       "name": "Alberta",
@@ -189,7 +215,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       ],
       "topProvRate": 0.15,
       "provCreditRate": 0.08,
-      "provDonationRate1": 0.08,
+      "provDonationRate1": 0.6,
       "provDonationRate2": 0.21,
       "provMedicalRate": 0.08,
       "provTuitionRate": 0.08,
@@ -317,7 +343,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "topProvRate": 0.195,
       "provCreditRate": 0.094,
       "provDonationRate1": 0.094,
-      "provDonationRate2": 0.195,
+      "provDonationRate2": 0.1795,
       "provMedicalRate": 0.094,
       "provTuitionRate": 0.094,
       "provStudentLoanRate": 0.094,
@@ -350,7 +376,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "topProvRate": 0.19,
       "provCreditRate": 0.095,
       "provDonationRate1": 0.095,
-      "provDonationRate2": 0.1665,
+      "provDonationRate2": 0.19,
       "provMedicalRate": 0.095,
       "provTuitionRate": 0.095,
       "provStudentLoanRate": 0.095,
@@ -386,7 +412,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "topProvRate": 0.218,
       "provCreditRate": 0.087,
       "provDonationRate1": 0.087,
-      "provDonationRate2": 0.213,
+      "provDonationRate2": 0.218,
       "provMedicalRate": 0.087,
       "provTuitionRate": 0.087,
       "provStudentLoanRate": 0.087,

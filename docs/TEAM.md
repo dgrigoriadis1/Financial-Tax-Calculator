@@ -23,7 +23,7 @@ work. Every update to Dimitri names which role did what.
 2. **Builder** builds it on `anna/<short-name>` and opens a pull request. CI runs the must-pass checks.
 3. **Tester** checks the pull request; **Security** reviews it when it touches data, sign-in, dependencies or headers.
 4. Defects go to **Fixer**, then back to **Tester** for a retest.
-5. When everything passes, **Lead** marks the item "Ready for Dimitri" and tells him. Only Dimitri merges.
+5. When everything passes, **Lead** merges it into `main` (Dimitri's rule, Dec 14, 2026), and **Tester** retests `main` right after. A failure goes straight to **Fixer**. The 7 PM update lists what was merged and whether the retest passed.
 
 If an item needs Dimitri, the Lead writes the question under "Waiting on
 Dimitri" and on the task, and the team moves to the next item that doesn't need him.
