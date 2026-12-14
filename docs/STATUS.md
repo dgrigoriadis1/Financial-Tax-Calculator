@@ -31,7 +31,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 1. **Money check: "Anna found $X a year"** (Dimitri, Dec 14: "Lead with the check"). In main (Dec 14). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap and the RRSP refund first, other parts as they're built. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
 2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. Next: donation and refundable-credit figures.
-3. **Credit card data**: 4 verified cards in main (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite), with shared yearly caps. The data steward loads the rest (TD, RBC, BMO, more Amex, Desjardins, then the original list), each checked on the issuer's page.
+3. **Credit card data**: 7 verified cards in main (Amex Cobalt, Tangerine Money-Back, Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard), with shared yearly caps. The data steward loads the rest (more Amex, Desjardins, then the original list), each checked on the issuer's page.
 4. **Shared profile** (MVP core, see docs/MVP.md): enter your details once and every tool reads them; one change updates every tool. Signed-in profiles are private to you (RLS); without an account it stays in your browser. Then the tax calculator, money check and card optimizer read it instead of asking again.
 5. **Card gap**: in the money check (Dec 14). Next, the same gap on the card optimizer page: show the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
 6. **RRSP, TFSA and FHSA room and deadlines** (MVP tool 4): room left from the notice of assessment, deadlines, and "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
@@ -60,6 +60,8 @@ Only what the team can't do itself. Each item is a yes/no or at most three steps
 Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimizer, and protected main; the team checked the ruleset is active with a pull request and the web and security checks required.)
 
 ## Data to check
+
+- BMO CashBack Mastercard: the foreign currency conversion fee is from BMO's general fees page ("typically 2.5 percent"); confirm on the card's own disclosure. Its welcome offer amount didn't load on the page, so none is counted.
 
 - Amex Cobalt: does 5X "eats & drinks" include grocery stores, and is there a monthly cap? The card page doesn't say; check the footnote or Cardmember Agreement. Until then groceries earn 1X. The page copy read was dated Oct 27, 2026; re-check live.
 
