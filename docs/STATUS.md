@@ -82,12 +82,13 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
 - [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
-- [minor] Still to audit for 2025: the self-employed basic exemption, provincial medical thresholds, donation rates above $200, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled.
+- [minor] Still to audit for 2025: the self-employed basic exemption, provincial medical thresholds, provincial refundable credits (Québec solidarity credit, work premium, Ontario Trillium), and the climate action credit input (the consumer carbon charge ended in 2025). Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
 
 ### 2026-12-14
 - **Done, by role:**
+  - Tester: donation credits fixed for 2025 (branch `anna/donation-rates`): federal 33% and Québec 25.75% on the part of income in the top bracket; BC 16.8% (20.5% top); Alberta 60% on the first $200; NB 17.95%, PEI 19%, NL 21.8% above $200. Each from the law or the government's own page. 6 new tests (114 pass after the CPP2 merge).
   - Tester: CPP2/QPP2 now deducted for income tax (CRA line 22215, boxes 16A/17A, up to $396 for 2025), in the tax calculator (new field) and the budget's take-home pay (branch `anna/cpp2-deduction`). 2 new tests (108 pass).
   - Data steward: loaded Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard (9 verified cards in the database), each from the issuer's page read Dec 14; Desjardins conversion fee from its disclosure form in effect Oct 13, 2026.
   - Builder: paycheque split plan on the budget page (`anna/paycheque-split`): each payday split into bills, Coming up savings, everyday spending and the rest (to chequing, TFSA, RRSP or FHSA, your pick), adding up to the pay; shows how many paydays the chosen account's room lasts. Anna moves no money. 3 new tests (106 pass).
