@@ -7,6 +7,12 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
+import { MAX_CHILDREN, hasHousehold } from "@/lib/profile/schema";
+
+const clampKids = (v: string) => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_CHILDREN) : 0;
+};
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -14,13 +20,13 @@ const fill = (text: string, vars: Record<string, string>) =>
 export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) {
   const b = t.benefits;
   const { profile, update } = useProfile();
-  const { province, income } = profile;
+  const { province, income, household } = profile;
   // Home costs stay on this page for now; the profile doesn't hold them yet.
   const [rentPaid, setRentPaid] = useState(0);
   const [propertyTax, setPropertyTax] = useState(0);
   const results = useMemo(
-    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax }),
-    [province, income, rentPaid, propertyTax],
+    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household }),
+    [province, income, rentPaid, propertyTax, household],
   );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -51,7 +57,55 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
         </div>
       </fieldset>
 
-      {province === "ON" && (
+      <fieldset>
+        <legend>{b.householdHeading}</legend>
+        <p className="muted">{b.householdHint}</p>
+        <div className="form-grid">
+          <label>
+            <input type="checkbox" checked={household.partner} onChange={(e) => update({ household: { ...household, partner: e.target.checked } })} />{" "}
+            {b.partner}
+          </label>
+          {household.partner && (
+            <label>
+              {b.partnerIncome}
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step={1000}
+                value={household.partnerIncome || ""}
+                onChange={(e) => update({ household: { ...household, partnerIncome: Number(e.target.value) || 0 } })}
+              />
+            </label>
+          )}
+          <label>
+            {b.childrenUnder6}
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_CHILDREN}
+              step={1}
+              value={household.childrenUnder6 || ""}
+              onChange={(e) => update({ household: { ...household, childrenUnder6: clampKids(e.target.value) } })}
+            />
+          </label>
+          <label>
+            {b.children6to17}
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_CHILDREN}
+              step={1}
+              value={household.children6to17 || ""}
+              onChange={(e) => update({ household: { ...household, children6to17: clampKids(e.target.value) } })}
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      {province === "ON" && !hasHousehold(household) && (
         <fieldset>
           <legend>{b.homeHeading}</legend>
           <p className="muted"><RichText text={b.homeHint} /></p>
@@ -77,7 +131,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
               <div className="card" key={r.id}>
                 <h3>{b.names[r.id]}</h3>
                 <p><strong>{b[r.status]}</strong></p>
-                <p>{fill(b.upTo, { amount: money(r.upTo) })}</p>
+                {r.upTo !== null && <p>{fill(b.upTo, { amount: money(r.upTo) })}</p>}
                 {r.estimate !== null && r.estimate > 0 && <p><RichText text={fill(b.estimate, { amount: money(r.estimate) })} /></p>}
                 <p className="muted">{b.notes[r.id]}</p>
                 <p className="muted">

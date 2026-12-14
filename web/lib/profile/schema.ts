@@ -29,7 +29,23 @@ export interface Profile {
   fhsaRoom: number;
   /** The living budget: pay schedule, regular costs, planned expenses and changes. */
   budget: Budget;
+  /** Who's in the household, for benefits that depend on family income and children. */
+  household: Household;
 }
+
+export interface Household {
+  /** Married or living common-law. */
+  partner: boolean;
+  /** The partner's yearly income before tax. */
+  partnerIncome: number;
+  childrenUnder6: number;
+  /** Children aged 6 to 17. */
+  children6to17: number;
+}
+
+export const EMPTY_HOUSEHOLD: Household = { partner: false, partnerIncome: 0, childrenUnder6: 0, children6to17: 0 };
+
+export const MAX_CHILDREN = 10;
 
 export const EMPTY_PROFILE: Profile = {
   province: "QC",
@@ -42,10 +58,13 @@ export const EMPTY_PROFILE: Profile = {
   tfsaRoom: 0,
   fhsaRoom: 0,
   budget: EMPTY_BUDGET,
+  household: EMPTY_HOUSEHOLD,
 };
 
 const MAX_AMOUNT = 100_000_000;
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(n, MAX_AMOUNT) : 0));
+
+const childCount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_CHILDREN) : 0));
 
 const spendSchema = z
   .record(z.string(), z.unknown())
@@ -70,6 +89,15 @@ const profileSchema = z.object({
   tfsaRoom: amount,
   fhsaRoom: amount,
   budget: z.unknown().transform(parseBudget),
+  household: z
+    .object({
+      partner: z.boolean().catch(false),
+      partnerIncome: amount,
+      childrenUnder6: childCount,
+      children6to17: childCount,
+    })
+    .catch(EMPTY_HOUSEHOLD)
+    .transform((h) => (h.partner ? h : { ...h, partnerIncome: 0 })),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -88,5 +116,10 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household);
+}
+
+/** True once the person has told Anna about a partner or children. */
+export function hasHousehold(h: Household): boolean {
+  return h.partner || h.childrenUnder6 > 0 || h.children6to17 > 0;
 }

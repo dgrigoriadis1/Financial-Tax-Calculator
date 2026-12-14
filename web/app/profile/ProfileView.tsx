@@ -38,6 +38,14 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
     profile.tfsaRoom > 0 && fill(t.dash.roomTfsa, { room: money(profile.tfsaRoom) }),
     profile.fhsaRoom > 0 && fill(t.dash.roomFhsa, { room: money(profile.fhsaRoom) }),
   ].filter(Boolean) as string[];
+  const hh = profile.household;
+  const kids = hh.childrenUnder6 + hh.children6to17;
+  const householdLine = [
+    hh.partner ? fill(t.profile.householdPartner, { income: money(hh.partnerIncome) }) : t.profile.householdAlone,
+    kids > 0 && fill(t.profile.householdChildren, { count: String(kids) }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const travel = { no: t.cards.travelNo, sometimes: t.cards.travelSometimes, often: t.cards.travelOften }[profile.travel];
 
   return (
@@ -61,6 +69,10 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
             ? fill(t.profile.budgetSummary, { freq, costs: String(b.bills.length), planned: String(b.planned.length), changes: String(b.changes.length) })
             : t.profile.notSet}{" "}
           <Link href="/budget">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.profile.householdRow}</dt>
+        <dd>
+          {householdLine} <Link href="/tools/benefits">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.profile.roomRow}</dt>
         <dd>

@@ -2,8 +2,10 @@
  * Benefits and credits check (backlog 8b, Dimitri, Dec 14, 2026: "Add both").
  * From the shared profile, list government benefits and credits a person
  * may qualify for, each with its official page and the date Anna checked it.
- * It's worded as "you may qualify", never as advice or a promise, and it
- * assumes one adult with no children until the profile asks about household.
+ * It's worded as "you may qualify", never as advice or a promise. The
+ * profile's household (partner, partner's income, children by age) sets
+ * family income and the family amounts; where Anna doesn't have a family
+ * figure yet, it shows no amount and points to the official page.
  *
  * Figures, read Dec 14, 2026:
  * - Canada Groceries and Essentials Benefit (formerly the GST/HST credit),
@@ -31,21 +33,37 @@
  * - Ontario sales tax credit, same period: $378 per adult, reduced by 4% of
  *   adjusted family net income above $29,047 for a single person (CRA
  *   Province of Ontario page, modified 2026-07-30).
+ * - Canada child benefit, July 2026 to June 2027 (2025 base year): $8,157 a
+ *   year per child under 6 and $6,883 per child 6 to 17; reduced above
+ *   $38,237 of adjusted family net income by 7%, 13.5%, 19% or 23% (1, 2, 3,
+ *   4+ children), and above $82,847 by $3,123, $6,022, $8,476 or $10,260 plus
+ *   3.2%, 5.7%, 8% or 9.5% of the rest (CRA "How much you can get",
+ *   modified 2026-10-22).
+ * - Canada Groceries and Essentials Benefit for families (same CRA chart):
+ *   couple with no children $890; with children $1,124, $1,358, $1,592,
+ *   $1,826 (1 to 4+ children), the same for single parents; the most is paid
+ *   up to $46,432 of family income, and the chart first shows $0 by $65,000
+ *   (couple, no children) and $70,000, $75,000, $80,000, $85,000 (1 to 4+
+ *   children).
+ * - Canada workers benefit for families, 2025: up to $2,813, reduced above
+ *   $30,639 of adjusted family net income, nothing above $49,393 (same CRA
+ *   page as for singles).
  */
 import { MB_RENTERS_CREDIT_MAX, QC_WORK_PREMIUM, quebecWorkPremium } from "../tax/engine";
 import type { ProvinceCode } from "../tax/provinces";
+import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
 export const BENEFITS_CHECKED_ON = "2026-12-14";
 
-export type BenefitId = "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales";
-/** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. */
-export type BenefitStatus = "likely" | "reduced" | "no";
+export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales";
+/** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
+export type BenefitStatus = "likely" | "reduced" | "no" | "check";
 
 export interface BenefitResult {
   id: BenefitId;
   status: BenefitStatus;
-  /** The most this benefit pays someone in the person's situation. */
-  upTo: number;
+  /** The most this benefit pays someone in the person's situation; null when Anna doesn't have the family figure yet. */
+  upTo: number | null;
   /** A worked-out amount when Anna has the full formula; otherwise null. */
   estimate: number | null;
   sourceUrl: string;
@@ -61,6 +79,8 @@ export interface BenefitsInputs {
   rentPaid?: number;
   /** Property tax paid for the home in 2025, if known (Ontario credit). */
   propertyTax?: number;
+  /** Partner and children; leave out for one adult with no children. */
+  household?: Household;
 }
 
 export const CGEB = {
@@ -81,6 +101,42 @@ export const QC_SOLIDARITY = {
   source: "https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2026.pdf",
 };
 const nonNeg = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export const CCB = {
+  under6: 8157,
+  age6to17: 6883,
+  firstThreshold: 38237,
+  secondThreshold: 82847,
+  /** Index by number of children, 1 to 4+ (index 0 unused). */
+  firstRates: [0, 0.07, 0.135, 0.19, 0.23],
+  secondBase: [0, 3123, 6022, 8476, 10260],
+  secondRates: [0, 0.032, 0.057, 0.08, 0.095],
+  source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+};
+
+/** Yearly Canada child benefit, July 2026 to June 2027, before any disability benefit. */
+export function canadaChildBenefit(familyIncome: number, under6: number, age6to17: number): number {
+  const kids = Math.max(0, Math.floor(under6)) + Math.max(0, Math.floor(age6to17));
+  if (kids === 0) return 0;
+  const max = CCB.under6 * Math.max(0, Math.floor(under6)) + CCB.age6to17 * Math.max(0, Math.floor(age6to17));
+  const i = Math.min(kids, 4);
+  const income = nonNeg(familyIncome);
+  let reduction = 0;
+  if (income > CCB.secondThreshold) reduction = CCB.secondBase[i] + CCB.secondRates[i] * (income - CCB.secondThreshold);
+  else if (income > CCB.firstThreshold) reduction = CCB.firstRates[i] * (income - CCB.firstThreshold);
+  return round2(Math.max(0, max - reduction));
+}
+
+/** Family amounts from the CRA chart, by number of children (0 to 4+). */
+export const CGEB_FAMILY = {
+  coupleMax: 890,
+  withChildrenMax: [0, 1124, 1358, 1592, 1826],
+  fullUpTo: 46432,
+  coupleEndsAt: 65000,
+  withChildrenEndsAt: [0, 70000, 75000, 80000, 85000],
+};
+export const CWB_FAMILY = { max: 2813, reducedAbove: 30639, endsAt: 49393 };
 
 export const OEPTC = {
   energyMax: 290,
@@ -101,7 +157,6 @@ export const OSTC = {
   source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html",
 };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** OEPTC before the income reduction, from 2025 rent and property tax (CRA 2026 sheet, steps 1 to 3). */
 export function ontarioEnergyPropertyBase(rentPaid: number, propertyTax: number): number {
@@ -127,48 +182,82 @@ const QC_WORK_PREMIUM_SOURCE =
 const MB_RENTERS_SOURCE = "https://www.gov.mb.ca/finance/personal/pcredits.html";
 
 
+const grade = (income: number, fullUpTo: number, endsAt: number): BenefitStatus =>
+  income <= fullUpTo ? "likely" : income < endsAt ? "reduced" : "no";
+
 export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
-  const income = nonNeg(raw.income);
+  const h = raw.household ?? EMPTY_HOUSEHOLD;
+  const under6 = Math.max(0, Math.floor(h.childrenUnder6));
+  const older = Math.max(0, Math.floor(h.children6to17));
+  const kids = under6 + older;
+  const family = h.partner || kids > 0;
+  const own = nonNeg(raw.income);
+  // Family benefits use adjusted family net income: both partners' incomes.
+  const income = own + (h.partner ? nonNeg(h.partnerIncome) : 0);
   const work = nonNeg(raw.workIncome);
   const out: BenefitResult[] = [];
 
-  out.push({
-    id: "cgeb",
-    status: income <= CGEB.fullUpTo ? "likely" : income < CGEB.endsAt ? "reduced" : "no",
-    upTo: CGEB.max,
-    estimate: null,
-    sourceUrl: CGEB.source,
-  });
+  if (kids > 0) {
+    const ccb = canadaChildBenefit(income, under6, older);
+    const max = CCB.under6 * under6 + CCB.age6to17 * older;
+    out.push({
+      id: "ccb",
+      status: ccb <= 0 ? "no" : ccb >= max ? "likely" : "reduced",
+      upTo: max,
+      estimate: ccb,
+      sourceUrl: CCB.source,
+    });
+  }
+
+  if (!family) {
+    out.push({ id: "cgeb", status: grade(income, CGEB.fullUpTo, CGEB.endsAt), upTo: CGEB.max, estimate: null, sourceUrl: CGEB.source });
+  } else {
+    const k = Math.min(kids, 4);
+    const max = k === 0 ? CGEB_FAMILY.coupleMax : CGEB_FAMILY.withChildrenMax[k];
+    const endsAt = k === 0 ? CGEB_FAMILY.coupleEndsAt : CGEB_FAMILY.withChildrenEndsAt[k];
+    out.push({ id: "cgeb", status: grade(income, CGEB_FAMILY.fullUpTo, endsAt), upTo: max, estimate: null, sourceUrl: CGEB.source });
+  }
 
   if (raw.province !== "QC" && raw.province !== "AB") {
+    const f = family ? CWB_FAMILY : CWB;
     out.push({
       id: "cwb",
-      status: work <= 0 || income >= CWB.endsAt ? "no" : income <= CWB.reducedAbove ? "likely" : "reduced",
-      upTo: CWB.max,
+      status: work <= 0 ? "no" : grade(income, f.reducedAbove, f.endsAt),
+      upTo: f.max,
       estimate: null,
       sourceUrl: CWB.source,
     });
   }
 
   if (raw.province === "QC") {
+    // Anna has the solidarity credit and work premium for a person living
+    // alone; for families it shows no amount and points to the official page.
     out.push({
       id: "qcSolidarity",
-      status: income <= QC_SOLIDARITY.reducedAbove ? "likely" : "reduced",
-      upTo: QC_SOLIDARITY.max,
+      status: family ? "check" : income <= QC_SOLIDARITY.reducedAbove ? "likely" : "reduced",
+      upTo: family ? null : QC_SOLIDARITY.max,
       estimate: null,
       sourceUrl: QC_SOLIDARITY.source,
     });
-    const wp = quebecWorkPremium(work, income);
-    out.push({
-      id: "qcWorkPremium",
-      status: wp <= 0 ? "no" : wp >= QC_WORK_PREMIUM.max ? "likely" : "reduced",
-      upTo: QC_WORK_PREMIUM.max,
-      estimate: Math.round(wp * 100) / 100,
-      sourceUrl: QC_WORK_PREMIUM_SOURCE,
-    });
+    if (family) {
+      out.push({ id: "qcWorkPremium", status: work > 0 ? "check" : "no", upTo: null, estimate: null, sourceUrl: QC_WORK_PREMIUM_SOURCE });
+    } else {
+      const wp = quebecWorkPremium(work, income);
+      out.push({
+        id: "qcWorkPremium",
+        status: wp <= 0 ? "no" : wp >= QC_WORK_PREMIUM.max ? "likely" : "reduced",
+        upTo: QC_WORK_PREMIUM.max,
+        estimate: round2(wp),
+        sourceUrl: QC_WORK_PREMIUM_SOURCE,
+      });
+    }
   }
 
-  if (raw.province === "ON") {
+  if (raw.province === "ON" && family) {
+    // The CRA uses other sheets for couples and parents; Anna doesn't have them yet.
+    out.push({ id: "onEnergyProperty", status: "check", upTo: null, estimate: null, sourceUrl: OEPTC.source });
+    out.push({ id: "onSales", status: "check", upTo: null, estimate: null, sourceUrl: OSTC.source });
+  } else if (raw.province === "ON") {
     const rent = nonNeg(raw.rentPaid ?? 0);
     const tax = nonNeg(raw.propertyTax ?? 0);
     const reducedOver = income > OEPTC.reducedAbove;
