@@ -63,6 +63,15 @@ export interface Budget {
   changes: Change[];
   /** Where the paycheque split sends what's left each payday. */
   splitTo: SplitTarget;
+  /** Check-ins already answered: "did this cost come out on this date?" */
+  checkIns: CheckIn[];
+}
+
+/** One answered check-in: a cost and the due date it was asked about. */
+export interface CheckIn {
+  bill: string;
+  /** YYYY-MM-DD */
+  date: string;
 }
 
 export const EMPTY_BUDGET: Budget = {
@@ -73,6 +82,7 @@ export const EMPTY_BUDGET: Budget = {
   planned: [],
   changes: [],
   splitTo: "chequing",
+  checkIns: [],
 };
 
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_AMOUNT) : 0));
@@ -100,6 +110,8 @@ const plannedSchema = z.object({
   yearly: z.boolean().catch(false),
   kind: z.enum(PLANNED_KINDS).catch("other"),
 });
+
+const checkInSchema = z.object({ bill: id, date: isoDate });
 
 const changeSchema = z.object({
   id,
@@ -133,11 +145,16 @@ export const budgetSchema = z
     planned: listOf(plannedSchema),
     changes: listOf(changeSchema),
     splitTo: z.enum(SPLIT_TARGETS).catch("chequing"),
+    checkIns: listOf(checkInSchema),
   })
   .transform((b) => {
     // A change can only point at salary or a cost that still exists.
     const ids = new Set(b.bills.map((x) => x.id));
-    return { ...b, changes: b.changes.filter((c) => c.target === "salary" || ids.has(c.target)) };
+    return {
+      ...b,
+      changes: b.changes.filter((c) => c.target === "salary" || ids.has(c.target)),
+      checkIns: b.checkIns.filter((c) => ids.has(c.bill)),
+    };
   });
 
 export function parseBudget(raw: unknown): Budget {

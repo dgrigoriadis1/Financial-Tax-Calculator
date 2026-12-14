@@ -11,7 +11,7 @@
 import type { MonthlySpend } from "../cards/engine";
 import type { ProvinceCode } from "../tax/provinces";
 import { takeHome } from "./takehome";
-import type { Bill, BillEvery, Budget, PayFrequency, Planned, PlannedKind } from "./schema";
+import { MAX_ITEMS, type Bill, type BillEvery, type Budget, type PayFrequency, type Planned, type PlannedKind } from "./schema";
 
 const DAY = 86_400_000;
 
@@ -121,6 +121,56 @@ export interface Plan {
   /** Every monthly-or-longer bill and planned expense in the next 12 months, by date (for the calendar feed). */
   yearAhead: Occurrence[];
   changes: ChangeLine[];
+}
+
+/** How far back a check-in looks: costs due in the last two weeks. */
+export const CHECK_IN_DAYS = 14;
+
+export interface CheckInQuestion {
+  bill: string;
+  name: string;
+  /** YYYY-MM-DD the cost was due. */
+  date: string;
+  /** The amount the budget expects for that date. */
+  amount: number;
+}
+
+/**
+ * "Did Hydro come out at $X?" One question per monthly, quarterly or yearly
+ * cost that was due in the last two weeks and hasn't been answered. Weekly
+ * and every-two-weeks costs are left out so the list stays short.
+ */
+export function checkInQuestions(budget: Budget, todayStr: string): CheckInQuestion[] {
+  const today = dayOf(todayStr);
+  const answered = new Set(budget.checkIns.map((c) => `${c.bill}:${c.date}`));
+  const out: CheckInQuestion[] = [];
+  for (const bill of budget.bills) {
+    if (bill.every === "week" || bill.every === "2weeks") continue;
+    for (const d of billDates(bill, today - CHECK_IN_DAYS, today)) {
+      const date = isoOf(d);
+      const amount = amountIn(budget, bill.id, bill.amount, date.slice(0, 7));
+      if (amount <= 0 || answered.has(`${bill.id}:${date}`)) continue;
+      out.push({ bill: bill.id, name: bill.name, date, amount });
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * The budget after answering a check-in. A different amount becomes a change
+ * from that month on, so every later month updates; answers older than a
+ * year are dropped so the list stays small.
+ */
+export function answerCheckIn(budget: Budget, q: CheckInQuestion, actual: number | null, newChangeId: string, todayStr: string): Budget {
+  const cutoff = isoOf(dayOf(todayStr) - 366);
+  const checkIns = [...budget.checkIns.filter((c) => c.date >= cutoff && !(c.bill === q.bill && c.date === q.date)), { bill: q.bill, date: q.date }].slice(-MAX_ITEMS);
+  if (actual === null || !(actual > 0) || Math.abs(actual - q.amount) < 0.005) return { ...budget, checkIns };
+  const from = q.date.slice(0, 7);
+  const others = budget.changes.filter((c) => !(c.target === q.bill && c.from === from));
+  // Same limit as the "Something changing?" form: at 40 changes, nothing is added.
+  if (others.length >= MAX_ITEMS) return { ...budget, checkIns };
+  const changes = [...others, { id: newChangeId, target: q.bill, from, amount: Math.round(actual * 100) / 100 }];
+  return { ...budget, checkIns, changes };
 }
 
 /** The amount in effect in a month for "salary" or a cost: the latest change on or before that month. */
