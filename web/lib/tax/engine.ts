@@ -264,8 +264,21 @@ export function selfEmployedBand(employment: number, seNet: number, low: number,
  */
 export const QC_WORK_PREMIUM = { exclusion: 2400, rate: 0.116, max: 1185.52, threshold: 12620, reduction: 0.1 };
 
-export function quebecWorkPremium(workIncome: number, familyIncome: number): number {
-  const w = QC_WORK_PREMIUM;
+/**
+ * By tax year. 2026 (Finances Québec, Parameters of the Personal Income Tax
+ * System for 2026, Nov 2025): first $2,400 excluded, up to $1,207.33 for a
+ * person living alone, reduced above $12,808 of family income; 11.6% is the
+ * rate that reaches that maximum at that threshold, and the 10% reduction is
+ * carried from 2025. 2027 isn't in the calculator; it carries 2026.
+ */
+export const QC_WORK_PREMIUM_BY_YEAR: Record<TaxYear, typeof QC_WORK_PREMIUM> = {
+  2025: QC_WORK_PREMIUM,
+  2026: { exclusion: 2400, rate: 0.116, max: 1207.33, threshold: 12808, reduction: 0.1 },
+  2027: { exclusion: 2400, rate: 0.116, max: 1207.33, threshold: 12808, reduction: 0.1 },
+};
+
+export function quebecWorkPremium(workIncome: number, familyIncome: number, year: TaxYear = DEFAULT_TAX_YEAR): number {
+  const w = QC_WORK_PREMIUM_BY_YEAR[year];
   if (workIncome <= w.exclusion) return 0;
   const gross = Math.min((workIncome - w.exclusion) * w.rate, w.max);
   return Math.max(0, gross - Math.max(0, familyIncome - w.threshold) * w.reduction);
@@ -278,6 +291,9 @@ export function quebecWorkPremium(workIncome: number, familyIncome: number): num
  * amount to anyone who paid at least that much rent; a part year can get less.
  */
 export const MB_RENTERS_CREDIT_MAX = 575;
+
+/** By tax year: $575 for 2025, $625 for 2026 (same Manitoba page). 2027 carries 2026. */
+export const MB_RENTERS_BY_YEAR: Record<TaxYear, number> = { 2025: 575, 2026: 625, 2027: 625 };
 
 /** Income where the last bracket starts. */
 export function topThreshold(brackets: readonly Bracket[]): number {
@@ -486,9 +502,9 @@ export function calculateTax(raw: TaxInputs): TaxResult {
   // credit) are not part of the balance.
   let refundable = 0;
   if (isQC) {
-    refundable = quebecWorkPremium(employment + seNet, provTaxableIncome);
+    refundable = quebecWorkPremium(employment + seNet, provTaxableIncome, year);
   } else if (p.provCredits.includes("rent")) {
-    refundable = Math.min(MB_RENTERS_CREDIT_MAX, cr("rent"));
+    refundable = Math.min(MB_RENTERS_BY_YEAR[year], cr("rent"));
   }
 
   const provBalance = provTax - refundable - provWithheld;
