@@ -48,6 +48,16 @@ Six roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 - The focus is an MVP: the tools themselves and how they connect to each other. Build and stand it up before any business or pricing work. The MVP map is in `docs/MVP.md`: one shared profile that every tool reads.
 - No paywall, pricing, payments, "would you pay" prompts or subscription work until Dimitri asks for it. Much later, a freemium model (free to use, a small subscription for full use, like Spotify) is the likely shape; he decides when and what.
 
+## One product, not a pile of tools (from Dimitri, Dec 14, 2026)
+
+Anna must feel like one cohesive product, not separate websites mixed together. The dashboard is the hub that brings the tools together.
+
+- One layout, header and footer for every page (they live once, in `web/app/layout.tsx`).
+- One shared profile: every tool reads it, and no tool asks for something the profile already has.
+- Shared components and tokens for forms, results, "show the math" panels and sources; a new tool reuses them rather than adding its own styles.
+- Every result links to the tools it draws on, and the dashboard links to every tool.
+- The final look is still Dimitri's call, in a later conversation.
+
 ## Phases (from Dimitri, Dec 14, 2026)
 
 - Phase 1 (docs/PHASE1.md) is approved. When a phase is done, keep building into the next one without waiting, and tell Dimitri what's ready at his next review.

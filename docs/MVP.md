@@ -3,6 +3,12 @@
 Free first, MVP first (Dimitri, Dec 14, 2026). This map came from the
 strategy review on Dec 14; the team builds toward it. No pricing work.
 
+## One product
+
+Dimitri, Dec 14: Anna should feel like one cohesive product, not separate
+websites mixed together. The dashboard is the hub that brings it together;
+every tool shares the layout, the profile and the components.
+
 ## The core idea
 
 You enter your details once, in one shared profile, and every tool reads
