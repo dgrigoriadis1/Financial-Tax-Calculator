@@ -41,7 +41,8 @@ export const FEDERAL_BPA_REDUCTION_END = 253414;
  * https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/income-tax/reducing-remuneration-subject-income-tax.html
  * All federal non-refundable credits at the lowest rate use it, not only the
  * basic personal amount (CRA T4127, 121st edition: the credit rate follows
- * the lowest rate). Donations above $200 keep their own 29% rate.
+ * the lowest rate). Donations above $200 keep their own 29% rate (33% for
+ * the part of taxable income in the top bracket).
  */
 export const FEDERAL_LOWEST_RATE = 0.145;
 
@@ -204,6 +205,32 @@ export function applyBrackets(amount: number, brackets: readonly Bracket[]): num
   return tax;
 }
 
+/** Income where the last bracket starts. */
+export function topThreshold(brackets: readonly Bracket[]): number {
+  return brackets.slice(0, -1).reduce((sum, [width]) => sum + width, 0);
+}
+
+/**
+ * Federal gifts above $200: 33% on the lesser of that excess and taxable
+ * income above the top bracket threshold, 29% on the rest (Income Tax Act
+ * s. 118.1(3), current to 2026-05-26,
+ * https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.1.html).
+ */
+export const FEDERAL_TOP_DONATION_RATE = 0.33;
+
+/** Credit on gifts above $200, with an optional higher rate for the part in the top bracket. */
+export function donationsAbove200(
+  donations: number,
+  taxable: number,
+  top: number,
+  rate: number,
+  topRate?: number,
+): number {
+  const excess = Math.max(0, donations - 200);
+  const atTop = topRate ? Math.min(excess, Math.max(0, taxable - top)) : 0;
+  return atTop * (topRate ?? 0) + (excess - atTop) * rate;
+}
+
 export function federalTax(taxable: number): number {
   return applyBrackets(taxable, FEDERAL_BRACKETS);
 }
@@ -341,7 +368,7 @@ export function calculateTax(raw: TaxInputs): TaxResult {
       tuition +
       studentLoan) *
       FEDERAL_LOWEST_RATE +
-    Math.max(0, donations - 200) * 0.29 +
+    donationsAbove200(donations, taxableIncome, topThreshold(FEDERAL_BRACKETS), 0.29, FEDERAL_TOP_DONATION_RATE) +
     eligGross * 0.150198 +
     nonEligGross * 0.090301;
   const fedAfterCredits = Math.max(0, fedGross - fedCredits);
@@ -360,7 +387,8 @@ export function calculateTax(raw: TaxInputs): TaxResult {
     Math.min(ei, p.eiMax) * p.eiProvCreditRate +
     (isQC ? qpip * 0.14 : 0) +
     Math.max(0, medical - provTaxableIncome * 0.03) * p.provMedicalRate +
-    (Math.min(donations, 200) * p.provDonationRate1 + Math.max(0, donations - 200) * p.provDonationRate2) +
+    (Math.min(donations, 200) * p.provDonationRate1 +
+      donationsAbove200(donations, provTaxableIncome, topThreshold(p.provBrackets), p.provDonationRate2, p.provDonationRateTop)) +
     tuition * p.provTuitionRate +
     studentLoan * p.provStudentLoanRate +
     (isQC ? eligGross * 0.1172 : eligGross * 0.0903) +
