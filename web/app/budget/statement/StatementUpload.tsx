@@ -6,7 +6,7 @@ import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES, type SpendCategory } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { MAX_FILE_BYTES, monthlyByCategory, parseStatement, summarize, type ParseResult } from "@/lib/statement/parse";
+import { MAX_FILE_BYTES, merchantKey, monthlyByCategory, parseStatement, rememberCategories, summarize, type ParseResult } from "@/lib/statement/parse";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -14,7 +14,10 @@ const fill = (text: string, vars: Record<string, string>) =>
 /** Reads the file in this browser only: nothing is uploaded, and nothing is kept unless the person applies the totals. */
 export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }) {
   const s = t.statement;
-  const { update } = useProfile();
+  const { profile, update } = useProfile();
+  const remembered = profile.merchantCategories;
+  // Categories changed on this statement, kept when the totals are used.
+  const [changed, setChanged] = useState<Record<string, SpendCategory>>({});
   const [result, setResult] = useState<ParseResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [overrides, setOverrides] = useState<Record<string, SpendCategory>>({});
@@ -32,12 +35,16 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
     setError(null);
     setResult(null);
     setOverrides({});
+    setChanged({});
     setApplied(false);
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) return setError(s.tooBig);
     if (!/\.csv$/i.test(file.name) && file.type !== "text/csv") return setError(s.notCsv);
     const parsed = parseStatement(await file.text());
     if (parsed.transactions.length === 0) return setError(s.nothingFound);
+    // Start from the categories the person chose on earlier statements.
+    const keys = new Set(parsed.transactions.map((tr) => merchantKey(tr.description)));
+    setOverrides(Object.fromEntries(Object.entries(remembered).filter(([k]) => keys.has(k))));
     setResult(parsed);
   };
 
@@ -52,6 +59,15 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
         </label>
         <p className="muted">{s.howTo}</p>
       </fieldset>
+
+      {Object.keys(remembered).length > 0 && (
+        <p className="muted">
+          <RichText text={fill(s.rememberedCount, { count: String(Object.keys(remembered).length) })} />{" "}
+          <button type="button" className="link-button" style={{ color: "var(--forest)", textDecoration: "underline" }} onClick={() => update({ merchantCategories: {} })}>
+            {s.forget}
+          </button>
+        </p>
+      )}
 
       {error && <p className="error" role="alert">{error}</p>}
 
@@ -80,7 +96,8 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
               type="button"
               className="btn"
               onClick={() => {
-                update({ spend: monthly });
+                update({ spend: monthly, merchantCategories: rememberCategories(remembered, changed) });
+                setChanged({});
                 setApplied(true);
               }}
             >
@@ -88,6 +105,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
             </button>
           </div>
           <p className="muted">{s.applyNote}</p>
+          <p className="muted"><RichText text={s.rememberNote} /></p>
           {applied && (
             <p className="notice">
               {s.applied} <Link href="/budget">{s.back}</Link>
@@ -115,7 +133,9 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
                         aria-label={fill(s.categoryFor, { merchant: m.key })}
                         value={m.category}
                         onChange={(e) => {
-                          setOverrides({ ...overrides, [m.key]: e.target.value as SpendCategory });
+                          const category = e.target.value as SpendCategory;
+                          setOverrides({ ...overrides, [m.key]: category });
+                          setChanged({ ...changed, [m.key]: category });
                           setApplied(false);
                         }}
                       >

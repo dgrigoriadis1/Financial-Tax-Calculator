@@ -4,7 +4,8 @@
  * Kept in this browser, and in the account for signed-in users (own row only, RLS).
  */
 import { z } from "zod";
-import { SPEND_CATEGORIES, type MonthlySpend, type TravelHabit } from "../cards/engine";
+import { SPEND_CATEGORIES, type MonthlySpend, type SpendCategory, type TravelHabit } from "../cards/engine";
+import { rememberCategories } from "../statement/parse";
 import { PROVINCE_CODES, type ProvinceCode } from "../tax/provinces";
 import { EMPTY_BUDGET, hasBudget, parseBudget, type Budget } from "../budget/schema";
 
@@ -37,6 +38,8 @@ export interface Profile {
   variableDebt: number;
   /** Opted in to anonymous counts of checks run (no amounts, nothing about the person). Off by default. */
   countChecks: boolean;
+  /** Categories the person changed on a statement, by merchant name, kept for their next statement. */
+  merchantCategories: Record<string, SpendCategory>;
 }
 
 export const HEADS_UP_DAYS = [0, 1, 3, 7] as const;
@@ -80,6 +83,7 @@ export const EMPTY_PROFILE: Profile = {
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
   countChecks: false,
+  merchantCategories: {},
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -130,6 +134,10 @@ const profileSchema = z.object({
     .catch(EMPTY_REMINDERS),
   variableDebt: amount,
   countChecks: z.boolean().catch(false),
+  merchantCategories: z
+    .record(z.string(), z.unknown())
+    .catch({})
+    .transform((raw) => rememberCategories({}, raw as Record<string, SpendCategory>)),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
