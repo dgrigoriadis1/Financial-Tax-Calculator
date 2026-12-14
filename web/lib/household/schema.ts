@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { monthlyShare } from "../budget/engine";
 import { MAX_ITEMS, parseBudget, type Bill, type Budget, type Planned } from "../budget/schema";
+import { parseProfile, type Profile } from "../profile/schema";
 
 export const MAX_MEMBERS = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -103,3 +104,18 @@ export const INVITE_TOKEN = /^[a-f0-9]{64}$/;
 
 /** Cookie that holds an invite for an hour while the person signs in. */
 export const JOIN_COOKIE = "anna-join";
+
+/**
+ * Reads what the calendar feed function returns: the owner's saved details,
+ * plus their household's shared items and member ids when they have one.
+ * Gives the profile with the owner's share added to their budget.
+ */
+export function feedProfile(raw: unknown): Profile {
+  if (!raw || typeof raw !== "object") return parseProfile(null);
+  const r = raw as Record<string, unknown>;
+  const profile = parseProfile(r.details);
+  const me = typeof r.me === "string" ? r.me : "";
+  const members = Array.isArray(r.members) ? r.members.filter((m): m is string => typeof m === "string" && UUID.test(m)) : [];
+  if (!r.shared || !UUID.test(me) || !members.includes(me)) return profile;
+  return { ...profile, budget: withShared(profile.budget, myShared(parseShared(r.shared), members, me)) };
+}
