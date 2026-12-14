@@ -16,6 +16,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         </Link>
         <nav aria-label={t.nav.menu}>
           <ul className="nav-list">
+            <li><Link href="/dashboard">{t.nav.dashboard}</Link></li>
             <li><Link href="/check">{t.nav.moneyCheck}</Link></li>
             <li><Link href="/budget">{t.nav.budget}</Link></li>
             <li><Link href="/tools/savings-room">{t.nav.savingsRoom}</Link></li>

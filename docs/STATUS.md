@@ -42,7 +42,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 11. **Statement upload**: sort an uploaded bank statement file into categories in under a minute. The file is processed, not kept, unless the user chooses to save it. Free.
 12. **Shared budget** with a partner or roommate, each with their own sign-in. Free.
 13. **Uneven-income mode** for the self-employed. Free.
-14. **Dashboard**: one "Anna found $X a year" figure across every tool, with its math, plus a "coming up" list. Grows out of the money check (docs/MVP.md).
+14. **Dashboard**: first version in review (`anna/dashboard`, `/dashboard`): the money check's total, pay, this month, savings room and a dated "coming up" list, each linking to its tool. Look stays functional until the design conversation.
 15. **2027 tax year and take-home pay**: a 2027 switch and a take-home pay view. Use 2027 figures only once CRA and Revenu Québec publish them, each with link and date. (Strategy review.)
 16. **Rate-hike cost card**: the user enters variable debts by hand; show the yearly cost of the latest prime change, from the Bank of Canada and the banks' published prime. No bank sign-in. (Strategy review.)
 17. **Measure checks**: count checks run, with consent and no personal data, and a one-tap "Was this useful?" on results, tied to the feedback form. No pricing questions for now (Dimitri, Dec 14: everything free, MVP first). (Strategy review.)
@@ -86,6 +86,8 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ### 2026-12-14
 - **Done, by role:**
+  - Builder: dashboard (`/dashboard`, branch `anna/dashboard`), in the menu and on the home page; home page now lists the budget and savings room too. 3 new tests (103 pass).
+  - Lead: brought the TD, RBC and BMO cards change up to date with main after Dimitri merged the profile, budget and savings room.
   - Builder: living budget first version (`/budget`, branch `anna/living-budget`): take-home pay from the tax engine, regular costs, everyday spending shared with the card optimizer, planned expenses spread over paydays, changes that carry forward, next 60 days, 12-month table. 16 new tests (93 pass).
   - Data steward: checked the 2025 payroll figures on CRA and Revenu Québec (CPP basic exemption $3,500; CPP2 and QPP2 4% up to $81,200, max $396; QPIP 0.494% up to $98,000, max $484.12).
   - Builder: savings room (`/tools/savings-room`, branch `anna/savings-room`): RRSP, TFSA and FHSA room, deadlines, tax back, TFSA growth on January 1, and how much the budget covers by each deadline. 7 new tests (100 pass).
