@@ -238,6 +238,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.6,
       "provDonationRate2": 0.21,
       "provMedicalRate": 0.08,
+      "provMedicalThreshold": 2884,
       "provTuitionRate": 0.08,
       "provStudentLoanRate": 0.08,
       "provCredits": []

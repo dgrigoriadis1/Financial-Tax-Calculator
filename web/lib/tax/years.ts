@@ -44,9 +44,20 @@
  *   $13,094. Donation rates confirmed for 2026: Ontario 5.05% and 11.16%,
  *   Saskatchewan 10.5% and 14.5%, NL 8.7% and 21.8%, B.C. 20.5% on the part
  *   above $265,545. P.E.I. ($1,678) and Nova Scotia ($1,637) set theirs in
- *   statute, not indexed. Carried from 2025 until checked: Manitoba's medical
- *   threshold and donation rates (Manitoba froze indexing; its page shows
- *   2025 only), and Alberta's and New Brunswick's thresholds (not applied).
+ *   statute, not indexed. Manitoba: medical threshold $1,728 and donation
+ *   rates 10.8% and 17.4%, the same in 2024 and 2025 on Manitoba's credits
+ *   page, and Budget 2026 (Information Bulletin 126, March 2026) changes
+ *   neither, so 2025's carry on; the same bulletin confirms the $625 renters
+ *   credit. Alberta: medical threshold $2,884 for 2025 (CRA form AB428 2025,
+ *   line 48); Alberta says thresholds and credit amounts rise 2% in 2026
+ *   (alberta.ca/personal-income-tax, published Mar 4, 2026), so 2026 is
+ *   $2,942 and 2027 $3,001, worked out the same way as its 2026 and 2027
+ *   brackets. Not yet checked: New Brunswick's threshold (none applied, so
+ *   only 3% of net income counts).
+ *   https://www.gov.mb.ca/finance/personal/pcredits.html
+ *   https://www.gov.mb.ca/finance/taxation/pubs/bulletins/2026budget.pdf
+ *   https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5009-c/5009-c-fill-25e.pdf
+ *   https://www.alberta.ca/personal-income-tax
  *   https://budget.ontario.ca/2026/fallstatement/provisions.html
  *   https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/credits/basic
  *   https://www.saskatchewan.ca/residents/taxes-and-investments/personal-income-tax/personal-income-tax-structure
@@ -209,7 +220,7 @@ const PROVINCES_2026: Record<ProvinceCode, ProvinceParams> = {
     },
     ON: { ...year2026("ON", [0, 53891, 107785, 150000, 220000], [0.0505, 0.0915, 0.1116, 0.1216, 0.1316], 12989), provMedicalThreshold: 2940 },
     BC: { ...year2026("BC", [0, 50363, 100728, 115648, 140430, 190405, 265545], [0.056, 0.077, 0.105, 0.1229, 0.147, 0.168, 0.205], 13216, 0.056), provMedicalThreshold: 2748 },
-    AB: year2026("AB", [0, 61200, 154259, 185111, 246813, 370220], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15], 22769),
+    AB: { ...year2026("AB", [0, 61200, 154259, 185111, 246813, 370220], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15], 22769), provMedicalThreshold: 2942 },
     MB: year2026("MB", [0, 47000, 100000], [0.108, 0.1275, 0.174], 15780),
     SK: { ...year2026("SK", [0, 54532, 155805], [0.105, 0.125, 0.145], 20381), provMedicalThreshold: 2735 },
     NS: year2026("NS", [0, 30995, 61991, 97417, 157124], [0.0879, 0.1495, 0.1667, 0.175, 0.21], 11932),
@@ -256,7 +267,7 @@ export const PROVINCES_BY_YEAR: Record<TaxYear, Record<ProvinceCode, ProvincePar
     },
     ON: year2027("ON", [0, 55023, 110049, 150000, 220000], [0.0505, 0.0915, 0.1116, 0.1216, 0.1316], 13261),
     BC: year2027("BC", [0, 50363, 100728, 115648, 140430, 190405, 265545], [0.056, 0.077, 0.105, 0.1229, 0.147, 0.168, 0.205], 13216),
-    AB: year2027("AB", [0, 62424, 157344, 188813, 251750, 377625], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15], 23225),
+    AB: { ...year2027("AB", [0, 62424, 157344, 188813, 251750, 377625], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15], 23225), provMedicalThreshold: 3001 },
     MB: year2027("MB", [0, 47000, 100000], [0.108, 0.1275, 0.174], 15780),
     SK: year2027("SK", [0, 55950, 159856], [0.105, 0.125, 0.145], 21411),
     NS: year2027("NS", [0, 32080, 64160, 100827, 162624], [0.0879, 0.1495, 0.1667, 0.175, 0.21], 12350),
