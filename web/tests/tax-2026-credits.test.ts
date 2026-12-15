@@ -44,3 +44,21 @@ describe("Alberta medical expense threshold", () => {
     expect(albertaDrop).toBeCloseTo((5000 - 2884) * 0.08, 0);
   });
 });
+
+describe("New Brunswick medical expense threshold", () => {
+  // CRA NB428 2025, line 43: whichever is less, $2,798 or 3% of net income.
+  // 2026 and 2027 are indexed like New Brunswick's brackets (2.0%, then 2.6%).
+  it("caps the threshold for higher incomes", () => {
+    expect(PROVINCES_BY_YEAR[2025].NB.provMedicalThreshold).toBe(2798);
+    expect(PROVINCES_BY_YEAR[2026].NB.provMedicalThreshold).toBe(2854);
+    expect(PROVINCES_BY_YEAR[2027].NB.provMedicalThreshold).toBe(2928);
+  });
+
+  it("gives a high earner the credit above $2,798, not above 3% of income", () => {
+    const base = { ...EMPTY_INPUTS, province: "NB" as const, employment: 150000 };
+    const without = calculateTax(base);
+    const withMedical = calculateTax({ ...base, medical: 5000 });
+    // New Brunswick part: (5,000 - 2,798) x 9.4%.
+    expect(withMedical.provincial.credits - without.provincial.credits).toBeCloseTo((5000 - 2798) * 0.094, 0);
+  });
+});
