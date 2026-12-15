@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { NOEC, northernOntarioEnergyCredit, OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
@@ -182,5 +182,25 @@ describe("Ontario energy and property credit for seniors (CRA 2026 sheets)", () 
     expect(on?.upTo).toBe(1488);
     expect(on?.status).toBe("likely");
     expect(on?.sourceUrl).toBe(OEPTC_SENIOR.source);
+  });
+});
+
+describe("Northern Ontario energy credit (CRA 2026 NOEC sheets)", () => {
+  it("works out single and family amounts", () => {
+    expect(northernOntarioEnergyCredit(40000, false)).toBe(189);
+    // $189 - 1% x ($60,000 - $50,833) = $97.33
+    expect(northernOntarioEnergyCredit(60000, false)).toBe(97.33);
+    expect(northernOntarioEnergyCredit(60000, true)).toBe(290);
+    // $290 - 1% x ($80,000 - $65,356) = $143.56
+    expect(northernOntarioEnergyCredit(80000, true)).toBe(143.56);
+    expect(northernOntarioEnergyCredit(100000, false)).toBe(0);
+  });
+
+  it("shows only for people who lived in Northern Ontario", () => {
+    expect(checkBenefits({ province: "ON", income: 40000, workIncome: 40000 }).find((b) => b.id === "onNorthern")).toBeUndefined();
+    const r = checkBenefits({ province: "ON", income: 40000, workIncome: 40000, northernOntario: true });
+    const n = r.find((b) => b.id === "onNorthern");
+    expect(n?.upTo).toBe(NOEC.single.max);
+    expect(n?.status).toBe("likely");
   });
 });
