@@ -40,7 +40,7 @@ h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0.2em 0 0.4em; }
 .muted { color: var(--muted); }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; color: var(--gold-text); font-weight: 700; }
 
-.site-header { background: var(--forest); color: var(--cream); }
+.site-header { background: var(--forest); color: var(--cream); position: sticky; top: 0; z-index: 20; }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; }
 .logo { font-family: var(--font-serif); font-size: 1.6rem; text-decoration: none; }
 .nav-list { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; flex-wrap: wrap; align-items: center; }
@@ -106,3 +106,32 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .months th[scope="row"], .months thead th:first-child { text-align: left; }
 .months thead th { color: var(--muted); font-weight: 600; }
 .stat-value { font-family: var(--font-serif); font-size: 1.5rem; color: var(--forest); margin: 0.2em 0; }
+
+/* Site navigation: a Menu button on phones, the full list on wider screens. */
+.nav-toggle { display: none; background: transparent; color: var(--cream); border: 1px solid var(--cream); border-radius: var(--radius); padding: 6px 14px; font: inherit; cursor: pointer; }
+@media (max-width: 820px) {
+  .site-header { position: static; }
+  .nav-toggle { display: inline-block; }
+  .site-nav .nav-list { display: none; }
+  .site-nav.open { flex-basis: 100%; }
+  .site-nav.open .nav-list { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 12px 0 16px; }
+}
+
+/* Anchors land below the sticky header. */
+:target, #main { scroll-margin-top: 80px; }
+
+.back-to-top { margin-top: 32px; text-align: right; font-size: 0.9rem; }
+
+.faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq details p { margin: 8px 0 0; }
+
+/* Printouts: the result, not the site around it. */
+@media print {
+  .site-header, .site-footer, .skip-link, .back-to-top, .nav-toggle, .btn-row, .useful, button { display: none !important; }
+  body { background: #fff; color: #000; }
+  main, .wrap { max-width: none; padding: 0; margin: 0; }
+  a { color: #000; text-decoration: underline; }
+  fieldset, .card, .stat, .notice { break-inside: avoid; border-color: #999; background: #fff; }
+  input, select, textarea { border: none; background: transparent; color: #000; }
+}

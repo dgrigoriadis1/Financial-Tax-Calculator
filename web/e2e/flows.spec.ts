@@ -133,3 +133,26 @@ test("one salary change updates the tax calculator, budget and dashboard", async
   await expect(page.getByText(t.dash.foundNone)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("on a phone, the menu opens and closes and the page has a way back to the top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/budget");
+  const toggle = page.getByRole("button", { name: t.nav.menu });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("link", { name: t.nav.benefits })).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("link", { name: t.nav.benefits })).toBeVisible();
+  await expectNoAxeProblems(page);
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("link", { name: t.nav.backToTop })).toHaveAttribute("href", "#main");
+});
+
+test("questions and answers open one at a time", async ({ page }) => {
+  await page.goto("/faq");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.faq.title);
+  await page.getByText(plain(t.faq.items.freeQ)).click();
+  await expect(page.getByText(plain(t.faq.items.freeA))).toBeVisible();
+  await expectNoAxeProblems(page);
+});

@@ -26,6 +26,7 @@ const PAGES = [
   "/tools/savings-room",
   "/tools/tax-calculator",
   "/feedback",
+  "/faq",
   "/sign-in",
 ];
 const PORT = 3999;
