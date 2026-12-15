@@ -51,7 +51,8 @@
  *   https://nslegislature.ca/sites/default/files/legc/statutes/income%20tax.pdf).
  *   Québec: 3% of family income with no dollar cap (Revenu Québec, line 381,
  *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/how-to-complete-your-income-tax-return/line-by-line-help/350-to-398-1-non-refundable-tax-credits/line-381/).
- *   Alberta and New Brunswick are still to be checked (no cap applied yet).
+ *   Alberta $2,884 (CRA form AB428 2025, line 48). New Brunswick $2,798 (CRA
+ *   form NB428 2025, line 43, 5004-C E (25), read Dec 15, 2026).
  * Refundable credits (Québec work premium, Manitoba renters credit) are in
  * engine.ts with their sources.
  */
@@ -369,6 +370,7 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.094,
       "provDonationRate2": 0.1795,
       "provMedicalRate": 0.094,
+      "provMedicalThreshold": 2798,
       "provTuitionRate": 0.094,
       "provStudentLoanRate": 0.094,
       "provCredits": []

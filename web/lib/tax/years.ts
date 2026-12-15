@@ -52,8 +52,11 @@
  *   line 48); Alberta says thresholds and credit amounts rise 2% in 2026
  *   (alberta.ca/personal-income-tax, published Mar 4, 2026), so 2026 is
  *   $2,942 and 2027 $3,001, worked out the same way as its 2026 and 2027
- *   brackets. Not yet checked: New Brunswick's threshold (none applied, so
- *   only 3% of net income counts).
+ *   brackets. New Brunswick: $2,798 for 2025 (CRA form NB428 2025, line 43).
+ *   New Brunswick indexes its credit amounts by the same factor as its
+ *   brackets (2.0% for 2026: $51,306 to $52,333; 2.6% for 2027: $52,333 to
+ *   $53,693), so 2026 is worked out as $2,854 and 2027 as $2,928. Confirm
+ *   both against the NB428 forms when CRA publishes them.
  *   https://www.gov.mb.ca/finance/personal/pcredits.html
  *   https://www.gov.mb.ca/finance/taxation/pubs/bulletins/2026budget.pdf
  *   https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5009-c/5009-c-fill-25e.pdf
@@ -224,7 +227,7 @@ const PROVINCES_2026: Record<ProvinceCode, ProvinceParams> = {
     MB: year2026("MB", [0, 47000, 100000], [0.108, 0.1275, 0.174], 15780),
     SK: { ...year2026("SK", [0, 54532, 155805], [0.105, 0.125, 0.145], 20381), provMedicalThreshold: 2735 },
     NS: year2026("NS", [0, 30995, 61991, 97417, 157124], [0.0879, 0.1495, 0.1667, 0.175, 0.21], 11932),
-    NB: year2026("NB", [0, 52333, 104666, 193861], [0.094, 0.14, 0.16, 0.195], 13664),
+    NB: { ...year2026("NB", [0, 52333, 104666, 193861], [0.094, 0.14, 0.16, 0.195], 13664), provMedicalThreshold: 2854 },
     PE: year2026("PE", [0, 33928, 65820, 106890, 142520, 200000], [0.095, 0.1347, 0.166, 0.1762, 0.19, 0.2], 15000),
     NL: {
       ...year2026(
@@ -271,7 +274,7 @@ export const PROVINCES_BY_YEAR: Record<TaxYear, Record<ProvinceCode, ProvincePar
     MB: year2027("MB", [0, 47000, 100000], [0.108, 0.1275, 0.174], 15780),
     SK: year2027("SK", [0, 55950, 159856], [0.105, 0.125, 0.145], 21411),
     NS: year2027("NS", [0, 32080, 64160, 100827, 162624], [0.0879, 0.1495, 0.1667, 0.175, 0.21], 12350),
-    NB: year2027("NB", [0, 53693, 107388, 198902], [0.094, 0.14, 0.16, 0.195], 14019),
+    NB: { ...year2027("NB", [0, 53693, 107388, 198902], [0.094, 0.14, 0.16, 0.195], 14019), provMedicalThreshold: 2928 },
     PE: year2027("PE", [0, 33928, 65820, 106890, 142520, 200000], [0.095, 0.1347, 0.166, 0.1762, 0.19, 0.2], 15000),
     NL: year2027(
       "NL",
