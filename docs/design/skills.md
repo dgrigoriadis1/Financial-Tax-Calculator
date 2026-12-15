@@ -32,3 +32,13 @@ Done by reading `web/app/globals.css` and the components, inside the current loo
 - Passes: every colour and font goes through tokens; no hard-coded colours in components; no `transition: all` or layout animations; every control has a visible focus style; no emoji used as icons; no gradients; no invented numbers.
 - For the look conversation: the `.eyebrow` label (small capitals with wide letter spacing) is flagged by Hallmark (Floor 9) and Unslop as a generated-UI tell. Changing it is a look decision, so it is listed for Dimitri rather than changed.
 - Small layout guard to add with the next styling pull request: `overflow-x: clip` on `html` and `body` (Hallmark Floor 4), so a wide table can never make the whole page scroll sideways on a phone.
+
+## Home screen layouts from Dimitri's design session (Dec 15, 2026)
+
+Dimitri ran a separate design session asking for "the least like an AI generated budget dashboard". It put three home-screen layouts on a canvas: https://claude.ai/artifact/Qpfz4C5T7YZcu5HifThDVq
+
+- **A. The note:** the month as a few plain sentences ("After rent and bills, you have $640 left"), each number tappable to show the math and the official source.
+- **B. The slip:** a tax-slip or statement look, with ruled boxes and a "What Anna found" list that adds up to a total.
+- **C. The timeline:** a line from today to tax day with what's coming.
+
+These are layouts, not colours, so any of them can be drawn in the Glass direction he leans toward. All three already pass the skills' main tests (one idea per screen, no invented numbers, quiet chrome with one bright moment), which is why design prep brings them to the look conversation next to the Glass themes. Whatever he picks, every number keeps its source link, as CLAUDE.md requires.
