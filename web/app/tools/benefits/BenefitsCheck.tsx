@@ -26,9 +26,10 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
   const [rentPaid, setRentPaid] = useState(0);
   const [propertyTax, setPropertyTax] = useState(0);
   const [senior, setSenior] = useState(false);
+  const [northern, setNorthern] = useState(false);
   const results = useMemo(
-    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household, senior }),
-    [province, income, rentPaid, propertyTax, household, senior],
+    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household, senior, northernOntario: northern }),
+    [province, income, rentPaid, propertyTax, household, senior, northern],
   );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -124,6 +125,10 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
           <label className="checkbox">
             <input type="checkbox" checked={senior} onChange={(e) => setSenior(e.target.checked)} />{" "}
             {b.senior}
+          </label>
+          <label className="checkbox">
+            <input type="checkbox" checked={northern} onChange={(e) => setNorthern(e.target.checked)} />{" "}
+            {b.northern}
           </label>
         </fieldset>
       )}

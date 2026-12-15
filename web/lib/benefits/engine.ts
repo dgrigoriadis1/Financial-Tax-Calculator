@@ -56,7 +56,7 @@ import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
 export const BENEFITS_CHECKED_ON = "2026-12-14";
 
-export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales";
+export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
 export type BenefitStatus = "likely" | "reduced" | "no" | "check";
 
@@ -84,6 +84,8 @@ export interface BenefitsInputs {
   household?: Household;
   /** 64 or older on December 31, 2025 (either partner, for a couple): Ontario's energy and property credit is larger. */
   senior?: boolean;
+  /** Lived in Northern Ontario on December 31, 2025 (Northern Ontario energy credit). */
+  northernOntario?: boolean;
 }
 
 export const CGEB = {
@@ -216,6 +218,26 @@ export const OEPTC_SENIOR = {
   familySource:
     "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-married-common-law-seniors-no-children.html",
 };
+/**
+ * Northern Ontario energy credit, July 2026 to June 2027 (2025 base year),
+ * CRA 2026 NOEC calculation sheets (single, modified 2026-07-30; couples,
+ * modified 2026-07-30; single parents with sole care, modified 2026-07-29):
+ * $189 for a single person, reduced by 1% of adjusted family net income above
+ * $50,833; $290 for a couple or single parent, reduced by 1% above $65,356.
+ */
+export const NOEC = {
+  single: { max: 189, reducedAbove: 50833 },
+  family: { max: 290, reducedAbove: 65356 },
+  reductionRate: 0.01,
+  source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/2026-northern-ontario-energy-credit-noec-calculation-sheets.html",
+};
+
+/** Yearly Northern Ontario energy credit. */
+export function northernOntarioEnergyCredit(income: number, family: boolean): number {
+  const p = family ? NOEC.family : NOEC.single;
+  return round2(Math.max(0, p.max - NOEC.reductionRate * Math.max(0, nonNeg(income) - p.reducedAbove)));
+}
+
 export const OSTC = {
   max: 378,
   reducedAbove: 29047,
@@ -397,6 +419,18 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
         sourceUrl: OSTC.source,
       });
     }
+  }
+
+  if (raw.province === "ON" && raw.northernOntario === true) {
+    const p = family ? NOEC.family : NOEC.single;
+    const est = northernOntarioEnergyCredit(income, family);
+    out.push({
+      id: "onNorthern",
+      status: est <= 0 ? "no" : income > p.reducedAbove ? "reduced" : "likely",
+      upTo: p.max,
+      estimate: est,
+      sourceUrl: NOEC.source,
+    });
   }
 
   if (raw.province === "MB") {
