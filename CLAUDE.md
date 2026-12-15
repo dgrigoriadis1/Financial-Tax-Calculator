@@ -34,7 +34,7 @@ Ten roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 5. **Data steward** (`.claude/agents/data-steward.md`): keeps credit card data current in the database from issuers' official pages, weekly.
 6. **Growth and marketing** (`.claude/agents/growth.md`): gets people to the free money check; marketing context, customer language, search and launch drafts. Drafts only; nothing public without Dimitri.
 7. **User research** (`.claude/agents/user-research.md`): real user interview scripts, consent and summaries, and the metrics for the March 1, 2027 line.
-8. **Design prep** (`.claude/agents/design-prep.md`): prepares options for Dimitri's look conversation and checks pages for accessibility and usability. Never chooses the look.
+8. **Design prep** (`.claude/agents/design-prep.md`): prepares options for Dimitri's look conversation and checks pages for accessibility and usability. Never chooses the look. Uses the design skills in `.claude/skills/` (list and rules in `docs/design/skills.md`); none of their scripts run.
 9. **Scout** (`.claude/agents/scout.md`): each week, finds agents and skills on GitHub that could speed up the work or cover new parts of the business, interviews them and pitches the best to Dimitri. Read-only.
 
 ## Workflow
