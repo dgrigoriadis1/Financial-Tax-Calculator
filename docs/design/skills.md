@@ -1,0 +1,34 @@
+# Design skills at Anna
+
+Dimitri sent two reels on Dec 14, 2026 with design skills for Claude. The scout tracked each one to its GitHub source and checked its license and what it needs. The ranking from the second reel (a tier list for "same budgeting app home screen, same prompt") sets the order the design prep agent uses them in.
+
+## In the team now (text copies in `.claude/skills/`)
+
+| Order | Skill | Source | License | Used for at Anna |
+|---|---|---|---|---|
+| 1 | frontend-design (Anthropic) | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache 2.0 | Lead skill: direction, type, colour and layout thinking for the look conversation and new screens |
+| 2 | Impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache 2.0 | Audit, critique, harden, clarify and polish passes; craft floor before any UI edit |
+| 3 | Hallmark | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT | "The Floor" checklist; its themes are options for the look conversation |
+| 4 | Unslop | [heydamir/unslop](https://github.com/heydamir/unslop) | CC BY 4.0 (credit kept) | signs.md audit of AI-looking UI; polish pass order |
+| 5 | Taste (tasteskill) | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT | Public pages only (home, FAQ): copy voice, sections, finish |
+| 6 | UI UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | Already in design-prep.md since Dec 14 as the usability check order (adapted, not copied) |
+
+Each copy has an `ANNA-NOTES.md` saying what was left out. In short: only text was copied. No scripts, hooks, launchers, linters or image generators were brought in, and none run. Running any of them needs Dimitri's yes.
+
+When skills disagree: Anna's CLAUDE.md first, then frontend-design, then the order above.
+
+## Candidates that wait on Dimitri
+
+| Plugin | Source | License | Why it waits |
+|---|---|---|---|
+| Astryx (Meta) | [meta/astryx](https://github.com/meta/astryx) | MIT | A whole design system and component library (React + StyleX, in beta). Adopting it changes Anna's UI stack, which is a look decision, and its CLI is an install. |
+| Hairline | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | MIT | Animated line figures that follow the pointer. Adding it is an npm dependency and a look choice. Good fit for one "bright moment" (for example the money check result) if Dimitri likes the style. |
+| 21st (Magic MCP) | [21st-dev/magic-mcp](https://github.com/21st-dev/magic-mcp) | ISC | Searches 10,000+ React components, but it needs a 21st.dev account sign-in or API key, and some components and the generator are paid. A new account needs Dimitri's yes. |
+
+## First audit against these checklists (Dec 15, 2026)
+
+Done by reading `web/app/globals.css` and the components, inside the current look:
+
+- Passes: every colour and font goes through tokens; no hard-coded colours in components; no `transition: all` or layout animations; every control has a visible focus style; no emoji used as icons; no gradients; no invented numbers.
+- For the look conversation: the `.eyebrow` label (small capitals with wide letter spacing) is flagged by Hallmark (Floor 9) and Unslop as a generated-UI tell. Changing it is a look decision, so it is listed for Dimitri rather than changed.
+- Small layout guard to add with the next styling pull request: `overflow-x: clip` on `html` and `body` (Hallmark Floor 4), so a wide table can never make the whole page scroll sideways on a phone.
