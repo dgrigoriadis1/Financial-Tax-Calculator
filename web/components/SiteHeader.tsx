@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { setLocale, signOut } from "@/app/actions";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { NavToggle } from "./NavToggle";
 import { AnnaWord } from "./RichText";
 
 /**
@@ -15,8 +16,8 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         <Link href="/" className="logo" aria-label={`Anna, ${t.nav.home}`}>
           <AnnaWord />
         </Link>
-        <nav aria-label={t.nav.menu}>
-          <ul className="nav-list">
+        <NavToggle label={t.nav.menu}>
+          <ul className="nav-list" id="site-nav-list">
             <li><Link href="/dashboard">{t.nav.dashboard}</Link></li>
             <li><Link href="/check">{t.nav.moneyCheck}</Link></li>
             <li><Link href="/budget">{t.nav.budget}</Link></li>
@@ -46,7 +47,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
               </form>
             </li>
           </ul>
-        </nav>
+        </NavToggle>
       </div>
     </header>
   );
