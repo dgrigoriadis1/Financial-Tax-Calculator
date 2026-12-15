@@ -194,6 +194,8 @@ export const OEPTC = {
 export const OSTC = {
   max: 378,
   reducedAbove: 29047,
+  /** Single parents and couples: reduced above this adjusted family net income instead (same CRA page). */
+  familyReducedAbove: 36309,
   reductionRate: 0.04,
   source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html",
 };
@@ -216,6 +218,16 @@ export function ontarioEnergyPropertyCredit(rentPaid: number, propertyTax: numbe
 /** Yearly Ontario sales tax credit for a single person with no children. */
 export function ontarioSalesTaxCredit(income: number): number {
   return round2(Math.max(0, OSTC.max - OSTC.reductionRate * Math.max(0, nonNeg(income) - OSTC.reducedAbove)));
+}
+
+/**
+ * Yearly Ontario sales tax credit for a couple or single parent: $378 for
+ * each adult and each child, reduced by 4% of adjusted family net income
+ * above $36,309 (CRA Province of Ontario page, modified 2026-07-30).
+ */
+export function ontarioSalesTaxCreditFamily(familyIncome: number, adults: number, kids: number): number {
+  const max = OSTC.max * (Math.max(1, Math.floor(adults)) + Math.max(0, Math.floor(kids)));
+  return round2(Math.max(0, max - OSTC.reductionRate * Math.max(0, nonNeg(familyIncome) - OSTC.familyReducedAbove)));
 }
 
 const QC_WORK_PREMIUM_SOURCE =
@@ -296,9 +308,19 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   }
 
   if (raw.province === "ON" && family) {
-    // The CRA uses other sheets for couples and parents; Anna doesn't have them yet.
+    // The energy and property credit uses other CRA sheets for couples and
+    // parents, which Anna doesn't have yet; the sales tax credit is worked out.
     out.push({ id: "onEnergyProperty", status: "check", upTo: null, estimate: null, sourceUrl: OEPTC.source });
-    out.push({ id: "onSales", status: "check", upTo: null, estimate: null, sourceUrl: OSTC.source });
+    const adults = h.partner ? 2 : 1;
+    const salesMax = OSTC.max * (adults + kids);
+    const sales = ontarioSalesTaxCreditFamily(income, adults, kids);
+    out.push({
+      id: "onSales",
+      status: sales <= 0 ? "no" : sales >= salesMax ? "likely" : "reduced",
+      upTo: salesMax,
+      estimate: sales,
+      sourceUrl: OSTC.source,
+    });
   } else if (raw.province === "ON") {
     const rent = nonNeg(raw.rentPaid ?? 0);
     const tax = nonNeg(raw.propertyTax ?? 0);
