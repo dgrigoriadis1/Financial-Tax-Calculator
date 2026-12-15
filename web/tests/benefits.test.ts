@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
@@ -161,5 +161,26 @@ describe("Ontario sales tax credit for families", () => {
     // Past $36,309 + $1,307 / 2% = $101,659 nobody under 64 gets it.
     const rich = checkBenefits({ province: "ON", income: 95000, workIncome: 95000, household });
     expect(find(rich, "onEnergyProperty")?.status).toBe("no");
+  });
+});
+
+describe("Ontario energy and property credit for seniors (CRA 2026 sheets)", () => {
+  it("uses the senior property amounts and thresholds", () => {
+    // $15,000 rent: occupancy $3,000, energy $290, property $617 + $300 = $917, so $1,207.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 30000, false, true)).toBe(1207);
+    // Single senior at $40,000: $1,207 - 2% x ($40,000 - $36,309) = $1,133.18.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 40000, false, true)).toBe(1133.18);
+    // Senior couple at $50,000: $1,207 - 2% x ($50,000 - $43,571) = $1,078.42.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 50000, true, true)).toBe(1078.42);
+    // Big property tax: $290 + $617 + $581 = $1,488 at most.
+    expect(ontarioEnergyPropertyCredit(0, 20000, 20000, false, true)).toBe(OEPTC_SENIOR.max);
+  });
+
+  it("shows the senior maximum and source in the benefits check", () => {
+    const r = checkBenefits({ province: "ON", income: 30000, workIncome: 30000, senior: true });
+    const on = r.find((b) => b.id === "onEnergyProperty");
+    expect(on?.upTo).toBe(1488);
+    expect(on?.status).toBe("likely");
+    expect(on?.sourceUrl).toBe(OEPTC_SENIOR.source);
   });
 });
