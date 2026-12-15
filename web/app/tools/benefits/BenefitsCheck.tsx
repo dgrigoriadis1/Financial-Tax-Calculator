@@ -8,7 +8,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
-import { MAX_CHILDREN, hasHousehold } from "@/lib/profile/schema";
+import { MAX_CHILDREN } from "@/lib/profile/schema";
 
 const clampKids = (v: string) => {
   const n = Math.floor(Number(v));
@@ -25,9 +25,10 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
   // Home costs stay on this page for now; the profile doesn't hold them yet.
   const [rentPaid, setRentPaid] = useState(0);
   const [propertyTax, setPropertyTax] = useState(0);
+  const [senior, setSenior] = useState(false);
   const results = useMemo(
-    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household }),
-    [province, income, rentPaid, propertyTax, household],
+    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household, senior }),
+    [province, income, rentPaid, propertyTax, household, senior],
   );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -106,7 +107,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
         </div>
       </fieldset>
 
-      {province === "ON" && !hasHousehold(household) && (
+      {province === "ON" && (
         <fieldset>
           <legend>{b.homeHeading}</legend>
           <p className="muted"><RichText text={b.homeHint} /></p>
@@ -120,6 +121,10 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
               <input type="number" inputMode="decimal" min={0} step={100} value={propertyTax || ""} onChange={(e) => setPropertyTax(Number(e.target.value) || 0)} />
             </label>
           </div>
+          <label className="checkbox">
+            <input type="checkbox" checked={senior} onChange={(e) => setSenior(e.target.checked)} />{" "}
+            {b.senior}
+          </label>
         </fieldset>
       )}
 

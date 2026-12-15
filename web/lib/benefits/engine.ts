@@ -82,6 +82,8 @@ export interface BenefitsInputs {
   propertyTax?: number;
   /** Partner and children; leave out for one adult with no children. */
   household?: Household;
+  /** 64 or older on December 31, 2025 (either partner, for a couple): Ontario's energy and property credit is larger. */
+  senior?: boolean;
 }
 
 export const CGEB = {
@@ -196,6 +198,24 @@ export const OEPTC = {
   source:
     "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheet-single-individuals-no-children.html",
 };
+/**
+ * OEPTC for seniors (64 or older on December 31, 2025), CRA 2026 sheets for
+ * single seniors and for married or common-law seniors, modified 2026-07-30:
+ * same energy component, property tax component $617 plus 10% of occupancy
+ * cost capped at $581, reduced by 2% above $36,309 (single) or $43,571
+ * (couple, or a single senior with sole care of a child).
+ */
+export const OEPTC_SENIOR = {
+  propertyBase: 617,
+  propertyCap: 581,
+  reducedAbove: 36309,
+  familyReducedAbove: 43571,
+  max: 290 + 617 + 581,
+  source:
+    "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheet-single-senior-no-children.html",
+  familySource:
+    "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-married-common-law-seniors-no-children.html",
+};
 export const OSTC = {
   max: 378,
   reducedAbove: 29047,
@@ -207,10 +227,12 @@ export const OSTC = {
 
 
 /** OEPTC before the income reduction, from 2025 rent and property tax (CRA 2026 sheet, steps 1 to 3). */
-export function ontarioEnergyPropertyBase(rentPaid: number, propertyTax: number): number {
+export function ontarioEnergyPropertyBase(rentPaid: number, propertyTax: number, senior = false): number {
   const occupancy = OEPTC.rentShare * nonNeg(rentPaid) + nonNeg(propertyTax);
   const energy = Math.min(occupancy, OEPTC.energyMax);
-  const property = Math.min(occupancy, OEPTC.propertyBase + Math.min(OEPTC.propertyRate * occupancy, OEPTC.propertyCap));
+  const base = senior ? OEPTC_SENIOR.propertyBase : OEPTC.propertyBase;
+  const cap = senior ? OEPTC_SENIOR.propertyCap : OEPTC.propertyCap;
+  const property = Math.min(occupancy, base + Math.min(OEPTC.propertyRate * occupancy, cap));
   return occupancy > 0 ? energy + property : 0;
 }
 
@@ -221,10 +243,16 @@ export function ontarioEnergyPropertyBase(rentPaid: number, propertyTax: number)
  * of $29,047. A single parent who shares care of all children gets a mix of
  * the two on the CRA sheet; Anna uses the sole-care sheet and says so.
  */
-export function ontarioEnergyPropertyCredit(rentPaid: number, propertyTax: number, income: number, family = false): number {
-  const base = ontarioEnergyPropertyBase(rentPaid, propertyTax);
-  const from = family ? OEPTC.familyReducedAbove : OEPTC.reducedAbove;
+export function ontarioEnergyPropertyCredit(rentPaid: number, propertyTax: number, income: number, family = false, senior = false): number {
+  const base = ontarioEnergyPropertyBase(rentPaid, propertyTax, senior);
+  const from = oeptcThreshold(family, senior);
   return round2(Math.max(0, base - OEPTC.reductionRate * Math.max(0, nonNeg(income) - from)));
+}
+
+/** Where the 2% OEPTC reduction starts, by household and age (CRA 2026 sheets). */
+export function oeptcThreshold(family: boolean, senior: boolean): number {
+  if (senior) return family ? OEPTC_SENIOR.familyReducedAbove : OEPTC_SENIOR.reducedAbove;
+  return family ? OEPTC.familyReducedAbove : OEPTC.reducedAbove;
 }
 
 /** Yearly Ontario sales tax credit for a single person with no children. */
@@ -322,26 +350,28 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   if (raw.province === "ON") {
     const rent = nonNeg(raw.rentPaid ?? 0);
     const tax = nonNeg(raw.propertyTax ?? 0);
-    const from = family ? OEPTC.familyReducedAbove : OEPTC.reducedAbove;
-    const oeptcSource = family ? OEPTC.familySource : OEPTC.source;
+    const senior = raw.senior === true;
+    const from = oeptcThreshold(family, senior);
+    const oeptcMax = senior ? OEPTC_SENIOR.max : OEPTC.max;
+    const oeptcSource = senior ? (family ? OEPTC_SENIOR.familySource : OEPTC_SENIOR.source) : family ? OEPTC.familySource : OEPTC.source;
     const reducedOver = income > from;
     if (rent > 0 || tax > 0) {
-      const est = ontarioEnergyPropertyCredit(rent, tax, income, family);
+      const est = ontarioEnergyPropertyCredit(rent, tax, income, family, senior);
       out.push({
         id: "onEnergyProperty",
         status: est <= 0 ? "no" : reducedOver ? "reduced" : "likely",
-        upTo: Math.min(OEPTC.max, ontarioEnergyPropertyBase(rent, tax)),
+        upTo: Math.min(oeptcMax, ontarioEnergyPropertyBase(rent, tax, senior)),
         estimate: est,
         sourceUrl: oeptcSource,
       });
     } else {
       // Without the home cost, only the income side is known: the most
-      // anyone under 64 can get runs out at the threshold + $1,307 / 2%.
-      const endsAt = from + OEPTC.max / OEPTC.reductionRate;
+      // anyone can get runs out at the threshold + the maximum / 2%.
+      const endsAt = from + oeptcMax / OEPTC.reductionRate;
       out.push({
         id: "onEnergyProperty",
         status: income >= endsAt ? "no" : reducedOver ? "reduced" : "likely",
-        upTo: OEPTC.max,
+        upTo: oeptcMax,
         estimate: null,
         sourceUrl: oeptcSource,
       });
