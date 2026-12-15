@@ -23,12 +23,13 @@
  * - Québec work premium and the Manitoba renters credit come from the tax
  *   engine, which carries their sources.
  * - Ontario energy and property tax credit, July 2026 to June 2027 (2025 base
- *   year), single, under 64, no children (CRA 2026 OEPTC calculation sheet,
+ *   year), under 64 (CRA 2026 OEPTC calculation sheets,
  *   modified 2026-07-30): occupancy cost is 20% of rent plus property tax;
  *   energy component is the lesser of that and $290; property tax component
  *   is the lesser of the occupancy cost and $73 plus 10% of it (capped at
  *   $944); the total drops by 2% of adjusted family net income above
- *   $29,047. Maximum for non-seniors $1,307 (CRA OEPTC questions and answers,
+ *   $29,047 for a single person, or above $36,309 for a couple or a single
+ *   parent with sole care of a child. Maximum for non-seniors $1,307 (CRA OEPTC questions and answers,
  *   modified 2026-11-10).
  * - Ontario sales tax credit, same period: $378 per adult, reduced by 4% of
  *   adjusted family net income above $29,047 for a single person (CRA
@@ -188,6 +189,10 @@ export const OEPTC = {
   reducedAbove: 29047,
   reductionRate: 0.02,
   max: 1307,
+  /** Couples and single parents with sole care: reduced above this adjusted family net income instead (CRA 2026 sheets for couples and for sole care, modified 2026-07-30). */
+  familyReducedAbove: 36309,
+  familySource:
+    "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheet-married-common-laws-no-children.html",
   source:
     "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/ontario-energy-property-tax-credit-oeptc-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheets/2026-ontario-energy-property-tax-credit-calculation-sheet-single-individuals-no-children.html",
 };
@@ -209,10 +214,17 @@ export function ontarioEnergyPropertyBase(rentPaid: number, propertyTax: number)
   return occupancy > 0 ? energy + property : 0;
 }
 
-/** Yearly OEPTC for a single person under 64 with no children (CRA 2026 sheet, step 4). */
-export function ontarioEnergyPropertyCredit(rentPaid: number, propertyTax: number, income: number): number {
+/**
+ * Yearly OEPTC for someone under 64 (CRA 2026 sheets, step 4). Pass
+ * family = true for a couple or a single parent with sole care of a child:
+ * the reduction then starts at $36,309 of adjusted family net income instead
+ * of $29,047. A single parent who shares care of all children gets a mix of
+ * the two on the CRA sheet; Anna uses the sole-care sheet and says so.
+ */
+export function ontarioEnergyPropertyCredit(rentPaid: number, propertyTax: number, income: number, family = false): number {
   const base = ontarioEnergyPropertyBase(rentPaid, propertyTax);
-  return round2(Math.max(0, base - OEPTC.reductionRate * Math.max(0, nonNeg(income) - OEPTC.reducedAbove)));
+  const from = family ? OEPTC.familyReducedAbove : OEPTC.reducedAbove;
+  return round2(Math.max(0, base - OEPTC.reductionRate * Math.max(0, nonNeg(income) - from)));
 }
 
 /** Yearly Ontario sales tax credit for a single person with no children. */
@@ -307,53 +319,54 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
     });
   }
 
-  if (raw.province === "ON" && family) {
-    // The energy and property credit uses other CRA sheets for couples and
-    // parents, which Anna doesn't have yet; the sales tax credit is worked out.
-    out.push({ id: "onEnergyProperty", status: "check", upTo: null, estimate: null, sourceUrl: OEPTC.source });
-    const adults = h.partner ? 2 : 1;
-    const salesMax = OSTC.max * (adults + kids);
-    const sales = ontarioSalesTaxCreditFamily(income, adults, kids);
-    out.push({
-      id: "onSales",
-      status: sales <= 0 ? "no" : sales >= salesMax ? "likely" : "reduced",
-      upTo: salesMax,
-      estimate: sales,
-      sourceUrl: OSTC.source,
-    });
-  } else if (raw.province === "ON") {
+  if (raw.province === "ON") {
     const rent = nonNeg(raw.rentPaid ?? 0);
     const tax = nonNeg(raw.propertyTax ?? 0);
-    const reducedOver = income > OEPTC.reducedAbove;
+    const from = family ? OEPTC.familyReducedAbove : OEPTC.reducedAbove;
+    const oeptcSource = family ? OEPTC.familySource : OEPTC.source;
+    const reducedOver = income > from;
     if (rent > 0 || tax > 0) {
-      const est = ontarioEnergyPropertyCredit(rent, tax, income);
+      const est = ontarioEnergyPropertyCredit(rent, tax, income, family);
       out.push({
         id: "onEnergyProperty",
         status: est <= 0 ? "no" : reducedOver ? "reduced" : "likely",
         upTo: Math.min(OEPTC.max, ontarioEnergyPropertyBase(rent, tax)),
         estimate: est,
-        sourceUrl: OEPTC.source,
+        sourceUrl: oeptcSource,
       });
     } else {
       // Without the home cost, only the income side is known: the most
-      // anyone under 64 can get runs out at $29,047 + $1,307 / 2%.
-      const endsAt = OEPTC.reducedAbove + OEPTC.max / OEPTC.reductionRate;
+      // anyone under 64 can get runs out at the threshold + $1,307 / 2%.
+      const endsAt = from + OEPTC.max / OEPTC.reductionRate;
       out.push({
         id: "onEnergyProperty",
         status: income >= endsAt ? "no" : reducedOver ? "reduced" : "likely",
         upTo: OEPTC.max,
         estimate: null,
-        sourceUrl: OEPTC.source,
+        sourceUrl: oeptcSource,
       });
     }
-    const sales = ontarioSalesTaxCredit(income);
-    out.push({
-      id: "onSales",
-      status: sales <= 0 ? "no" : sales >= OSTC.max ? "likely" : "reduced",
-      upTo: OSTC.max,
-      estimate: sales,
-      sourceUrl: OSTC.source,
-    });
+    if (family) {
+      const adults = h.partner ? 2 : 1;
+      const salesMax = OSTC.max * (adults + kids);
+      const sales = ontarioSalesTaxCreditFamily(income, adults, kids);
+      out.push({
+        id: "onSales",
+        status: sales <= 0 ? "no" : sales >= salesMax ? "likely" : "reduced",
+        upTo: salesMax,
+        estimate: sales,
+        sourceUrl: OSTC.source,
+      });
+    } else {
+      const sales = ontarioSalesTaxCredit(income);
+      out.push({
+        id: "onSales",
+        status: sales <= 0 ? "no" : sales >= OSTC.max ? "likely" : "reduced",
+        upTo: OSTC.max,
+        estimate: sales,
+        sourceUrl: OSTC.source,
+      });
+    }
   }
 
   if (raw.province === "MB") {

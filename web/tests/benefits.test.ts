@@ -84,10 +84,12 @@ describe("benefits check with a household", () => {
     expect(checkBenefits({ province: "BC", income: 20000, workIncome: 20000 }).find((b) => b.id === "ccb")).toBeUndefined();
   });
 
-  it("points families to the official page where Anna has no family figure", () => {
+  it("gives a couple the full energy and property credit below the family threshold", () => {
     const household = { partner: true, partnerIncome: 10000, childrenUnder6: 0, children6to17: 0 };
     const on = checkBenefits({ province: "ON", income: 20000, workIncome: 20000, household, rentPaid: 15000 });
-    expect(on.find((b) => b.id === "onEnergyProperty")?.estimate).toBeNull();
+    // Family income $30,000 is under $36,309, so nothing is taken off the $663.
+    expect(on.find((b) => b.id === "onEnergyProperty")?.estimate).toBe(663);
+    expect(on.find((b) => b.id === "onEnergyProperty")?.status).toBe("likely");
   });
 
   it("keeps the household in the profile and drops a partner income without a partner", () => {
@@ -143,6 +145,21 @@ describe("Ontario sales tax credit for families", () => {
     expect(find(r, "onSales")?.upTo).toBe(378 * 3);
     expect(find(r, "onSales")?.estimate).toBe(ontarioSalesTaxCreditFamily(40000, 2, 1));
     expect(find(r, "onSales")?.status).toBe("reduced");
-    expect(find(r, "onEnergyProperty")?.status).toBe("check");
+    expect(find(r, "onEnergyProperty")?.status).toBe("reduced");
+    expect(find(r, "onEnergyProperty")?.sourceUrl).toBe(OEPTC.familySource);
+  });
+
+  it("works out the energy and property credit for couples and single parents (CRA 2026 sheets)", () => {
+    // $15,000 rent: occupancy $3,000, energy $290, property $73 + $300 = $373, so $663 before income.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 36309, true)).toBe(663);
+    // $40,000 family income: $663 - 2% x ($40,000 - $36,309) = $589.18, more than a single person's $443.94.
+    expect(ontarioEnergyPropertyCredit(15000, 0, 40000, true)).toBe(589.18);
+    const household = { partner: true, partnerIncome: 10000, childrenUnder6: 0, children6to17: 0 };
+    const r = checkBenefits({ province: "ON", income: 30000, workIncome: 30000, rentPaid: 15000, household });
+    expect(find(r, "onEnergyProperty")?.estimate).toBe(589.18);
+    expect(find(r, "onEnergyProperty")?.status).toBe("reduced");
+    // Past $36,309 + $1,307 / 2% = $101,659 nobody under 64 gets it.
+    const rich = checkBenefits({ province: "ON", income: 95000, workIncome: 95000, household });
+    expect(find(rich, "onEnergyProperty")?.status).toBe("no");
   });
 });
