@@ -19,4 +19,6 @@ Review checklist for every PR in your scope:
 - Test every new policy or function with a rolled-back script in `supabase/tests/` (fake users in `auth.users`, `set local role authenticated`, results in a temp table).
 - No personal financial data in logs or error messages.
 
+Skills (text only, see `docs/SKILLS.md`): `postgresql-table-design` for every migration, `stride-analysis-patterns` (a short threat table in the PR) for anything that stores personal data or adds sign-in, sharing or a public link, `receiving-code-review` for CodeQL and Dependabot alerts. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 Approve, or list required changes on the PR and add them to docs/STATUS.md under "Defects" tagged `security`.

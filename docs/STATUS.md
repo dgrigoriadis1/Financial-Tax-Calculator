@@ -54,11 +54,15 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 20. **Accessibility pass** (keyboard, contrast, screen reader labels). First pass Dec 14: every page scanned in English and French with axe-core (WCAG 2.1 A and AA) on each pull request (`npm run a11y`, in CI); colour tokens checked for contrast in `tests/contrast.test.ts`. Fixed: darker shades for small red and gold text and for form field edges, a visible focus outline everywhere, a "Skip to content" link, and Remove buttons that say what they remove. Not yet: the scan sees each page as first loaded, so results that appear after typing get checked by the browser tests (item 21).
 21. **Browser tests** (Playwright) that click through every page in English and French, run in CI. First version Dec 14 (`web/e2e/`, `npm run e2e`, a separate CI job): all 15 pages in both languages load, show a heading, throw no errors and pass axe in Chromium with colour contrast measured; plus flows for the skip link, the money check with "Was this useful?", answers carrying over to the tax calculator, adding and removing a budget cost, the benefits check and the language switch. Runs in GitHub Actions only (this workspace can't download Chromium).
 
+22. **French pages on their own addresses, for search** (from the `seo-hreflang` skill, Dec 17). Today the language comes from a cookie on the same address, so a search engine sees only one language. Before Anna goes public: give French pages their own addresses (for example `/fr/...`), add `hreflang` links for `en-CA` and `fr-CA` plus `x-default`, and keep the language switch. Not urgent while the site is private. Depends on: Dimitri's yes to go public. Size: M.
+
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
 ## Waiting on Dimitri (his to-do list)
 
 Only what the team can't do itself. Each item is a yes/no or at most three steps. Remove items once done.
+
+- **Context7 (optional, free):** a connector that gives the team up-to-date Next.js and Supabase documentation, from the Dec 17 reel. It needs a free Context7 account for a key with higher limits. Yes or no.
 
 Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimizer, and protected main; the team checked the ruleset is active with a pull request and the web and security checks required.)
 
@@ -87,6 +91,12 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Still to audit for 2025: Québec's medical credit rate (20% in the code), and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
+
+### 2026-12-17 (skills from the reel)
+- **Done, by role:** Scout traced the ten repos in Dimitri's Dec 17 reel to GitHub and checked licenses, what they run and what they cost (`docs/SKILLS.md`). Lead added 14 text-only skills to `.claude/skills/` (six from Superpowers, four from wshobson/agents, three from Marketing Skills, one from Claude SEO), gave every role its skills in its brief, and put Task Master's planning method in `lead.md`. Nothing installed and nothing runs.
+- **Next 24 hours:** roles use their skills from the next build cycle; growth uses `seo-hreflang` to plan item 22.
+- **Resources used:** GitHub (read-only clones of public repos), no cost.
+- **Needs from Dimitri:** yes or no on Context7. Claude Mem, Task Master's tool and the Code Templates installer are not recommended (see `docs/SKILLS.md`).
 
 ### 2026-12-14
 - **Done, by role:**

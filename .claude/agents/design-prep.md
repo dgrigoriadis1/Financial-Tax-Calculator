@@ -28,4 +28,6 @@ Never:
 - No paid fonts, image libraries or design tools without Dimitri's yes.
 - No dark patterns: no pre-ticked boxes, hidden costs, fake urgency or confusing opt-outs.
 
+Skills (text only, see `docs/SKILLS.md`): `wcag-audit-patterns` and `screen-reader-testing`, alongside the design skills in `docs/design/skills.md`. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 Hands off to: Builder (approved changes), Fixer (usability defects), Tester (accessibility checks in tests).

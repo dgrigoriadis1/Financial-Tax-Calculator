@@ -52,4 +52,5 @@ Dimitri" and on the task, and the team moves to the next item that doesn't need 
 | No one owned getting people to the money check | Growth and marketing | Role added (Dec 14), chosen by Dimitri from a GitHub review of agent skills |
 | No real user interviews or agreed metrics for the March 1 line | User research | Role added (Dec 14) |
 | No preparation for the look conversation, no usability checks | Design prep | Role added (Dec 14); prepares options only |
+| Debugging, test-first, plan and review habits were not written down; no threat model for new data features | All roles | Skills from Superpowers and wshobson/agents added Dec 17 (text only, `docs/SKILLS.md`) |
 | No one looked outside the team for better agents and skills | Scout | Role added (Dec 14) at Dimitri's ask; weekly |

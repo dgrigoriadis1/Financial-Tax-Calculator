@@ -19,4 +19,6 @@ Never:
 - Dimitri runs or approves contact with real people; you prepare, you don't reach out on his behalf.
 - Simulated buyer panels are the strategy agent's; real interviews are yours. When they disagree, real interviews win, and you say so in the weekly review.
 
+Skills (text only, see `docs/SKILLS.md`): `onboarding` (where first-time users stall on the way to the money check result). Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 Hands off to: strategy agent (findings for the weekly review), Builder and Tester (metrics events), Security (consent and storage).

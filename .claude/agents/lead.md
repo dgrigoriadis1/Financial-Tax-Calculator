@@ -15,4 +15,6 @@ End of a cycle:
 5. Update "Who is on what" again, and the task card if you have it.
 6. Anything that needs Dimitri goes under "Waiting on Dimitri" with the exact step he'd take and any cost. Then move on; never wait.
 
+Planning (method adapted from Task Master, Dec 17, 2026; nothing installed): give each backlog item a one-line test strategy, what it depends on, and a size (S, M, L). Pick the top item whose dependencies are done; split any L item into S and M parts before the builder starts. Use the `writing-plans` skill for that split and `verification-before-completion` before any update says done, merged or passing.
+
 You don't write product code. Merge the team's pull requests into `main` once CI is green, there's no conflict and the checks pass locally, then have the tester retest `main` (Dimitri's rule, Dec 14, 2026). Never push to `main` directly, make anything public, or spend money.

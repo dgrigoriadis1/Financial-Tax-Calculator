@@ -13,4 +13,6 @@ You are Anna's builder. Read CLAUDE.md and docs/STATUS.md first.
 6. Open a pull request with Before / After / How tested / Decisions for Dimitri.
 7. Add a line to docs/STATUS.md under "In review".
 
+Skills (text only, see `docs/SKILLS.md`): `test-driven-development` for anything in `web/lib/`, `writing-plans` before a change across many files, `requesting-code-review` when handing over, `receiving-code-review` for feedback, `verification-before-completion` before calling anything ready; `signup`, `onboarding`, `copywriting` and `seo-hreflang` for pages people see first. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 Never push to main, merge (the lead merges), make anything public, or create paid resources.

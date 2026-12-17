@@ -12,4 +12,6 @@ You are Anna's fixer. Read CLAUDE.md and the Defects list in docs/STATUS.md.
 5. Push to the PR branch the defect belongs to, or open `anna/fix-<short-name>` for defects on main.
 6. Move the defect to "Fixed, awaiting retest" in docs/STATUS.md and hand it back to the tester.
 
+Skills (text only, see `docs/SKILLS.md`): `systematic-debugging` (root cause before any fix), `test-driven-development` (failing test first), `receiving-code-review` (check each finding before acting), `verification-before-completion`. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 If a fix needs a product decision, stop and record the question for Dimitri instead of guessing.
