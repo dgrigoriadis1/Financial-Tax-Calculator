@@ -10,7 +10,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Card optimizer and feedback form merged; next, each card's value as pre-tax income, then the card gap | Next |
-| Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; next, Alberta and New Brunswick thresholds and the Québec medical credit rate | Working |
+| Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; Québec medical credit rate confirmed at 20% (Dec 17, Revenu Québec's 2025 return, line 389); next, check the Québec tuition credit rate on Schedule T | Working |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
 | Data steward | 10 cards loaded (Dec 17: Tangerine Money-Back World Mastercard); next, more Desjardins and Amex cards | In progress |
