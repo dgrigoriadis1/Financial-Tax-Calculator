@@ -62,7 +62,8 @@ Not started without Dimitri's yes: any pricing, paywall or subscription work (Di
 
 Only what the team can't do itself. Each item is a yes/no or at most three steps. Remove items once done.
 
-- **Context7 (optional, free):** a connector that gives the team up-to-date Next.js and Supabase documentation, from the Dec 17 reel. It needs a free Context7 account for a key with higher limits. Yes or no.
+- **Context7 (kept Dec 17):** added to the repo as a connector. The team's cloud sessions block its address (mcp.context7.com), so it works only once that address is allowed in the team's cloud setup. Yes or no to allowing it.
+- **Claude Mem (kept Dec 17, on hold):** only keeps memory across the team's cloud sessions with its Cloud Sync, free for 30 days then $12 USD a month, on an account in Dimitri's name. Yes or no.
 
 Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimizer, and protected main; the team checked the ruleset is active with a pull request and the web and security checks required.)
 
@@ -96,7 +97,7 @@ Found while porting the original calculator. The port keeps the original behavio
 - **Done, by role:** Scout traced the ten repos in Dimitri's Dec 17 reel to GitHub and checked licenses, what they run and what they cost (`docs/SKILLS.md`). Lead added 14 text-only skills to `.claude/skills/` (six from Superpowers, four from wshobson/agents, three from Marketing Skills, one from Claude SEO), gave every role its skills in its brief, and put Task Master's planning method in `lead.md`. Nothing installed and nothing runs.
 - **Next 24 hours:** roles use their skills from the next build cycle; growth uses `seo-hreflang` to plan item 22.
 - **Resources used:** GitHub (read-only clones of public repos), no cost.
-- **Needs from Dimitri:** yes or no on Context7. Claude Mem, Task Master's tool and the Code Templates installer are not recommended (see `docs/SKILLS.md`).
+- **Needs from Dimitri:** he kept all ten repos. Open: allowing Context7's address in the team's cloud setup, and Claude Mem's Cloud Sync cost (see Waiting on Dimitri).
 
 ### 2026-12-14
 - **Done, by role:**

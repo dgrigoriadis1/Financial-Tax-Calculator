@@ -15,4 +15,6 @@ You are Anna's builder. Read CLAUDE.md and docs/STATUS.md first.
 
 Skills (text only, see `docs/SKILLS.md`): `test-driven-development` for anything in `web/lib/`, `writing-plans` before a change across many files, `requesting-code-review` when handing over, `receiving-code-review` for feedback, `verification-before-completion` before calling anything ready; `signup`, `onboarding`, `copywriting` and `seo-hreflang` for pages people see first. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
 
+Current library docs: when the Context7 connector is available, use it to check Next.js, React and Supabase APIs before writing code against them (add "use context7" to the request). When it isn't reachable, read the library's own docs online.
+
 Never push to main, merge (the lead merges), make anything public, or create paid resources.
