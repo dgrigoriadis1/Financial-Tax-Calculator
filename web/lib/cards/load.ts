@@ -27,19 +27,31 @@ type Row = {
   card_cap_groups: { categories: string[]; annual_cap: number; position: number }[];
 };
 
+/** Pauses between tries while the database wakes up. */
+const RETRY_WAITS_MS = [1500, 4000];
+
 export type LoadedCard = Card & { programName: string | null; applyUrl: string | null; welcomeEndsOn: string | null };
 
 /** Active cards with their earn rates, perks and program value, read from Supabase. Empty when accounts are off. */
 export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
   const supabase = await createClient();
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("cards")
-    .select(
-      "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
-    )
-    .eq("active", true)
-    .order("issuer");
+  const query = () =>
+    supabase
+      .from("cards")
+      .select(
+        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
+      )
+      .eq("active", true)
+      .order("issuer");
+  // The free database sleeps when nobody has used it for a while; the first
+  // request can fail while it wakes, so try again twice before giving up.
+  let { data, error } = await query();
+  for (const wait of RETRY_WAITS_MS) {
+    if (!error && data) break;
+    await new Promise((r) => setTimeout(r, wait));
+    ({ data, error } = await query());
+  }
   if (error || !data) return [];
   const today = new Date().toISOString().slice(0, 10);
   return (data as unknown as Row[]).map((r) => {

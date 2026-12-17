@@ -112,6 +112,7 @@ Anna has three official documents that must always match the work:
 ## Security rules
 
 - The browser only ever gets the Supabase **publishable** key. The service role key is never used in this app.
+- The free Supabase project sleeps after a quiet spell. While it wakes, database calls can fail with "password authentication failed" even though nothing changed. Open a page that reads the database (for example `/tools/credit-cards`), wait about a minute and try again before asking Dimitri about the password.
 - Every table has row-level security, with policies scoped to `auth.uid()`.
 - Validate every input from the browser with zod on the server. Recompute results on the server; never store numbers the browser sent as results.
 - Sign-in is by email link. No passwords stored by Anna.
