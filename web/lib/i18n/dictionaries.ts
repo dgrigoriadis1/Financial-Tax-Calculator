@@ -230,7 +230,7 @@ export const en = {
   cards: {
     title: "Credit card optimizer",
     intro: "Enter what you spend in a typical month. {anna} works out what each card is actually worth to you, after its fee. {anna} earns nothing from any card.",
-    noData: "Card details are being checked against each issuer's official page. The optimizer opens as soon as the first verified cards are in.",
+    noData: "Card details didn't load just now. Refresh the page in a minute; if they still don't show, the feedback link at the bottom tells the team.",
     disclaimer: "Estimates for comparison only, not financial advice. Point values are {anna}'s estimates; offers change, so check the issuer's page before applying.",
     spendHeading: "Your monthly spending",
     aboutYou: "About you",
@@ -925,7 +925,7 @@ export const fr: Dictionary = {
   cards: {
     title: "Optimiseur de cartes de crédit",
     intro: "Entrez vos dépenses d'un mois habituel. {anna} calcule ce que chaque carte vous rapporte vraiment, après ses frais. {anna} ne reçoit rien des émetteurs de cartes.",
-    noData: "Les détails des cartes sont vérifiés sur la page officielle de chaque émetteur. L'optimiseur ouvrira dès que les premières cartes vérifiées seront ajoutées.",
+    noData: "Les détails des cartes ne se sont pas chargés. Actualisez la page dans une minute; s'ils n'apparaissent toujours pas, le lien de commentaires en bas de page prévient l'équipe.",
     disclaimer: "Estimations à titre de comparaison seulement, et non des conseils financiers. La valeur des points est une estimation d'{anna}; les offres changent, alors vérifiez la page de l'émetteur avant de faire une demande.",
     spendHeading: "Vos dépenses mensuelles",
     aboutYou: "À propos de vous",
