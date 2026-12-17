@@ -8,6 +8,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { SpendCategory } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
 import { runMoneyCheck } from "@/lib/check/engine";
+import { checkBenefits } from "@/lib/benefits/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 
@@ -19,11 +20,16 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
   const { profile, update } = useProfile();
-  const { province, income, rrsp, spend, currentCard, travel } = profile;
+  const { province, income, rrsp, spend, currentCard, travel, household } = profile;
 
   const result = useMemo(
     () => runMoneyCheck({ province, income, rrsp, spend, currentCard, travel }, cards),
     [province, income, rrsp, spend, currentCard, travel, cards],
+  );
+  // Benefits are "may qualify", so they get their own card and stay out of the total.
+  const benefitsMayGet = useMemo(
+    () => checkBenefits({ province, income, workIncome: income, household }).filter((b) => b.status === "likely" || b.status === "reduced").length,
+    [province, income, household],
   );
   const [cardsPart, rrspPart] = result.parts;
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
@@ -137,6 +143,12 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                     </details>
                   </>
                 )}
+              </div>
+              <div className="card">
+                <h3>{t.check.benefitsTitle}</h3>
+                <p>{benefitsMayGet > 0 ? fill(t.check.benefitsLine, { count: String(benefitsMayGet) }) : t.check.benefitsNone}</p>
+                <p className="muted">{t.check.benefitsNote}</p>
+                <Link href="/tools/benefits">{t.check.benefitsLink}</Link>
               </div>
             </div>
           </>
