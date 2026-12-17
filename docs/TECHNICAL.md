@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
-**Version 2.1 (living document)**
-**Last updated:** December 14, 2026
+**Version 2.2 (living document)**
+**Last updated:** December 16, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -30,7 +30,7 @@ security on every table. The MVP map in `docs/MVP.md` is built.
 | --- | --- | --- |
 | App | Next.js (App Router), React, TypeScript | In `web/`; server actions for writes |
 | Validation | zod | Every browser input is validated on the server and results are recomputed there |
-| Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch |
+| Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch. To stay within the free plan's daily build limit, `web/vercel.json` builds only `main` and `preview/<name>` branches; team branches are tested in GitHub Actions only (Dec 14) |
 | Database and sign-in | Supabase (Postgres, Auth), project `anna`, Canada Central region | In its own Supabase organization, separate from Dimitri's other projects |
 | Tests | Vitest (unit), Playwright (browser), an accessibility scan | Browser tests open every page in English and French and walk the main flows |
 | Code scanning | GitHub CodeQL, Dependabot (weekly) | Security role triages alerts |
@@ -43,9 +43,9 @@ sending is off, so no email service is connected yet.
 
 | Path | What lives there |
 | --- | --- |
-| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/usage` |
+| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
 | `web/app/api/calendar/[token]` | Private calendar feed (iCalendar) for "Coming up" and savings deadlines |
-| `web/app/layout.tsx` | The one navigation bar and footer (with "not financial advice" and the feedback link) |
+| `web/app/layout.tsx` | The one navigation bar (folds into a Menu button on phones; sticky on wider screens), footer ("not financial advice", feedback and questions links) and "back to top"; print styles leave out navigation and buttons |
 | `web/app/globals.css` | Design tokens: every colour, font, spacing and radius |
 | `web/lib/profile/` | The shared profile: schema and the provider every tool reads from and writes to |
 | `web/lib/tax/` | Tax engine, province tables with sources, tax years (`years.ts`: 2025, 2026, and 2027 figures for budget months) |
@@ -66,6 +66,7 @@ sending is off, so no email service is connected yet.
 | `supabase/data/` | Dated, reviewed SQL loads of card data, each row traceable to the issuer's page |
 | `scripts/check-rls.mjs` | CI check: every table has row-level security and a policy scoped to the user |
 | `.claude/agents/` | Briefs for each agent role (see `docs/TEAM.md`) |
+| `.claude/skills/`, `docs/design/skills.md` | Design skills for the design prep agent (frontend-design, Impeccable, Hallmark, Unslop, Taste), text only with their licenses; nothing in them runs |
 
 ## 4. The engines
 
@@ -105,7 +106,9 @@ sources and when each set was last checked.
 - **Benefits check** (`lib/benefits/`): federal and provincial benefits and
   credits from province, income and household, each with its amount,
   official page and check date; points to the official page where Anna
-  doesn't have the amount yet.
+  doesn't have the amount yet. Ontario's sales tax credit, energy and
+  property tax credit (including couples, single parents and seniors) and
+  the Northern Ontario energy credit are worked out for families too.
 - **Rate change cost** (`lib/rates/`): the extra yearly interest from the
   latest Bank of Canada change on debt that follows prime; updated after
   each announcement.
@@ -148,7 +151,8 @@ Dec 14, 2026).
 - Agent roles are in `docs/TEAM.md`: Lead, Builder, Tester, Back end and security, Fixer, Data steward, Growth and marketing, User research, Design prep and Scout; a strategy agent works alongside them on the plan.
 - One branch and one pull request per item (`anna/<short-name>`). `main` is protected: a pull request plus the `web` and `security` checks are required. The lead merges once checks pass and there's no conflict, then the tester retests `main` (Dimitri's rule, Dec 14, 2026). After every merge the lead fixes conflicts on the other open pull requests. Going public, anything that costs money and the live site still need Dimitri's yes.
 - CI on every pull request: type check, unit tests, build, accessibility scan of every page in English and French, `npm audit` (high and above), Playwright browser tests of every page and the main flows, row-level security check, no secrets or `.env` files. CodeQL runs separately. Vercel builds a private preview for each pull request.
-- A build cycle runs twice a day; Dimitri gets a progress update at 7 PM Toronto time.
+- A build cycle runs every 3 hours (Dimitri, Dec 15, to save usage); Dimitri gets a progress update at 7 PM Toronto time.
+- Save usage (Dimitri, Dec 15): bundle several fixes into one pull request, run the full checks once per batch, and send one report per batch.
 
 ## 8. What's next
 
@@ -206,6 +210,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 16, 2026 | 2.2 | Daily docs update for pull requests #59 and #61 to #68: Vercel builds only `main` and `preview/` branches; phone menu, back to top, print styles, loading and error pages, questions page; design skills (text only); more Ontario credits for families and seniors and the Northern Ontario energy credit; New Brunswick medical threshold; build cycle every 3 hours and the save-usage rule. |
 | Dec 14, 2026 | 2.1 | Daily docs update: sections 1 to 8 brought in line with `main` after pull requests #18 to #58: shared profile, living budget (check-ins, statement upload, reminders preview, uneven income, shared budget, calendar feed), savings room, benefits check, rate change cost, dashboard, 2026 and 2027 tax years, 9 verified cards, anonymous check counts, browser and accessibility tests, new tables, new agent roles, and the lead-merges rule. |
 | Dec 14, 2026 | 2.0.2 | Paycheque split plan (`web/lib/budget/split.ts`): splits each pay into bills, Coming up, everyday and the rest, from the living budget; `budget.splitTo` added to the profile. Instructions only, no money movement. |
 | Dec 14, 2026 | 2.0.1 | Team rule (CLAUDE.md, Workflow): the lead fixes merge conflicts on open pull requests after every merge; updates list pull requests as linked bullets with their state. |
