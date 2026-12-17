@@ -37,7 +37,29 @@ Ten roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 8. **Design prep** (`.claude/agents/design-prep.md`): prepares options for Dimitri's look conversation and checks pages for accessibility and usability. Never chooses the look. Uses the design skills in `.claude/skills/` (list and rules in `docs/design/skills.md`); none of their scripts run.
 9. **Scout** (`.claude/agents/scout.md`): each week, finds agents and skills on GitHub that could speed up the work or cover new parts of the business, interviews them and pitches the best to Dimitri. Read-only.
 
-Skills: every role uses the text-only skills in `.claude/skills/`, listed by role in `docs/SKILLS.md` (design skills in `docs/design/skills.md`). Nothing in them runs, and this file wins wherever a skill disagrees.
+Skills: every role uses the text-only skills in `.claude/skills/`, at the moments in the table below, listed by role in `docs/SKILLS.md` (design skills in `docs/design/skills.md`). Nothing in them runs, and this file wins wherever a skill disagrees.
+
+## When each skill is used (from Dimitri, Dec 17, 2026: "Make sure now the skills or agents that are active are used at the right moments with the rest of the team")
+
+Every session follows this map. Skills are in `.claude/skills/`; read the skill's `ANNA-NOTES.md` the first time you use it in a session. Each pull request shows the evidence in its "Skills used" section (template in `.github/pull_request_template.md`); the tester sends back a pull request without it.
+
+| Moment | Who | Skill | Evidence in the pull request |
+| --- | --- | --- | --- |
+| Start of a cycle, picking and sizing the next item | Lead | `writing-plans` (split any L item first) | Size, depends-on and test strategy on the item in STATUS.md |
+| Before writing code against Next.js, React or Supabase | Builder, Security | Context7 connector when reachable, else the library's own docs | Doc link for any API you weren't sure of |
+| Changing anything in `web/lib/` or a server action | Builder, Fixer | `test-driven-development` | The test that failed first |
+| A bug, a failing test or a surprise | Fixer, Tester | `systematic-debugging` | One line: root cause, and how it was proved |
+| New table, column, policy or function in `supabase/migrations/` | Security | `postgresql-table-design` | Types, constraints and RLS policy named |
+| A feature that stores personal or money data, or adds sign-in, sharing or a public link | Security | `stride-analysis-patterns` | A short STRIDE table: threat, how Anna blocks it, the test |
+| A new page, form or flow, or a change a user sees | Tester, Design prep | `wcag-audit-patterns`, `screen-reader-testing` | `npm run a11y` and browser job result; labels and live regions checked |
+| Look and polish inside the current look (never choosing it) | Design prep | frontend-design, Impeccable, Hallmark, Unslop, Taste (`docs/design/skills.md`) | Which checklist was run |
+| Words people read on a page, in English and French | Growth (drafts), Builder | `copywriting` | Source for every number in the copy |
+| The way to the money check result, sign-in, profile, first visit | Growth, User research, Builder | `signup`, `onboarding` | Steps or fields removed, none added |
+| Language and search setup before launch (backlog item 22) | Growth, Builder | `seo-hreflang` | `en-CA` / `fr-CA` links checked |
+| Handing a pull request to review | Builder, Fixer | `requesting-code-review` | Who reviews: Tester, plus Security for data, sign-in, dependencies or headers |
+| Answering review, CodeQL or Dependabot findings | Fixer, Builder | `receiving-code-review` | Each finding: fixed, or why not |
+| Before saying done, fixed, merged or passing (to anyone, Dimitri included) | Everyone | `verification-before-completion` | `npm run check` output, CI green including `browser`, the tester's retest of `main` after a merge |
+| Weekly scouting | Scout | `docs/SKILLS.md` first, then the listed catalogues | No re-pitch of a repo already here |
 
 ## Workflow
 
@@ -47,7 +69,7 @@ Skills: every role uses the text-only skills in `.claude/skills/`, listed by rol
 - One branch per item: `anna/<short-name>`. Group small related fixes into one pull request rather than one each.
 - **Use Claude's usage sparingly (from Dimitri, Dec 15, 2026: "Make sure we're not burning too many tokens everytime try and group some of this stuff together when possible be optimal w our resources at this stage").** Bundle several fixes into one pull request, run the full checks once per batch, send one report per batch rather than one per step, keep status updates few, and read only the files a change needs.
 - **Stay within Vercel's free plan (from Dimitri, Dec 14, 2026: "keep building free").** The free plan allows 100 Vercel deployments a day. `web/vercel.json` makes Vercel deploy only `main` and branches named `preview/<short-name>`; `anna/*` branches get no Vercel preview, and GitHub Actions runs every test (typecheck, unit, build, accessibility, browser) for free. Name a branch `preview/...` only when Dimitri should look at the change in a browser. Push a branch when it's ready, not after every small commit. Never upgrade to Vercel Pro or add a card without Dimitri's yes.
-- Every pull request: what changed for a user (before/after), how it was tested, anything Dimitri must decide.
+- Every pull request: what changed for a user (before/after), how it was tested, skills used (the evidence from the table above), anything Dimitri must decide.
 - A pull request is ready only when `cd web && npm run check` passes locally and CI is green.
 - Merge conflicts are the team's job, not Dimitri's (from Dimitri, Dec 14, 2026). After every merge to `main`, the lead checks every open pull request, Dependabot's included. If one conflicts, the lead merges `main` into its branch (never a rebase or force-push), re-runs the checks, and says so in the next update. Until it's fixed, that pull request is listed as "has a conflict, being fixed", never as ready.
 - Every update lists pull requests as bullets, each linked to its GitHub page (from Dimitri, Dec 14, 2026): "Merged today" with whether the tester's retest passed, and any pull request held back for Dimitri with why.

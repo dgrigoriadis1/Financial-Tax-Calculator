@@ -19,6 +19,9 @@ work. Every update to Dimitri names which role did what.
 
 ## How work moves
 
+The skill each role uses at each step is in CLAUDE.md, "When each skill is used".
+
+
 1. **Lead** reads `docs/STATUS.md`, picks the top unblocked item, and writes it under "Who is on what".
 2. **Builder** builds it on `anna/<short-name>` and opens a pull request. CI runs the must-pass checks.
 3. **Tester** checks the pull request; **Security** reviews it when it touches data, sign-in, dependencies or headers.

@@ -211,6 +211,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 17, 2026 | 2.4 | Skill moments: CLAUDE.md maps each moment of the work to the skill used and the evidence a pull request shows; pull request template with a "Skills used" section; lead and tester check it. |
 | Dec 17, 2026 | 2.3 | Team skills from Dimitri's Dec 17 reel: 14 text-only skills in `.claude/skills/` (Superpowers, wshobson/agents, Marketing Skills, Claude SEO), `docs/SKILLS.md` lists them by role; Task Master's planning method in `lead.md`. Context7 connector in `.mcp.json` (no key). Nothing installed or run. |
 | Dec 16, 2026 | 2.2 | Daily docs update for pull requests #59 and #61 to #68: Vercel builds only `main` and `preview/` branches; phone menu, back to top, print styles, loading and error pages, questions page; design skills (text only); more Ontario credits for families and seniors and the Northern Ontario energy credit; New Brunswick medical threshold; build cycle every 3 hours and the save-usage rule. |
 | Dec 14, 2026 | 2.1 | Daily docs update: sections 1 to 8 brought in line with `main` after pull requests #18 to #58: shared profile, living budget (check-ins, statement upload, reminders preview, uneven income, shared budget, calendar feed), savings room, benefits check, rate change cost, dashboard, 2026 and 2027 tax years, 9 verified cards, anonymous check counts, browser and accessibility tests, new tables, new agent roles, and the lead-merges rule. |

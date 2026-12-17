@@ -1,5 +1,7 @@
 # Skills and outside methods at Anna
 
+When each skill is used, and the evidence a pull request shows, is in CLAUDE.md ("When each skill is used").
+
 Every skill in `.claude/skills/` is a text copy of an open-source skill, with its license and an `ANNA-NOTES.md` saying what was left out and how Anna uses it. Nothing in them runs: no scripts, hooks, installers or paid services. Running or installing any original tool needs Dimitri's yes. Anna's `CLAUDE.md` wins wherever a skill disagrees.
 
 Design skills (frontend-design, Impeccable, Hallmark, Unslop, Taste) are listed in `docs/design/skills.md`.
