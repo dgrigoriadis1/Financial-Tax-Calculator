@@ -51,6 +51,10 @@ test("budget: add a cost, then remove it by its name", async ({ page }) => {
   await expectNoAxeProblems(page);
   await remove.click();
   await expect(remove).toHaveCount(0);
+  // Undo puts it back.
+  await expectNoAxeProblems(page);
+  await page.getByRole("button", { name: t.budget.undo }).click();
+  await expect(remove).toBeVisible();
   expect(errors).toEqual([]);
 });
 

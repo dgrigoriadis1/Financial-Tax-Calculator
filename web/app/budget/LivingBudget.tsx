@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { CopyButton } from "@/components/CopyButton";
+import { UndoToast } from "@/components/UndoToast";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -68,6 +69,26 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const setBudget = (change: Partial<Budget>) => update({ budget: { ...budget, ...change } });
   const setBill = (id: string, change: Partial<Bill>) => setBudget({ bills: budget.bills.map((x) => (x.id === id ? { ...x, ...change } : x)) });
   const setPlanned = (id: string, change: Partial<Planned>) => setBudget({ planned: budget.planned.map((x) => (x.id === id ? { ...x, ...change } : x)) });
+  // Undo after a removal: put the item back where it was in the list as it is now.
+  const budgetRef = useRef(budget);
+  budgetRef.current = budget;
+  const [removed, setRemoved] = useState<{ name: string; undo: () => void } | null>(null);
+  const clearRemoved = useCallback(() => setRemoved(null), []);
+  const removeFrom = <K extends "bills" | "planned" | "changes">(key: K, id: string, name: string) => {
+    const list = budget[key] as Array<{ id: string }>;
+    const index = list.findIndex((x) => x.id === id);
+    if (index < 0) return;
+    const item = list[index];
+    setBudget({ [key]: list.filter((x) => x.id !== id) } as Partial<typeof budget>);
+    setRemoved({
+      name,
+      undo: () => {
+        const now = budgetRef.current[key] as Array<{ id: string }>;
+        if (now.some((x) => x.id === id)) return;
+        setBudget({ [key]: [...now.slice(0, index), item, ...now.slice(index)] } as Partial<typeof budget>);
+      },
+    });
+  };
 
   const freqLabel: Record<PayFrequency, string> = { weekly: b.freqWeekly, biweekly: b.freqBiweekly, semimonthly: b.freqSemimonthly, monthly: b.freqMonthly };
   const everyLabel: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
@@ -270,6 +291,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
       <fieldset>
         <legend>{b.regularHeading}</legend>
         <p className="muted">{b.regularHint}</p>
+        {budget.bills.length === 0 && <p className="empty-state">{b.billsEmpty}</p>}
         {budget.bills.map((bill) => (
           <div key={bill.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
             <label>
@@ -305,7 +327,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               </label>
             )}
             <div style={{ alignSelf: "end" }}>
-              <button type="button" className="btn secondary" onClick={() => setBudget({ bills: budget.bills.filter((x) => x.id !== bill.id) })} aria-label={`${b.remove}: ${bill.name}`}>
+              <button type="button" className="btn secondary" onClick={() => removeFrom("bills", bill.id, bill.name)} aria-label={`${b.remove}: ${bill.name}`}>
                 {b.remove}
               </button>
             </div>
@@ -355,6 +377,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
       <fieldset>
         <legend>{b.plannedHeading}</legend>
         <p className="muted"><RichText text={b.plannedHint} /></p>
+        {budget.planned.length === 0 && <p className="empty-state"><RichText text={b.plannedEmpty} /></p>}
         {budget.planned.map((p) => (
           <div key={p.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
             <label>
@@ -382,7 +405,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               {b.yearly}
             </label>
             <div style={{ alignSelf: "end" }}>
-              <button type="button" className="btn secondary" onClick={() => setBudget({ planned: budget.planned.filter((x) => x.id !== p.id) })} aria-label={`${b.remove}: ${p.name}`}>
+              <button type="button" className="btn secondary" onClick={() => removeFrom("planned", p.id, p.name)} aria-label={`${b.remove}: ${p.name}`}>
                 {b.remove}
               </button>
             </div>
@@ -457,7 +480,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                       ? fill(b.changeLineSalary, { month: monthName(c.from), before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })
                       : fill(b.changeLineCost, { month: monthName(c.from), name: c.name, before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })}
                   </span>
-                  <button type="button" className="link-button" style={{ color: "var(--forest)" }} onClick={() => setBudget({ changes: budget.changes.filter((x) => x.id !== c.id) })} aria-label={`${b.remove}: ${c.target === "salary" ? b.changeSalary : c.name}, ${monthName(c.from)}`}>
+                  <button type="button" className="link-button" style={{ color: "var(--forest)" }} onClick={() => removeFrom("changes", c.id, c.target === "salary" ? b.changeSalary : c.name)} aria-label={`${b.remove}: ${c.target === "salary" ? b.changeSalary : c.name}, ${monthName(c.from)}`}>
                     {b.remove}
                   </button>
                 </li>
@@ -506,6 +529,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           <p className="muted">{b.monthsNote}</p>
         </section>
       )}
+      {removed && <UndoToast message={fill(b.removedLine, { name: removed.name })} undoLabel={b.undo} onUndo={removed.undo} onDone={clearRemoved} />}
     </div>
   );
 }
