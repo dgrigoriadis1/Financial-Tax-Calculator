@@ -138,7 +138,10 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       // (2025-12), page 4, line 389, read Dec 17, 2026. Other non-refundable
       // credits use 14% (line 377.1).
       "provMedicalRate": 0.2,
-      "provTuitionRate": 0.2,
+      // Tuition fees paid for 2014 and later give the credit at 8%; 20% is only
+      // for unused fees from 1997 to 2013 (Revenu Québec, line 398 help page,
+      // updated Nov 2, 2026, read Dec 17, 2026). Not used by the engine yet.
+      "provTuitionRate": 0.08,
       "provStudentLoanRate": 0.2,
       "provCredits": []
     },

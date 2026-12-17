@@ -10,7 +10,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | --- | --- | --- |
 | Lead | Team roster, skills review, choosing the next item | Done Dec 14 |
 | Builder | Card optimizer and feedback form merged; next, each card's value as pre-tax income, then the card gap | Next |
-| Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; Québec medical credit rate confirmed at 20% (Dec 17, Revenu Québec's 2025 return, line 389); next, check the Québec tuition credit rate on Schedule T | Working |
+| Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; Québec medical credit rate confirmed at 20% (Dec 17, Revenu Québec's 2025 return, line 389); Québec tuition credit rate corrected to 8% (not yet used in any calculation); next, check the other provinces' tuition rates before any tuition credit is built, since several provinces have ended theirs | Working |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
 | Data steward | 10 cards loaded (Dec 17: Tangerine Money-Back World Mastercard); next, more Desjardins and Amex cards | In progress |
@@ -89,7 +89,8 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Tax year is 2025; decide when to add 2026 figures.
 - [fixed, in review] Provincial brackets and basic personal amounts are now the full-year 2025 figures for every province (CRA T4127 2025, Revenu Québec). Alberta's new 8% bracket, Manitoba's reduction above $200,000, PEI with no surtax.
 - [fixed, in review] CPP, QPP and EI were 2024 figures; now 2025, with the enhanced share deducted (line 22215) and QPIP credited federally (line 31205).
-- [minor] Still to audit for 2025: Québec's medical credit rate (20% in the code), and the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
+- [fixed Dec 17] Québec's medical credit rate confirmed at 20% (TP-1.D-V 2025, line 389, #76). Québec's tuition rate corrected to 8% for fees since 2014 (line 398 help page); not yet used in any calculation.
+- [minor] Still to audit for 2025: the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
 
