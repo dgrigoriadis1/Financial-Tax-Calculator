@@ -1,6 +1,7 @@
 "use client";
 
 import { WasThisUseful } from "@/components/WasThisUseful";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -35,7 +36,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
   const num = (raw: string) => {
     const v = Number(raw);

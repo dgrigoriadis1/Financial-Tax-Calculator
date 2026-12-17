@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { useRouter } from "next/navigation";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -29,7 +30,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const today = useMemo(() => todayIso(), []);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
   const dateName = (iso: string) => new Intl.DateTimeFormat(fmt, { dateStyle: "long" }).format(new Date(iso));
   const num = (raw: string) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { WasThisUseful } from "@/components/WasThisUseful";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -33,7 +34,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
   );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const dateName = new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${BENEFITS_CHECKED_ON}T00:00:00Z`),
   );

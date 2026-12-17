@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -23,7 +24,7 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
   if (!ready) return null;
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const dateName = (d: string) =>
     new Intl.DateTimeFormat(fmt, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
   const labels = {

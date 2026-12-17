@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/server";
 import { getUser } from "@/lib/supabase/server";
 import { ProfileProvider } from "@/lib/profile/ProfileProvider";
 import { SharedProvider } from "@/lib/household/SharedProvider";
+import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +20,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale === "fr" ? "fr-CA" : "en-CA"}>
       <body>
+        <HideAmountsProvider>
         <ProfileProvider signedIn={Boolean(user)}>
           <SharedProvider signedIn={Boolean(user)}>
           <a className="skip-link" href="#main">{t.nav.skip}</a>
@@ -32,6 +34,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <SiteFooter t={t} />
           </SharedProvider>
         </ProfileProvider>
+        </HideAmountsProvider>
       </body>
     </html>
   );

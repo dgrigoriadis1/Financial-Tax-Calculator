@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useMasked } from "@/lib/ui/HideAmounts";
+import { CopyButton } from "@/components/CopyButton";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -51,8 +53,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const split = useMemo(() => splitPaycheque(plan, planBudget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, planBudget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
-  const signed = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(n);
+  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+  const signed = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(n));
   const monthName = (m: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
   const dateName = (d: string) =>
@@ -151,6 +153,15 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           </ul>
           {split.short && <p className="error">{fill(b.splitShort, { amount: money(-(split.lines.find((l) => l.id === "rest")?.amount ?? 0)) })}</p>}
           {split.paydaysOfRoom != null && <p className="muted">{fill(b.splitRoom, { count: String(split.paydaysOfRoom) })}</p>}
+          <p>
+            <CopyButton
+              label={b.splitCopy}
+              doneLabel={b.splitCopied}
+              text={split.lines
+                .map((l) => `${l.id === "rest" ? restLabel[split.restTo] : lineLabel[l.id]}: ${new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(Math.max(0, l.amount))}`)
+                .join("\n")}
+            />
+          </p>
           <label style={{ maxWidth: 280 }}>
             {b.splitTo}
             <select value={budget.splitTo} onChange={(e) => setBudget({ splitTo: e.target.value as SplitTarget })}>

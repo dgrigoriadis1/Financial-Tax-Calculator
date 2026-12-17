@@ -1,6 +1,7 @@
 "use client";
 
 import { WasThisUseful } from "@/components/WasThisUseful";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -29,8 +30,8 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
   const ranked = useMemo(() => rankCards(cards, spend, { method, income, travel }), [cards, spend, method, income, travel]);
   const hasSpend = SPEND_CATEGORIES.some((c) => (spend[c] ?? 0) > 0);
 
-  const money = (n: number) =>
-    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) =>
+    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const num = (n: number) => new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { maximumFractionDigits: 0 }).format(n);
 
   const setCat = (c: SpendCategory, raw: string) => {

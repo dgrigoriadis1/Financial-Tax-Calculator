@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { useState } from "react";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -12,8 +13,8 @@ import { PROVINCES } from "@/lib/tax/provinces";
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
   const [cleared, setCleared] = useState(false);
-  const money = (n: number) =>
-    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) =>
+    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
 
   if (!ready) return null;
   if (cleared) return <p className="notice">{t.profile.cleared}</p>;
