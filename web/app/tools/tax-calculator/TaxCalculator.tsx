@@ -1,6 +1,7 @@
 "use client";
 
 import { WasThisUseful } from "@/components/WasThisUseful";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -38,8 +39,8 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   const marginal = useMemo(() => marginalRates(result.totalIncome, inputs.province, inputs.year), [result.totalIncome, inputs.province, inputs.year]);
   const province = PROVINCES[inputs.province];
 
-  const money = (n: number) =>
-    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) =>
+    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => (locale === "fr" ? `${n.toFixed(1).replace(".", ",")} %` : `${n.toFixed(1)}%`);
   const balance = (n: number) => `${n > 0 ? t.tax.youOwe : t.tax.refund}: ${money(Math.abs(n))}`;
 

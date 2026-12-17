@@ -137,3 +137,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
   fieldset, .card, .stat, .notice { break-inside: avoid; border-color: #999; background: #fff; }
   input, select, textarea { border: none; background: transparent; color: #000; }
 }
+
+/* Page search dialog (Ctrl+K / Cmd+K). */
+dialog.page-search { width: min(32rem, 92vw); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); padding: 16px; }
+dialog.page-search::backdrop { background: rgb(0 0 0 / 0.35); }
+dialog.page-search input { width: 100%; margin-bottom: 12px; }
+/* The dialog sits inside the header but on a light card, so it uses the page's own link and focus colours. */
+.site-header dialog.page-search a { color: var(--forest); }
+.site-header dialog.page-search :focus-visible { outline-color: var(--focus); }

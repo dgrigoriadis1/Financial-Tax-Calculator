@@ -1,6 +1,7 @@
 "use client";
 
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
+import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -24,7 +25,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = (n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n);
+  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const dateName = (s: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
 
   if (!ready) return null;

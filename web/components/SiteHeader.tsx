@@ -3,6 +3,8 @@ import { setLocale, signOut } from "@/app/actions";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { NavToggle } from "./NavToggle";
 import { AnnaWord } from "./RichText";
+import { PageSearch } from "./PageSearch";
+import { HideAmountsToggle } from "@/lib/ui/HideAmounts";
 
 /**
  * The one and only site navigation. Every page gets it from app/layout.tsx,
@@ -26,6 +28,29 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
             <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>
             <li><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
             <li><Link href="/profile">{t.nav.myDetails}</Link></li>
+            <li>
+              <PageSearch
+                label={t.nav.search}
+                placeholder={t.nav.searchPlaceholder}
+                empty={t.nav.searchEmpty}
+                close={t.nav.close}
+                pages={[
+                  { href: "/dashboard", label: t.nav.dashboard },
+                  { href: "/check", label: t.nav.moneyCheck },
+                  { href: "/budget", label: t.nav.budget },
+                  { href: "/budget/statement", label: t.nav.statement },
+                  { href: "/budget/shared", label: t.nav.sharedBudget },
+                  { href: "/tools/savings-room", label: t.nav.savingsRoom },
+                  { href: "/tools/benefits", label: t.nav.benefits },
+                  { href: "/tools/tax-calculator", label: t.nav.taxCalculator },
+                  { href: "/tools/credit-cards", label: t.nav.creditCards },
+                  { href: "/tools/rate-change", label: t.nav.rateChange },
+                  { href: "/profile", label: t.nav.myDetails },
+                  { href: "/faq", label: t.nav.faq },
+                ]}
+              />
+            </li>
+            <li><HideAmountsToggle hideLabel={t.nav.hideAmounts} showLabel={t.nav.showAmounts} /></li>
             {signedIn ? (
               <>
                 <li><Link href="/account">{t.nav.account}</Link></li>

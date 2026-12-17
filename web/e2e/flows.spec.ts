@@ -156,3 +156,23 @@ test("questions and answers open one at a time", async ({ page }) => {
   await expect(page.getByText(plain(t.faq.items.freeA))).toBeVisible();
   await expectNoAxeProblems(page);
 });
+
+test("Ctrl+K opens the page search and a result goes to its page", async ({ page }) => {
+  await page.goto("/check");
+  await page.keyboard.press("Control+k");
+  const box = page.getByRole("searchbox", { name: t.nav.search });
+  await expect(box).toBeVisible();
+  await box.fill("benef");
+  await expectNoAxeProblems(page);
+  await page.getByRole("dialog").getByRole("link", { name: t.nav.benefits }).click();
+  await expect(page).toHaveURL(/\/tools\/benefits$/);
+});
+
+test("the hide amounts switch turns on and is remembered", async ({ page }) => {
+  await page.goto("/dashboard");
+  const toggle = page.getByRole("button", { name: t.nav.hideAmounts });
+  await toggle.click();
+  await expect(page.getByRole("button", { name: t.nav.showAmounts })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: t.nav.showAmounts })).toBeVisible();
+});
