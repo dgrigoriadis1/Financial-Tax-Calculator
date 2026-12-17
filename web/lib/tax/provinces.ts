@@ -133,6 +133,10 @@ export const PROVINCES: Record<ProvinceCode, ProvinceParams> =
       "provDonationRate1": 0.2,
       "provDonationRate2": 0.24,
       "provDonationRateTop": 0.2575,
+      // Medical expenses (line 381) and student loan interest (line 385) are
+      // added at line 388 and multiplied by 20%: Revenu Québec, TP-1.D-V
+      // (2025-12), page 4, line 389, read Dec 17, 2026. Other non-refundable
+      // credits use 14% (line 377.1).
       "provMedicalRate": 0.2,
       "provTuitionRate": 0.2,
       "provStudentLoanRate": 0.2,

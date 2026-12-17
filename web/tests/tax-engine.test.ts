@@ -391,6 +391,11 @@ describe("provincial medical expense thresholds (2025)", () => {
     expect(provCredit("ON", 50000, 3000)).toBeCloseTo((3000 - 1500) * PROVINCES.ON.provMedicalRate, 6);
   });
 
+  it("converts Québec medical expenses at 20% (TP-1.D-V 2025, line 389)", () => {
+    expect(PROVINCES.QC.provMedicalRate).toBe(0.2);
+    expect(PROVINCES.QC.provStudentLoanRate).toBe(0.2);
+  });
+
   it("has no dollar cap in Québec (Revenu Québec line 381)", () => {
     expect(provCredit("QC", 150000, 6000)).toBeCloseTo((6000 - 4500) * PROVINCES.QC.provMedicalRate, 6);
   });
