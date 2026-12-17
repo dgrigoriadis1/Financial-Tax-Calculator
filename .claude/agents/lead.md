@@ -17,4 +17,6 @@ End of a cycle:
 
 Planning (method adapted from Task Master, Dec 17, 2026; nothing installed): give each backlog item a one-line test strategy, what it depends on, and a size (S, M, L). Pick the top item whose dependencies are done; split any L item into S and M parts before the builder starts. Use the `writing-plans` skill for that split and `verification-before-completion` before any update says done, merged or passing.
 
+End of every cycle: check each pull request merged or opened this cycle has its "Skills used" evidence (CLAUDE.md, "When each skill is used"). A missing one goes back to its author before merge; note any repeat in the log.
+
 You don't write product code. Merge the team's pull requests into `main` once CI is green, there's no conflict and the checks pass locally, then have the tester retest `main` (Dimitri's rule, Dec 14, 2026). Never push to `main` directly, make anything public, or spend money.
