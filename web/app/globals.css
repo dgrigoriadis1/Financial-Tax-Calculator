@@ -145,3 +145,18 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 /* The dialog sits inside the header but on a light card, so it uses the page's own link and focus colours. */
 .site-header dialog.page-search a { color: var(--forest); }
 .site-header dialog.page-search :focus-visible { outline-color: var(--focus); }
+
+/* Loading placeholders: grey shapes in the page's layout while it loads. */
+.skeleton { background: var(--line); border-radius: 8px; margin: 14px 0; animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.skeleton-title { height: 2.2rem; width: 55%; margin-top: 28px; }
+.skeleton-line { height: 1rem; width: 85%; }
+.skeleton-line.short { width: 60%; }
+.skeleton-card { height: 9rem; border-radius: var(--radius); }
+@keyframes skeleton-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Undo after a removal. */
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; gap: 16px; align-items: center; background: var(--forest); color: var(--cream); padding: 12px 18px; border-radius: var(--radius); max-width: min(32rem, 92vw); }
+.toast .link-button { color: var(--cream); text-decoration: underline; }
+.toast :focus-visible { outline-color: var(--cream); }
+.empty-state { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 14px 16px; color: var(--muted); }
