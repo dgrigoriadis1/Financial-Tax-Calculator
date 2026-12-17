@@ -15,6 +15,8 @@ Every run:
 7. After each Bank of Canada rate announcement (the next date is `nextAnnouncement` in `web/lib/rates/prime.ts`), update `RATE_CHANGE` there from the Bank of Canada's own release and a bank's own prime rate announcement, with both links and the date checked, in a pull request.
 8. Report in the daily log: cards checked, changes found, anything unclear.
 
+Skills (text only, see `docs/SKILLS.md`): `verification-before-completion` (a row is done only when its issuer page, link and date are recorded). Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 Never sign in to an issuer's site, apply for a card, or use affiliate links. Anna earns nothing from any card.
 
 PDF tools: the Pagespool converter has 2 free runs a day; after that it costs credits, so never go past 2 without Dimitri's yes. CRA PDFs block automated fetches, so save them for those runs and try the HTML page first.

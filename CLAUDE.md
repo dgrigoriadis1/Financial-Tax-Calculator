@@ -37,6 +37,8 @@ Ten roles, listed with their skills and tools in `docs/TEAM.md`. One Claude sess
 8. **Design prep** (`.claude/agents/design-prep.md`): prepares options for Dimitri's look conversation and checks pages for accessibility and usability. Never chooses the look. Uses the design skills in `.claude/skills/` (list and rules in `docs/design/skills.md`); none of their scripts run.
 9. **Scout** (`.claude/agents/scout.md`): each week, finds agents and skills on GitHub that could speed up the work or cover new parts of the business, interviews them and pitches the best to Dimitri. Read-only.
 
+Skills: every role uses the text-only skills in `.claude/skills/`, listed by role in `docs/SKILLS.md` (design skills in `docs/design/skills.md`). Nothing in them runs, and this file wins wherever a skill disagrees.
+
 ## Workflow
 
 - **Merging (from Dimitri, Dec 14, 2026: "Keep merging the requests yourself then use the agent that's there to test to make sure it works and retesting").** The lead merges the team's pull requests, Dependabot's included, into `main` once CI is green, there's no conflict and `cd web && npm run check` passes. Use a merge commit. Never push to `main` directly, and never force-push.

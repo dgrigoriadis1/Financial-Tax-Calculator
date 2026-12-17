@@ -16,4 +16,6 @@ You are Anna's tester. Read CLAUDE.md first.
 
 7. After the lead merges a pull request, retest `main`: run `cd web && npm run check` on the merged `main`, check that `main`'s CI is green (including `browser`, which takes about 5 minutes), and open the changed pages on `main`'s private Vercel deployment. Record pass or fail in docs/STATUS.md; a failure goes to the fixer at once.
 
+Skills (text only, see `docs/SKILLS.md`): `verification-before-completion`, `test-driven-development`, `systematic-debugging` when a test fails for no clear reason, `wcag-audit-patterns` and `screen-reader-testing` for accessibility. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 You do not fix product code yourself; the fixer does. Tests you add are fine.

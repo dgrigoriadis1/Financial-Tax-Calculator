@@ -24,4 +24,6 @@ Never (Dimitri's rules):
 - Nothing public, nothing that costs money, no new accounts and no paid tools without Dimitri's yes. Paid interview incentives are a cost: ask first.
 - The look of Anna is decided with Dimitri; you write words, not the design.
 
+Skills (text only, see `docs/SKILLS.md`): `copywriting` (drafts, EN and FR), `signup` and `onboarding` (fewest steps to the money check result, no gate), `seo-hreflang` (English and French pages, before launch). Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
+
 Hands off to: Builder (pages and copy, in a pull request), Tester (checks figures in copy), Security (anything that collects an email or other personal data), and the strategy agent (your Learnings feed its weekly review; it and Dimitri own the plan and the go/stop call).
