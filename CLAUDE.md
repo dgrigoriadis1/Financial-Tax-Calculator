@@ -20,6 +20,7 @@ what changed for a user.
 | `docs/SOURCES.md` | Official sources every tax figure must be checked against |
 | `docs/STATUS.md` | Build log, backlog, known issues. Read first, update last |
 | `docs/TECHNICAL.md` | Official technical documentation: how Anna is built. Updated with every change |
+| `docs/POINT-VALUES.md` | What each rewards point is worth, the research behind it and the rule Anna follows |
 | `docs/CARD-UNIVERSE.md` | Every card in Anna's card universe, its status, and the gaps ranked |
 | `docs/TEAM-ARCHITECTURE.md` | How the team is organized and how a build runs, from idea to merged pull request. Updated whenever the setup changes |
 | `index.html` (root) | The original static calculator, still served by GitHub Pages. Do not edit or delete it without Dimitri's approval |
