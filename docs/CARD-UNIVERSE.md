@@ -32,7 +32,7 @@ Every figure below is already what Anna uses; nothing changed in the data.
 | --- | --- | --- |
 | BMO (eclipse VI, Blue Rewards WE, CashBack) | 2.5% | [BMO's fee sheet](https://www.bmo.com/pdf/PDF_MC%207613%20COB_insert_E.pdf), valid as of Nov 2, 2026. Only eclipse Visa Infinite Privilege is 0% (not loaded). The same sheet confirms the $120 and $150 annual fees |
 | National Bank (all its cards) | 2.5% | [National Bank help centre](https://www.nbc.ca/personal/help-centre/credit-card/fees-rates-limits/fees-foreign-currency-credit-card.html) |
-| TD Cash Back VI | 2.5% | [TD's application form](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/cbi-roc-en.pdf). The two TD Aeroplan cards still to confirm on their own forms |
+| TD Cash Back VI, TD Aeroplan VI | 2.5% | TD's application forms: [Cash Back VI](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/cbi-roc-en.pdf), [Aeroplan VI](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/aeroplan-roc-en.pdf). TD Aeroplan Platinum still to confirm |
 | Desjardins Cash Back Visa | 2.5% | Desjardins contract effective Oct 19, 2026 (loaded in PR 80) |
 | Still to confirm (2.5% used) | | RBC (Avion VI, Cash Back, Cash Back Preferred WE, ION+), CIBC (Dividend VI, Aventura VI: the only sheet found is the Costco card's), MBNA Rewards WE, Desjardins Odyssey WE, Rogers Red WE. Searches of each issuer's own site found no figure for these cards |
 
