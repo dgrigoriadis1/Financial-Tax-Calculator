@@ -34,6 +34,6 @@ Sources: each issuer's own page (read Dec 18, 2026) and Milesopedia's "Points an
 
 So the 1 to 1.5 cent range holds for the travel programs, and Anna uses its low end there; for the fixed-value programs, the issuer's own rate wins.
 
-## Possible next step (Dimitri's call)
+## The range in the optimizer (Dimitri, Dec 18, 2026: "Show the range")
 
-Show the travel programs as a range in the optimizer (1 cent default, with a choice to value at 1.5 cents), so a person who books flights sees the higher value. That needs a small optimizer change.
+The card optimizer asks "How do you use travel points?". The default, bookings, credits or gift cards, values every program at its base value above. Choosing flights values Aeroplan, RBC Avion (Avion Elite), CIBC Aventura and Amex Membership Rewards at 1.5 cents (`reward_programs.cents_per_point_high`); fixed-value programs don't change. The money check and the card gap keep the cautious base value.

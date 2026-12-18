@@ -99,6 +99,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-18 (travel points range)
+- **Done, by role:** Builder (test first) added the point value range Dimitri asked for ("Show the range"): the optimizer asks how you use travel points; flights values Aeroplan, Avion, Aventura and Amex points at 1.5 cents, the default stays at 1 cent. Back end and security added the nullable `reward_programs.cents_per_point_high` column (additive, check that it's never below the base value; RLS unchanged) and set it for the four travel programs.
+
 ### 2026-12-18 (point values and ten more cards)
 - **Done, by role:** Data steward researched point values (issuers' own rates plus Milesopedia's Nov 2026 reference, `docs/POINT-VALUES.md`) after Dimitri set Aeroplan at 1 to 1.5 cents, and added ten cards: TD Aeroplan Visa Infinite and Platinum, Scotia Passport VI+ and Gold Amex, CIBC Aventura VI, MBNA Rewards WE, National Bank WE, Desjardins Odyssey WE, BMO eclipse VI and BMO Blue Rewards WE (26 cards, 10 point programs).
 - **Needs from Dimitri:** whether to show travel programs as a range (1 cent default, 1.5 cents for people who book flights).
