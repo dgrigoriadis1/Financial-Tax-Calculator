@@ -39,7 +39,11 @@
  *   https://www.princeedwardisland.ca/sites/default/files/legislation/i-01-income_tax_act.pdf
  *   NL 21.8% (NL Finance, personal income tax, 2025):
  *   https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/
- *   ON, MB, SK, NS are the original calculator's and still to be checked.
+ *   NS 8.79% and 21%: Nova Scotia Income Tax Act s. 11 gives the first $200
+ *   at the "appropriate percentage" and the rest at the "highest percentage",
+ *   which s. 7 defines as the lowest and highest bracket rates in s. 8
+ *   (consolidated Act read Dec 18, 2026, same address as below). ON, MB and SK
+ *   were confirmed for 2026 (see years.ts).
  * - Medical expense thresholds (2025), read Dec 14, 2026: the lesser of 3% of
  *   net income and ON $2,885 (Ontario 2025 Fall Statement, indexed amounts,
  *   https://budget.ontario.ca/2025/fallstatement/provisions.html), BC $2,689
