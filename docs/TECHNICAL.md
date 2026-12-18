@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 2.2 (living document)**
+**Version 2.5 (living document)**
 **Last updated:** December 17, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -59,6 +59,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/statement/` | CSV statement parsing and category sorting, in the browser |
 | `web/lib/calendar/`, `web/lib/reminders/` | Calendar feed builder; reminder digest (preview only, sending off) |
 | `web/lib/usage/`, `web/lib/feedback/` | Anonymous check counts and "Was this useful?"; feedback schema |
+| `web/lib/ui/`, `web/components/` | Shared interface pieces: hide amounts (masks money figures, remembered in the browser), page search (Ctrl+K / Cmd+K), copy buttons, Undo after removing a budget line, empty states and loading placeholders |
 | `web/lib/i18n/` | Every user-facing string in English and French (`dictionaries.ts`); a test fails if one language is missing |
 | `web/lib/supabase/` | Supabase clients (publishable key only) |
 | `web/tests/`, `web/e2e/` | Unit tests and parity fixtures; Playwright browser tests |
@@ -100,7 +101,8 @@ sources and when each set was last checked.
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
   travel habits; the yearly gap to the best card, also as pre-tax pay.
-  9 verified cards (Dec 14, 2026), checked weekly by the data steward.
+  10 verified cards (Dec 17, 2026), checked weekly by the data steward. The
+  card list retries while the free database wakes from sleep.
 - **Savings room** (`lib/room/`): RRSP, TFSA and FHSA room, the next
   deadline for each, the tax back from a contribution, the TFSA increase on
   January 1, and how much the budget can cover by each deadline.
@@ -113,7 +115,8 @@ sources and when each set was last checked.
 - **Rate change cost** (`lib/rates/`): the extra yearly interest from the
   latest Bank of Canada change on debt that follows prime; updated after
   each announcement.
-- **Money check and dashboard** (`lib/check/`, `lib/dashboard/`): "Anna found
+- **Money check and dashboard** (`lib/check/`, `lib/dashboard/`; the money
+  check also links to the benefits check): "Anna found
   $X a year" (card gap and RRSP refund so far), pay per payday, this month's
   left over, savings room and a dated "coming up" list, each linking to its
   tool and opening to its math.
@@ -211,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 17, 2026 | 2.5 | Daily docs update for pull requests #70 to #73, #76 and #77: hide amounts, page search, copy the paycheque plan, Undo, empty states and loading placeholders; money check links the benefits check; 10 verified cards with retries while the database wakes; Québec medical (20%) and tuition (8%) credit rates confirmed. Version line brought up to the change log. |
 | Dec 17, 2026 | 2.4 | Skill moments: CLAUDE.md maps each moment of the work to the skill used and the evidence a pull request shows; pull request template with a "Skills used" section; lead and tester check it. |
 | Dec 17, 2026 | 2.3 | Team skills from Dimitri's Dec 17 reel: 14 text-only skills in `.claude/skills/` (Superpowers, wshobson/agents, Marketing Skills, Claude SEO), `docs/SKILLS.md` lists them by role; Task Master's planning method in `lead.md`. Context7 connector in `.mcp.json` (no key). Nothing installed or run. |
 | Dec 16, 2026 | 2.2 | Daily docs update for pull requests #59 and #61 to #68: Vercel builds only `main` and `preview/` branches; phone menu, back to top, print styles, loading and error pages, questions page; design skills (text only); more Ontario credits for families and seniors and the Northern Ontario energy credit; New Brunswick medical threshold; build cycle every 3 hours and the save-usage rule. |
