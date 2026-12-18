@@ -13,7 +13,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; Québec medical credit rate confirmed at 20% (Dec 17, Revenu Québec's 2025 return, line 389); Québec tuition credit rate corrected to 8% (not yet used in any calculation); next, check the other provinces' tuition rates before any tuition credit is built, since several provinces have ended theirs | Working |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
-| Data steward | 10 cards loaded (Dec 17: Tangerine Money-Back World Mastercard); next, more Desjardins and Amex cards | In progress |
+| Data steward | 12 cards loaded (Dec 18: Simplii Cash Back Visa, Desjardins Cash Back Visa, read with Firecrawl); next, more Desjardins cards and the original list | In progress |
 
 ## Daily log format
 
@@ -31,7 +31,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 1. **Money check: "Anna found $X a year"** (Dec 17: a benefits card links to the benefits check and stays out of the total) (Dimitri, Dec 14: "Lead with the check"). In main (Dec 14). One free result, no sign-in, that adds up what Anna finds across tax and cards: the card gap and the RRSP refund first, other parts as they're built. Each part opens to its math and its official source with date. The home page leads with it. Keep the look functional and token-based; Dimitri decides the final design later.
 2. **Fix tax engine accuracy issues** found while porting (see Defects). One PR per issue, each with its official source. Basic personal amount, 2025 provincial figures, union dues, federal credits and 2025 CPP/QPP/EI: merged. CPP2 deduction, donation rates, refundable credits and self-employed CPP: merged. Provincial medical thresholds: done for every province (Dec 14 and 15). Still open: Québec's medical credit rate (20% in the code; Revenu Québec's line pages don't state it).
-3. **Credit card data**: 10 verified cards (Amex Cobalt, Tangerine Money-Back, Tangerine Money-Back World Mastercard (Dec 17), Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard, plus Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard, in review), with shared yearly caps. The data steward loads the rest (more Amex, other Desjardins cards, then the original list), each checked on the issuer's page.
+3. **Credit card data**: 12 verified cards (Amex Cobalt, Tangerine Money-Back, Tangerine Money-Back World Mastercard (Dec 17), Simplii Cash Back Visa and Desjardins Cash Back Visa (Dec 18), Scotia Momentum Visa Infinite, CIBC Dividend Visa Infinite, TD Cash Back Visa Infinite, RBC Cash Back Mastercard, BMO CashBack Mastercard, plus Amex SimplyCash Preferred and Desjardins Cash Back World Elite Mastercard, in review), with shared yearly caps. The data steward loads the rest (more Amex, other Desjardins cards, then the original list), each checked on the issuer's page.
 4. **Shared profile** (MVP core, see docs/MVP.md). In main (Dec 14): kept in the browser and, for signed-in users, in their own account row; read and updated by the money check, tax calculator, card optimizer, budget and savings room, with a "Your details" page. Signed-in profiles are private to you (RLS).
 5. **Card gap**: in the money check and on the card optimizer page (Dec 14). It shows the yearly dollars between the user's own card and the best-ranked one, after fees and as pre-tax income, with a visible "no affiliate links, nobody pays for placement" line. (Strategy review, Dec 14.)
 6. **RRSP, TFSA and FHSA room and deadlines** (MVP tool 4). First version in main (Dec 14, `/tools/savings-room`), reading the budget's monthly leftover. Original plan: room left from the notice of assessment, deadlines, and "Putting $X in your RRSP before the deadline gets about $Y back" from the tax engine's marginal rate, and "your TFSA room grows on Jan 1". The RRSP deadline and 2027 limits are looked up live on CRA. (Strategy review.)
@@ -69,6 +69,8 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## Data to check
 
+- Desjardins Cash Back Visa (Dec 18): the page's "Annual cap" box names restaurants and pre-authorized payments together for the first $3,600 a year, but its note says "in this category". Anna counts one shared $3,600 cap, the cautious reading, until the cardholder contract settles it.
+- CIBC Costco Mastercard (Dec 18): read, not loaded. It needs a paid Costco membership, which the optimizer can't count yet; add a membership field before loading it.
 - Amex SimplyCash Preferred: settled Dec 14 from the Cardmember Agreement: the $30,000 yearly cap is on groceries only ($1,200 cash back), gas has no cap. Still open: the 2.5% conversion fee, which is in the information box, not the agreement file.
 - BMO CashBack Mastercard: conversion fee confirmed Dec 14 at 2.50% from BMO's credit card disclosure (CC190-COB, valid Nov 2, 2026). Its welcome offer amount didn't load on the page, so none is counted.
 
@@ -94,6 +96,12 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Still to audit for 2025: the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
+
+### 2026-12-18 (Firecrawl batch)
+- **Done, by role:** Lead added the Firecrawl rule to CLAUDE.md and the data steward's file (free plan, one scrape per page, a blocked site stays blocked). Data steward read the Desjardins Cash Back Visa page (modified Oct 19, 2026) and Desjardins' cardholder contract (effective Oct 19, 2026, 2.50% conversion fee) with Firecrawl and loaded the card: 12 verified cards. Line 414 (Québec political contributions): Revenu Québec's Work Chart 414 isn't published as a page or found by search; the credit stays out (municipal only, $155 maximum).
+- **On deck, by role:** data steward: more Desjardins cards, then the original list; builder: a membership field so cards like the CIBC Costco Mastercard can be counted fairly.
+- **Resources used:** Firecrawl about 10 credits of the free 1,000 a month; GitHub Actions; Supabase free.
+- **Needs from Dimitri:** nothing.
 
 ### 2026-12-17 (skills from the reel)
 - **Done, by role:** Scout traced the ten repos in Dimitri's Dec 17 reel to GitHub and checked licenses, what they run and what they cost (`docs/SKILLS.md`). Lead added 14 text-only skills to `.claude/skills/` (six from Superpowers, four from wshobson/agents, three from Marketing Skills, one from Claude SEO), gave every role its skills in its brief, and put Task Master's planning method in `lead.md`. Nothing installed and nothing runs.
