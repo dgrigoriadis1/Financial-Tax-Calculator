@@ -81,6 +81,30 @@ Every session follows this map. Skills are in `.claude/skills/`; read the skill'
 - After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
 - Escalate to Dimitri only for: scope or strategy changes, anything that costs money, anything public, and problems the team can't fix.
 
+## The agentic loop: how every session works (from Dimitri, Dec 18, 2026: "the agentic loop and creating that for our build and strategy", to work on immediately)
+
+Every session (lead, builder, tester, security, fixer, data steward, growth, user research, design prep, scout, and the strategy agent) runs the same loop until its job is done. The rules in "How a job runs" below are how each step is done.
+
+```
+Dimitri's ask or the backlog
+  -> 1. Find the work (gather context)
+  -> 2. Do it (take action)
+  -> 3. Check it (verify results)
+  -> 4. Remember what finished
+  -> back to 1 until "Done when" is met, the job is blocked, or it needs Dimitri
+Dimitri can interrupt, steer or add context at any point; his message wins over the plan.
+```
+
+1. **Find the work (gather context).** Read in this order: any new message from Dimitri (in the task's thread, the project chat, or relayed by the coordinator), the task card, the task's working notes, `docs/STATUS.md` (top unblocked backlog item and its `Goal:` / `Done when:`), then only the files and sources this job needs. Re-check any figure, card or state at its source before relying on it; notes are claims, not facts. External data comes through Firecrawl first (see "Firecrawl" above).
+2. **Do it (take action).** One job, one role, one skill, on its own branch. Test first for code. Batch small related fixes into one pull request (usage rule, Dec 15).
+3. **Check it (verify results).** Hold the result against its `Done when:` line, then the check by another role (tester for code and figures, data steward's source check for data, security for sign-in, data, Supabase, headers, dependencies and `.github/`). For a pull request: `npm run check`, CI green (web, browser, security, CodeQL), merge, then the tester retests main (CI on main and the Vercel deployment) and, for data, the live page. A failed check goes back to step 2 with the failure, at most twice; then the lead marks it blocked and the loop moves to the next job.
+4. **Remember what finished.** Before starting anything else: the task's working notes (what was done, what was decided and why, what's next), the STATUS log entry with each role's part, the task card (one update per batch), and `card_data_changes` for card data. A session can end at any moment, so nothing counts as finished until it's written down.
+5. **Again, until it's done.** Go back to step 1 with the next job. Stop only when the job's `Done when:` is met and recorded, when it's blocked after two failed checks (say what would unblock it), or when the next step needs Dimitri (put the question on the task, then move on to another job; never wait idle).
+
+**Interrupt, steer, add context.** Dimitri can step in at any point. At the top of every pass through step 1, look for a new message from him first. A new ask is fitted in as he says (immediately if he says so); a correction changes the plan from that point and goes into memory or CLAUDE.md; "stop" or "wait" stops that job at once. Routine wakes (the 3-hour build cycle) start the loop but never override him, and a wake with nobody there doesn't merge, send or spend: it builds and checks, and the merge waits for the next turn that allows it.
+
+**The strategy agent's loop** follows the same five steps on its own work (market research, the business plan, idea pitches). Its version lives with the strategy files, outside this public repo, because strategy content never goes here. What's shared: ideas that fit a phase reach the build team as a backlog item with `Goal:` and `Done when:`, and the strategy agent's step 3 checks every figure against an official or primary source with its date.
+
 ## How a job runs: goal, done when, check (from Dimitri's Dec 18, 2026 reel on an orchestrator setup)
 
 Every piece of work is one job with one owner, one skill and a clear finish line, so a cycle spends its usage on work that gets checked, not on work that gets redone.
