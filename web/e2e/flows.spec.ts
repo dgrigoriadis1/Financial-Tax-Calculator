@@ -163,9 +163,13 @@ test("questions and answers open one at a time", async ({ page }) => {
 
 test("Ctrl+K opens the page search and a result goes to its page", async ({ page }) => {
   await page.goto("/check");
-  await page.keyboard.press("Control+k");
   const box = page.getByRole("searchbox", { name: t.nav.search });
-  await expect(box).toBeVisible();
+  // The shortcut listener attaches after the page hydrates; a press before that
+  // is lost, so press again until the search opens (flaky in CI on Dec 18).
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(box).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
   await box.fill("benef");
   await expectNoAxeProblems(page);
   await page.getByRole("dialog").getByRole("link", { name: t.nav.benefits }).click();

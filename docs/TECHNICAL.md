@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
 **Version 2.5 (living document)**
-**Last updated:** December 17, 2026
+**Last updated:** December 18, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -101,7 +101,7 @@ sources and when each set was last checked.
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
   travel habits; the yearly gap to the best card, also as pre-tax pay.
-  10 verified cards (Dec 17, 2026), checked weekly by the data steward. The
+  12 verified cards (Dec 18, 2026), checked weekly by the data steward. The
   card list retries while the free database wakes from sleep.
 - **Savings room** (`lib/room/`): RRSP, TFSA and FHSA room, the next
   deadline for each, the tax back from a contribution, the TFSA increase on
@@ -214,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 2.6 | Firecrawl connector for reading official pages (free plan): rule in CLAUDE.md and the data steward's file. Card data: Simplii Cash Back Visa (#79) and Desjardins Cash Back Visa, 12 verified cards; all non-Amex cards rechecked Dec 18, TD and Scotia welcome bonuses counted as the extra over the regular earn. Team rule "How a job runs" (goal, done when, check and send back). Ctrl+K browser test waits for the page to be ready. |
 | Dec 17, 2026 | 2.5 | Daily docs update for pull requests #70 to #73, #76 and #77: hide amounts, page search, copy the paycheque plan, Undo, empty states and loading placeholders; money check links the benefits check; 10 verified cards with retries while the database wakes; Québec medical (20%) and tuition (8%) credit rates confirmed. Version line brought up to the change log. |
 | Dec 17, 2026 | 2.4 | Skill moments: CLAUDE.md maps each moment of the work to the skill used and the evidence a pull request shows; pull request template with a "Skills used" section; lead and tester check it. |
 | Dec 17, 2026 | 2.3 | Team skills from Dimitri's Dec 17 reel: 14 text-only skills in `.claude/skills/` (Superpowers, wshobson/agents, Marketing Skills, Claude SEO), `docs/SKILLS.md` lists them by role; Task Master's planning method in `lead.md`. Context7 connector in `.mcp.json` (no key). Nothing installed or run. |
