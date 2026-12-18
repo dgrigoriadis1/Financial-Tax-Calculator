@@ -20,6 +20,7 @@ what changed for a user.
 | `docs/SOURCES.md` | Official sources every tax figure must be checked against |
 | `docs/STATUS.md` | Build log, backlog, known issues. Read first, update last |
 | `docs/TECHNICAL.md` | Official technical documentation: how Anna is built. Updated with every change |
+| `docs/TEAM-ARCHITECTURE.md` | How the team is organized and how a build runs, from idea to merged pull request. Updated whenever the setup changes |
 | `index.html` (root) | The original static calculator, still served by GitHub Pages. Do not edit or delete it without Dimitri's approval |
 
 ## The team
@@ -86,6 +87,7 @@ Every piece of work is one job with one owner, one skill and a clear finish line
 - **Check and send back.** After each job comes a check by another role (the tester for code, the data steward's source check for figures, security for data and sign-in). A failed check goes back to the same role with the failure, at most twice; after the second failure the lead marks it blocked in STATUS and moves on instead of retrying again.
 - **Parallel workers only for independent jobs.** A session may start sub-agents for jobs that touch different files or sources (for example, reading several card pages at once). Each gets one job, one skill and its "done when" line, and never posts to Dimitri. Cheaper worker models (Haiku) are not offered to sub-agents in the team's cloud sessions today, so workers run on the session's own model; use them only where parallel work saves time, not to save usage.
 - **Keep context small.** Read only the files a job needs, hand off through STATUS and the task's working notes rather than long conversations, and start a fresh session with a short summary once a session's context is about half full instead of letting it fill.
+- **Security is a check in every loop (from Dimitri, Dec 18, 2026: "I think the security aspect mentioned is truly important").** A job that touches sign-in, personal or money data, Supabase (migrations, policies, functions, card data loads), headers, dependencies or `.github/` isn't done until the back end and security role has reviewed it with the `security.md` checklist; a failed security check goes back like any other. CI scans every push for committed secrets (`.env` files, service keys, tokens, private keys). Least privilege for the team: each role uses only the tools listed in its `.claude/agents/` file, sub-agents get only what their one job needs, and no session reads or prints a secret. No new connector, MCP server, package, GitHub app or paid plan without Dimitri's yes, and the scout's pitches say what each one could reach.
 - **Memory stays where it is:** rules in this file, state in `docs/STATUS.md`, how Anna is built in `docs/TECHNICAL.md`, each role in `.claude/agents/`, skills in `.claude/skills/`.
 
 ## Free first, MVP first (from Dimitri, Dec 14, 2026)
