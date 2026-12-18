@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 2.5 (living document)**
+**Version 3.3 (living document)**
 **Last updated:** December 18, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -101,7 +101,11 @@ sources and when each set was last checked.
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
   travel habits; the yearly gap to the best card, also as pre-tax pay.
-  27 verified cards (Dec 18, 2026), checked weekly by the data steward. The
+  32 verified cards (Dec 18, 2026), each showing how many days ago it was
+  checked; the data steward checks them weekly. Data upkeep follows
+  `docs/DATA-REFRESH.md`: a weekly card sweep, welcome-offer change alerts,
+  calendar re-checks of tax figures, and old offers or cards stop counting
+  after 30 or 60 days without a check. The
   card list retries while the free database wakes from sleep.
 - **Savings room** (`lib/room/`): RRSP, TFSA and FHSA room, the next
   deadline for each, the tax back from a contribution, the TFSA increase on
@@ -120,7 +124,7 @@ sources and when each set was last checked.
   $X a year" (card gap and RRSP refund so far), pay per payday, this month's
   left over, savings room and a dated "coming up" list, each linking to its
   tool and opening to its math.
-- **Statement sorting** (`lib/statement/`): a bank or card CSV, OFX or QFX export sorted
+- **Statement sorting** (`lib/statement/`): a bank or card CSV, OFX or QFX export (French exports included) sorted
   by merchant into categories in the browser; corrections are remembered.
   The file never leaves the browser.
 
@@ -156,6 +160,7 @@ Dec 14, 2026).
 - One branch and one pull request per item (`anna/<short-name>`). `main` is protected: a pull request plus the `web` and `security` checks are required. The lead merges once checks pass and there's no conflict, then the tester retests `main` (Dimitri's rule, Dec 14, 2026). After every merge the lead fixes conflicts on the other open pull requests. Going public, anything that costs money and the live site still need Dimitri's yes.
 - CI on every pull request: type check, unit tests, build, accessibility scan of every page in English and French, `npm audit` (high and above), Playwright browser tests of every page and the main flows, row-level security check, no secrets or `.env` files. CodeQL runs separately. Vercel builds a private preview for each pull request.
 - A build cycle runs every 3 hours (Dimitri, Dec 15, to save usage); Dimitri gets a progress update at 7 PM Toronto time.
+- Every session follows the agentic loop (find the work, do it, check it, note what finished, repeat; Dimitri can step in at any point), with a security review for sign-in, data, Supabase, headers, dependencies and `.github/` (`docs/TEAM-ARCHITECTURE.md`). Design work passes the dashboard unslop checklist.
 - Save usage (Dimitri, Dec 15): bundle several fixes into one pull request, run the full checks once per batch, and send one report per batch.
 
 ## 8. What's next
@@ -214,6 +219,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 3.3 | Daily docs update for pull requests #87 to #96: 32 verified cards with check age, French statement exports, the data refresh rules, the agentic loop and the unslop checklist; version line matches the change log. |
 | Dec 18, 2026 | 3.2 | First-year fee rebates: `cards.first_year_fee_waived` (migration `20261218130000_first_year_fee_waived.sql`), counted in the first-year value only while the card's offer is live; 8 cards set. |
 | Dec 18, 2026 | 3.1 | Brim World Elite (27 verified cards, 11 point programs); `docs/DATA-REFRESH.md` drafts how data stays current. |
 | Dec 18, 2026 | 3.0 | Travel points range: `reward_programs.cents_per_point_high` (migration `20261218120000_points_value_range.sql`); the card engine takes a point value choice (`low` or `high`); the optimizer asks how you use travel points. The money check stays at the low value. |
