@@ -83,6 +83,8 @@ export interface Card {
   capGroups?: { categories: SpendCategory[]; annualCap: number }[] | null;
   sourceUrl: string;
   checkedOn: string;
+  /** Not checked for more than 60 days: shown with a note, never the money check's best card. */
+  stale?: boolean;
 }
 
 export interface CategoryEarn {
@@ -313,4 +315,29 @@ export function daysSince(checkedOn: string, now: Date = new Date()): number | n
   const [y, mo, d] = today.split("-").map(Number);
   const days = Math.round((Date.UTC(y, mo - 1, d) - checked) / 86_400_000);
   return Math.max(0, days);
+}
+
+/**
+ * Old data stops counting (data refresh plan, section 3; Dimitri said
+ * "Start all three" on Dec 18, 2026). A welcome offer counts until its end
+ * date; one with no end date counts only while the card was checked within
+ * the last 30 days. A card not checked for more than 60 days is stale: it
+ * stays in the optimizer, marked, but is never the money check's best card.
+ */
+export const OFFER_FRESH_DAYS = 30;
+export const CARD_FRESH_DAYS = 60;
+
+function torontoDay(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+export function offerCounts(welcomeEndsOn: string | null, checkedOn: string, now: Date = new Date()): boolean {
+  if (welcomeEndsOn) return welcomeEndsOn >= torontoDay(now);
+  const d = daysSince(checkedOn, now);
+  return d !== null && d <= OFFER_FRESH_DAYS;
+}
+
+export function isStale(checkedOn: string, now: Date = new Date()): boolean {
+  const d = daysSince(checkedOn, now);
+  return d === null || d > CARD_FRESH_DAYS;
 }

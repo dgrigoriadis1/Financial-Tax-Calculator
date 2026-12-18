@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { SPEND_CATEGORIES, type Card, type PerkCondition, type SpendCategory } from "./engine";
+import { SPEND_CATEGORIES, isStale, offerCounts, type Card, type PerkCondition, type SpendCategory } from "./engine";
 
 type Row = {
   id: string;
@@ -54,7 +54,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
     ({ data, error } = await query());
   }
   if (error || !data) return [];
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
   return (data as unknown as Row[]).map((r) => {
     const earn: Card["earn"] = {};
     for (const e of r.card_earn_rates) {
@@ -62,8 +62,8 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
         earn[e.category as SpendCategory] = { rate: Number(e.rate), monthlyCap: e.monthly_cap == null ? null : Number(e.monthly_cap) };
       }
     }
-    // An offer past its end date is not counted.
-    const offerLive = !r.welcome_ends_on || r.welcome_ends_on >= today;
+    // An offer past its end date, or with no end date and not rechecked in 30 days, is not counted.
+    const offerLive = offerCounts(r.welcome_ends_on, r.checked_on, now);
     return {
       id: r.id,
       issuer: r.issuer,
@@ -106,6 +106,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
       applyUrl: r.apply_url,
       sourceUrl: r.source_url,
       checkedOn: r.checked_on,
+      stale: isStale(r.checked_on, now),
     };
   });
 }

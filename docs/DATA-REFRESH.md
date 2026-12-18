@@ -1,6 +1,6 @@
 # Keeping Anna's data current: draft plan
 
-**Status:** draft for Dimitri's review (asked for Dec 18, 2026: "come up with a plan for refreshing data so it's up to date when people use it but data changes"). Nothing here runs until he agrees.
+**Status:** approved. Dimitri asked for the plan on Dec 18, 2026 ("come up with a plan for refreshing data so it's up to date when people use it but data changes") and chose "Start all three" the same day at 5:27 PM. The rules in section 3 are built; the weekly sweep and offer alerts run as described in section 6.
 
 ## 1. What Anna holds, and how often it changes
 
@@ -24,8 +24,8 @@
 ## 3. What a person sees, so stale data never misleads
 
 - Every result already shows its source and the date it was checked. Done Dec 18: each card also says how many days ago it was checked ("checked X days ago"), counted in Toronto time.
-- Welcome offers with an end date already stop counting the day after they end. Add: an offer with no end date that hasn't been rechecked in 30 days stops counting until it's checked again.
-- A card not rechecked in 60 days shows a "being rechecked" note and drops out of the money check (it stays visible in the optimizer, marked).
+- Welcome offers with an end date stop counting the day after they end. Built Dec 18: an offer with no end date that hasn't been rechecked in 30 days stops counting until it's checked again (`offerCounts` in `web/lib/cards/engine.ts`).
+- Built Dec 18: a card not rechecked in more than 60 days shows a "being rechecked" note and is never the money check's best card (it stays visible in the optimizer, marked; `isStale`).
 - Tax figures: the calculator already says which tax year it uses; in January, show next year's figures only once CRA and Revenu Québec publish them.
 
 ## 4. Who does it and what it costs
@@ -35,6 +35,20 @@
 
 ## 5. Decisions for Dimitri
 
-1. Start the weekly card sweep (one routine, free plan).
-2. Turn on change alerts for welcome offers.
-3. The 30-day and 60-day staleness rules in section 3.
+All three approved Dec 18, 2026 ("Start all three"): the weekly card sweep, change alerts for welcome offers, and the 30-day and 60-day rules in section 3.
+
+## 6. How the sweep and the alerts run
+
+Both are scheduled tasks set from the main channel; each wakes the build thread, which runs them as the data steward in the agentic loop (CLAUDE.md).
+
+**Weekly card sweep, Mondays at 6:30 AM Toronto.**
+1. Find the work: run `supabase/queries/card-sweep.sql` for what Anna holds, oldest check first.
+2. Do it: read every card's `source_url` in one Firecrawl batch (`firecrawl_job_create` with scrape operations, main content only). Compare the annual fee, earn rates and caps, foreign fee, minimum income, welcome offer and end date with the baseline.
+3. Check it: a change counts only when the issuer's own page shows it. Write each change into a dated SQL file in `supabase/data/` with a `card_data_changes` row, set `checked_on` to the sweep date for every card read (changed or not), and have security review the file before it runs.
+4. Remember it: one pull request for the sweep, STATUS log line, task update. A page that won't load is retried once; after that the card keeps its old date, so the 60-day rule eventually flags it.
+5. Cost: about 105 credits a sweep at 32 cards, about 450 a month.
+
+**Welcome-offer alerts, Thursdays at 6:30 AM Toronto.**
+The same steps for cards that have a welcome offer, read with Firecrawl's change tracking so only pages that changed since the last read are compared in detail. About 15 credits a run. A changed offer is updated the same day, so offers are never more than about 3 days behind.
+
+Nothing in either run is published, sent or paid for; a refresh with nobody there opens the pull request and the merge waits for the next turn that allows it.

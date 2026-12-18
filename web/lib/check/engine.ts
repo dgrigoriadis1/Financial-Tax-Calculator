@@ -80,7 +80,8 @@ export function cardPart(inputs: CheckInputs, cards: Card[]): CardPart {
   };
   if (!hasSpend || cards.length === 0 || inputs.currentCard === "other") return empty;
 
-  const top = rankCards(cards, inputs.spend, { method: "net", income, travel: inputs.travel }).find((r) => r.eligible);
+  // A stale card (not checked for 60 days) is never put forward as the best card.
+  const top = rankCards(cards.filter((c) => !c.stale), inputs.spend, { method: "net", income, travel: inputs.travel }).find((r) => r.eligible);
   if (!top) return empty;
 
   const currentCard = cards.find((c) => c.id === inputs.currentCard) ?? null;

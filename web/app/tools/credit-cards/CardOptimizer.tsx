@@ -184,6 +184,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
                     ))}
                   </ul>
                 )}
+                {card.stale && <p className="notice">{t.cards.staleNote}</p>}
                 <p className="muted">
                   {t.cards.checkedOn} {card.checkedOn}
                   <span suppressHydrationWarning>{ago(card.checkedOn)}</span>.{" "}
