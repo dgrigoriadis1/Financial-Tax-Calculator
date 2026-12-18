@@ -68,6 +68,8 @@ export interface Card {
   welcomeCashback?: number | null;
   welcomeMinSpend?: number | null;
   welcomeMonths?: number | null;
+  /** True when the issuer rebates the annual fee for the first year (as a current offer). */
+  firstYearFeeWaived?: boolean | null;
   perks: Perk[];
   /** Cards where you pick your own bonus categories (e.g. "2% in 3 categories you choose"). */
   chosenCategories?: { count: number; rate: number; eligible: SpendCategory[] } | null;
@@ -99,6 +101,8 @@ export interface CardValue {
   annualPoints: number;
   welcomeValue: number;
   welcomeReachable: boolean;
+  /** The first-year fee rebate, if the issuer offers one; counted in the first year only. */
+  feeRebate: number;
   netAnnual: number;
   firstYear: number;
   categories: CategoryEarn[];
@@ -225,6 +229,7 @@ export function calcCardValue(
   const welcomeValue = welcomeReachable ? welcomeRaw : 0;
 
   const fee = nonNeg(card.annualFee);
+  const feeRebate = card.firstYearFeeWaived ? fee : 0;
   const netAnnual = earn - fxCost + perkValue - fee;
   return {
     earn,
@@ -235,8 +240,9 @@ export function calcCardValue(
     annualPoints,
     welcomeValue,
     welcomeReachable,
+    feeRebate,
     netAnnual,
-    firstYear: netAnnual + welcomeValue,
+    firstYear: netAnnual + welcomeValue + feeRebate,
     categories,
   };
 }
@@ -279,9 +285,9 @@ export function projectValue(value: CardValue, months: 12 | 24) {
   const perMonth = (value.earn - value.fxCost + value.perkValue - value.fee) / 12;
   const periods = Array.from({ length: 4 }, (_, i) => ({
     index: i,
-    net: perMonth * periodMonths + (i === 0 ? value.welcomeValue : 0),
+    net: perMonth * periodMonths + (i === 0 ? value.welcomeValue + value.feeRebate : 0),
   }));
-  return { periods, total: perMonth * months + value.welcomeValue };
+  return { periods, total: perMonth * months + value.welcomeValue + value.feeRebate };
 }
 
 /**

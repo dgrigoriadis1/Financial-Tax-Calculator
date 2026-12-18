@@ -150,6 +150,12 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
                   <dd>{money(value.firstYear)}</dd>
                   <dt>{t.cards.annualFee}</dt>
                   <dd>{money(value.fee)}</dd>
+                  {value.feeRebate > 0 && (
+                    <>
+                      <dt>{t.cards.feeRebate}</dt>
+                      <dd>{money(value.feeRebate)}</dd>
+                    </>
+                  )}
                   {card.kind === "points" && (
                     <>
                       <dt>{t.cards.pointsPerYear}</dt>

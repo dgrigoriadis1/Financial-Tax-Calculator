@@ -178,3 +178,14 @@ describe("point value range (Dimitri, Dec 18, 2026: show the range for travel po
     expect(top.value.earn).toBeCloseTo(12000 * 0.015, 6);
   });
 });
+
+describe("first-year fee rebate", () => {
+  it("adds the waived fee back to the first-year value only", () => {
+    const waived: Card = { ...pointsCard, id: "test-waived", firstYearFeeWaived: true };
+    const spend = { grocery: 0, dining: 0, other: 1000 };
+    const plain = calcCardValue(pointsCard, spend, "no");
+    const v = calcCardValue(waived, spend, "no");
+    expect(v.netAnnual).toBeCloseTo(plain.netAnnual, 6);
+    expect(v.firstYear).toBeCloseTo(plain.firstYear + 120, 6);
+  });
+});
