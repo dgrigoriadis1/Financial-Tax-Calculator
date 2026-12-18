@@ -7,7 +7,7 @@ import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES, type SpendCategory } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { MAX_FILE_BYTES, merchantKey, monthlyByCategory, parseStatement, rememberCategories, summarize, type ParseResult } from "@/lib/statement/parse";
+import { MAX_FILE_BYTES, merchantKey, monthlyByCategory, parseStatementFile, rememberCategories, summarize, type ParseResult } from "@/lib/statement/parse";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -40,8 +40,8 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
     setApplied(false);
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) return setError(s.tooBig);
-    if (!/\.csv$/i.test(file.name) && file.type !== "text/csv") return setError(s.notCsv);
-    const parsed = parseStatement(await file.text());
+    if (!/\.(csv|ofx|qfx)$/i.test(file.name) && file.type !== "text/csv") return setError(s.notCsv);
+    const parsed = parseStatementFile(await file.text());
     if (parsed.transactions.length === 0) return setError(s.nothingFound);
     // Start from the categories the person chose on earlier statements.
     const keys = new Set(parsed.transactions.map((tr) => merchantKey(tr.description)));
@@ -56,7 +56,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
         <p className="muted"><RichText text={s.privacy} /></p>
         <label>
           {s.fileLabel}
-          <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
+          <input type="file" accept=".csv,.ofx,.qfx,text/csv,application/x-ofx" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         <p className="muted">{s.howTo}</p>
       </fieldset>
@@ -70,11 +70,11 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
         </p>
       )}
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error" role="alert"><RichText text={error} /></p>}
 
       {summary && result && (
         <section aria-live="polite">
-          <h2>{s.resultHeading}</h2>
+          <h2><RichText text={s.resultHeading} /></h2>
           <p>
             {fill(s.coverage, { count: String(result.transactions.length), from: dateName(summary.from), to: dateName(summary.to), total: money(summary.total) })}
           </p>
@@ -115,7 +115,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
 
           <details>
             <summary>{s.merchantsHeading}</summary>
-            <p className="muted">{s.merchantsHint}</p>
+            <p className="muted"><RichText text={s.merchantsHint} /></p>
             <table>
               <thead>
                 <tr>

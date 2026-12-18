@@ -323,3 +323,49 @@ export function rememberCategories(
   }
   return Object.fromEntries([...merged].slice(-max));
 }
+
+/**
+ * OFX and QFX (Quicken) files, which many Canadian banks offer beside CSV.
+ * OFX 1 is SGML where leaf tags like <TRNAMT> aren't closed; OFX 2 is XML.
+ * Both list each transaction in a <STMTTRN> block, with amounts signed from
+ * the account holder's side: money out is negative, for bank accounts and
+ * cards alike.
+ */
+export function isOfx(text: string): boolean {
+  return /OFXHEADER|<OFX>/i.test(text.slice(0, 4000));
+}
+
+/** Transaction types that aren't spending: cash, pay, interest and transfers. */
+const OFX_NOT_SPENDING = /^(ATM|CASH|XFER|CREDIT|DEP|DIRECTDEP|INT|DIV)$/i;
+
+const decodeEntities = (s: string) =>
+  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+
+/** One field of a transaction block, closed or not. */
+function ofxField(block: string, tag: string): string {
+  const m = new RegExp(`<${tag}>([^<\\r\\n]*)`, "i").exec(block);
+  return m ? decodeEntities(m[1].trim()) : "";
+}
+
+export function parseOfx(text: string): ParseResult {
+  const blocks = text.match(/<STMTTRN>[\s\S]*?<\/STMTTRN>/gi) ?? [];
+  const transactions: Transaction[] = [];
+  let skipped = 0;
+  let unreadable = 0;
+  for (const block of blocks.slice(0, MAX_ROWS)) {
+    const d = /^(\d{4})(\d{2})(\d{2})/.exec(ofxField(block, "DTPOSTED"));
+    const date = d ? readDate(`${d[1]}-${d[2]}-${d[3]}`) : null;
+    const value = readAmount(ofxField(block, "TRNAMT"));
+    const description = (ofxField(block, "NAME") || ofxField(block, "MEMO")).replace(/\s+/g, " ").slice(0, 120);
+    if (!date || value === null || value === 0 || description === "") { unreadable++; continue; }
+    const spent = -value;
+    if (spent <= 0 || OFX_NOT_SPENDING.test(ofxField(block, "TRNTYPE")) || NOT_SPENDING.test(description)) { skipped++; continue; }
+    transactions.push({ date, description, amount: Math.round(spent * 100) / 100 });
+  }
+  return { transactions, skipped, unreadable };
+}
+
+/** Reads a statement export of either kind, chosen by what's in the file. */
+export function parseStatementFile(text: string): ParseResult {
+  return isOfx(text) ? parseOfx(text) : parseStatement(text);
+}

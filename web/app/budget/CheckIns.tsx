@@ -1,5 +1,6 @@
 "use client";
 
+import { RichText } from "@/components/RichText";
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { answerCheckIn, type CheckInQuestion } from "@/lib/budget/engine";
@@ -45,7 +46,7 @@ export function CheckIns({
   return (
     <section className="card" style={{ marginBottom: 18 }} aria-live="polite">
       <h2 style={{ marginTop: 0 }}>{b.checkInHeading}</h2>
-      <p className="muted">{b.checkInIntro}</p>
+      <p className="muted"><RichText text={b.checkInIntro} /></p>
       <ul className="list">
         {questions.map((q) => (
           <li key={key(q)}>

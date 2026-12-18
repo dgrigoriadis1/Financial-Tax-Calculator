@@ -269,7 +269,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                 value={budget.selfEmployedNet || ""}
                 onChange={(e) => setBudget({ selfEmployedNet: num(e.target.value) })}
               />
-              <span id="se-hint" className="muted">{b.selfEmployedHint}</span>
+              <span id="se-hint" className="muted"><RichText text={b.selfEmployedHint} /></span>
             </label>
             {uneven.yearlyNet > 0 && (
               <ul>

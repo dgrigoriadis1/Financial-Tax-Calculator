@@ -102,6 +102,27 @@ test("statement: a changed category is remembered for the next statement", async
   await expect(page.getByText(plain(s.rememberedCount.replace("{count}", "1")))).toBeHidden();
 });
 
+test("statement: a QFX file from online banking is read like a CSV", async ({ page }) => {
+  const qfx = [
+    "OFXHEADER:100",
+    "DATA:OFXSGML",
+    "",
+    "<OFX><CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><BANKTRANLIST>",
+    "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261103<TRNAMT>-82.15<FITID>1<NAME>METRO #123 MONTREAL</STMTTRN>",
+    "<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261110<TRNAMT>500.00<FITID>2<NAME>PAYMENT THANK YOU</STMTTRN>",
+    "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261205<TRNAMT>-12.50<FITID>3<NAME>CAFE OLIMPICO</STMTTRN>",
+    "</BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>",
+  ].join("\n");
+  const s = t.statement;
+  await page.goto("/budget/statement");
+  await page.getByLabel(s.fileLabel).setInputFiles({ name: "card.qfx", mimeType: "application/x-qfx", buffer: Buffer.from(qfx) });
+  await expect(page.getByRole("heading", { name: plain(s.resultHeading) })).toBeVisible();
+  await page.getByText(s.merchantsHeading).click();
+  await expect(page.getByLabel(s.categoryFor.replace("{merchant}", "CAFE OLIMPICO"))).toHaveValue("dining");
+  // The upload's own error line, not Next.js's empty route announcer (also role="alert").
+  await expect(page.locator("p.error")).toHaveCount(0);
+});
+
 // The MVP promise (strategy file 06): enter it once, change one number, and
 // every tool that uses it updates, with no retyping.
 test("one salary change updates the tax calculator, budget and dashboard", async ({ page }) => {

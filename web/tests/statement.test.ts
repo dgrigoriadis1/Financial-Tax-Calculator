@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_REMEMBERED, categorize, monthlyByCategory, parseStatement, readAmount, readDate, rememberCategories, summarize } from "../lib/statement/parse";
+import { MAX_REMEMBERED, categorize, isOfx, monthlyByCategory, parseOfx, parseStatement, parseStatementFile, readAmount, readDate, rememberCategories, summarize } from "../lib/statement/parse";
 import { parseProfile } from "../lib/profile/schema";
 
 // Made-up rows in the shapes Canadian banks export.
@@ -95,5 +95,67 @@ describe("remembered categories", () => {
     expect(parseProfile({ merchantCategories: { "METRO": "grocery", "X": 5 } }).merchantCategories).toEqual({ "METRO": "grocery" });
     expect(parseProfile({}).merchantCategories).toEqual({});
     expect(Object.keys(parseProfile({ merchantCategories: Object.fromEntries(Array.from({ length: MAX_REMEMBERED + 20 }, (_, i) => [`S${i}`, "other"])) }).merchantCategories)).toHaveLength(MAX_REMEMBERED);
+  });
+});
+
+// Made-up OFX exports: OFX 1 (SGML, leaf tags not closed) from a card, OFX 2 (XML) from chequing.
+const ofxCard = `OFXHEADER:100
+DATA:OFXSGML
+VERSION:102
+
+<OFX>
+<CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><CURDEF>CAD
+<BANKTRANLIST>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261103120000[-5:EST]<TRNAMT>-82.15<FITID>1<NAME>METRO #123 MONTREAL</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261105<TRNAMT>-31.40<FITID>2<NAME>UBER EATS<MEMO>Order 55</STMTTRN>
+<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261110<TRNAMT>500.00<FITID>3<NAME>PAYMENT THANK YOU</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261212<TRNAMT>-18.99<FITID>4<NAME>NETFLIX.COM</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261214<TRNAMT>-9.50<FITID>5<NAME>A&amp;W #44</STMTTRN>
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>bad<TRNAMT>-5.00<FITID>6<NAME>NO DATE</STMTTRN>
+</BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>`;
+
+const ofxChequing = `<?xml version="1.0" encoding="UTF-8"?>
+<?OFX OFXHEADER="200" VERSION="220"?>
+<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKTRANLIST>
+<STMTTRN><TRNTYPE>POS</TRNTYPE><DTPOSTED>20261102</DTPOSTED><TRNAMT>-60.00</TRNAMT><FITID>a</FITID><NAME>PETRO-CANADA 4421</NAME></STMTTRN>
+<STMTTRN><TRNTYPE>ATM</TRNTYPE><DTPOSTED>20261103</DTPOSTED><TRNAMT>-100.00</TRNAMT><FITID>b</FITID><NAME>BRANCH 12</NAME></STMTTRN>
+<STMTTRN><TRNTYPE>DIRECTDEP</TRNTYPE><DTPOSTED>20261115</DTPOSTED><TRNAMT>2100.00</TRNAMT><FITID>c</FITID><NAME>EMPLOYER</NAME></STMTTRN>
+<STMTTRN><TRNTYPE>XFER</TRNTYPE><DTPOSTED>20261116</DTPOSTED><TRNAMT>-1500.00</TRNAMT><FITID>d</FITID><NAME>TO SAVINGS</NAME></STMTTRN>
+<STMTTRN><TRNTYPE>DIRECTDEBIT</TRNTYPE><DTPOSTED>20261120</DTPOSTED><TRNAMT>-75.20</TRNAMT><FITID>e</FITID><MEMO>HYDRO QUEBEC</MEMO></STMTTRN>
+</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`;
+
+describe("OFX and QFX files", () => {
+  it("tells OFX from CSV", () => {
+    expect(isOfx(ofxCard)).toBe(true);
+    expect(isOfx(ofxChequing)).toBe(true);
+    expect(isOfx(cardPositive)).toBe(false);
+  });
+
+  it("reads an OFX 1 card export: purchases in, payments out, entities decoded", () => {
+    const r = parseOfx(ofxCard);
+    expect(r.transactions).toEqual([
+      { date: "2026-11-03", description: "METRO #123 MONTREAL", amount: 82.15 },
+      { date: "2026-11-05", description: "UBER EATS", amount: 31.4 },
+      { date: "2026-12-12", description: "NETFLIX.COM", amount: 18.99 },
+      { date: "2026-12-14", description: "A&W #44", amount: 9.5 },
+    ]);
+    expect(r.skipped).toBe(1);
+    expect(r.unreadable).toBe(1);
+  });
+
+  it("reads an OFX 2 chequing export and leaves out cash, pay and transfers", () => {
+    const r = parseOfx(ofxChequing);
+    expect(r.transactions.map((x) => [x.description, x.amount])).toEqual([
+      ["PETRO-CANADA 4421", 60],
+      ["HYDRO QUEBEC", 75.2],
+    ]);
+    expect(r.skipped).toBe(3);
+    expect(categorize(r.transactions[0].description)).toBe("gas");
+    expect(categorize(r.transactions[1].description)).toBe("utilities");
+  });
+
+  it("picks the reader by content, whatever the file is called", () => {
+    expect(parseStatementFile(ofxCard).transactions).toHaveLength(4);
+    expect(parseStatementFile(cardPositive).transactions).toHaveLength(3);
   });
 });
