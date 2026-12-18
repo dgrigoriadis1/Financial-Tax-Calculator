@@ -15,6 +15,7 @@ type Row = {
   welcome_min_spend: number | null;
   welcome_months: number | null;
   welcome_ends_on: string | null;
+  first_year_fee_waived: boolean | null;
   apply_url: string | null;
   choice_count: number | null;
   choice_rate: number | null;
@@ -40,7 +41,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
     supabase
       .from("cards")
       .select(
-        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, cents_per_point_high, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
+        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, first_year_fee_waived, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, cents_per_point_high, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
       )
       .eq("active", true)
       .order("issuer");
@@ -79,6 +80,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
       welcomeCashback: offerLive && r.welcome_cashback != null ? Number(r.welcome_cashback) : null,
       welcomeMinSpend: r.welcome_min_spend == null ? null : Number(r.welcome_min_spend),
       welcomeMonths: r.welcome_months,
+      firstYearFeeWaived: offerLive ? Boolean(r.first_year_fee_waived) : false,
       welcomeEndsOn: r.welcome_ends_on,
       perks: r.card_perks.map((p) => ({
         label: locale === "fr" ? p.label_fr : p.label_en,

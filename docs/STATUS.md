@@ -100,6 +100,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-18 (first-year fee rebates)
+- **Done, by role:** Builder (test first) counted first-year fee rebates in the optimizer's first-year value and its 12 and 24-month view, with a line on each card that has one; back end and security added `cards.first_year_fee_waived` (not null, default false; RLS unchanged); data steward set it on 8 cards from their pages (TD three, CIBC two, Scotia Momentum, BMO two).
+
 ### 2026-12-18 (Brim and the refresh plan)
 - **Done, by role:** Data steward added Brim World Elite (27 cards) and read Canadian Tire's Triangle Mastercard and Home Trust's Secured Visa (held: store-only rewards, no rewards). Lead drafted `docs/DATA-REFRESH.md`, the plan for keeping data current (Dimitri: "come up with a plan for refreshing data"), for his review at the end of the day.
 - **Needs from Dimitri:** the three decisions at the end of `docs/DATA-REFRESH.md`.

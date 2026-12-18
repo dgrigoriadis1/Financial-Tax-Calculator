@@ -214,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 3.2 | First-year fee rebates: `cards.first_year_fee_waived` (migration `20261218130000_first_year_fee_waived.sql`), counted in the first-year value only while the card's offer is live; 8 cards set. |
 | Dec 18, 2026 | 3.1 | Brim World Elite (27 verified cards, 11 point programs); `docs/DATA-REFRESH.md` drafts how data stays current. |
 | Dec 18, 2026 | 3.0 | Travel points range: `reward_programs.cents_per_point_high` (migration `20261218120000_points_value_range.sql`); the card engine takes a point value choice (`low` or `high`); the optimizer asks how you use travel points. The money check stays at the low value. |
 | Dec 18, 2026 | 2.9 | 26 verified cards and 10 point programs; `docs/POINT-VALUES.md` records each program's value, its source and the rule (issuer's rate first, else the low end). |
