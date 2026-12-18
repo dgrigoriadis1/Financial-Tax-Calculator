@@ -69,6 +69,7 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## Data to check
 
+- Brim World Elite (Dec 18): Brim's page says both "1.5% foreign transaction fee" and "0% foreign transaction fees"; 1.5% used. Income and welcome offer not on the page.
 - Conversion fees not on the card pages, 2.5% used (Dec 18): TD Aeroplan VI and Platinum, CIBC Aventura VI, MBNA Rewards WE, National Bank WE, Desjardins Odyssey WE, BMO eclipse VI, BMO Blue Rewards WE. BMO's two welcome offers aren't counted: their conditions aren't on the pages.
 - RBC Cash Back Preferred World Elite, RBC Avion Visa Infinite, RBC ION+ Visa (Dec 18): conversion fee not on the card pages; 2.5% used until RBC's disclosure confirms. ION+ welcome points (14,000) not counted: the spending condition isn't on the page.
 - Desjardins Cash Back Visa (Dec 18): the page's "Annual cap" box names restaurants and pre-authorized payments together for the first $3,600 a year, but its note says "in this category". Anna counts one shared $3,600 cap, the cautious reading, until the cardholder contract settles it.
@@ -98,6 +99,10 @@ Found while porting the original calculator. The port keeps the original behavio
 - [minor] Still to audit for 2025: the Québec tax credit for political contributions (left out until its formula is confirmed; Revenu Québec gives a $155 maximum, line 414). The work premium assumes a person living alone; couples and families need a household question in the profile. Alberta's 2% supplemental credit (only for credits above $60,000) isn't modelled. Donation rates for Ontario, Manitoba, Saskatchewan and Nova Scotia, and Alberta's 21% above $200, still need an official source (a secondary summary agrees with them).
 
 ## Log
+
+### 2026-12-18 (Brim and the refresh plan)
+- **Done, by role:** Data steward added Brim World Elite (27 cards) and read Canadian Tire's Triangle Mastercard and Home Trust's Secured Visa (held: store-only rewards, no rewards). Lead drafted `docs/DATA-REFRESH.md`, the plan for keeping data current (Dimitri: "come up with a plan for refreshing data"), for his review at the end of the day.
+- **Needs from Dimitri:** the three decisions at the end of `docs/DATA-REFRESH.md`.
 
 ### 2026-12-18 (travel points range)
 - **Done, by role:** Builder (test first) added the point value range Dimitri asked for ("Show the range"): the optimizer asks how you use travel points; flights values Aeroplan, Avion, Aventura and Amex points at 1.5 cents, the default stays at 1 cent. Back end and security added the nullable `reward_programs.cents_per_point_high` column (additive, check that it's never below the base value; RLS unchanged) and set it for the four travel programs.

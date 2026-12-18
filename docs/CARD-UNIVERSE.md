@@ -2,7 +2,7 @@
 
 **Last checked:** December 18, 2026, by the data steward, reading each issuer's own page with Firecrawl. Updated after every card batch.
 
-The universe is the 12 cards verified before Dec 18 plus the 28 cards of the original optimizer (`/mnt/project-files/anna-source`, overlapping on 5). 26 are verified and loaded. Point values and their research: `docs/POINT-VALUES.md`.
+The universe is the 12 cards verified before Dec 18 plus the 28 cards of the original optimizer (`/mnt/project-files/anna-source`, overlapping on 5). 27 are verified and loaded. Point values and their research: `docs/POINT-VALUES.md`.
 
 ## Status of every card
 
@@ -17,7 +17,7 @@ The universe is the 12 cards verified before Dec 18 plus the 28 cards of the ori
 | Scotia Passport VI+, Scotia Gold Amex | Added Dec 18 | Scene+ at 1 cent (issuer); no foreign transaction fee |
 | CIBC Aventura VI, BMO eclipse VI, BMO Blue Rewards World Elite, MBNA Rewards WE | Added Dec 18 | Aventura 1 cent (low end), BMO 0.667 and MBNA 1 cent (issuers). BMO welcome offers not counted (conditions not on the pages) |
 | TD Aeroplan VI, TD Aeroplan Visa Platinum | Added Dec 18 | Aeroplan at 1 cent, the low end of Dimitri's 1 to 1.5 cent range. The Platinum card has an $89 fee (the original optimizer listed it as no-fee) |
-| Brim World Elite | Read, next batch | 1 point per $1, 1 point = $0.01; conversion fee and income to confirm |
+| Brim World Elite | Added Dec 18 | 1 point per $1 at 1 cent; page shows both 1.5% and 0% foreign fees, 1.5% used |
 | PC Financial World Elite | Read, held | 30 points per $1 only at Loblaw-family stores; needs store-level categories |
 | CIBC Costco Mastercard | Read, held | Needs a Costco membership; needs a membership field |
 | Neo World Elite | Read, held | Rates depend on partner stores; base rate to confirm |
@@ -30,7 +30,7 @@ The universe is the 12 cards verified before Dec 18 plus the 28 cards of the ori
 2. **Québec issuers.** National Bank has only one card read and none loaded; Desjardins has two of its range. Add more of National Bank's and Desjardins' cards, starting with their no-fee and Odyssey cards, which matter most to Québec users.
 3. **Card types missing entirely.** Student cards, secured cards (for building credit), U.S. dollar cards, low-interest cards and business cards. Student and secured cards serve the people Anna most wants to help first.
 4. **Data fields the optimizer can't hold yet.** A membership cost (Costco, Amazon Prime), store-specific earn (PC Optimum at Loblaw stores, Rogers purchases), tiered or monthly-threshold earn (National Bank), first-year fee waivers, U.S. dollar earn, and Québec-specific fees (Amex charges less in Québec).
-5. **Issuers not covered at all.** Canadian Tire Triangle, Home Trust, KOHO and other fintech cards, Walmart Rewards, Amazon.ca Mastercard (MBNA), Laurentian, ATB, Vancity and credit unions.
+5. **Issuers not covered at all.** Read Dec 18: Canadian Tire's Triangle Mastercard (1.5% on groceries up to $12,000 a year, 4% at Canadian Tire stores; base rate not on the page, and CT Money only spends at Canadian Tire stores) and Home Trust's Secured Visa (no rewards; $0 at 19.99% or $59 at 14.90%), both held for a store-only rewards field and a credit-building view. Canadian Tire Triangle, Home Trust, KOHO and other fintech cards, Walmart Rewards, Amazon.ca Mastercard (MBNA), Laurentian, ATB, Vancity and credit unions.
 6. **Amex.** Five cards depend on Amex's site, which the team's tools can't open; Dimitri could check them in his own browser if he wants them current.
 
 ## How a card gets in
