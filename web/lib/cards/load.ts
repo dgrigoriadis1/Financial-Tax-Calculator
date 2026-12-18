@@ -21,7 +21,7 @@ type Row = {
   choice_categories: string[] | null;
   source_url: string;
   checked_on: string;
-  reward_programs: { cents_per_point: number; name: string } | null;
+  reward_programs: { cents_per_point: number; cents_per_point_high: number | null; name: string } | null;
   card_earn_rates: { category: string; rate: number; monthly_cap: number | null }[];
   card_perks: { label_en: string; label_fr: string; est_value: number; condition: string }[];
   card_cap_groups: { categories: string[]; annual_cap: number; position: number }[];
@@ -40,7 +40,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
     supabase
       .from("cards")
       .select(
-        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
+        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, cents_per_point_high, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
       )
       .eq("active", true)
       .order("issuer");
@@ -72,6 +72,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
       incomePersonal: r.income_personal == null ? null : Number(r.income_personal),
       fxFeePct: Number(r.fx_fee_pct),
       centsPerPoint: r.reward_programs ? Number(r.reward_programs.cents_per_point) : null,
+      centsPerPointHigh: r.reward_programs?.cents_per_point_high != null ? Number(r.reward_programs.cents_per_point_high) : null,
       programName: r.reward_programs?.name ?? null,
       earn,
       welcomePoints: offerLive ? r.welcome_points : null,

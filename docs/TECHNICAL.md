@@ -214,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 3.0 | Travel points range: `reward_programs.cents_per_point_high` (migration `20261218120000_points_value_range.sql`); the card engine takes a point value choice (`low` or `high`); the optimizer asks how you use travel points. The money check stays at the low value. |
 | Dec 18, 2026 | 2.9 | 26 verified cards and 10 point programs; `docs/POINT-VALUES.md` records each program's value, its source and the rule (issuer's rate first, else the low end). |
 | Dec 18, 2026 | 2.8 | Card universe: 16 verified cards (Rogers Red World Elite, RBC Cash Back Preferred WE, RBC Avion VI, RBC ION+ added) and two RBC Avion point values; `docs/CARD-UNIVERSE.md` lists every card's status and the gaps. |
 | Dec 18, 2026 | 2.7 | Security in every job loop (CLAUDE.md, `security.md`): security review for sign-in, data, Supabase, headers, dependencies and `.github/`; least privilege for roles and sub-agents; no new tool without Dimitri's yes. CI secrets scan widened to tokens and private keys. New `docs/TEAM-ARCHITECTURE.md`: how the team is organized and how a build runs. |

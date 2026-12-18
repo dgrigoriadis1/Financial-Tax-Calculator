@@ -13,6 +13,7 @@ import {
   type RankMethod,
   type SpendCategory,
   type TravelHabit,
+  type PointValue,
 } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -26,8 +27,12 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
   const { spend, income, travel, province, currentCard } = profile;
   const [method, setMethod] = useState<RankMethod>("net");
   const [months, setMonths] = useState<12 | 24>(12);
+  const [pointValue, setPointValue] = useState<PointValue>("low");
 
-  const ranked = useMemo(() => rankCards(cards, spend, { method, income, travel }), [cards, spend, method, income, travel]);
+  const ranked = useMemo(
+    () => rankCards(cards, spend, { method, income, travel, pointValue }),
+    [cards, spend, method, income, travel, pointValue],
+  );
   const hasSpend = SPEND_CATEGORIES.some((c) => (spend[c] ?? 0) > 0);
 
   const money = useMasked((n: number) =>
@@ -79,6 +84,14 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
             <option value="often">{t.cards.travelOften}</option>
           </select>
         </label>
+        <label>
+          {t.cards.pointUse}
+          <select value={pointValue} onChange={(e) => setPointValue(e.target.value as PointValue)} aria-describedby="point-use-note">
+            <option value="low">{t.cards.pointUseLow}</option>
+            <option value="high">{t.cards.pointUseHigh}</option>
+          </select>
+        </label>
+        <p id="point-use-note" className="muted">{t.cards.pointUseNote}</p>
         <label>
           {t.check.currentCard}
           <select value={currentCard} onChange={(e) => update({ currentCard: e.target.value })}>

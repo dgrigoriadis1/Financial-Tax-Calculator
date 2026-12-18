@@ -58,6 +58,11 @@ export interface Card {
   fxFeePct: number;
   /** Cents per point for the card's program (points cards only). */
   centsPerPoint?: number | null;
+  /**
+   * Higher value for travel programs when points go to flights (Dimitri,
+   * Dec 18, 2026: 1 to 1.5 cents). Null for fixed-value programs.
+   */
+  centsPerPointHigh?: number | null;
   earn: Partial<Record<SpendCategory, EarnRate>>;
   welcomePoints?: number | null;
   welcomeCashback?: number | null;
@@ -121,9 +126,17 @@ export function perkWeight(condition: PerkCondition, spend: MonthlySpend, travel
   }
 }
 
-function valuePerDollar(card: Card, rate: number): { value: number; points: number } {
+/** "low" values points at the program's base rate; "high" at its flights value where it has one. */
+export type PointValue = "low" | "high";
+
+export function centsFor(card: Card, pointValue: PointValue = "low"): number {
+  const high = nonNeg(card.centsPerPointHigh);
+  return pointValue === "high" && high > 0 ? high : nonNeg(card.centsPerPoint);
+}
+
+function valuePerDollar(card: Card, rate: number, pointValue: PointValue): { value: number; points: number } {
   if (card.kind === "cashback") return { value: rate / 100, points: 0 };
-  return { value: (rate * nonNeg(card.centsPerPoint)) / 100, points: rate };
+  return { value: (rate * centsFor(card, pointValue)) / 100, points: rate };
 }
 
 /** Earn rates with any chosen categories filled in: your highest-spend eligible categories get the bonus rate. */
@@ -140,7 +153,12 @@ export function effectiveEarn(card: Card, spend: MonthlySpend): Card["earn"] {
   return earn;
 }
 
-export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHabit = "sometimes"): CardValue {
+export function calcCardValue(
+  card: Card,
+  spend: MonthlySpend,
+  travel: TravelHabit = "sometimes",
+  pointValue: PointValue = "low",
+): CardValue {
   const rates = effectiveEarn(card, spend);
   const base = rates.other ?? { rate: 0 };
   let earn = 0;
@@ -175,8 +193,8 @@ export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHab
     const monthly = nonNeg(spend[category]);
     if (!monthly) continue;
     const r = rates[category] ?? base;
-    const main = valuePerDollar(card, r.rate);
-    const over = valuePerDollar(card, base.rate);
+    const main = valuePerDollar(card, r.rate, pointValue);
+    const over = valuePerDollar(card, base.rate, pointValue);
     const b = boosted[category] ?? 0;
     const rest = atBase[category] ?? 0;
     const annualValue = b * main.value + rest * over.value;
@@ -202,7 +220,7 @@ export function calcCardValue(card: Card, spend: MonthlySpend, travel: TravelHab
   const welcomeReachable = monthlyTotal * months >= minSpend;
   const welcomeRaw =
     nonNeg(card.welcomePoints) > 0
-      ? (nonNeg(card.welcomePoints) * nonNeg(card.centsPerPoint)) / 100
+      ? (nonNeg(card.welcomePoints) * centsFor(card, pointValue)) / 100
       : nonNeg(card.welcomeCashback);
   const welcomeValue = welcomeReachable ? welcomeRaw : 0;
 
@@ -235,13 +253,13 @@ export interface RankedCard {
 export function rankCards(
   cards: Card[],
   spend: MonthlySpend,
-  opts: { method?: RankMethod; income?: number; travel?: TravelHabit } = {},
+  opts: { method?: RankMethod; income?: number; travel?: TravelHabit; pointValue?: PointValue } = {},
 ): RankedCard[] {
   const method = opts.method ?? "net";
   const income = nonNeg(opts.income);
   const ranked = cards.map((card) => ({
     card,
-    value: calcCardValue(card, spend, opts.travel),
+    value: calcCardValue(card, spend, opts.travel, opts.pointValue),
     eligible: income === 0 || income >= nonNeg(card.incomePersonal),
   }));
   const key = (r: RankedCard) =>

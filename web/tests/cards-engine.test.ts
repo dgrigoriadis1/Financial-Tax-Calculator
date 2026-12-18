@@ -152,3 +152,29 @@ describe("shared yearly caps", () => {
     expect(v.earn).toBeCloseTo(expected, 6);
   });
 });
+
+describe("point value range (Dimitri, Dec 18, 2026: show the range for travel points)", () => {
+  const travelCard: Card = { ...pointsCard, id: "test-travel", centsPerPoint: 1, centsPerPointHigh: 1.5 };
+  const spend = { grocery: 0, dining: 0, other: 1000 };
+
+  it("uses the low value by default", () => {
+    const v = calcCardValue(travelCard, spend, "no");
+    expect(v.earn).toBeCloseTo(12000 * 0.01, 6);
+  });
+
+  it("uses the high value when points go to flights, earn and welcome bonus alike", () => {
+    const v = calcCardValue(travelCard, spend, "no", "high");
+    expect(v.earn).toBeCloseTo(12000 * 0.015, 6);
+    expect(v.welcomeValue).toBeCloseTo(20000 * 0.015, 6);
+  });
+
+  it("keeps a card without a range at its one value", () => {
+    const v = calcCardValue(pointsCard, spend, "no", "high");
+    expect(v.earn).toBeCloseTo(12000 * 0.01, 6);
+  });
+
+  it("passes the choice through ranking", () => {
+    const [top] = rankCards([travelCard], spend, { travel: "no", pointValue: "high" });
+    expect(top.value.earn).toBeCloseTo(12000 * 0.015, 6);
+  });
+});
