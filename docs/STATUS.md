@@ -13,7 +13,7 @@ Updated by the lead at the start and end of every cycle. Roles are described in 
 | Tester | Medical thresholds fixed for 7 provinces; retests main after every merge; Québec medical credit rate confirmed at 20% (Dec 17, Revenu Québec's 2025 return, line 389); Québec tuition credit rate corrected to 8% (not yet used in any calculation); next, check the other provinces' tuition rates before any tuition credit is built, since several provinces have ended theirs | Working |
 | Back end and security | Feedback table: insert-only, nobody can read it back through the app; advisors clean | Done Dec 14 |
 | Fixer | 2025 CPP, QPP, EI and QPIP merged | Done Dec 14 |
-| Data steward | 30 cards loaded (Dec 18: Brim, National Bank ECHO and Platinum, Desjardins Bonus Visa) (Dec 18: Rogers, four RBC, two TD Aeroplan, two Scotia Scene+, CIBC Aventura, MBNA, National Bank, Desjardins Odyssey, two BMO); next, the rest of docs/CARD-UNIVERSE.md | In progress |
+| Data steward | 32 cards loaded (Dec 18: Brim, National Bank ECHO and Platinum, Desjardins Bonus Visa, Odyssey Gold and Odyssey Visa Infinite Privilege) (Dec 18: Rogers, four RBC, two TD Aeroplan, two Scotia Scene+, CIBC Aventura, MBNA, National Bank, Desjardins Odyssey, two BMO); next, the rest of docs/CARD-UNIVERSE.md | In progress |
 
 ## Daily log format
 
@@ -71,7 +71,7 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 - Québec QPIP for the self-employed (Dec 18): not yet in the uneven-income set-aside. A news article gives 0.764% for 2026; Revenu Québec's QPIP page lists only the employee and employer rates, and no official page with the self-employed rate turned up. Added once an official source shows it.
 - Brim World Elite (Dec 18): Brim's page says both "1.5% foreign transaction fee" and "0% foreign transaction fees"; 1.5% used. Income and welcome offer not on the page.
-- Conversion fees not on the card pages, 2.5% used: TD Aeroplan Platinum, CIBC Dividend VI and Aventura VI, MBNA Rewards WE, Desjardins Odyssey WE, Rogers Red WE. Confirmed at 2.5% on Dec 18 at the source: BMO (fee sheet valid Nov 2, 2026), National Bank (help centre), TD Cash Back VI and TD Aeroplan VI (application forms); see docs/CARD-UNIVERSE.md. BMO's two welcome offers aren't counted: their conditions aren't on the pages.
+- Conversion fees not on the card pages, 2.5% used: TD Aeroplan Platinum, CIBC Dividend VI and Aventura VI, MBNA Rewards WE, Desjardins Odyssey Gold, Odyssey WE and Odyssey Visa Infinite Privilege, Rogers Red WE. Confirmed at 2.5% on Dec 18 at the source: BMO (fee sheet valid Nov 2, 2026), National Bank (help centre), TD Cash Back VI and TD Aeroplan VI (application forms); see docs/CARD-UNIVERSE.md. BMO's two welcome offers aren't counted: their conditions aren't on the pages.
 - RBC Cash Back Preferred World Elite, RBC Avion Visa Infinite, RBC ION+ Visa (Dec 18): conversion fee not on the card pages; 2.5% used until RBC's disclosure confirms. ION+ welcome points (14,000) not counted: the spending condition isn't on the page.
 - Desjardins Cash Back Visa and Bonus Visa (Dec 18): each page's "Annual cap" box names restaurants and pre-authorized payments together for the first $3,600 a year, but its note says "in this category". Anna counts one shared $3,600 cap, the cautious reading, until the cardholder contract settles it.
 - CIBC Costco Mastercard (Dec 18): read, not loaded. It needs a paid Costco membership, which the optimizer can't count yet; add a membership field before loading it.
