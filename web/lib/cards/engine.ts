@@ -299,3 +299,18 @@ export function preTaxEquivalent(afterTaxValue: number, marginalRate: number): n
   if (!(marginalRate >= 0 && marginalRate < 1)) return afterTaxValue;
   return afterTaxValue / (1 - marginalRate);
 }
+
+/**
+ * Whole days between the date a card was checked (YYYY-MM-DD) and now,
+ * counted in Toronto time so the number matches the day people see.
+ * Never below zero; null when the date can't be read.
+ */
+export function daysSince(checkedOn: string, now: Date = new Date()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(checkedOn);
+  if (!m) return null;
+  const checked = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const [y, mo, d] = today.split("-").map(Number);
+  const days = Math.round((Date.UTC(y, mo - 1, d) - checked) / 86_400_000);
+  return Math.max(0, days);
+}
