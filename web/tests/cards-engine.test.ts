@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calcCardValue,
+  daysSince,
   perkWeight,
   preTaxEquivalent,
   projectValue,
@@ -187,5 +188,19 @@ describe("first-year fee rebate", () => {
     const v = calcCardValue(waived, spend, "no");
     expect(v.netAnnual).toBeCloseTo(plain.netAnnual, 6);
     expect(v.firstYear).toBeCloseTo(plain.firstYear + 120, 6);
+  });
+});
+
+describe("days since a card was checked", () => {
+  it("counts whole days between the check date and today", () => {
+    expect(daysSince("2026-12-18", new Date("2026-12-18T15:00:00Z"))).toBe(0);
+    expect(daysSince("2026-12-15", new Date("2026-12-18T15:00:00Z"))).toBe(3);
+    expect(daysSince("2026-10-19", new Date("2026-12-18T15:00:00Z"))).toBe(60);
+    // 04:00 UTC on Dec 18 is still Dec 17 in Toronto.
+    expect(daysSince("2026-10-19", new Date("2026-12-18T04:00:00Z"))).toBe(59);
+  });
+  it("never goes below zero and ignores a bad date", () => {
+    expect(daysSince("2026-12-20", new Date("2026-12-18T15:00:00Z"))).toBe(0);
+    expect(daysSince("not a date", new Date("2026-12-18T15:00:00Z"))).toBeNull();
   });
 });

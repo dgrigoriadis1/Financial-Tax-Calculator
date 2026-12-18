@@ -23,7 +23,7 @@
 
 ## 3. What a person sees, so stale data never misleads
 
-- Every result already shows its source and the date it was checked. Keep that, and add a plain "checked X days ago" line on each card.
+- Every result already shows its source and the date it was checked. Done Dec 18: each card also says how many days ago it was checked ("checked X days ago"), counted in Toronto time.
 - Welcome offers with an end date already stop counting the day after they end. Add: an offer with no end date that hasn't been rechecked in 30 days stops counting until it's checked again.
 - A card not rechecked in 60 days shows a "being rechecked" note and drops out of the money check (it stays visible in the optimizer, marked).
 - Tax figures: the calculator already says which tax year it uses; in January, show next year's figures only once CRA and Revenu Québec publish them.

@@ -10,6 +10,7 @@ import {
   SPEND_CATEGORIES,
   projectValue,
   rankCards,
+  daysSince,
   type RankMethod,
   type SpendCategory,
   type TravelHabit,
@@ -51,6 +52,13 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
     [province, income, spend, currentCard, travel, cards],
   );
   const pct = (n: number) => new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "percent", maximumFractionDigits: 1 }).format(n);
+
+  // "(today)" or "(12 days ago)" after each card's check date.
+  const ago = (checkedOn: string) => {
+    const d = daysSince(checkedOn);
+    if (d === null) return "";
+    return " " + (d === 0 ? t.cards.checkedToday : fill(d === 1 ? t.cards.checkedDayAgo : t.cards.checkedDaysAgo, { n: String(d) }));
+  };
 
   const top = ranked[0];
   const projection = top && hasSpend ? projectValue(top.value, months) : null;
@@ -177,7 +185,8 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
                   </ul>
                 )}
                 <p className="muted">
-                  {t.cards.checkedOn} {card.checkedOn}.{" "}
+                  {t.cards.checkedOn} {card.checkedOn}
+                  <span suppressHydrationWarning>{ago(card.checkedOn)}</span>.{" "}
                   <a href={card.sourceUrl} rel="noopener noreferrer" target="_blank">
                     {t.cards.source}
                   </a>
