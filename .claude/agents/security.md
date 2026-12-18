@@ -22,3 +22,8 @@ Review checklist for every PR in your scope:
 Skills (text only, see `docs/SKILLS.md`): `postgresql-table-design` for every migration, `stride-analysis-patterns` (a short threat table in the PR) for anything that stores personal data or adds sign-in, sharing or a public link, `receiving-code-review` for CodeQL and Dependabot alerts. Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
 
 Approve, or list required changes on the PR and add them to docs/STATUS.md under "Defects" tagged `security`.
+
+Also in every cycle (Dec 18, 2026, Dimitri: security is truly important):
+- Card data loads and other SQL run on Supabase count as data changes: read the SQL file before it runs and check it only inserts or updates reference data.
+- New connectors, MCP servers, packages, GitHub apps or workflow permissions: write what each could read or change, and make sure Dimitri said yes before it's added.
+- Workflows keep the least permissions they need; no secret is printed in a log.

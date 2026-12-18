@@ -214,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 2.7 | Security in every job loop (CLAUDE.md, `security.md`): security review for sign-in, data, Supabase, headers, dependencies and `.github/`; least privilege for roles and sub-agents; no new tool without Dimitri's yes. CI secrets scan widened to tokens and private keys. New `docs/TEAM-ARCHITECTURE.md`: how the team is organized and how a build runs. |
 | Dec 18, 2026 | 2.6 | Firecrawl connector for reading official pages (free plan): rule in CLAUDE.md and the data steward's file. Card data: Simplii Cash Back Visa (#79) and Desjardins Cash Back Visa, 12 verified cards; all non-Amex cards rechecked Dec 18, TD and Scotia welcome bonuses counted as the extra over the regular earn. Team rule "How a job runs" (goal, done when, check and send back). Ctrl+K browser test waits for the page to be ready. |
 | Dec 17, 2026 | 2.5 | Daily docs update for pull requests #70 to #73, #76 and #77: hide amounts, page search, copy the paycheque plan, Undo, empty states and loading placeholders; money check links the benefits check; 10 verified cards with retries while the database wakes; Québec medical (20%) and tuition (8%) credit rates confirmed. Version line brought up to the change log. |
 | Dec 17, 2026 | 2.4 | Skill moments: CLAUDE.md maps each moment of the work to the skill used and the evidence a pull request shows; pull request template with a "Skills used" section; lead and tester check it. |
