@@ -70,11 +70,11 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
         </p>
       )}
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error" role="alert"><RichText text={error} /></p>}
 
       {summary && result && (
         <section aria-live="polite">
-          <h2>{s.resultHeading}</h2>
+          <h2><RichText text={s.resultHeading} /></h2>
           <p>
             {fill(s.coverage, { count: String(result.transactions.length), from: dateName(summary.from), to: dateName(summary.to), total: money(summary.total) })}
           </p>
@@ -115,7 +115,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
 
           <details>
             <summary>{s.merchantsHeading}</summary>
-            <p className="muted">{s.merchantsHint}</p>
+            <p className="muted"><RichText text={s.merchantsHint} /></p>
             <table>
               <thead>
                 <tr>
