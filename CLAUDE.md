@@ -57,6 +57,7 @@ Every session follows this map. Skills are in `.claude/skills/`; read the skill'
 | A feature that stores personal or money data, or adds sign-in, sharing or a public link | Security | `stride-analysis-patterns` | A short STRIDE table: threat, how Anna blocks it, the test |
 | A new page, form or flow, or a change a user sees | Tester, Design prep | `wcag-audit-patterns`, `screen-reader-testing` | `npm run a11y` and browser job result; labels and live regions checked |
 | Look and polish inside the current look (never choosing it) | Design prep | frontend-design, Impeccable, Hallmark, Unslop, Taste (`docs/design/skills.md`) | Which checklist was run |
+| Building, changing or reviewing a dashboard-style screen (home, budget, accounts, money check result, any page of cards and numbers) | Builder (before building), Design prep (review) | `unslop` with `references/dashboards.md` (from Dimitri, Dec 18, 2026: unslopping AI dashboards "is very important to have a skill for our agents in design") | Each checklist line: passed, or what changed |
 | Words people read on a page, in English and French | Growth (drafts), Builder | `copywriting` | Source for every number in the copy |
 | The way to the money check result, sign-in, profile, first visit | Growth, User research, Builder | `signup`, `onboarding` | Steps or fields removed, none added |
 | Language and search setup before launch (backlog item 22) | Growth, Builder | `seo-hreflang` | `en-CA` / `fr-CA` links checked |
