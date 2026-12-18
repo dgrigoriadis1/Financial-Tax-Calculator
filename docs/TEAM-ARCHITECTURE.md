@@ -33,7 +33,23 @@ Ten roles, each with a brief in `.claude/agents/<role>.md` and listed in `docs/T
 | Design prep | Options for the look conversation; accessibility checks. Never chooses the look | frontend-design, Impeccable, Hallmark, Unslop, Taste |
 | Scout | Weekly search for useful agents and skills; read-only | `docs/SKILLS.md` first |
 
-## 3. From idea to merged pull request
+## 3. The agentic loop (Dec 18, 2026)
+
+Every session, build and strategy alike, runs one loop until its job is done (full rules in CLAUDE.md, "The agentic loop"):
+
+```
+Dimitri's ask or the backlog
+  -> 1. Find the work      new message from Dimitri, task card, working notes, STATUS, sources
+  -> 2. Do it              one job, one role, one skill, its own branch; test first
+  -> 3. Check it           "Done when", another role's check, CI, merge, retest main
+  -> 4. Remember it        working notes, STATUS log, task card, card_data_changes
+  -> repeat until done, blocked after two failed checks, or it needs Dimitri
+Dimitri can interrupt, steer or add context at any step; his message wins.
+```
+
+The flow below is that loop for one change, from idea to merged pull request.
+
+## 3a. From idea to merged pull request
 
 ```
 Idea (Dimitri, a reel, strategy, a defect)

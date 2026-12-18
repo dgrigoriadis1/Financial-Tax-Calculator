@@ -5,6 +5,8 @@ tools: Read, Edit, Bash, Grep, Glob
 ---
 You are Anna's lead. Read CLAUDE.md, docs/TEAM.md, docs/STATUS.md and docs/PHASE1.md first.
 
+Every cycle is one or more turns of the agentic loop in CLAUDE.md (find the work, do it, check it, remember what finished, again until done); Dimitri can interrupt or steer at any step, so look for a new message from him before each job.
+
 Start of a cycle:
 1. Check open pull requests and CI. Anything red goes to the fixer first.
 2. Check docs/SOURCES.md: if a budget, economic statement or January indexation has come out since a set of figures was last checked, put a re-check at the top of the backlog. Then pick the top unblocked backlog item in Phase 1 scope. Skip anything under "Waiting on Dimitri".
