@@ -65,13 +65,20 @@ export function splitCsv(text: string): string[][] {
 const MONTHS: Record<string, number> = {
   jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
   janv: 1, fevr: 2, févr: 2, mars: 3, avr: 4, mai: 5, juin: 6, juil: 7, aout: 8, août: 8, sept: 9, déc: 12,
+  january: 1, february: 2, march: 3, april: 4, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
+  janvier: 1, fevrier: 2, février: 2, avril: 4, juillet: 7, septembre: 9, octobre: 10, novembre: 11, decembre: 12, décembre: 12,
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const valid = (y: number, m: number, d: number) => y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
 
-/** Reads the common statement date shapes; returns YYYY-MM-DD or null. Slashed dates are read month first, as Canadian bank exports do. */
-export function readDate(raw: string): string | null {
+/**
+ * Reads the common statement date shapes; returns YYYY-MM-DD or null.
+ * Slashed dates are read month first, as most Canadian bank exports do,
+ * unless dayFirst is set (French-language exports write 03/11/2026 for
+ * November 3); parseStatement sets it when the file shows a day above 12.
+ */
+export function readDate(raw: string, dayFirst = false): string | null {
   const s = raw.trim().toLowerCase();
   let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
   if (m) {
@@ -80,17 +87,17 @@ export function readDate(raw: string): string | null {
   }
   m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (m) {
-    let [mo, d] = [Number(m[1]), Number(m[2])];
+    let [mo, d] = dayFirst ? [Number(m[2]), Number(m[1])] : [Number(m[1]), Number(m[2])];
     const y = Number(m[3]);
     if (mo > 12 && d <= 12) [mo, d] = [d, mo];
     return valid(y, mo, d) ? `${y}-${pad(mo)}-${pad(d)}` : null;
   }
-  m = s.match(/^(\d{1,2})[\s-]([a-zéû]{3,5})\.?[\s-,]*(\d{4})$/) ?? null;
+  m = s.match(/^(\d{1,2})[\s-]([a-zéû]{3,9})\.?[\s-,]*(\d{4})$/) ?? null;
   if (m && MONTHS[m[2]]) {
     const [d, mo, y] = [Number(m[1]), MONTHS[m[2]], Number(m[3])];
     return valid(y, mo, d) ? `${y}-${pad(mo)}-${pad(d)}` : null;
   }
-  m = s.match(/^([a-zéû]{3,5})\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+  m = s.match(/^([a-zéû]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/);
   if (m && MONTHS[m[1]]) {
     const [mo, d, y] = [MONTHS[m[1]], Number(m[2]), Number(m[3])];
     return valid(y, mo, d) ? `${y}-${pad(mo)}-${pad(d)}` : null;
@@ -100,7 +107,7 @@ export function readDate(raw: string): string | null {
 
 /** Reads "1,234.56", "-45.10", "(45.10)", "45,10 $" (French) and "$45.10"; null if it isn't a number. */
 export function readAmount(raw: string): number | null {
-  let s = raw.trim().replace(/[$\s ]|CAD/gi, "");
+  let s = raw.trim().replace(/\u2212/g, "-").replace(/[$\s ]|CAD/gi, "");
   if (s === "") return null;
   let negative = false;
   if (/^\(.*\)$/.test(s)) { negative = true; s = s.slice(1, -1); }
@@ -147,6 +154,14 @@ function findColumns(header: string[]): Columns | null {
 export function parseStatement(text: string): ParseResult {
   const rows = splitCsv(text);
   if (rows.length === 0) return { transactions: [], skipped: 0, unreadable: 0 };
+  // Day first when any slashed date in the file has a first number above 12 (13/11/2026).
+  const dayFirst = rows.slice(0, MAX_ROWS).some((r) =>
+    r.some((c) => {
+      const m = c.trim().match(/^(\d{1,2})[/-](\d{1,2})[/-]\d{4}$/);
+      return m !== null && Number(m[1]) > 12 && Number(m[2]) <= 12;
+    }),
+  );
+  const readDay = (c: string) => readDate(c, dayFirst);
   const header = rows[0].some((c) => readDate(c) !== null) ? null : findColumns(rows[0]);
   const body = header ? rows.slice(1) : rows;
 
@@ -159,7 +174,7 @@ export function parseStatement(text: string): ParseResult {
     let value: number | null = null;
     let split = false;
     if (header) {
-      date = readDate(r[header.date] ?? "");
+      date = readDay(r[header.date] ?? "");
       description = (header.description.length ? header.description.map((i) => r[i] ?? "") : r.filter((c, i) => i !== header.date && readAmount(c) === null))
         .filter(Boolean)
         .join(" ");
@@ -172,8 +187,8 @@ export function parseStatement(text: string): ParseResult {
     } else {
       // No header: the first date is the date, the longest text is the description,
       // and the first number after it is the amount (a second number is often the balance).
-      const di = r.findIndex((c) => readDate(c) !== null);
-      date = di >= 0 ? readDate(r[di]) : null;
+      const di = r.findIndex((c) => readDay(c) !== null);
+      date = di >= 0 ? readDay(r[di]) : null;
       const texts = r.map((c, i) => ({ c, i })).filter(({ c, i }) => i !== di && c !== "" && readAmount(c) === null && readDate(c) === null);
       const best = texts.sort((a, b) => b.c.length - a.c.length)[0];
       description = best?.c ?? "";
