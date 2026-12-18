@@ -77,6 +77,17 @@ Every session follows this map. Skills are in `.claude/skills/`; read the skill'
 - After each cycle, append a dated entry to `docs/STATUS.md`: done, in review, blocked, next.
 - Escalate to Dimitri only for: scope or strategy changes, anything that costs money, anything public, and problems the team can't fix.
 
+## How a job runs: goal, done when, check (from Dimitri's Dec 18, 2026 reel on an orchestrator setup)
+
+Every piece of work is one job with one owner, one skill and a clear finish line, so a cycle spends its usage on work that gets checked, not on work that gets redone.
+
+- **Goal and "done when".** Each backlog item in `docs/STATUS.md` and each brief to a role or a worker starts with two lines: `Goal:` what changes for a user, and `Done when:` a test that can be checked, for example "`npm run check` passes, CI including `browser` is green, and the card row matches the issuer's page". No job starts without them.
+- **The lead plans, briefs and verifies.** The lead splits the cycle into jobs, gives each one role and one skill from the table above, and checks each result against its "done when" line before it counts.
+- **Check and send back.** After each job comes a check by another role (the tester for code, the data steward's source check for figures, security for data and sign-in). A failed check goes back to the same role with the failure, at most twice; after the second failure the lead marks it blocked in STATUS and moves on instead of retrying again.
+- **Parallel workers only for independent jobs.** A session may start sub-agents for jobs that touch different files or sources (for example, reading several card pages at once). Each gets one job, one skill and its "done when" line, and never posts to Dimitri. Cheaper worker models (Haiku) are not offered to sub-agents in the team's cloud sessions today, so workers run on the session's own model; use them only where parallel work saves time, not to save usage.
+- **Keep context small.** Read only the files a job needs, hand off through STATUS and the task's working notes rather than long conversations, and start a fresh session with a short summary once a session's context is about half full instead of letting it fill.
+- **Memory stays where it is:** rules in this file, state in `docs/STATUS.md`, how Anna is built in `docs/TECHNICAL.md`, each role in `.claude/agents/`, skills in `.claude/skills/`.
+
 ## Free first, MVP first (from Dimitri, Dec 14, 2026)
 
 - Everything in Anna starts free. Charging now would raise the barrier to entry and kill the platform.
