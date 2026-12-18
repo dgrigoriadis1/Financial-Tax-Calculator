@@ -101,7 +101,7 @@ sources and when each set was last checked.
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
   travel habits; the yearly gap to the best card, also as pre-tax pay.
-  26 verified cards (Dec 18, 2026), checked weekly by the data steward. The
+  27 verified cards (Dec 18, 2026), checked weekly by the data steward. The
   card list retries while the free database wakes from sleep.
 - **Savings room** (`lib/room/`): RRSP, TFSA and FHSA room, the next
   deadline for each, the tax back from a contribution, the TFSA increase on
@@ -214,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 3.1 | Brim World Elite (27 verified cards, 11 point programs); `docs/DATA-REFRESH.md` drafts how data stays current. |
 | Dec 18, 2026 | 3.0 | Travel points range: `reward_programs.cents_per_point_high` (migration `20261218120000_points_value_range.sql`); the card engine takes a point value choice (`low` or `high`); the optimizer asks how you use travel points. The money check stays at the low value. |
 | Dec 18, 2026 | 2.9 | 26 verified cards and 10 point programs; `docs/POINT-VALUES.md` records each program's value, its source and the rule (issuer's rate first, else the low end). |
 | Dec 18, 2026 | 2.8 | Card universe: 16 verified cards (Rogers Red World Elite, RBC Cash Back Preferred WE, RBC Avion VI, RBC ION+ added) and two RBC Avion point values; `docs/CARD-UNIVERSE.md` lists every card's status and the gaps. |
