@@ -9,7 +9,7 @@ Dimitri sent two reels on Dec 14, 2026 with design skills for Claude. The scout 
 | 1 | frontend-design (Anthropic) | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache 2.0 | Lead skill: direction, type, colour and layout thinking for the look conversation and new screens |
 | 2 | Impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache 2.0 | Audit, critique, harden, clarify and polish passes; craft floor before any UI edit |
 | 3 | Hallmark | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT | "The Floor" checklist; its themes are options for the look conversation |
-| 4 | Unslop | [heydamir/unslop](https://github.com/heydamir/unslop) | CC BY 4.0 (credit kept) | signs.md audit of AI-looking UI; polish pass order |
+| 4 | Unslop | [heydamir/unslop](https://github.com/heydamir/unslop) | CC BY 4.0 (credit kept) | signs.md audit of AI-looking UI; polish pass order; `references/dashboards.md` (Anna addition, Dec 18) for every dashboard-style screen |
 | 5 | Taste (tasteskill) | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT | Public pages only (home, FAQ): copy voice, sections, finish |
 | 6 | UI UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | Already in design-prep.md since Dec 14 as the usability check order (adapted, not copied) |
 
@@ -44,3 +44,11 @@ Dimitri ran a separate design session asking for "the least like an AI generated
 These are layouts, not colours, so any of them can be drawn in the Glass direction he leans toward. All three already pass the skills' main tests (one idea per screen, no invented numbers, quiet chrome with one bright moment), which is why design prep brings them to the look conversation next to the Glass themes. Whatever he picks, every number keeps its source link, as CLAUDE.md requires.
 
 Dimitri on Dec 15, 2026: "The glass related ones are very nice as well especially Liquid Glass". Design prep puts Liquid Glass first among the Glass options, with the three layouts above drawn in it.
+
+## Dashboard unslop checklist (Dec 18, 2026)
+
+Dimitri sent a reel on unslopping an AI-generated finance dashboard and asked for it as a skill for the design agents. It is now `.claude/skills/unslop/references/dashboards.md`, run by the builder before building and by design prep when reviewing any dashboard-style screen (CLAUDE.md, "When each skill is used").
+
+## Design hand-off for the build team
+
+`docs/design/build-handoff-2026-12.md` collects what came out of Dimitri's saved reels (Dec 17) and the one-base-look-with-variants picker (Dec 18), with the colour sets in `docs/design/look-tokens.json`. These are options for the look conversation, not decisions.

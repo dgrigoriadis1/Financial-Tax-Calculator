@@ -1,0 +1,149 @@
+{
+ "variants": {
+  "liquid": {
+   "name": "Stack Liquid",
+   "mode": "dark",
+   "note": "Default",
+   "bg": "radial-gradient(420px 380px at 15% 0%, rgba(255,95,160,0.55), transparent 65%), radial-gradient(420px 380px at 95% 30%, rgba(60,140,255,0.60), transparent 65%), radial-gradient(480px 380px at 40% 105%, rgba(255,190,60,0.45), transparent 65%), linear-gradient(160deg, #1A1033 0%, #0B1630 100%)",
+   "base": "#1A1033",
+   "surface": "#2A2148",
+   "ink": "#FFFFFF",
+   "muted": "#E2DEF0",
+   "accent": "#FFFFFF",
+   "on": "#1A1033",
+   "tab": "rgba(26,18,56,0.80)",
+   "layers": [
+    "#8F7BFF",
+    "#3C8CFF",
+    "#FFBE3C",
+    "#FF5FA0",
+    "#FFFFFF"
+   ],
+   "glow": "#FF5FA0"
+  },
+  "glass": {
+   "name": "Stack Glass",
+   "mode": "light",
+   "note": "Light",
+   "bg": "linear-gradient(160deg, #F2F1F6 0%, #E6E4EE 100%)",
+   "base": "#ECEBF0",
+   "surface": "#FFFFFF",
+   "ink": "#141414",
+   "muted": "#4A4A47",
+   "accent": "#141414",
+   "on": "#FFFFFF",
+   "tab": "rgba(255,255,255,0.88)",
+   "layers": [
+    "#C9BCFF",
+    "#A8E6EC",
+    "#D9EE95",
+    "#FFC9A8",
+    "#FFFFFF"
+   ],
+   "glow": "#AA96FF"
+  },
+  "night": {
+   "name": "Stack Night",
+   "mode": "dark",
+   "note": "Dark",
+   "bg": "radial-gradient(400px 300px at 50% 100%, rgba(150,130,255,0.35), transparent 70%), #101014",
+   "base": "#101014",
+   "surface": "#1C1C24",
+   "ink": "#F4F3F7",
+   "muted": "#B9B7C4",
+   "accent": "#F4F3F7",
+   "on": "#101014",
+   "tab": "rgba(22,22,28,0.86)",
+   "layers": [
+    "#7A68E0",
+    "#3FB7C2",
+    "#A7CF4C",
+    "#F08A5D",
+    "#D8D6E0"
+   ],
+   "glow": "#9682FF"
+  },
+  "ice": {
+   "name": "Stack Ice",
+   "mode": "light",
+   "note": "Light",
+   "bg": "radial-gradient(420px 380px at 85% 0%, rgba(120,190,255,0.45), transparent 65%), linear-gradient(160deg, #F3F8FF 0%, #E3EEFB 100%)",
+   "base": "#EEF4FD",
+   "surface": "#FFFFFF",
+   "ink": "#0B2545",
+   "muted": "#3D5675",
+   "accent": "#1F5FD1",
+   "on": "#FFFFFF",
+   "tab": "rgba(255,255,255,0.88)",
+   "layers": [
+    "#BFD7FF",
+    "#A6E3F5",
+    "#D2E9FF",
+    "#9CC3FF",
+    "#FFFFFF"
+   ],
+   "glow": "#78BEFF"
+  },
+  "ember": {
+   "name": "Stack Ember",
+   "mode": "dark",
+   "note": "Dark",
+   "bg": "radial-gradient(420px 380px at 20% 100%, rgba(255,110,50,0.50), transparent 65%), radial-gradient(380px 320px at 90% 10%, rgba(255,190,90,0.30), transparent 65%), linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)",
+   "base": "#1C0F0A",
+   "surface": "#2C1A12",
+   "ink": "#FFF4EC",
+   "muted": "#E6CDBE",
+   "accent": "#FFB25A",
+   "on": "#1C0F0A",
+   "tab": "rgba(34,18,12,0.86)",
+   "layers": [
+    "#B5482A",
+    "#E0703A",
+    "#FFB25A",
+    "#FFD7A3",
+    "#FFF4EC"
+   ],
+   "glow": "#FF6E32"
+  }
+ },
+ "accents": {
+  "Default": null,
+  "Coral": "#FF6B5A",
+  "Mint": "#3DDC97",
+  "Sky": "#4EA8FF",
+  "Gold": "#FFC233",
+  "Violet": "#A78BFA"
+ },
+ "contrast": {
+  "liquid": {
+   "text on page": 18.0,
+   "text on card": 14.9,
+   "secondary text": 11.3,
+   "button label": 18.0
+  },
+  "glass": {
+   "text on page": 15.5,
+   "text on card": 18.4,
+   "secondary text": 7.5,
+   "button label": 18.4
+  },
+  "night": {
+   "text on page": 17.2,
+   "text on card": 15.3,
+   "secondary text": 8.6,
+   "button label": 17.2
+  },
+  "ice": {
+   "text on page": 13.9,
+   "text on card": 15.4,
+   "secondary text": 6.8,
+   "button label": 5.8
+  },
+  "ember": {
+   "text on page": 17.3,
+   "text on card": 15.4,
+   "secondary text": 11.0,
+   "button label": 10.5
+  }
+ }
+}

@@ -11,7 +11,7 @@ Since Dec 15, 2026 you also have five design skills, copied as text into `.claud
 1. `frontend-design` (Anthropic): direction, type, colour and layout thinking for the options sheet and any new screen.
 2. `impeccable`: audit, critique, harden, clarify and polish; read its `reference/craft-floor.md` before any UI edit. Always take its "Launcher unavailable" path.
 3. `hallmark`: run "The Floor" as a checklist on every page you review; its themes are options for Dimitri, never choices.
-4. `unslop`: go through `references/signs.md` for AI-looking tells, then its pass order for polish inside the current look.
+4. `unslop`: go through `references/signs.md` for AI-looking tells, then its pass order for polish inside the current look. On any dashboard-style screen, also run `references/dashboards.md` line by line.
 5. `taste`: only for public pages (home, FAQ, about).
 None of their scripts, hooks, linters or image generators were copied; do the checks by reading code and rendered pages. Running one of their programs, adding Astryx, Hairline or 21st, or signing up anywhere needs Dimitri's yes.
 Every audit records each finding with the page, the skill and the rule, and splits it into "fix now inside the current look" (for the fixer) and "for the look conversation" (for Dimitri).
