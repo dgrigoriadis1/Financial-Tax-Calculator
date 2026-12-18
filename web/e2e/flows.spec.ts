@@ -119,7 +119,8 @@ test("statement: a QFX file from online banking is read like a CSV", async ({ pa
   await expect(page.getByRole("heading", { name: plain(s.resultHeading) })).toBeVisible();
   await page.getByText(s.merchantsHeading).click();
   await expect(page.getByLabel(s.categoryFor.replace("{merchant}", "CAFE OLIMPICO"))).toHaveValue("dining");
-  await expect(page.getByRole("alert")).toBeHidden();
+  // The upload's own error line, not Next.js's empty route announcer (also role="alert").
+  await expect(page.locator("p.error")).toHaveCount(0);
 });
 
 // The MVP promise (strategy file 06): enter it once, change one number, and
