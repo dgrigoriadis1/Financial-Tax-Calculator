@@ -159,3 +159,35 @@ describe("OFX and QFX files", () => {
     expect(parseStatementFile(cardPositive).transactions).toHaveLength(3);
   });
 });
+
+describe("French bank exports", () => {
+  it("reads full month names in French and English", () => {
+    expect(readDate("3 novembre 2026")).toBe("2026-11-03");
+    expect(readDate("15 décembre 2026")).toBe("2026-12-15");
+    expect(readDate("1 février 2026")).toBe("2026-02-01");
+    expect(readDate("12 août 2026")).toBe("2026-08-12");
+    expect(readDate("November 3, 2026")).toBe("2026-11-03");
+    expect(readDate("3 September 2026")).toBe("2026-09-03");
+  });
+
+  it("reads a minus sign written as the Unicode minus", () => {
+    expect(readAmount("−82,15")).toBe(-82.15);
+    expect(readAmount("− 1 234,56 $")).toBe(-1234.56);
+  });
+
+  it("reads slashed dates day first when the file shows a day above 12", () => {
+    expect(readDate("03/11/2026", true)).toBe("2026-11-03");
+    expect(readDate("03/11/2026")).toBe("2026-03-11");
+    const dayFirst = `Date,Description,Retrait,Dépôt
+03/11/2026,METRO PLUS #123,"82,15",
+14/11/2026,SAQ 23014,"45,90",
+05/12/2026,PAIE EMPLOYEUR,,"2 100,00"`;
+    const r = parseStatement(dayFirst);
+    expect(r.transactions.map((x) => x.date)).toEqual(["2026-11-03", "2026-11-14"]);
+    // Month first stays the default when nothing shows otherwise.
+    const monthFirst = `Date,Description,Amount
+11/03/2026,METRO,-82.15
+11/14/2026,SAQ,-45.90`;
+    expect(parseStatement(monthFirst).transactions.map((x) => x.date)).toEqual(["2026-11-03", "2026-11-14"]);
+  });
+});
