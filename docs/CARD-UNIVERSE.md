@@ -24,6 +24,18 @@ The universe is the 12 cards verified before Dec 18 plus the 28 cards of the ori
 | Scotia Value Visa | Not added | Low-interest card with no rewards; belongs in a future "lowest interest" view, not the rewards optimizer |
 | HSBC World Elite | Retired | HSBC Canada's clients moved to RBC in 2024 (RBC's migrated clients page) |
 
+## Foreign transaction fees (checked Dec 18)
+
+Every figure below is already what Anna uses; nothing changed in the data.
+
+| Issuer | Fee | Source |
+| --- | --- | --- |
+| BMO (eclipse VI, Blue Rewards WE, CashBack) | 2.5% | [BMO's fee sheet](https://www.bmo.com/pdf/PDF_MC%207613%20COB_insert_E.pdf), valid as of Nov 2, 2026. Only eclipse Visa Infinite Privilege is 0% (not loaded). The same sheet confirms the $120 and $150 annual fees |
+| National Bank (all its cards) | 2.5% | [National Bank help centre](https://www.nbc.ca/personal/help-centre/credit-card/fees-rates-limits/fees-foreign-currency-credit-card.html) |
+| TD Cash Back VI | 2.5% | [TD's application form](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/cbi-roc-en.pdf). The two TD Aeroplan cards still to confirm on their own forms |
+| Desjardins Cash Back Visa | 2.5% | Desjardins contract effective Oct 19, 2026 (loaded in PR 80) |
+| Still to confirm (2.5% used) | | RBC (Avion VI, Cash Back, Cash Back Preferred WE, ION+), CIBC (Dividend VI, Aventura VI: the only sheet found is the Costco card's), MBNA Rewards WE, Desjardins Odyssey WE, Rogers Red WE. Searches of each issuer's own site found no figure for these cards |
+
 ## Gaps, ranked (what to add first)
 
 1. **Done Dec 18: point values.** All the big programs now have a value with its source (`docs/POINT-VALUES.md`). Next: a range view for travel programs, if Dimitri wants it.
