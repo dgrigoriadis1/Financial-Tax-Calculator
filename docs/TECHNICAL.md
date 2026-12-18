@@ -101,7 +101,7 @@ sources and when each set was last checked.
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
   travel habits; the yearly gap to the best card, also as pre-tax pay.
-  16 verified cards (Dec 18, 2026), checked weekly by the data steward. The
+  26 verified cards (Dec 18, 2026), checked weekly by the data steward. The
   card list retries while the free database wakes from sleep.
 - **Savings room** (`lib/room/`): RRSP, TFSA and FHSA room, the next
   deadline for each, the tax back from a contribution, the TFSA increase on
@@ -214,6 +214,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 18, 2026 | 2.9 | 26 verified cards and 10 point programs; `docs/POINT-VALUES.md` records each program's value, its source and the rule (issuer's rate first, else the low end). |
 | Dec 18, 2026 | 2.8 | Card universe: 16 verified cards (Rogers Red World Elite, RBC Cash Back Preferred WE, RBC Avion VI, RBC ION+ added) and two RBC Avion point values; `docs/CARD-UNIVERSE.md` lists every card's status and the gaps. |
 | Dec 18, 2026 | 2.7 | Security in every job loop (CLAUDE.md, `security.md`): security review for sign-in, data, Supabase, headers, dependencies and `.github/`; least privilege for roles and sub-agents; no new tool without Dimitri's yes. CI secrets scan widened to tokens and private keys. New `docs/TEAM-ARCHITECTURE.md`: how the team is organized and how a build runs. |
 | Dec 18, 2026 | 2.6 | Firecrawl connector for reading official pages (free plan): rule in CLAUDE.md and the data steward's file. Card data: Simplii Cash Back Visa (#79) and Desjardins Cash Back Visa, 12 verified cards; all non-Amex cards rechecked Dec 18, TD and Scotia welcome bonuses counted as the extra over the regular earn. Team rule "How a job runs" (goal, done when, check and send back). Ctrl+K browser test waits for the page to be ready. |
