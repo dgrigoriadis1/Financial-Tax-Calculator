@@ -56,7 +56,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
 | `web/lib/check/`, `web/lib/dashboard/` | Money check and the dashboard that combines every tool |
 | `web/lib/household/` | Shared budget (households, members, invites) |
-| `web/lib/statement/` | CSV statement parsing and category sorting, in the browser |
+| `web/lib/statement/` | CSV, OFX and QFX statement parsing and category sorting, in the browser |
 | `web/lib/calendar/`, `web/lib/reminders/` | Calendar feed builder; reminder digest (preview only, sending off) |
 | `web/lib/usage/`, `web/lib/feedback/` | Anonymous check counts and "Was this useful?"; feedback schema |
 | `web/lib/ui/`, `web/components/` | Shared interface pieces: hide amounts (masks money figures, remembered in the browser), page search (Ctrl+K / Cmd+K), copy buttons, Undo after removing a budget line, empty states and loading placeholders |
@@ -120,7 +120,7 @@ sources and when each set was last checked.
   $X a year" (card gap and RRSP refund so far), pay per payday, this month's
   left over, savings room and a dated "coming up" list, each linking to its
   tool and opening to its math.
-- **Statement sorting** (`lib/statement/`): a bank or card CSV export sorted
+- **Statement sorting** (`lib/statement/`): a bank or card CSV, OFX or QFX export sorted
   by merchant into categories in the browser; corrections are remembered.
   The file never leaves the browser.
 
