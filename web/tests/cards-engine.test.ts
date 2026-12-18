@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   calcCardValue,
   daysSince,
+  isStale,
+  offerCounts,
   perkWeight,
   preTaxEquivalent,
   projectValue,
@@ -202,5 +204,25 @@ describe("days since a card was checked", () => {
   it("never goes below zero and ignores a bad date", () => {
     expect(daysSince("2026-12-20", new Date("2026-12-18T15:00:00Z"))).toBe(0);
     expect(daysSince("not a date", new Date("2026-12-18T15:00:00Z"))).toBeNull();
+  });
+});
+
+describe("old data stops counting (data refresh plan, Dimitri said Start all three on Dec 18)", () => {
+  const now = new Date("2026-12-18T17:00:00Z");
+  it("drops an offer once its end date has passed", () => {
+    expect(offerCounts("2026-12-17", "2026-12-18", now)).toBe(false);
+    expect(offerCounts("2026-12-18", "2026-12-18", now)).toBe(true);
+  });
+  it("drops an offer with no end date once the card hasn't been checked for 30 days", () => {
+    expect(offerCounts(null, "2026-11-18", now)).toBe(true); // 30 days
+    expect(offerCounts(null, "2026-11-17", now)).toBe(false); // 31 days
+  });
+  it("keeps an offer with an end date to that date, however old the check", () => {
+    expect(offerCounts("2027-03-31", "2026-09-01", now)).toBe(true);
+  });
+  it("marks a card stale after 60 days without a check", () => {
+    expect(isStale("2026-10-19", now)).toBe(false); // 60 days
+    expect(isStale("2026-10-18", now)).toBe(true); // 61 days
+    expect(isStale("not a date", now)).toBe(true);
   });
 });

@@ -78,3 +78,14 @@ describe("money check: total", () => {
     expect(noCard.total).toBe(noCard.parts[1].amount);
   });
 });
+
+describe("stale cards", () => {
+  it("never become the best card in the money check", () => {
+    const fresh = cardPart(base, cards);
+    expect(fresh.best).not.toBeNull();
+    const topId = fresh.best!.id;
+    const marked = cards.map((c) => (c.id === topId ? { ...c, stale: true } : c));
+    const p = cardPart(base, marked);
+    expect(p.best?.id).not.toBe(topId);
+  });
+});
