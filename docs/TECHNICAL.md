@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.9 (living document)**
+**Version 3.10 (living document)**
 **Last updated:** December 19, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -219,6 +219,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 19, 2026 | 3.10 | No AI slop built into the code: `web/tests/no-slop.test.ts` checks English and French copy and the app's styles for the slop signs a test can catch; one copy fix ("real paydays" to "actual paydays"). Brand rule: the design team sets page backgrounds within the looks until the logo redesign (Dimitri, Dec 19). |
 | Dec 19, 2026 | 3.9 | Design checklist: twenty quick signs of AI slop (`.claude/skills/unslop/references/signs-20.md`, Dimitri's Dec 19 reel), run by the builder and design prep on every screen. |
 | Dec 19, 2026 | 3.8 | Team rule: resilience checklist `docs/RESILIENCE.md` (Dimitri, Dec 19), checked by security on every PR in scope, built by the builder, tested by the tester; backlog item 23 to apply it to today's pages. |
 | Dec 19, 2026 | 3.7 | Team rule: ten UX laws for every screen (Dimitri, Dec 19): `docs/design/ux-laws.md`, CLAUDE.md section, moment map row, builder, design prep and tester checks, PR template line. |

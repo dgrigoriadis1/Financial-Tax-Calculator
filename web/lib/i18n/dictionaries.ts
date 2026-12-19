@@ -388,7 +388,7 @@ export const en = {
     freqSemimonthly: "Twice a month (15th and last day)",
     freqMonthly: "Once a month",
     nextPayday: "Your next payday",
-    nextPaydayHint: "So set-asides line up with your real paydays.",
+    nextPaydayHint: "So set-asides line up with your actual paydays.",
     otherDeductions: "Other pay-stub deductions per month",
     otherDeductionsHint: "Benefits, workplace pension or parking. Leave empty if none.",
     selfEmployed: "I'm self-employed, or my income changes from month to month",

@@ -131,13 +131,14 @@ Anna has three official documents that must always match the work: `docs/TECHNIC
 ## Product and brand rules (from Dimitri, non-negotiable)
 
 - The word **Anna** always renders in Anna red `#C4634F`. In code, use `<AnnaWord />` or the `{anna}` token with `<RichText>`. Never "Anna Finance", just "Anna".
-- Palette: cream `#F7F3EE`, forest green `#1B3A2D`, gold accents, Anna red `#C4634F`. Tokens live in `web/app/globals.css`; do not hard-code colours elsewhere.
+- Palette: cream `#F7F3EE`, forest green `#1B3A2D`, gold accents, Anna red `#C4634F`. Tokens live in `web/app/globals.css`; do not hard-code colours elsewhere. Backgrounds (from Dimitri, Dec 19, 2026: "Instead let the design team handle what it’s been building out, we will have a redesign at some point which includes a logo"): until that redesign, the design team sets page backgrounds as part of the looks it builds; cream is one of the colours, not a required page background.
 - Bilingual EN/FR from launch: no hard-coded user-facing text in components. Add both languages to `dictionaries.ts` (a test fails otherwise). Canadian English and Québec French.
 - "Not financial advice" framing throughout. The footer carries it on every page; tools that compute numbers show their own disclaimer too, and every result carries it next to the result.
 - No affiliate links, no product promotion, no dark patterns. Anna works only for the user.
 - Navigation and footer are identical on every page: they exist once, in `web/app/layout.tsx`. Never copy them into a page.
 - Use event handlers (`onClick`, `addEventListener`), never inline HTML `onclick` strings. Use double quotes for strings that contain apostrophes.
 - Warm, direct, non-corporate voice; always "you" and "your".
+- No AI slop (from Dimitri, Dec 19, 2026: "follow the rest of the rules and make sure they’re built out into the backend too save it to the code base"): every screen passes the twenty signs in `.claude/skills/unslop/references/signs-20.md`, and `web/tests/no-slop.test.ts` fails the build on the ones a test can catch (sparkles, arrows in labels, dots between words, filler "quiet" or "real", unsourced social proof, coloured left borders, trend serif fonts, fade-in on scroll). Numbers the app or its data return always carry a source and date (cards: `sourceUrl` and `checkedOn`).
 
 ## Compliance by design (from the strategy review, Dec 14, 2026; Dimitri can change these)
 
