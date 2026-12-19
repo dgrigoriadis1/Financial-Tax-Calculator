@@ -67,6 +67,18 @@ test("benefits: an income shows what you may qualify for", async ({ page }) => {
   await expectNoAxeProblems(page);
 });
 
+test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
+  const n = t.next;
+  await page.goto("/tools/next-1000");
+  await expect(page.getByText(n.needIncome)).toBeVisible();
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByLabel(n.balance).fill("2500");
+  await page.getByLabel(n.rate).fill("20.99");
+  await expect(page.getByRole("heading", { level: 3, name: n.optDebt.replace("{kind}", n.kinds.card).replace("{rate}", "20.99%") })).toBeVisible();
+  await expect(page.getByText(n.most)).toBeVisible();
+  await expectNoAxeProblems(page);
+});
+
 test("the language switch shows the page in French", async ({ page }) => {
   await page.goto("/check");
   await page.getByRole("button", { name: "Français" }).click();

@@ -15,6 +15,7 @@ export const PAGES = [
   "/profile",
   "/tools/benefits",
   "/tools/credit-cards",
+  "/tools/next-1000",
   "/tools/rate-change",
   "/tools/savings-room",
   "/tools/tax-calculator",

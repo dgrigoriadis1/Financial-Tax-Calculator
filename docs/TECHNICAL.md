@@ -43,7 +43,7 @@ sending is off, so no email service is connected yet.
 
 | Path | What lives there |
 | --- | --- |
-| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
+| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/tools/next-1000`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
 | `web/app/api/calendar/[token]` | Private calendar feed (iCalendar) for "Coming up" and savings deadlines |
 | `web/app/layout.tsx` | The one navigation bar (folds into a Menu button on phones; sticky on wider screens), footer ("not financial advice", feedback and questions links) and "back to top"; print styles leave out navigation and buttons |
 | `web/app/globals.css` | Design tokens: every colour, font, spacing and radius |
