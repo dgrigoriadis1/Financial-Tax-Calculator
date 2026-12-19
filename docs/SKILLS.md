@@ -10,6 +10,7 @@ Every session follows this map. Skills are in `.claude/skills/`; read the skill'
 | --- | --- | --- | --- |
 | Start of a cycle, picking and sizing the next item | Lead | `writing-plans` (split any L item first) | Size, depends-on and test strategy on the item in STATUS.md |
 | Before writing code against Next.js, React or Supabase | Builder, Security | Context7 connector when reachable, else the library's own docs | Doc link for any API you weren't sure of |
+| Before opening code files, to find where something lives or what a change touches | Builder, Fixer, Tester, Security | Graphify code map (`docs/CODEMAP.md`, trial) | The query run, and how many code files were opened |
 | Changing anything in `web/lib/` or a server action | Builder, Fixer | `test-driven-development` | The test that failed first |
 | A bug, a failing test or a surprise | Fixer, Tester | `systematic-debugging` | One line: root cause, and how it was proved |
 | New table, column, policy or function in `supabase/migrations/` | Security | `postgresql-table-design` | Types, constraints and RLS policy named |

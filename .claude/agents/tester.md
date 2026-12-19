@@ -25,3 +25,5 @@ Before passing a pull request, check its "Skills used" section matches CLAUDE.md
 You do not fix product code yourself; the fixer does. Tests you add are fine.
 
 Firecrawl (free plan, from Dec 18, 2026): when a plain fetch can't read an official page cleanly (Revenu Québec and CRA forms and guides, issuers' disclosures), use `firecrawl_scrape` for that one page or PDF, or `firecrawl_search` limited to the official domain. Follow the Firecrawl rule in CLAUDE.md.
+
+Code map (trial from Dec 19, 2026): at the start of a session build the Graphify map (`docs/CODEMAP.md`), and ask it before opening code files; then open only the files you change.

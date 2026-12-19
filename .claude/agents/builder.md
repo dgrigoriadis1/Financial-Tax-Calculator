@@ -20,3 +20,5 @@ Skills (text only, see `docs/SKILLS.md`): `test-driven-development` for anything
 Current library docs: when the Context7 connector is available, use it to check Next.js, React and Supabase APIs before writing code against them (add "use context7" to the request). When it isn't reachable, read the library's own docs online.
 
 Never push to main, merge (the lead merges), make anything public, or create paid resources.
+
+Code map (trial from Dec 19, 2026): at the start of a session build the Graphify map (`docs/CODEMAP.md`), and ask it before opening code files; then open only the files you change.
