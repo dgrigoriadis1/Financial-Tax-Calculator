@@ -22,10 +22,10 @@ describe("Excel export", () => {
     expect(text).not.toContain("<b>&");
   });
 
-  it("puts the profile's details, budget and net worth on six sheets", () => {
+  it("puts the profile's details, budget and net worth on seven sheets", () => {
     const p = { ...EMPTY_PROFILE, income: 70000, assets: [{ kind: "tfsa" as const, name: "Mine", value: 20000, feePct: 0.2, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0, stocksPct: 0 }], debts: [{ kind: "card" as const, balance: 900, rate: 20.99 }] };
     const sheets = profileSheets(p, en);
-    expect(sheets.map((s) => s.name)).toEqual(["Details", "Spending", "Regular costs", "Planned", "What you own", "What you owe"]);
+    expect(sheets.map((s) => s.name)).toEqual(["Details", "Spending", "Regular costs", "Planned", "What you own", "What you owe", "RESPs"]);
     expect(sheets[0].rows[2]).toEqual([en.check.income, 70000]);
     expect(sheets[4].rows[1]).toEqual(["TFSA", "Mine", 20000, 0.2, 0]);
     expect(sheets[5].rows[1]).toEqual(["Credit card", 900, 20.99]);
