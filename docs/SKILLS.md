@@ -18,6 +18,7 @@ Every session follows this map. Skills are in `.claude/skills/`; read the skill'
 | A new page, form or flow, or a change a user sees | Tester, Design prep | `wcag-audit-patterns`, `screen-reader-testing` | `npm run a11y` and browser job result; labels and live regions checked |
 | Look and polish inside the current look (never choosing it) | Design prep | frontend-design, Impeccable, Hallmark, Unslop, Taste (`docs/design/skills.md`) | Which checklist was run |
 | Building, changing or reviewing a dashboard-style screen (home, budget, accounts, money check result, any page of cards and numbers) | Builder (before building), Design prep (review) | `unslop` with `references/dashboards.md` (from Dimitri, Dec 18, 2026: unslopping AI dashboards "is very important to have a skill for our agents in design") | Each checklist line: passed, or what changed |
+| A change that saves, fetches data or adds a page | Builder (build), Security (review), Tester (test) | Resilience checklist (`docs/RESILIENCE.md`) | Each case that applies: how it's handled and the test |
 | Building, changing or reviewing any screen a user sees | Builder (before), Design prep (review), Tester (before passing) | Ten UX laws (`docs/design/ux-laws.md`) | Each law: met, or why it doesn't apply |
 | Words people read on a page, in English and French | Growth (drafts), Builder | `copywriting` | Source for every number in the copy |
 | The way to the money check result, sign-in, profile, first visit | Growth, User research, Builder | `signup`, `onboarding` | Steps or fields removed, none added |
