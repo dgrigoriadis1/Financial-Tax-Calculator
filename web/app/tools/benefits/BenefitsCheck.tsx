@@ -2,7 +2,7 @@
 
 import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -22,12 +22,10 @@ const fill = (text: string, vars: Record<string, string>) =>
 export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) {
   const b = t.benefits;
   const { profile, update } = useProfile();
-  const { province, income, household } = profile;
-  // Home costs stay on this page for now; the profile doesn't hold them yet.
-  const [rentPaid, setRentPaid] = useState(0);
-  const [propertyTax, setPropertyTax] = useState(0);
-  const [senior, setSenior] = useState(false);
-  const [northern, setNorthern] = useState(false);
+  const { province, income, household, home } = profile;
+  // Home costs are kept in the profile, so Next $1,000 counts the same Ontario credit.
+  const { rentPaid, propertyTax, senior, northernOntario: northern } = home;
+  const setHome = (patch: Partial<typeof home>) => update({ home: { ...home, ...patch } });
   const results = useMemo(
     () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household, senior, northernOntario: northern }),
     [province, income, rentPaid, propertyTax, household, senior, northern],
@@ -116,19 +114,19 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
           <div className="form-grid">
             <label>
               {b.rentPaid}
-              <input type="number" inputMode="decimal" min={0} step={100} value={rentPaid || ""} onChange={(e) => setRentPaid(Number(e.target.value) || 0)} />
+              <input type="number" inputMode="decimal" min={0} step={100} value={rentPaid || ""} onChange={(e) => setHome({ rentPaid: Number(e.target.value) || 0 })} />
             </label>
             <label>
               {b.propertyTax}
-              <input type="number" inputMode="decimal" min={0} step={100} value={propertyTax || ""} onChange={(e) => setPropertyTax(Number(e.target.value) || 0)} />
+              <input type="number" inputMode="decimal" min={0} step={100} value={propertyTax || ""} onChange={(e) => setHome({ propertyTax: Number(e.target.value) || 0 })} />
             </label>
           </div>
           <label className="checkbox">
-            <input type="checkbox" checked={senior} onChange={(e) => setSenior(e.target.checked)} />{" "}
+            <input type="checkbox" checked={senior} onChange={(e) => setHome({ senior: e.target.checked })} />{" "}
             {b.senior}
           </label>
           <label className="checkbox">
-            <input type="checkbox" checked={northern} onChange={(e) => setNorthern(e.target.checked)} />{" "}
+            <input type="checkbox" checked={northern} onChange={(e) => setHome({ northernOntario: e.target.checked })} />{" "}
             {b.northern}
           </label>
         </fieldset>

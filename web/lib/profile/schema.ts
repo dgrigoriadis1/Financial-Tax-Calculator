@@ -36,6 +36,8 @@ export interface Profile {
   reminders: Reminders;
   /** What's owed on debts whose rate follows prime (variable mortgage, line of credit). */
   variableDebt: number;
+  /** Ontario home costs and situation, for the Ontario Trillium benefit parts. */
+  home: HomeCosts;
   /** Cards and loans with a balance, for "Where your next $1,000 goes". Up to MAX_DEBTS. */
   debts: Debt[];
   /** Opted in to anonymous counts of checks run (no amounts, nothing about the person). Off by default. */
@@ -82,6 +84,19 @@ export interface Debt {
 }
 
 export const MAX_DEBTS = 5;
+
+export interface HomeCosts {
+  /** Rent paid for the home in the last tax year. */
+  rentPaid: number;
+  /** Property tax paid for the home in the last tax year. */
+  propertyTax: number;
+  /** 64 or older on December 31 of the last tax year (either partner, for a couple). */
+  senior: boolean;
+  /** Lived in Northern Ontario on December 31 of the last tax year. */
+  northernOntario: boolean;
+}
+
+export const EMPTY_HOME: HomeCosts = { rentPaid: 0, propertyTax: 0, senior: false, northernOntario: false };
 /** Rates above this are taken as a typo. */
 export const MAX_DEBT_RATE = 60;
 
@@ -99,6 +114,7 @@ export const EMPTY_PROFILE: Profile = {
   household: EMPTY_HOUSEHOLD,
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
+  home: EMPTY_HOME,
   debts: [],
   countChecks: false,
   merchantCategories: {},
@@ -151,6 +167,9 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_REMINDERS),
   variableDebt: amount,
+  home: z
+    .object({ rentPaid: amount, propertyTax: amount, senior: z.boolean().catch(false), northernOntario: z.boolean().catch(false) })
+    .catch(EMPTY_HOME),
   debts: z
     .array(
       z.object({
@@ -184,7 +203,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0;
 }
 
 /** True once the person has told Anna about a partner or children. */

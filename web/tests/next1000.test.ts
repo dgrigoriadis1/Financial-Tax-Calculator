@@ -84,6 +84,16 @@ describe("benefit effect and room checks", () => {
     expect(rrsp.room).toBe("unknown");
   });
 
+  it("counts the Ontario energy and property tax credit when rent is in the profile", () => {
+    const home = { rentPaid: 18000, propertyTax: 0, senior: false, northernOntario: false };
+    const r = compareNext({ ...base, province: "ON", income: 40000, home });
+    const rrsp = opt(r, "rrsp");
+    // OEPTC: 20% of rent is $3,600; $290 energy + $73 + $360 property = $723, less 2% above $29,047
+    // (CRA 2026 sheet), so $1,000 less income is $20 more. The sales tax credit already ends at $38,497.
+    expect(rrsp.benefitChanges).toEqual([{ id: "onEnergyProperty", change: 20 }]);
+    expect(rrsp.total).toBe(210.5);
+  });
+
   it("uses only the room that's left after the planned RRSP", () => {
     const r = compareNext({ ...base, province: "ON", income: 80000, rrspPlanned: 4600, rrspRoom: 5000 });
     expect(opt(r, "rrsp").room).toBe("partly");
