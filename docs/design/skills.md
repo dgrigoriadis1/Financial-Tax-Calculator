@@ -52,3 +52,17 @@ Dimitri sent a reel on unslopping an AI-generated finance dashboard and asked fo
 ## Design hand-off for the build team
 
 `docs/design/build-handoff-2026-12.md` collects what came out of Dimitri's saved reels (Dec 17) and the one-base-look-with-variants picker (Dec 18), with the colour sets in `docs/design/look-tokens.json`. These are options for the look conversation, not decisions.
+
+## Inspiration galleries (from Dimitri's Dec 19, 2026 reel)
+
+Dimitri sent a reel listing design galleries for the design team. Design prep browses these for ideas when preparing options for his look conversation. They are for looking, not copying: no code, images or fonts are taken from them, and each idea is rebuilt in Anna's own tokens and run through the unslop checklist.
+
+| Site | Best for at Anna |
+| --- | --- |
+| minimal.gallery, siteinspire.com, httpster.net | Clean layouts and spacing for app pages |
+| hoverstat.es | Hover and interaction ideas ("How Anna moves") |
+| fontsinuse.com | Type pairings; any font still needs a licence check and Dimitri's yes |
+| darkmodedesign.com | The dark variants (Stack Liquid, Night, Ember); dark is not the default |
+| land-book.com, lapa.ninja, landing.love, onepagelove.com, bestwebsite.gallery | A future marketing page (growth), not the app |
+| designmadeingermany.de | Restrained, structured layouts |
+
