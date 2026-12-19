@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DebtsEditor } from "@/components/DebtsEditor";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { ASSET_KINDS, INVESTMENT_KINDS, MAX_ASSETS, feeCheck, netWorth, type Asset, type AssetKind } from "@/lib/networth/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { addPoint, recordMonth, worthChange } from "@/lib/networth/history";
+import { TAXABLE_INCOME_KINDS, incomeAfterTax, incomeTotals } from "@/lib/networth/income";
+import { todayIso } from "@/lib/budget/engine";
+import { WorthChart } from "./WorthChart";
 import { useMasked } from "@/lib/ui/HideAmounts";
 
 const fill = (text: string, vars: Record<string, string>) =>
@@ -20,12 +24,24 @@ const num = (raw: string) => {
 export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const w = t.worth;
   const { profile, update, ready } = useProfile();
-  const { assets, debts } = profile;
+  const { assets, debts, worthHistory, province, income, rrsp } = profile;
   const worth = useMemo(() => netWorth(assets, debts), [assets, debts]);
   const fees = useMemo(() => feeCheck(assets), [assets]);
+  const invest = useMemo(() => incomeAfterTax(province, income, rrsp, incomeTotals(assets)), [province, income, rrsp, assets]);
+  const thisMonth = useMemo(() => todayIso().slice(0, 7), []);
+  const change = useMemo(() => worthChange(worthHistory), [worthHistory]);
+  const [past, setPast] = useState({ month: "", net: "", note: "" });
+  const hasWorth = worth.own + worth.owe > 0;
+  // One point a month: whenever the total changes, this month's point follows it.
+  useEffect(() => {
+    if (!ready || !hasWorth) return;
+    const next = recordMonth(worthHistory, thisMonth, worth.net);
+    if (next !== worthHistory) update({ worthHistory: next });
+  }, [ready, hasWorth, worth.net, worthHistory, thisMonth, update]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
+  const monthName = (m: string) => new Intl.DateTimeFormat(fmt, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
   const setAsset = (i: number, patch: Partial<Asset>) => update({ assets: assets.map((a, j) => (j === i ? { ...a, ...patch } : a)) });
 
   if (!ready) return null;
@@ -65,12 +81,32 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                 </label>
               </>
             )}
+            {TAXABLE_INCOME_KINDS.includes(a.kind) && (
+              <>
+                <label>
+                  {w.interest}
+                  <input type="number" inputMode="decimal" min={0} step={10} value={a.interest || ""} onChange={(e) => setAsset(i, { interest: num(e.target.value) })} />
+                </label>
+                {a.kind === "nonRegistered" && (
+                  <>
+                    <label>
+                      {w.eligDiv}
+                      <input type="number" inputMode="decimal" min={0} step={10} value={a.eligDiv || ""} onChange={(e) => setAsset(i, { eligDiv: num(e.target.value) })} />
+                    </label>
+                    <label>
+                      {w.nonEligDiv}
+                      <input type="number" inputMode="decimal" min={0} step={10} value={a.nonEligDiv || ""} onChange={(e) => setAsset(i, { nonEligDiv: num(e.target.value) })} />
+                    </label>
+                  </>
+                )}
+              </>
+            )}
             <button type="button" className="btn secondary" onClick={() => update({ assets: assets.filter((_, j) => j !== i) })} aria-label={`${w.remove}: ${a.name || w.kinds[a.kind]}`}>{w.remove}</button>
           </div>
         ))}
         {assets.some((a) => INVESTMENT_KINDS.includes(a.kind)) && <p className="muted">{w.feeHint}</p>}
         {assets.length < MAX_ASSETS && (
-          <button type="button" className="btn" onClick={() => update({ assets: [...assets, { kind: "chequing", name: "", value: 0, feePct: 0, accountFee: 0 }] })}>{w.addAsset}</button>
+          <button type="button" className="btn" onClick={() => update({ assets: [...assets, { kind: "chequing", name: "", value: 0, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0 }] })}>{w.addAsset}</button>
         )}
       </fieldset>
 
@@ -82,7 +118,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
 
       <section aria-live="polite">
         <h2>{w.resultHeading}</h2>
-        {worth.own + worth.owe === 0 ? (
+        {!hasWorth ? (
           <p className="muted">{w.empty}</p>
         ) : (
           <div className="cards">
@@ -113,8 +149,91 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <p className="muted">{w.feesNone}</p>
               )}
             </div>
+            <div className="card">
+              <h3>{w.incomeTitle}</h3>
+              {invest ? (
+                <>
+                  <p className="stat-value">{fill(w.incomeLine, { kept: money(invest.kept), income: money(invest.income) })}</p>
+                  <p>{fill(w.incomeTax, { tax: money(invest.tax) })}</p>
+                  <ul>
+                    {(["interest", "eligDiv", "nonEligDiv"] as const)
+                      .filter((k) => invest.byType[k].amount > 0)
+                      .map((k) => (
+                        <li key={k}>{fill(w.incomeRate, { name: w.incomeTypes[k], amount: money(invest.byType[k].amount), rate: pct(invest.byType[k].rate * 100) })}</li>
+                      ))}
+                  </ul>
+                  <p className="muted">{w.incomeToTax} <Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></p>
+                </>
+              ) : (
+                <p className="muted">{w.incomeNone}</p>
+              )}
+              <p className="muted">{w.incomeRegistered}</p>
+            </div>
           </div>
         )}
+      </section>
+
+      <section>
+        <h2>{w.historyTitle}</h2>
+        <p className="muted"><RichText text={w.historyIntro} /></p>
+        {change && <p className="stat-value">{fill(w.historyChange, { amount: `${change.since >= 0 ? "+" : ""}${money(change.since)}`, month: monthName(change.first.month) })}</p>}
+        {worthHistory.length >= 2 ? (
+          <>
+            <WorthChart points={worthHistory} money={money} monthName={monthName} label={w.historyLabel} />
+            <details>
+              <summary>{w.historyTable}</summary>
+              <table>
+                <thead>
+                  <tr><th scope="col">{w.colMonth}</th><th scope="col">{w.colNet}</th><th scope="col">{w.colNote}</th><th scope="col"><span className="visually-hidden">{w.remove}</span></th></tr>
+                </thead>
+                <tbody>
+                  {worthHistory.map((p) => (
+                    <tr key={p.month}>
+                      <td>{monthName(p.month)}</td>
+                      <td>{money(p.net)}</td>
+                      <td>{p.note}</td>
+                      <td>
+                        {p.month !== thisMonth && (
+                          <button type="button" className="btn secondary" onClick={() => update({ worthHistory: worthHistory.filter((q) => q.month !== p.month) })} aria-label={`${w.remove}: ${monthName(p.month)}`}>{w.remove}</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </>
+        ) : (
+          <p className="muted">{w.historyNone}</p>
+        )}
+        <fieldset>
+          <legend>{w.pastHeading}</legend>
+          <div className="form-grid">
+            <label>
+              {w.pastMonth}
+              <input type="month" max={thisMonth} value={past.month} onChange={(e) => setPast({ ...past, month: e.target.value })} />
+            </label>
+            <label>
+              {w.pastNet}
+              <input type="number" inputMode="decimal" step={1000} value={past.net} onChange={(e) => setPast({ ...past, net: e.target.value })} />
+            </label>
+            <label>
+              {w.pastNote}
+              <input type="text" maxLength={60} value={past.note} onChange={(e) => setPast({ ...past, note: e.target.value })} />
+            </label>
+          </div>
+          <button
+            type="button"
+            className="btn"
+            disabled={!past.month || past.month >= thisMonth || past.net === "" || !Number.isFinite(Number(past.net))}
+            onClick={() => {
+              update({ worthHistory: addPoint(worthHistory, past.month, Number(past.net), past.note) });
+              setPast({ month: "", net: "", note: "" });
+            }}
+          >
+            {w.pastAdd}
+          </button>
+        </fieldset>
       </section>
     </div>
   );

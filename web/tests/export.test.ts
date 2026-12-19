@@ -23,7 +23,7 @@ describe("Excel export", () => {
   });
 
   it("puts the profile's details, budget and net worth on six sheets", () => {
-    const p = { ...EMPTY_PROFILE, income: 70000, assets: [{ kind: "tfsa" as const, name: "Mine", value: 20000, feePct: 0.2, accountFee: 0 }], debts: [{ kind: "card" as const, balance: 900, rate: 20.99 }] };
+    const p = { ...EMPTY_PROFILE, income: 70000, assets: [{ kind: "tfsa" as const, name: "Mine", value: 20000, feePct: 0.2, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0 }], debts: [{ kind: "card" as const, balance: 900, rate: 20.99 }] };
     const sheets = profileSheets(p, en);
     expect(sheets.map((s) => s.name)).toEqual(["Details", "Spending", "Regular costs", "Planned", "What you own", "What you owe"]);
     expect(sheets[0].rows[2]).toEqual([en.check.income, 70000]);

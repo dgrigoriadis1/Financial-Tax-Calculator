@@ -10,6 +10,7 @@ import { PROVINCE_CODES, type ProvinceCode } from "../tax/provinces";
 import { EMPTY_BUDGET, hasBudget, parseBudget, type Budget } from "../budget/schema";
 import { EMPTY_IDLE_CASH, type IdleCash } from "../cash/engine";
 import { ASSET_KINDS, MAX_ASSETS, MAX_FEE_PCT, type Asset } from "../networth/engine";
+import { MAX_HISTORY, type WorthPoint } from "../networth/history";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -40,6 +41,8 @@ export interface Profile {
   variableDebt: number;
   /** What you own, typed by hand, for the net worth page and the fee check. */
   assets: Asset[];
+  /** Net worth by month, for the history chart. */
+  worthHistory: WorthPoint[];
   /** Cash that sits in chequing and the rates on both sides, for "money in the wrong bucket". */
   idleCash: IdleCash;
   /** Ontario home costs and situation, for the Ontario Trillium benefit parts. */
@@ -121,6 +124,7 @@ export const EMPTY_PROFILE: Profile = {
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
   assets: [],
+  worthHistory: [],
   idleCash: EMPTY_IDLE_CASH,
   home: EMPTY_HOME,
   debts: [],
@@ -136,6 +140,16 @@ const rate = (raw: unknown) => {
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, 30) : 0;
 };
+
+/** One month of net worth history; a bad entry is dropped on its own, not the whole list. */
+const worthPointSchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  net: z.coerce
+    .number()
+    .refine(Number.isFinite)
+    .transform((n) => Math.max(-MAX_AMOUNT, Math.min(MAX_AMOUNT, Math.round(n * 100) / 100))),
+  note: z.string().catch("").transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 60)),
+});
 
 const childCount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_CHILDREN) : 0));
 
@@ -192,10 +206,22 @@ const profileSchema = z.object({
           return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_FEE_PCT) : 0;
         }),
         accountFee: amount,
+        interest: amount,
+        eligDiv: amount,
+        nonEligDiv: amount,
       }),
     )
     .catch([])
     .transform((a) => a.slice(0, MAX_ASSETS)),
+  worthHistory: z
+    .array(z.unknown())
+    .catch([])
+    .transform((items) =>
+      items
+        .map((raw) => worthPointSchema.safeParse(raw))
+        .flatMap((r) => (r.success ? [r.data] : []))
+        .slice(-MAX_HISTORY),
+    ),
   idleCash: z
     .object({ balance: amount, chequingRate: z.unknown().transform(rate), savingsRate: z.unknown().transform(rate) })
     .catch(EMPTY_IDLE_CASH),

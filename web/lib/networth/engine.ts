@@ -26,6 +26,12 @@ export interface Asset {
   feePct: number;
   /** Yearly account or advice fee in dollars; investment accounts only. */
   accountFee: number;
+  /** Interest earned this year, in dollars (taxable accounts). */
+  interest: number;
+  /** Eligible dividends received this year, in dollars (taxable accounts). */
+  eligDiv: number;
+  /** Other (non-eligible) dividends received this year, in dollars (taxable accounts). */
+  nonEligDiv: number;
 }
 
 export interface NetWorth {
