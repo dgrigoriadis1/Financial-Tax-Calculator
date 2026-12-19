@@ -10,6 +10,7 @@ import {
   myShared,
   nicknameSchema,
   parseShared,
+  parseSharedWorth,
   type Member,
   type MyShared,
   type SharedData,
@@ -32,13 +33,13 @@ export async function getHousehold(): Promise<Household | null> {
   if (!mine) return null;
   const [{ data: home }, { data: rows }] = await Promise.all([
     supabase.from("households").select("id, data, updated_at").eq("id", mine.household_id).maybeSingle(),
-    supabase.from("household_members").select("user_id, nickname, joined_at, can_edit").eq("household_id", mine.household_id).order("joined_at"),
+    supabase.from("household_members").select("user_id, nickname, joined_at, can_edit, shared_worth").eq("household_id", mine.household_id).order("joined_at"),
   ]);
   if (!home) return null;
   return {
     id: home.id,
     data: parseShared(home.data),
-    members: (rows ?? []).map((r) => ({ userId: r.user_id, nickname: r.nickname, isMe: r.user_id === user.id, canEdit: r.can_edit !== false })),
+    members: (rows ?? []).map((r) => ({ userId: r.user_id, nickname: r.nickname, isMe: r.user_id === user.id, canEdit: r.can_edit !== false, worth: parseSharedWorth(r.shared_worth) })),
     updatedAt: String(home.updated_at),
   };
 }
@@ -109,6 +110,16 @@ export async function setNickname(nickname: string): Promise<boolean> {
     .from("household_members")
     .update({ nickname: nicknameSchema.parse(String(nickname ?? "")) })
     .eq("user_id", user.id);
+  return !error;
+}
+
+/** Shares the signed-in member's own net worth totals with their household, or stops sharing (null). */
+export async function shareMyWorth(raw: unknown): Promise<boolean> {
+  const { supabase, user } = await getUser();
+  if (!supabase || !user) return false;
+  const worth = raw == null ? null : parseSharedWorth(raw);
+  if (raw != null && !worth) return false;
+  const { error } = await supabase.from("household_members").update({ shared_worth: worth }).eq("user_id", user.id);
   return !error;
 }
 

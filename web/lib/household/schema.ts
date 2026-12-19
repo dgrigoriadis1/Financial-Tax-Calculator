@@ -30,6 +30,35 @@ export interface Member {
   isMe: boolean;
   /** False when this member can only look at the shared items. */
   canEdit: boolean;
+  /** The net worth totals this member chose to share, or null. */
+  worth: SharedWorth | null;
+}
+
+/** What a member shares of their net worth: three totals and the month, nothing else. */
+export interface SharedWorth {
+  own: number;
+  owe: number;
+  net: number;
+  /** YYYY-MM */
+  month: string;
+}
+
+const money = z.coerce
+  .number()
+  .refine(Number.isFinite)
+  .transform((n) => Math.max(-100_000_000, Math.min(100_000_000, Math.round(n * 100) / 100)));
+
+export const sharedWorthSchema = z.object({
+  own: money,
+  owe: money,
+  net: money,
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+});
+
+/** Reads a stored shared_worth value; anything malformed counts as not shared. */
+export function parseSharedWorth(raw: unknown): SharedWorth | null {
+  const r = sharedWorthSchema.safeParse(raw);
+  return r.success ? r.data : null;
 }
 
 /** Reads shared data safely: the same cleaning as a person's own budget, item by item. */
