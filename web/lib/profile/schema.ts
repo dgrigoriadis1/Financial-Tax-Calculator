@@ -8,6 +8,7 @@ import { SPEND_CATEGORIES, type MonthlySpend, type SpendCategory, type TravelHab
 import { rememberCategories } from "../statement/parse";
 import { PROVINCE_CODES, type ProvinceCode } from "../tax/provinces";
 import { EMPTY_BUDGET, hasBudget, parseBudget, type Budget } from "../budget/schema";
+import { EMPTY_IDLE_CASH, type IdleCash } from "../cash/engine";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -36,6 +37,8 @@ export interface Profile {
   reminders: Reminders;
   /** What's owed on debts whose rate follows prime (variable mortgage, line of credit). */
   variableDebt: number;
+  /** Cash that sits in chequing and the rates on both sides, for "money in the wrong bucket". */
+  idleCash: IdleCash;
   /** Ontario home costs and situation, for the Ontario Trillium benefit parts. */
   home: HomeCosts;
   /** Cards and loans with a balance, for "Where your next $1,000 goes". Up to MAX_DEBTS. */
@@ -114,6 +117,7 @@ export const EMPTY_PROFILE: Profile = {
   household: EMPTY_HOUSEHOLD,
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
+  idleCash: EMPTY_IDLE_CASH,
   home: EMPTY_HOME,
   debts: [],
   countChecks: false,
@@ -122,6 +126,12 @@ export const EMPTY_PROFILE: Profile = {
 
 const MAX_AMOUNT = 100_000_000;
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(n, MAX_AMOUNT) : 0));
+
+/** A yearly interest rate in percent, 0 to 30, to two decimals. */
+const rate = (raw: unknown) => {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, 30) : 0;
+};
 
 const childCount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_CHILDREN) : 0));
 
@@ -167,6 +177,9 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_REMINDERS),
   variableDebt: amount,
+  idleCash: z
+    .object({ balance: amount, chequingRate: z.unknown().transform(rate), savingsRate: z.unknown().transform(rate) })
+    .catch(EMPTY_IDLE_CASH),
   home: z
     .object({ rentPaid: amount, propertyTax: amount, senior: z.boolean().catch(false), northernOntario: z.boolean().catch(false) })
     .catch(EMPTY_HOME),
@@ -203,7 +216,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0;
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0;
 }
 
 /** True once the person has told Anna about a partner or children. */
