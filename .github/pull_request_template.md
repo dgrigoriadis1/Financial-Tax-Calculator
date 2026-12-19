@@ -8,6 +8,7 @@
 - Plan / test first / root cause:
 - Database and security (types and RLS, STRIDE table):
 - Accessibility:
+- Ten UX laws (screens only):
 - Copy and first-visit flow:
 - Review findings answered:
 - Verification evidence:

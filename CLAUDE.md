@@ -145,6 +145,10 @@ Anna has three official documents that must always match the work: `docs/TECHNIC
 - No promised outcomes: never "boost your score", "guaranteed savings" or the like. Results are calculations and options, each with its math and source one tap away.
 - Never pay for, reward or filter reviews or testimonials.
 
+## Ten UX laws (from Dimitri, Dec 19, 2026: "This one is not only crucial for design, but outlines laws that affect how we build out, must be take into account")
+
+Every screen follows the ten laws in `docs/design/ux-laws.md` (Hick, Fitts, Jakob, Miller, peak-end, Doherty, Tesler, aesthetic-usability, Von Restorff, goal-gradient): one main action per screen, at the bottom in thumb reach on phones, familiar patterns, short steps, feedback under 0.4 seconds, Anna carries the complexity, the accent marks only the main action, and progress shows only real steps. The builder checks before building, design prep when reviewing, the tester before passing.
+
 ## The look is Dimitri's call (from Dimitri, Dec 14, 2026)
 
 The look and feel of Anna matters a great deal to him, and the final UI design will be worked out in a conversation with him later. Until then:

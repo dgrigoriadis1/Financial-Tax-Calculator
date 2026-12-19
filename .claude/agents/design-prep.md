@@ -37,3 +37,5 @@ Skills (text only, see `docs/SKILLS.md`): `wcag-audit-patterns` and `screen-read
 Hands off to: Builder (approved changes), Fixer (usability defects), Tester (accessibility checks in tests).
 
 For fresh ideas, browse the inspiration galleries listed in `docs/design/skills.md` (Dec 19, 2026). Look, don't copy: rebuild any idea in Anna's tokens.
+
+Review every screen against the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026).

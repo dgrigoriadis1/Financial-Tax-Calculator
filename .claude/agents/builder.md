@@ -22,3 +22,5 @@ Current library docs: when the Context7 connector is available, use it to check 
 Never push to main, merge (the lead merges), make anything public, or create paid resources.
 
 Code map (trial from Dec 19, 2026): at the start of a session build the Graphify map (`docs/CODEMAP.md`), and ask it before opening code files; then open only the files you change.
+
+Before building any screen, check it against the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026).
