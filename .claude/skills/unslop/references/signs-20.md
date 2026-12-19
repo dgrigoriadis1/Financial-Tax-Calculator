@@ -1,0 +1,26 @@
+# Twenty quick signs of AI slop (Anna addition, Dec 19, 2026)
+
+From a reel Dimitri sent on Dec 19, 2026, "for making sure things aren't looking AI based". The list is the reel's; the wording and the Anna fixes are the team's. As the reel says, none of these is bad alone; the pile-up is what reads as AI-made. Run this list with `signs.md` on every screen before it ships: the builder before building, design prep when reviewing. Three or more hits on one screen go back.
+
+| # | Sign | Anna fix |
+| --- | --- | --- |
+| 1 | An arrow on every button | Arrows only where the button moves you forward (Next, Continue); never on Save or Add |
+| 2 | Little dots between words (Fast · Free · Private) | Write a sentence, or drop it |
+| 3 | Eyebrow labels over every heading | At most one per page, only where it names the section |
+| 4 | Cream backgrounds | Anna's palette has cream (brand rule); use it as a surface, not a default wash on every page, until Dimitri's look decision says otherwise |
+| 5 | One italic word in the headline | No italics for emphasis; weight or colour instead |
+| 6 | Sparkle icons | None, Anna has no AI feature to decorate |
+| 7 | Everything inside a card | Cards only for things you can act on as a unit (a stack, a result); plain sections otherwise |
+| 8 | The word "quiet" (quiet luxury, quiet confidence) | Say what it does |
+| 9 | Numbered sections (01, 02, 03) | Only for real steps in order |
+| 10 | Pulsing green "live" dots | Only on something that is truly live; loading skeletons are fine |
+| 11 | Blurry glows behind the hero | None; depth from surfaces in the chosen look |
+| 12 | Instrument Serif and other trend fonts | Fonts come from the look decision, with a licence check |
+| 13 | Coloured left borders on cards or callouts | A plain surface or a heading instead |
+| 14 | Three icon cards in a row | Show the product or the result; vary widths when cards are needed |
+| 15 | Pills above the headline | None |
+| 16 | The word "real" (real results, real people) | Say the fact with its source |
+| 17 | Made-up stats | Every number has an official source and date (CLAUDE.md); never invent social proof |
+| 18 | Two-word sentences for effect ("No fees. No catch.") | Whole sentences |
+| 19 | Sections fading in on scroll | Static content; motion only on interaction, with reduce-motion respected |
+| 20 | Dithering effects | None in the app |

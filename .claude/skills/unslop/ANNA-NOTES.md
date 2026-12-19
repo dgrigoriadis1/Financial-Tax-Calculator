@@ -15,3 +15,5 @@ Only the text files (SKILL.md and its reference .md files) and the license were 
 
 ## Anna additions
 - `references/dashboards.md` (Dec 18, 2026): the dashboard unslop checklist, written by Anna's design prep agent from a reel Dimitri sent. Not part of the original skill. Builder and design prep run it on every dashboard-style screen (CLAUDE.md, "When each skill is used").
+
+- Dec 19, 2026: `references/signs-20.md` added (Anna's own wording) from Dimitri's reel on twenty quick signs of AI slop. Run it with `signs.md` on every screen.
