@@ -4,7 +4,7 @@
 
 **How tested:** `cd web && npm run check` result, CI (including `browser`), pages walked in English and French.
 
-**Skills used** (see CLAUDE.md, "When each skill is used"; write "none needed" with the reason if none apply):
+**Skills used** (see docs/SKILLS.md, "When each skill is used"; write "none needed" with the reason if none apply):
 - Plan / test first / root cause:
 - Database and security (types and RLS, STRIDE table):
 - Accessibility:

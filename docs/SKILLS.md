@@ -1,6 +1,29 @@
 # Skills and outside methods at Anna
 
-When each skill is used, and the evidence a pull request shows, is in CLAUDE.md ("When each skill is used").
+The table below says when each skill is used and the evidence a pull request shows. Every session follows it; CLAUDE.md points here. (Moved from CLAUDE.md on Dec 18, 2026 to keep that file short.)
+
+## When each skill is used (from Dimitri, Dec 17, 2026: "Make sure now the skills or agents that are active are used at the right moments with the rest of the team")
+
+Every session follows this map. Skills are in `.claude/skills/`; read the skill's `ANNA-NOTES.md` the first time you use it in a session. Each pull request shows the evidence in its "Skills used" section (template in `.github/pull_request_template.md`); the tester sends back a pull request without it.
+
+| Moment | Who | Skill | Evidence in the pull request |
+| --- | --- | --- | --- |
+| Start of a cycle, picking and sizing the next item | Lead | `writing-plans` (split any L item first) | Size, depends-on and test strategy on the item in STATUS.md |
+| Before writing code against Next.js, React or Supabase | Builder, Security | Context7 connector when reachable, else the library's own docs | Doc link for any API you weren't sure of |
+| Changing anything in `web/lib/` or a server action | Builder, Fixer | `test-driven-development` | The test that failed first |
+| A bug, a failing test or a surprise | Fixer, Tester | `systematic-debugging` | One line: root cause, and how it was proved |
+| New table, column, policy or function in `supabase/migrations/` | Security | `postgresql-table-design` | Types, constraints and RLS policy named |
+| A feature that stores personal or money data, or adds sign-in, sharing or a public link | Security | `stride-analysis-patterns` | A short STRIDE table: threat, how Anna blocks it, the test |
+| A new page, form or flow, or a change a user sees | Tester, Design prep | `wcag-audit-patterns`, `screen-reader-testing` | `npm run a11y` and browser job result; labels and live regions checked |
+| Look and polish inside the current look (never choosing it) | Design prep | frontend-design, Impeccable, Hallmark, Unslop, Taste (`docs/design/skills.md`) | Which checklist was run |
+| Building, changing or reviewing a dashboard-style screen (home, budget, accounts, money check result, any page of cards and numbers) | Builder (before building), Design prep (review) | `unslop` with `references/dashboards.md` (from Dimitri, Dec 18, 2026: unslopping AI dashboards "is very important to have a skill for our agents in design") | Each checklist line: passed, or what changed |
+| Words people read on a page, in English and French | Growth (drafts), Builder | `copywriting` | Source for every number in the copy |
+| The way to the money check result, sign-in, profile, first visit | Growth, User research, Builder | `signup`, `onboarding` | Steps or fields removed, none added |
+| Language and search setup before launch (backlog item 22) | Growth, Builder | `seo-hreflang` | `en-CA` / `fr-CA` links checked |
+| Handing a pull request to review | Builder, Fixer | `requesting-code-review` | Who reviews: Tester, plus Security for data, sign-in, dependencies or headers |
+| Answering review, CodeQL or Dependabot findings | Fixer, Builder | `receiving-code-review` | Each finding: fixed, or why not |
+| Before saying done, fixed, merged or passing (to anyone, Dimitri included) | Everyone | `verification-before-completion` | `npm run check` output, CI green including `browser`, the tester's retest of `main` after a merge |
+| Weekly scouting | Scout | `docs/SKILLS.md` first, then the listed catalogues | No re-pitch of a repo already here |
 
 Every skill in `.claude/skills/` is a text copy of an open-source skill, with its license and an `ANNA-NOTES.md` saying what was left out and how Anna uses it. Nothing in them runs: no scripts, hooks, installers or paid services. Running or installing any original tool needs Dimitri's yes. Anna's `CLAUDE.md` wins wherever a skill disagrees.
 

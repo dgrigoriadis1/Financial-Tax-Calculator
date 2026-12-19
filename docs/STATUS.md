@@ -102,6 +102,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-18 (evening: team rules trim, from Dimitri's prompt-audit reel)
+- **Done, by role:** Scout (Reels & Repos) checked Dimitri's reel on Claude Code's `/doctor prompt-audit` against Claude Code's own docs and changelog (v2.1.283, Sep 25, 2026) and ran the same checks by hand. Lead trimmed CLAUDE.md from 26 KB to 19 KB on his yes ("Do both"): repeats removed, "build cycle runs twice a day" corrected to every 3 hours, the agentic loop and "How a job runs" merged, the skill moment map moved to `docs/SKILLS.md`, the official-documents routine to `lead.md`, Firecrawl detail to `tester.md`, Reels & Repos intake added to `scout.md`. Every rule Dimitri gave kept word for word.
+- **On deck:** Scout: next R&R post and the Wednesday scouting run, now part of R&R.
+- **Resources used:** Firecrawl about 17 credits; GitHub Actions for one pull request.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-18 (late morning batch: PRs 87 to 91)
 - **Done, by role:** Builder (test first) showed how many days ago each card was checked (#87, first step of the refresh plan) and taught the statement upload to read OFX and QFX files (#88). Tester's new browser test found five places showing "{anna}" instead of the name; fixer corrected them and added a unit test that fails if it happens again (#89). Data steward confirmed foreign fees at the source (BMO, National Bank, TD Cash Back and Aeroplan VI at 2.5%, matching the data), added five Québec cards (#90 National Bank ECHO Cashback and Platinum, Desjardins Bonus Visa; #91 Desjardins Odyssey Gold and Odyssey Visa Infinite Privilege; 32 cards), held National Bank Allure and Syncro, and confirmed Nova Scotia's donation rates in its Income Tax Act. Québec's QPIP rate for the self-employed stays out: only a news article gives it.
 - **On deck, by role:** lead: the end-of-day data review with Dimitri (all the data, ideas for what's next, the refresh plan). Data steward: foreign fees still to confirm (RBC, CIBC, MBNA, Desjardins Odyssey, Rogers, TD Aeroplan Platinum).
