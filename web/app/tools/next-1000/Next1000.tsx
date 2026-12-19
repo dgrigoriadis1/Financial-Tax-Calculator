@@ -18,10 +18,10 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
   const n = t.next;
   const { profile, update, ready } = useProfile();
   const [amount, setAmount] = useState(1000);
-  const { province, income, rrsp, rrspRoom, tfsaRoom, fhsaRoom, household, debts } = profile;
+  const { province, income, rrsp, rrspRoom, tfsaRoom, fhsaRoom, household, home, debts } = profile;
   const result = useMemo(
-    () => compareNext({ province, income, rrspPlanned: rrsp, rrspRoom, tfsaRoom, fhsaRoom, household, debts, amount }),
-    [province, income, rrsp, rrspRoom, tfsaRoom, fhsaRoom, household, debts, amount],
+    () => compareNext({ province, income, rrspPlanned: rrsp, rrspRoom, tfsaRoom, fhsaRoom, household, home, debts, amount }),
+    [province, income, rrsp, rrspRoom, tfsaRoom, fhsaRoom, household, home, debts, amount],
   );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";

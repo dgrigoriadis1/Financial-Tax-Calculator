@@ -15,7 +15,7 @@
  * reduction rate isn't published, so it is left out and flagged instead.
  */
 import { checkBenefits, type BenefitId } from "../benefits/engine";
-import type { Debt, Household, Profile } from "../profile/schema";
+import type { Debt, HomeCosts, Household, Profile } from "../profile/schema";
 import { calculateTax, EMPTY_INPUTS } from "../tax/engine";
 import type { ProvinceCode } from "../tax/provinces";
 import { CURRENT_TAX_YEAR } from "../tax/years";
@@ -40,6 +40,8 @@ export interface NextInputs {
   /** FHSA room; 0 = no FHSA, so the option isn't shown. */
   fhsaRoom: number;
   household?: Household;
+  /** Ontario home costs, for the energy and property tax credit. */
+  home?: HomeCosts;
   debts: Debt[];
   /** How much there is to put somewhere. */
   amount: number;
@@ -96,12 +98,12 @@ export function taxSaved(province: ProvinceCode, income: number, already: number
 }
 
 /** How each benefit Anna can work out changes when net income drops by `deduction`. */
-export function benefitChanges(province: ProvinceCode, income: number, already: number, deduction: number, household?: Household): BenefitChange[] {
+export function benefitChanges(province: ProvinceCode, income: number, already: number, deduction: number, household?: Household, home?: HomeCosts): BenefitChange[] {
   if (deduction <= 0) return [];
   const net = Math.max(0, income - already);
   const at = (n: number) => {
     const m = new Map<BenefitId, number>();
-    for (const b of checkBenefits({ province, income: n, workIncome: income, household })) m.set(b.id, b.estimate ?? 0);
+    for (const b of checkBenefits({ province, income: n, workIncome: income, household, rentPaid: home?.rentPaid, propertyTax: home?.propertyTax, senior: home?.senior, northernOntario: home?.northernOntario })) m.set(b.id, b.estimate ?? 0);
     return m;
   };
   const before = at(net);
@@ -122,7 +124,7 @@ function roomFor(amount: number, room: number | null): { put: number; room: Room
 
 function deductionOption(id: "rrsp" | "fhsa", put: number, room: RoomCheck, i: NextInputs): NextOption {
   const taxBack = taxSaved(i.province, i.income, i.rrspPlanned, put, id);
-  const changes = benefitChanges(i.province, i.income, i.rrspPlanned, Math.min(put, Math.max(0, i.income - i.rrspPlanned)), i.household);
+  const changes = benefitChanges(i.province, i.income, i.rrspPlanned, Math.min(put, Math.max(0, i.income - i.rrspPlanned)), i.household, i.home);
   const withReturn = round2(changes.filter((c) => WITH_RETURN.includes(c.id)).reduce((s, c) => s + c.change, 0));
   const benefitsLater = round2(changes.filter((c) => !WITH_RETURN.includes(c.id)).reduce((s, c) => s + c.change, 0));
   return {
@@ -182,8 +184,8 @@ export function compareNext(raw: NextInputs): NextResult {
 }
 
 /** The comparison for the shared profile, as the dashboard and money check show it. */
-export function compareForProfile(p: Pick<Profile, "province" | "income" | "rrsp" | "rrspRoom" | "tfsaRoom" | "fhsaRoom" | "household" | "debts">, amount = 1000): NextResult {
-  return compareNext({ province: p.province, income: p.income, rrspPlanned: p.rrsp, rrspRoom: p.rrspRoom, tfsaRoom: p.tfsaRoom, fhsaRoom: p.fhsaRoom, household: p.household, debts: p.debts, amount });
+export function compareForProfile(p: Pick<Profile, "province" | "income" | "rrsp" | "rrspRoom" | "tfsaRoom" | "fhsaRoom" | "household" | "home" | "debts">, amount = 1000): NextResult {
+  return compareNext({ province: p.province, income: p.income, rrspPlanned: p.rrsp, rrspRoom: p.rrspRoom, tfsaRoom: p.tfsaRoom, fhsaRoom: p.fhsaRoom, household: p.household, home: p.home, debts: p.debts, amount });
 }
 
 /** Dictionary key for an option's name; a debt adds its kind and rate. */
