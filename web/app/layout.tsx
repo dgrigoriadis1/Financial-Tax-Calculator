@@ -7,6 +7,7 @@ import { getUser } from "@/lib/supabase/server";
 import { ProfileProvider } from "@/lib/profile/ProfileProvider";
 import { SharedProvider } from "@/lib/household/SharedProvider";
 import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </SharedProvider>
         </ProfileProvider>
         </HideAmountsProvider>
+        <ServiceWorker />
       </body>
     </html>
   );
