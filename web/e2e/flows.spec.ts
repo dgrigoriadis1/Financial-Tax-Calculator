@@ -331,3 +331,13 @@ test("dashboard stacks: turn one off, move one, get a suggestion, and it's remem
   await page.getByRole("button", { name: st.reset }).click();
   await expect(stacks.getByRole("heading", { name: t.worth.dashTitle })).toBeVisible();
 });
+
+test("home screen app: the offline page loads, passes axe, and the service worker is served", async ({ page, request }) => {
+  const sw = await request.get("/sw.js");
+  expect(sw.ok()).toBe(true);
+  expect(await sw.text()).toContain("offline.html");
+  await page.goto("/offline.html");
+  await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vous êtes hors ligne" })).toBeVisible();
+  await expectNoAxeProblems(page);
+});
