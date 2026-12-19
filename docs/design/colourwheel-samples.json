@@ -1,0 +1,86 @@
+{
+ "18-light": {
+  "bg": "#F4EEEB",
+  "surface": "#FFFFFF",
+  "ink": "#291A14",
+  "muted": "#584841",
+  "accent": "#773C22",
+  "on": "#FFFFFF",
+  "layers": [
+   "#F0A8C2",
+   "#F0A8AB",
+   "#F0BEA8",
+   "#F0D6A8",
+   "#F0EDA8"
+  ],
+  "checks": {
+   "text": 14.6,
+   "card text": 16.8,
+   "secondary": 7.6,
+   "button": 8.6
+  }
+ },
+ "205-light": {
+  "bg": "#EBF0F4",
+  "surface": "#FFFFFF",
+  "ink": "#142029",
+  "muted": "#414E58",
+  "accent": "#225477",
+  "on": "#FFFFFF",
+  "layers": [
+   "#A8F0DE",
+   "#A8EAF0",
+   "#A8D2F0",
+   "#A8BAF0",
+   "#AEA8F0"
+  ],
+  "checks": {
+   "text": 14.4,
+   "card text": 16.6,
+   "secondary": 7.5,
+   "button": 8.1
+  }
+ },
+ "150-light": {
+  "bg": "#EBF4F0",
+  "surface": "#FFFFFF",
+  "ink": "#14291F",
+  "muted": "#41584C",
+  "accent": "#22774D",
+  "on": "#FFFFFF",
+  "layers": [
+   "#B4F0A8",
+   "#A8F0B4",
+   "#A8F0CC",
+   "#A8F0E4",
+   "#A8E4F0"
+  ],
+  "checks": {
+   "text": 13.7,
+   "card text": 15.4,
+   "secondary": 6.9,
+   "button": 5.5
+  }
+ },
+ "18-dark": {
+  "bg": "#180F0C",
+  "surface": "#291E19",
+  "ink": "#F9F3F1",
+  "muted": "#D9C7BF",
+  "accent": "#F49871",
+  "on": "#180F0C",
+  "layers": [
+   "#C3225D",
+   "#C32228",
+   "#C35322",
+   "#C38822",
+   "#C3BE22"
+  ],
+  "checks": {
+   "text": 17.2,
+   "card text": 14.8,
+   "secondary": 9.9,
+   "button": 8.6
+  }
+ }
+}

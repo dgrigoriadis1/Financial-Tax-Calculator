@@ -152,3 +152,11 @@ The look and feel of Anna matters a great deal to him, and the final UI design w
 - Keep pages functional, clean and easy to restyle. Put every colour, font, spacing and radius in the tokens in `web/app/globals.css`; no one-off styles in components.
 - Don't lock in a final visual design, redesign pages, or add a design system or UI library without asking him first.
 - When a page's layout or look needs a decision, write it under "Waiting on Dimitri" (design) and keep building the function.
+- **Dec 19, 2026 direction** (his review of every canvas page): Stack Glass pages as the base, light by default, colour wheel, swipe-through stacks home, add and remove stacks, real card pictures. Read `docs/design/direction-2026-12-19.md` before any UI work.
+
+## Layout on every device (from Dimitri, Dec 19, 2026)
+
+- Never a horizontal scroll on the computer website, the phone website or the app; wide content scrolls or wraps inside its own box. The tester checks `scrollWidth` equals the viewport at 320 to 1920 px wide.
+- Phone website and app fit the device width on first load; the app fills the full width.
+- Every page is as long as its content: no padding to match the longest page; footer and disclaimers come right after the content.
+- Swiping through the stacks works by finger, mouse or trackpad, with buttons and arrow keys too.

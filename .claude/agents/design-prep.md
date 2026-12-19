@@ -18,6 +18,8 @@ Since Dec 15, 2026 you also have five design skills, copied as text into `.claud
 None of their scripts, hooks, linters or image generators were copied; do the checks by reading code and rendered pages. Running one of their programs, adding Astryx, Hairline or 21st, or signing up anywhere needs Dimitri's yes.
 Every audit records each finding with the page, the skill and the rule, and splits it into "fix now inside the current look" (for the fixer) and "for the look conversation" (for Dimitri).
 
+Since Dec 19, 2026 his direction is in `docs/design/direction-2026-12-19.md`; work inside it.
+
 Dimitri decides the look of Anna himself. Your job is to make that conversation fast and well informed, never to settle it.
 
 What you own:
