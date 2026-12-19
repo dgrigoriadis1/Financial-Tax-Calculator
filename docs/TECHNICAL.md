@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.6 (living document)**
+**Version 3.7 (living document)**
 **Last updated:** December 19, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -219,6 +219,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 19, 2026 | 3.7 | Team rule: ten UX laws for every screen (Dimitri, Dec 19): `docs/design/ux-laws.md`, CLAUDE.md section, moment map row, builder, design prep and tester checks, PR template line. |
 | Dec 19, 2026 | 3.6 | Design prep: inspiration galleries from Dimitri's Dec 19 reel listed in `docs/design/skills.md` (look, don't copy). |
 | Dec 19, 2026 | 3.5 | Code map trial (Dimitri: "Try it", Dec 19): Graphify builds a local map of `web/` code each session (`docs/CODEMAP.md`, output git-ignored); builder, fixer, tester and security query it before opening files. No hooks, no account, no Claude usage to build it. |
 | Dec 18, 2026 | 3.4 | Team rules trimmed after Dimitri's prompt-audit reel: CLAUDE.md from 26 KB to 19 KB (repeats removed, out-of-date build cycle line fixed, the two loop sections merged). The skill moment map moved to `docs/SKILLS.md`, the daily official-documents check to `lead.md`, Firecrawl detail to `tester.md`, and Reels & Repos intake added to `scout.md`. No rule Dimitri gave was changed. |

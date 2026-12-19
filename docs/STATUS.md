@@ -102,6 +102,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-19 (ten UX laws and design galleries, from Dimitri's reels)
+- **Done, by role:** Scout (Reels & Repos) read Dimitri's reel on ten app design laws and turned it into a team rule on his word ("must be take into account"): `docs/design/ux-laws.md` with what each law means at Anna and how it's checked; builder, design prep and tester check every screen. Also listed 12 design galleries for design prep (PR #116).
+- **On deck:** Builder and design prep: apply the laws to the next screens in the design batch; tester checks them.
+- **Resources used:** Firecrawl about 41 credits; GitHub Actions for two pull requests.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-19 (code map trial, from Dimitri's Graphify reel)
 - **Done, by role:** Scout (Reels & Repos) checked Graphify (Apache-2.0, open source, code parsing local with no Claude usage) and set up the trial on Dimitri's "Try it": `docs/CODEMAP.md`, the moment map row in `docs/SKILLS.md`, one line in CLAUDE.md and in the builder, fixer, tester and security files. The map of `web/` builds in about 3 seconds (781 parts, 2,318 links).
 - **On deck:** Every code job: build the map, query it first, note map use and code files opened under "Resources used". Lead: after a week, report whether it cut usage.
