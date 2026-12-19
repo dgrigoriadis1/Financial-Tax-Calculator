@@ -28,6 +28,11 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
         [x.cols.fhsaRoom, p.fhsaRoom],
         [t.profile.variableDebtRow, p.variableDebt],
         [t.cash.balance, p.idleCash.balance],
+        [t.guard.tfsaIn, p.guard.tfsaIn],
+        [t.guard.tfsaOut, p.guard.tfsaOut],
+        [t.guard.rrspIn, p.guard.rrspIn],
+        [t.guard.fhsaIn, p.guard.fhsaIn],
+        [t.loan.payment, p.studentLoanPayment],
       ],
     },
     {
@@ -52,6 +57,10 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
     {
       name: x.sheets.owe,
       rows: [[x.cols.kind, x.cols.amount, x.cols.rate], ...p.debts.map((d) => [t.next.kinds[d.kind], d.balance, d.rate])],
+    },
+    {
+      name: x.sheets.resp,
+      rows: [[x.cols.name, x.cols.age, t.guard.lifetimeIn, t.guard.yearIn], ...p.guard.resp.map((c) => [c.name, c.age, c.lifetimeIn, c.yearIn])],
     },
   ];
 }

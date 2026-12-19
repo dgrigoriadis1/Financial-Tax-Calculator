@@ -93,6 +93,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         return (
           <>
           <h3><RichText text={d.foundTitle} /></h3>
+          {dash.check.total > 0 && <p className="badge">{st.tags.analysis}</p>}
           {dash.check.total > 0 ? (
             <>
               <p className="stat-value">{fill(d.foundLine, { amount: money(dash.check.total) })}</p>
@@ -108,6 +109,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         return (
           <>
           <h3>{d.payTitle}</h3>
+          {dash.plan?.nextPayday && <p className="badge">{st.tags.coming}</p>}
           {dash.plan ? (
             <p className="stat-value">{fill(d.payLine, { amount: money(dash.plan.payPerPayday) })}</p>
           ) : profile.income > 0 || profile.budget.selfEmployedNet > 0 ? (
@@ -133,6 +135,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         return (
           <>
           <h3>{d.roomTitle}</h3>
+          {dash.room.rrsp.deadline && !dash.missing.room && <p className="badge">{st.tags.coming}</p>}
           {dash.missing.room ? (
             <p className="muted">{d.roomNone}</p>
           ) : (
@@ -142,6 +145,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
               {profile.fhsaRoom > 0 && <li>{fill(d.roomFhsa, { room: money(profile.fhsaRoom) })}</li>}
             </ul>
           )}
+          {dash.room.rrsp.deadline && !dash.missing.room && <p className="muted">{fill(st.rrspBy, { date: dateName(dash.room.rrsp.deadline) })}</p>}
           <Link href="/tools/savings-room">{d.roomOpen}</Link>
         </>
         );
@@ -149,6 +153,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         return (
           <>
           <h3>{t.worth.dashTitle}</h3>
+          {worth.own + worth.owe > 0 && <p className="badge">{st.tags.analysis}</p>}
           {worth.own + worth.owe > 0 ? (
             <p className="stat-value">{money(worth.net)}</p>
           ) : (
@@ -161,6 +166,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         return (
           <>
           <h3>{t.next.dashTitle}</h3>
+          {next.top && <p className="badge">{st.tags.analysis}</p>}
           {next.top ? (
             <>
               <p className="stat-value">{fill(t.next.dashLine, { option: optionLabel(next.top, profile.debts, t.next, pct), amount: money(next.top.total) })}</p>

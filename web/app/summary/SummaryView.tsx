@@ -46,8 +46,8 @@ export function SummaryView({ t, locale, cards }: { t: Dictionary; locale: Local
     );
   }
   const month = dash.plan?.months[0];
-  const row = (label: string, value: string) => (
-    <li>
+  const row = (label: string, value: string, key?: string) => (
+    <li key={key}>
       <span>{label}</span>
       <strong>{value}</strong>
     </li>
@@ -111,6 +111,22 @@ export function SummaryView({ t, locale, cards }: { t: Dictionary; locale: Local
             {profile.fhsaRoom > 0 && row(t.room.fhsaTitle, money(profile.fhsaRoom))}
           </ul>
         </>
+      )}
+
+      {(profile.guard.tfsaIn + profile.guard.rrspIn + profile.guard.fhsaIn > 0 || profile.guard.resp.length > 0) && (
+        <>
+          <h2>{t.guard.inHeading}</h2>
+          <ul className="list">
+            {profile.guard.tfsaIn > 0 && row(t.guard.tfsaIn, money(profile.guard.tfsaIn))}
+            {profile.guard.tfsaOut > 0 && row(t.guard.tfsaOut, money(profile.guard.tfsaOut))}
+            {profile.guard.rrspIn > 0 && row(t.guard.rrspIn, money(profile.guard.rrspIn))}
+            {profile.guard.fhsaIn > 0 && row(t.guard.fhsaIn, money(profile.guard.fhsaIn))}
+            {profile.guard.resp.map((c, i) => row(c.name ? fill(t.guard.respFor, { name: c.name }) : fill(t.guard.respUnnamed, { n: String(i + 1) }), money(c.lifetimeIn), String(i)))}
+          </ul>
+        </>
+      )}
+      {profile.studentLoanPayment > 0 && (
+        <ul className="list">{row(t.loan.payment, money(profile.studentLoanPayment))}</ul>
       )}
 
       {(fees || invest) && (
