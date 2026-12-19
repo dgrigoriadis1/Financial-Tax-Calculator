@@ -13,7 +13,8 @@ export type BillEvery = (typeof BILL_EVERY)[number];
 export const PLANNED_KINDS = ["gift", "birthday", "trip", "outing", "other"] as const;
 export type PlannedKind = (typeof PLANNED_KINDS)[number];
 
-export const SPLIT_TARGETS = ["chequing", "tfsa", "rrsp", "fhsa"] as const;
+/** "debt" sends what's left to the cards and loans in the profile. */
+export const SPLIT_TARGETS = ["chequing", "tfsa", "rrsp", "fhsa", "debt"] as const;
 export type SplitTarget = (typeof SPLIT_TARGETS)[number];
 
 export const MAX_ITEMS = 40;

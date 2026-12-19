@@ -76,6 +76,8 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
   await page.getByLabel(n.rate).fill("20.99");
   await expect(page.getByRole("heading", { level: 3, name: n.optDebt.replace("{kind}", n.kinds.card).replace("{rate}", "20.99%") })).toBeVisible();
   await expect(page.getByText(n.most)).toBeVisible();
+  await page.getByRole("button", { name: n.splitButton }).first().click();
+  await expect(page.getByText(n.splitSet)).toBeVisible();
   await expectNoAxeProblems(page);
 });
 

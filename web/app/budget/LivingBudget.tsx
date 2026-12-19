@@ -40,7 +40,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const b = t.budget;
   const { profile, ready, update } = useProfile();
-  const { province, income, spend, budget, tfsaRoom, rrspRoom, fhsaRoom } = profile;
+  const { province, income, spend, budget, tfsaRoom, rrspRoom, fhsaRoom, debts } = profile;
+  const debtTotal = useMemo(() => debts.reduce((s, d) => s + d.balance, 0), [debts]);
   const { mine: shared } = useMyShared();
   // Plans include the person's share of a shared budget; the lists below edit only their own items.
   const planBudget = useMemo(() => withShared(budget, shared), [budget, shared]);
@@ -51,7 +52,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const paid = hasPay(income, budget);
   const uneven = useMemo(() => unevenIncome(province, income, budget.selfEmployedNet), [province, income, budget.selfEmployedNet]);
   const [selfEmployed, setSelfEmployed] = useState(budget.selfEmployedNet > 0);
-  const split = useMemo(() => splitPaycheque(plan, planBudget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom }), [plan, planBudget, spend, tfsaRoom, rrspRoom, fhsaRoom]);
+  const split = useMemo(() => splitPaycheque(plan, planBudget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom, debt: debtTotal }), [plan, planBudget, spend, tfsaRoom, rrspRoom, fhsaRoom, debtTotal]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
@@ -93,8 +94,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const freqLabel: Record<PayFrequency, string> = { weekly: b.freqWeekly, biweekly: b.freqBiweekly, semimonthly: b.freqSemimonthly, monthly: b.freqMonthly };
   const everyLabel: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
   const lineLabel: Record<string, string> = { bills: b.splitBills, comingUp: b.splitComingUp, everyday: b.splitEveryday };
-  const restLabel: Record<SplitTarget, string> = { chequing: b.splitRestChequing, tfsa: b.splitRestTfsa, rrsp: b.splitRestRrsp, fhsa: b.splitRestFhsa };
-  const splitTargetLabel: Record<SplitTarget, string> = { chequing: b.splitToChequing, tfsa: t.room.tfsaTitle, rrsp: t.room.rrspTitle, fhsa: t.room.fhsaTitle };
+  const restLabel: Record<SplitTarget, string> = { chequing: b.splitRestChequing, tfsa: b.splitRestTfsa, rrsp: b.splitRestRrsp, fhsa: b.splitRestFhsa, debt: b.splitRestDebt };
+  const splitTargetLabel: Record<SplitTarget, string> = { chequing: b.splitToChequing, tfsa: t.room.tfsaTitle, rrsp: t.room.rrspTitle, fhsa: t.room.fhsaTitle, debt: b.splitToDebt };
   const kindLabel: Record<PlannedKind, string> = { gift: b.kindGift, birthday: b.kindBirthday, trip: b.kindTrip, outing: b.kindOuting, other: b.kindOther };
   const monthOptions = Array.from({ length: 24 }, (_, i) => addMonths(today.slice(0, 7), i));
   const monthNames = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(fmt, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, i, 1))));
@@ -173,7 +174,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
             ))}
           </ul>
           {split.short && <p className="error">{fill(b.splitShort, { amount: money(-(split.lines.find((l) => l.id === "rest")?.amount ?? 0)) })}</p>}
-          {split.paydaysOfRoom != null && <p className="muted">{fill(b.splitRoom, { count: String(split.paydaysOfRoom) })}</p>}
+          {split.paydaysOfRoom != null && <p className="muted">{fill(split.restTo === "debt" ? b.splitDebtPaid : b.splitRoom, { count: String(split.paydaysOfRoom) })}</p>}
           <p>
             <CopyButton
               label={b.splitCopy}

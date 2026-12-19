@@ -43,4 +43,14 @@ describe("paycheque split", () => {
     expect(parseBudget({ splitTo: "crypto" }).splitTo).toBe("chequing");
     expect(parseBudget({ splitTo: "rrsp" }).splitTo).toBe("rrsp");
   });
+
+  it("sends the rest to cards and loans, counting paydays until the balance is paid", () => {
+    const b = budget({ bills: [{ id: "rent", name: "Rent", amount: 1300, every: "month", day: 1, month: 1 }], splitTo: "debt" });
+    const plan = buildPlan({ province: "ON", income: 80000, spend, budget: b }, TODAY);
+    const s = splitPaycheque(plan, b, spend, { ...room, debt: 3000 });
+    const rest = s.lines.find((l) => l.id === "rest")!.amount;
+    expect(s.restTo).toBe("debt");
+    expect(s.paydaysOfRoom).toBe(Math.floor(3000 / rest));
+    expect(parseBudget({ splitTo: "debt" }).splitTo).toBe("debt");
+  });
 });
