@@ -26,3 +26,5 @@ Code map (trial from Dec 19, 2026): at the start of a session build the Graphify
 Before building any screen, check it against the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026).
 
 Build every save, fetch and page to `docs/RESILIENCE.md` (Dimitri, Dec 19, 2026): offline and slow networks, timeouts, double taps, expired sign-in, failed images and server errors never lose work or show a blank screen.
+
+Before a screen goes to review, run the twenty quick slop signs in `.claude/skills/unslop/references/signs-20.md` (Dimitri, Dec 19, 2026); three or more hits on one screen go back.
