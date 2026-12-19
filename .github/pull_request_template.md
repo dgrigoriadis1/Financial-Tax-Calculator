@@ -9,6 +9,7 @@
 - Database and security (types and RLS, STRIDE table):
 - Accessibility:
 - Ten UX laws (screens only):
+- Resilience (saves, fetches, pages; `docs/RESILIENCE.md`):
 - Copy and first-visit flow:
 - Review findings answered:
 - Verification evidence:

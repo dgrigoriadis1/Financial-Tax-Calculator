@@ -24,3 +24,5 @@ Never push to main, merge (the lead merges), make anything public, or create pai
 Code map (trial from Dec 19, 2026): at the start of a session build the Graphify map (`docs/CODEMAP.md`), and ask it before opening code files; then open only the files you change.
 
 Before building any screen, check it against the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026).
+
+Build every save, fetch and page to `docs/RESILIENCE.md` (Dimitri, Dec 19, 2026): offline and slow networks, timeouts, double taps, expired sign-in, failed images and server errors never lose work or show a blank screen.

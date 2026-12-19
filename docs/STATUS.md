@@ -55,6 +55,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 21. **Browser tests** (Playwright) that click through every page in English and French, run in CI. First version Dec 14 (`web/e2e/`, `npm run e2e`, a separate CI job): all 15 pages in both languages load, show a heading, throw no errors and pass axe in Chromium with colour contrast measured; plus flows for the skip link, the money check with "Was this useful?", answers carrying over to the tax calculator, adding and removing a budget cost, the benefits check and the language switch. Runs in GitHub Actions only (this workspace can't download Chromium).
 
 22. **French pages on their own addresses, for search** (from the `seo-hreflang` skill, Dec 17). Today the language comes from a cookie on the same address, so a search engine sees only one language. Before Anna goes public: give French pages their own addresses (for example `/fr/...`), add `hreflang` links for `en-CA` and `fr-CA` plus `x-default`, and keep the language switch. Not urgent while the site is private. Depends on: Dimitri's yes to go public. Size: M.
+23. **Resilience pass** (Dimitri, Dec 19, 2026: "Security and crashing fixes, should be accounted for in back end always"). Goal: no lost work, crash or blank screen when the network, a service or a sign-in fails. Done when: every case in `docs/RESILIENCE.md` that applies today (1 to 10) is handled on the budget, profile, shared budget, money check and card optimizer, each with its test in CI (unit or browser), and the security role has signed it off. Size: L, so the lead splits it into S and M parts first.
 
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
@@ -101,6 +102,11 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-19 (resilience checklist, from Dimitri's reel on what breaks apps)
+- **Done, by role:** Scout (Reels & Repos) turned Dimitri's reel into `docs/RESILIENCE.md` (eleven real-life failures: lost or slow network, a network that returns a sign-in page, slow or failing services, double requests, expired sign-in, failed images, blank error screens, links to deleted items, payments later), added it to the security checklist, CLAUDE.md, the builder and tester files, the moment map and the PR template, and added backlog item 23 to work through it. Ten UX laws team rule merged (PR #117).
+- **On deck:** Lead: split backlog item 23 and start it; security: check every PR against the resilience list.
+- **Needs from Dimitri:** nothing.
 
 ### 2026-12-19 (ten UX laws and design galleries, from Dimitri's reels)
 - **Done, by role:** Scout (Reels & Repos) read Dimitri's reel on ten app design laws and turned it into a team rule on his word ("must be take into account"): `docs/design/ux-laws.md` with what each law means at Anna and how it's checked; builder, design prep and tester check every screen. Also listed 12 design galleries for design prep (PR #116).
