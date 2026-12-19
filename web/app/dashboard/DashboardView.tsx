@@ -18,20 +18,44 @@ import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 
 const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
+import { addStack, moveStack, removeStack, resetStacks, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
+import { guard, respGuard } from "@/lib/guard/engine";
+import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
+
+const plain = (text: string) => text.split("{anna}").join("Anna");
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
 export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
   const d = t.dash;
-  const { profile, ready } = useProfile();
+  const { profile, ready, update } = useProfile();
   const today = useMemo(() => todayIso(), []);
   const { mine: shared } = useMyShared();
   const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
 
   const next = useMemo(() => compareForProfile(profile), [profile]);
   const worth = useMemo(() => netWorth(profile.assets, profile.debts), [profile.assets, profile.debts]);
+  const st = t.stacks;
+  const shown = useMemo(() => visibleStacks(profile.stacks, profile), [profile]);
+  const suggestions = useMemo(() => suggestedStacks(profile.stacks, profile), [profile]);
+  const setStacks = (stacks: StackPrefs) => update({ stacks });
+  const guardOver = useMemo(() => {
+    const g = profile.guard;
+    const checks = [
+      { name: t.guard.accounts.tfsa, r: profile.tfsaRoom > 0 ? guard("tfsa", profile.tfsaRoom, g.tfsaIn) : null },
+      { name: t.guard.accounts.rrsp, r: profile.rrspRoom > 0 ? guard("rrsp", profile.rrspRoom, g.rrspIn) : null },
+      { name: t.guard.accounts.fhsa, r: profile.fhsaRoom > 0 ? guard("fhsa", profile.fhsaRoom, g.fhsaIn) : null },
+      ...g.resp.map((c, i) => ({ name: c.name ? fill(t.guard.respFor, { name: c.name }) : fill(t.guard.respUnnamed, { n: String(i + 1) }), r: respGuard(c.lifetimeIn, 0) })),
+    ];
+    const hit = checks.find((c) => c.r && c.r.monthlyTax > 0);
+    return hit && hit.r ? { name: hit.name, over: hit.r.over, tax: hit.r.monthlyTax } : null;
+  }, [profile, t]);
+  const loan = useMemo(() => {
+    const h = profile.household;
+    return loanCheck({ province: profile.province, familyIncome: profile.income + h.partnerIncome, familySize: 1 + (h.partner ? 1 : 0) + h.childrenUnder6 + h.children6to17, payment: profile.studentLoanPayment });
+  }, [profile]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
@@ -63,10 +87,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     dash.missing.room && { href: "/tools/savings-room", label: d.stepRoom },
   ].filter(Boolean) as { href: string; label: string }[];
 
-  return (
-    <div>
-      <section className="cards" aria-live="polite">
-        <div className="card">
+  const stack = (id: StackId) => {
+    switch (id) {
+      case "found":
+        return (
+          <>
           <h3><RichText text={d.foundTitle} /></h3>
           {dash.check.total > 0 ? (
             <>
@@ -77,9 +102,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <p className="muted">{d.foundNone}</p>
           )}
           <Link href="/check">{d.foundOpen}</Link>
-        </div>
-
-        <div className="card">
+        </>
+        );
+      case "pay":
+        return (
+          <>
           <h3>{d.payTitle}</h3>
           {dash.plan ? (
             <p className="stat-value">{fill(d.payLine, { amount: money(dash.plan.payPerPayday) })}</p>
@@ -100,9 +127,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             </>
           )}
           <Link href="/budget">{d.budgetOpen}</Link>
-        </div>
-
-        <div className="card">
+        </>
+        );
+      case "room":
+        return (
+          <>
           <h3>{d.roomTitle}</h3>
           {dash.missing.room ? (
             <p className="muted">{d.roomNone}</p>
@@ -114,8 +143,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             </ul>
           )}
           <Link href="/tools/savings-room">{d.roomOpen}</Link>
-        </div>
-        <div className="card">
+        </>
+        );
+      case "worth":
+        return (
+          <>
           <h3>{t.worth.dashTitle}</h3>
           {worth.own + worth.owe > 0 ? (
             <p className="stat-value">{money(worth.net)}</p>
@@ -123,8 +155,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <p className="muted">{t.worth.dashNone}</p>
           )}
           <Link href="/net-worth">{t.worth.dashOpen}</Link>
-        </div>
-        <div className="card">
+        </>
+        );
+      case "next":
+        return (
+          <>
           <h3>{t.next.dashTitle}</h3>
           {next.top ? (
             <>
@@ -137,9 +172,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <p className="muted">{t.next.dashNone}</p>
           )}
           <Link href="/tools/next-1000">{t.next.dashOpen}</Link>
-        </div>
-        {profile.variableDebt > 0 && (
-          <div className="card">
+        </>
+        );
+      case "rate":
+        return profile.variableDebt > 0 ? (
+          <>
             <h3>{t.rate.dashTitle}</h3>
             <p className="stat-value">
               {fill(RATE_CHANGE.change > 0 ? t.rate.costUp : t.rate.costDown, {
@@ -148,8 +185,99 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
               })}
             </p>
             <Link href="/tools/rate-change">{t.rate.dashOpen}</Link>
-          </div>
+          </>
+        ) : (
+          <>
+            <h3>{t.rate.dashTitle}</h3>
+            <p className="muted">{st.rateNone}</p>
+            <Link href="/tools/rate-change">{t.rate.dashOpen}</Link>
+          </>
+        );
+      case "guard": {
+        const over = guardOver;
+        return (
+          <>
+            <h3>{st.names.guard}</h3>
+            {over ? (
+              <>
+                <p className="badge">{st.tags.todo}</p>
+                <p className="stat-value error">{fill(st.guardOver, { account: over.name, over: money(over.over), tax: money(over.tax) })}</p>
+              </>
+            ) : (
+              <p className="muted">{st.guardOk}</p>
+            )}
+            <Link href="/tools/savings-room#guard-heading">{st.guardOpen}</Link>
+          </>
+        );
+      }
+      case "loan":
+        return (
+          <>
+            <h3>{st.names.loan}</h3>
+            <p className="badge">{st.tags.analysis}</p>
+            {loan.quebec && <p>{st.loanQuebec}</p>}
+            {profile.income > 0 && <p className="stat-value">{loan.zeroPayment ? st.loanZero : fill(st.loanCap, { cap: money(loan.cap) })}</p>}
+            <Link href="/tools/benefits#loan-heading">{st.loanOpen}</Link>
+          </>
+        );
+      case "gains":
+        return (
+          <>
+            <h3>{st.names.gains}</h3>
+            <p className="muted">{st.gainsLine}</p>
+            <Link href="/tools/capital-gains">{st.gainsOpen}</Link>
+          </>
+        );
+    }
+  };
+
+  return (
+    <div>
+      <section aria-labelledby="stacks-heading">
+        <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
+        <p className="muted stacks-hint">{st.swipeHint}</p>
+        <div className="stacks" role="region" aria-label={st.label} tabIndex={0} aria-live="polite">
+          {shown.map((id) => (
+            <div key={id} className="card stack" data-stack={id}>
+              {stack(id)}
+            </div>
+          ))}
+        </div>
+        {suggestions.length > 0 && (
+          <p className="muted">
+            <RichText text={st.suggested} />{" "}
+            {suggestions.map((id) => (
+              <button key={id} type="button" className="btn secondary" onClick={() => setStacks(addStack(profile.stacks, shown, id))}>
+                <RichText text={fill(st.add, { name: st.names[id] })} />
+              </button>
+            ))}
+          </p>
         )}
+        <details>
+          <summary>{st.arrange}</summary>
+          <p className="muted">{st.arrangeHint}</p>
+          <ul className="list">
+            {[...shown, ...STACK_IDS.filter((id) => !shown.includes(id))].map((id) => {
+              const on = shown.includes(id);
+              const i = shown.indexOf(id);
+              return (
+                <li key={id}>
+                  <label className="inline">
+                    <input type="checkbox" checked={on} onChange={() => setStacks(on ? removeStack(profile.stacks, shown, id) : addStack(profile.stacks, shown, id))} />
+                    <RichText text={st.names[id]} />
+                  </label>
+                  {on && (
+                    <span>
+                      <button type="button" className="btn secondary" disabled={i === 0} aria-label={`${st.up}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, -1))}>↑</button>{" "}
+                      <button type="button" className="btn secondary" disabled={i === shown.length - 1} aria-label={`${st.down}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, 1))}>↓</button>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {profile.stacks.custom && <button type="button" className="btn secondary" onClick={() => setStacks(resetStacks())}>{st.reset}</button>}
+        </details>
       </section>
 
       <section id="slips">

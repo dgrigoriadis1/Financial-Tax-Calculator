@@ -68,6 +68,15 @@ fieldset:disabled input, fieldset:disabled select { background: var(--card); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
 .card h3 { margin-top: 0; }
+/* Dashboard stacks: a grid on wide screens, a swipe row on phones that scrolls inside its own box (layout rules, Dec 19). */
+.stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; max-width: 100%; }
+.stacks-hint { display: none; }
+@media (max-width: 720px) {
+  .stacks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: 14px; padding-bottom: 6px; }
+  .stacks > .stack { flex: 0 0 85%; min-width: 0; scroll-snap-align: start; }
+  .stacks-hint { display: block; }
+}
+label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: 1rem; }
 .badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--line); color: var(--ink); }
 
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 18px; }

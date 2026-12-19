@@ -3,6 +3,7 @@
  * One change (a raise, new spending) carries into every tool. See docs/MVP.md.
  * Kept in this browser, and in the account for signed-in users (own row only, RLS).
  */
+import { EMPTY_STACKS, parseStacks, type StackPrefs } from "../dashboard/stacks";
 import { z } from "zod";
 import { SPEND_CATEGORIES, type MonthlySpend, type SpendCategory, type TravelHabit } from "../cards/engine";
 import { rememberCategories } from "../statement/parse";
@@ -56,6 +57,8 @@ export interface Profile {
   guard: GuardLog;
   /** Monthly student loan payment, for the student loan payment check. */
   studentLoanPayment: number;
+  /** Which dashboard stacks show, in what order. */
+  stacks: StackPrefs;
   /** Opted in to anonymous counts of checks run (no amounts, nothing about the person). Off by default. */
   countChecks: boolean;
   /** Categories the person changed on a statement, by merchant name, kept for their next statement. */
@@ -163,6 +166,7 @@ export const EMPTY_PROFILE: Profile = {
   debts: [],
   guard: EMPTY_GUARD,
   studentLoanPayment: 0,
+  stacks: EMPTY_STACKS,
   countChecks: false,
   merchantCategories: {},
 };
@@ -310,6 +314,7 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_GUARD),
   studentLoanPayment: amount,
+  stacks: z.unknown().transform(parseStacks),
   countChecks: z.boolean().catch(false),
   merchantCategories: z
     .record(z.string(), z.unknown())
