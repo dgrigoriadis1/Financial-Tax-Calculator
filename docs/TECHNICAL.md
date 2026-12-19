@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.10 (living document)**
+**Version 3.11 (living document)**
 **Last updated:** December 19, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -54,6 +54,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/room/` | RRSP, TFSA and FHSA room, limits and deadlines |
 | `web/lib/benefits/` | Benefits and credits check |
 | `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
+| `web/lib/next1000/`, `web/lib/networth/`, `web/lib/gains/`, `web/lib/cash/`, `web/lib/guard/`, `web/lib/studentloan/`, `web/lib/slips/`, `web/lib/export/` | Next $1,000 comparison; net worth and investment fees; capital gains (ACB) from a brokerage file; money in the wrong bucket and where the paycheque lands; registered account guard; student loan payment check; tax slip checklist; Excel export of your details |
 | `web/lib/check/`, `web/lib/dashboard/` | Money check and the dashboard that combines every tool |
 | `web/lib/household/` | Shared budget (households, members, invites) |
 | `web/lib/statement/` | CSV, OFX and QFX statement parsing and category sorting, in the browser |
@@ -124,6 +125,22 @@ sources and when each set was last checked.
   $X a year" (card gap and RRSP refund so far), pay per payday, this month's
   left over, savings room and a dated "coming up" list, each linking to its
   tool and opening to its math.
+- **Where your next $1,000 goes** (`lib/next1000/`, `/tools/next-1000`): the
+  same amount in an RRSP, FHSA, TFSA or on a debt, compared with the other
+  engines' figures, including the effect on benefits; feeds the paycheque split.
+- **Net worth** (`lib/networth/`, `/net-worth`): accounts, assets and debts typed
+  by the person, history over time, investment income after tax and the yearly
+  cost of investment fees; household members can choose to share their totals.
+- **Capital gains** (`lib/gains/`, `/tools/capital-gains`): adjusted cost base
+  and gains from a brokerage file, read in the browser only.
+- **Smaller checks:** money left in chequing instead of savings, where the
+  paycheque lands, the registered account guard (over-contribution tax before a
+  deposit), the student loan Repayment Assistance Plan, a tax slip checklist,
+  an advisor summary page (`/summary`) with a rebalance helper, and a data page
+  (`/data`) with an Excel download. All run on what the person types.
+- **Dashboard stacks:** each tool is a stack on the dashboard that can be turned
+  on, off and reordered; the app can be added to a phone's home screen and shows
+  an offline page instead of an error.
 - **Statement sorting** (`lib/statement/`): a bank or card CSV, OFX or QFX export (French exports included) sorted
   by merchant into categories in the browser; corrections are remembered.
   The file never leaves the browser.
@@ -135,7 +152,7 @@ sources and when each set was last checked.
 | `profiles` | One row per signed-in user: language and the shared profile (`details`) | Only that user |
 | `tax_scenarios` | Saved tax estimates | Only that user; deleted with the account |
 | `calendar_feeds` | One secret token per user for their private calendar link | Only that user; the feed route reads details for that token alone through a database function |
-| `households`, `household_members`, `household_invites` | Shared budgets, who's in them (with look-only members), one-time invite links | Members of that household only |
+| `households`, `household_members`, `household_invites` | Shared budgets, who's in them (with look-only members), one-time invite links; each member may share their own net worth totals (`shared_worth`) | Members of that household only |
 | `check_counts` | Anonymous counts: tool, result or useful/not useful, language, day. No personal data | Insert only; the app adds one only after the person opts in |
 | `feedback` | Messages from the feedback form | Anyone can send; nobody can read it back through the app |
 | `reward_programs`, `cards`, `card_earn_rates`, `card_perks`, `card_cap_groups` | Verified card data with source link and check date | Public read-only; written only by reviewed SQL loads |
@@ -219,6 +236,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 19, 2026 | 3.11 | Daily docs update: section 3 to 5 now describe the tools merged Dec 19 (#99 to #115): Next $1,000, net worth, capital gains, the smaller checks, advisor summary, data page and Excel download, dashboard stacks, home screen app; `household_members.shared_worth`. |
 | Dec 19, 2026 | 3.10 | No AI slop built into the code: `web/tests/no-slop.test.ts` checks English and French copy and the app's styles for the slop signs a test can catch; one copy fix ("real paydays" to "actual paydays"). Brand rule: the design team sets page backgrounds within the looks until the logo redesign (Dimitri, Dec 19). |
 | Dec 19, 2026 | 3.9 | Design checklist: twenty quick signs of AI slop (`.claude/skills/unslop/references/signs-20.md`, Dimitri's Dec 19 reel), run by the builder and design prep on every screen. |
 | Dec 19, 2026 | 3.8 | Team rule: resilience checklist `docs/RESILIENCE.md` (Dimitri, Dec 19), checked by security on every PR in scope, built by the builder, tested by the tester; backlog item 23 to apply it to today's pages. |
