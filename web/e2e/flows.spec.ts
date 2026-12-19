@@ -277,7 +277,7 @@ test("capital gains: a brokerage file gives the ACB and gain, and nothing is sav
   await expect(row).toContainText("$400.00");
   await expect(row).toContainText("$200.00");
   await expect(page.getByText(g.foreignNote.replace("{count}", "1"))).toBeVisible();
-  await page.getByText(g.salesHeading).click();
+  await page.locator("summary", { hasText: g.salesHeading }).click();
   await expect(page.getByRole("cell", { name: "$3,600.00" })).toBeVisible();
   await expectNoAxeProblems(page);
   const saved = await page.evaluate(() => JSON.stringify(localStorage));
