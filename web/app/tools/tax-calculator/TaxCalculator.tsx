@@ -11,6 +11,7 @@ import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, TAX_YEARS, isTaxYear } from "@/lib/tax/years";
 import { saveScenario } from "./actions";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { incomeTotals } from "@/lib/networth/income";
 
 type NumericKey = keyof Omit<TaxInputs, "province" | "provCredits" | "year">;
 
@@ -29,7 +30,8 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   useEffect(() => {
     if (!ready || seeded.current) return;
     seeded.current = true;
-    setInputs((prev) => ({ ...prev, province: profile.province, employment: profile.income, rrsp: profile.rrsp }));
+    const invest = incomeTotals(profile.assets);
+    setInputs((prev) => ({ ...prev, province: profile.province, employment: profile.income, rrsp: profile.rrsp, interest: invest.interest, eligDiv: invest.eligDiv, nonEligDiv: invest.nonEligDiv }));
   }, [ready, profile]);
   const [name, setName] = useState("");
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { feeCheck, netWorth, type Asset } from "../lib/networth/engine";
 
-const a = (kind: Asset["kind"], value: number, feePct = 0, accountFee = 0): Asset => ({ kind, name: "", value, feePct, accountFee });
+const a = (kind: Asset["kind"], value: number, feePct = 0, accountFee = 0): Asset => ({ kind, name: "", value, feePct, accountFee, interest: 0, eligDiv: 0, nonEligDiv: 0 });
 
 describe("net worth", () => {
   it("adds what you own, takes off what you owe, and groups by kind", () => {
