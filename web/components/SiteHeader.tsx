@@ -49,6 +49,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                   { href: "/net-worth", label: t.nav.netWorth },
                   { href: "/profile", label: t.nav.myDetails },
                   { href: "/faq", label: t.nav.faq },
+                  { href: "/data", label: t.nav.dataPage },
                 ]}
               />
             </li>

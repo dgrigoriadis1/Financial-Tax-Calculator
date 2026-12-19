@@ -11,7 +11,12 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
-  return { title: t.meta.title, description: t.meta.description, robots: { index: false, follow: false } };
+  return {
+    title: t.meta.title,
+    description: t.meta.description,
+    robots: { index: false, follow: false },
+    appleWebApp: { capable: true, title: "Anna", statusBarStyle: "default" },
+  };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

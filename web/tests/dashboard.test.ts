@@ -45,7 +45,9 @@ describe("dashboard", () => {
       ["2027-01-01", "bill"],
       ["2027-01-01", "tfsaIncrease"],
       ["2027-02-01", "bill"],
+      ["2027-02-28", "slips"], // RL-1 (Québec)
       ["2027-03-01", "rrspDeadline"],
+      ["2027-03-01", "slips"], // T4: Feb 28, 2027 is a Sunday
     ]);
   });
 });

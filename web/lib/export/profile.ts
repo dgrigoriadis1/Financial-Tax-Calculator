@@ -1,0 +1,57 @@
+/**
+ * The person's own details as a workbook they can keep (Dimitri's pick, Dec
+ * 19, 2026: free export to Excel). Everything comes from the profile in this
+ * browser; the file is made here and nothing is sent anywhere.
+ */
+import type { BillEvery } from "../budget/schema";
+import { SPEND_CATEGORIES } from "../cards/engine";
+import type { Dictionary } from "../i18n/dictionaries";
+import type { Profile } from "../profile/schema";
+import { PROVINCES } from "../tax/provinces";
+import type { Sheet } from "./xlsx";
+
+export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
+  const x = t.exportData;
+  const b = t.budget;
+  const every: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
+  const yes = (v: boolean) => (v ? x.yes : x.no);
+  return [
+    {
+      name: x.sheets.details,
+      rows: [
+        [x.cols.field, x.cols.value],
+        [t.check.province, PROVINCES[p.province].name],
+        [t.check.income, p.income],
+        [t.check.rrsp, p.rrsp],
+        [x.cols.rrspRoom, p.rrspRoom],
+        [x.cols.tfsaRoom, p.tfsaRoom],
+        [x.cols.fhsaRoom, p.fhsaRoom],
+        [t.profile.variableDebtRow, p.variableDebt],
+        [t.cash.balance, p.idleCash.balance],
+      ],
+    },
+    {
+      name: x.sheets.spending,
+      rows: [[x.cols.category, x.cols.monthly], ...SPEND_CATEGORIES.filter((c) => (p.spend[c] ?? 0) > 0).map((c) => [t.cards.categories[c], p.spend[c] ?? 0])],
+    },
+    {
+      name: x.sheets.bills,
+      rows: [[x.cols.name, x.cols.amount, x.cols.every, x.cols.day], ...p.budget.bills.map((bill) => [bill.name, bill.amount, every[bill.every], bill.day])],
+    },
+    {
+      name: x.sheets.planned,
+      rows: [[x.cols.name, x.cols.amount, x.cols.date, x.cols.yearly], ...p.budget.planned.map((pl) => [pl.name, pl.amount, pl.date, yes(pl.yearly)])],
+    },
+    {
+      name: x.sheets.own,
+      rows: [
+        [x.cols.kind, x.cols.name, x.cols.value, x.cols.feePct, x.cols.accountFee],
+        ...p.assets.map((a) => [t.worth.kinds[a.kind], a.name, a.value, a.feePct, a.accountFee]),
+      ],
+    },
+    {
+      name: x.sheets.owe,
+      rows: [[x.cols.kind, x.cols.amount, x.cols.rate], ...p.debts.map((d) => [t.next.kinds[d.kind], d.balance, d.rate])],
+    },
+  ];
+}

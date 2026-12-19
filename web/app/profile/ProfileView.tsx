@@ -9,12 +9,24 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { hasDetails } from "@/lib/profile/schema";
 import { hasBudget } from "@/lib/budget/schema";
 import { PROVINCES } from "@/lib/tax/provinces";
+import { buildXlsx } from "@/lib/export/xlsx";
+import { profileSheets } from "@/lib/export/profile";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
   const [cleared, setCleared] = useState(false);
   const money = useMasked((n: number) =>
     new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+
+  const download = () => {
+    const bytes = buildXlsx(profileSheets(profile, t));
+    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${t.exportData.file}.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   if (!ready) return null;
   if (cleared) return <p className="notice">{t.profile.cleared}</p>;
@@ -101,8 +113,10 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
       <p className="muted">
         {t.profile.usedBy}: {t.profile.tools}
       </p>
+      <p className="muted">{t.exportData.hint}</p>
       <div className="btn-row">
         <Link className="btn" href="/dashboard">{t.nav.dashboard}</Link>
+        <button className="btn secondary" type="button" onClick={download}>{t.exportData.button}</button>
         <button
           className="btn secondary"
           type="button"

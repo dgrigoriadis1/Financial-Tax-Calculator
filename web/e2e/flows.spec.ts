@@ -107,6 +107,15 @@ test("net worth: what you own less what you owe, with the fee check", async ({ p
   await expectNoAxeProblems(page);
 });
 
+test("your details: download them as an Excel file", async ({ page }) => {
+  await page.goto("/check");
+  await page.getByLabel(t.check.income).fill("70000");
+  await page.goto("/profile");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: t.exportData.button }).click();
+  expect((await download).suggestedFilename()).toBe(`${t.exportData.file}.xlsx`);
+});
+
 test("the language switch shows the page in French", async ({ page }) => {
   await page.goto("/check");
   await page.getByRole("button", { name: "Français" }).click();

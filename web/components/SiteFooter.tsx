@@ -9,7 +9,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
       <div className="wrap">
         <p><RichText text={t.footer.tagline} /></p>
         <p className="nfa"><RichText text={t.footer.nfa} /></p>
-        <p><Link href="/faq">{t.faq.link}</Link> · <Link href="/feedback">{t.feedback.link}</Link></p>
+        <p><Link href="/faq">{t.faq.link}</Link> · <Link href="/data"><RichText text={t.data.link} /></Link> · <Link href="/feedback">{t.feedback.link}</Link></p>
         <p className="muted">{t.footer.rights}</p>
       </div>
     </footer>
