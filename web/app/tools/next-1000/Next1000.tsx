@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { DebtsEditor } from "@/components/DebtsEditor";
 import { RichText } from "@/components/RichText";
 import { CGEB_LAW, CWB_RATES } from "@/lib/benefits/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { compareNext, NEXT_CHECKED_ON, optionLabel, type NextOption } from "@/lib/next1000/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { DEBT_KINDS, MAX_DEBTS, type Debt, type DebtKind } from "@/lib/profile/schema";
 import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 import { useMasked } from "@/lib/ui/HideAmounts";
 
@@ -29,7 +29,6 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
   const pct = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(v / 100);
   const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
-  const setDebt = (i: number, patch: Partial<Debt>) => update({ debts: debts.map((d, j) => (j === i ? { ...d, ...patch } : d)) });
   const num = (raw: string) => {
     const v = Number(raw);
     return Number.isFinite(v) && v > 0 ? v : 0;
@@ -69,30 +68,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
       <fieldset>
         <legend>{n.debtsHeading}</legend>
         <p className="muted">{n.debtsHint}</p>
-        {debts.map((d, i) => (
-          <div className="form-grid" key={i}>
-            <label>
-              {n.kind}
-              <select value={d.kind} onChange={(e) => setDebt(i, { kind: e.target.value as DebtKind })}>
-                {DEBT_KINDS.map((k) => (
-                  <option key={k} value={k}>{n.kinds[k]}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {n.balance}
-              <input type="number" inputMode="decimal" min={0} step={100} value={d.balance || ""} onChange={(e) => setDebt(i, { balance: num(e.target.value) })} />
-            </label>
-            <label>
-              {n.rate}
-              <input type="number" inputMode="decimal" min={0} max={60} step={0.01} value={d.rate || ""} onChange={(e) => setDebt(i, { rate: num(e.target.value) })} />
-            </label>
-            <button type="button" className="btn secondary" onClick={() => update({ debts: debts.filter((_, j) => j !== i) })} aria-label={`${n.removeDebt}: ${n.kinds[d.kind]}`}>{n.removeDebt}</button>
-          </div>
-        ))}
-        {debts.length < MAX_DEBTS && (
-          <button type="button" className="btn" onClick={() => update({ debts: [...debts, { kind: "card", balance: 0, rate: 0 }] })}>{n.addDebt}</button>
-        )}
+        <DebtsEditor t={t} />
       </fieldset>
 
       <section aria-live="polite">

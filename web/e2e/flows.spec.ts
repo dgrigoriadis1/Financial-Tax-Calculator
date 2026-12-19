@@ -92,6 +92,21 @@ test("money check: cash left in chequing shows what it costs a year", async ({ p
   await expectNoAxeProblems(page);
 });
 
+test("net worth: what you own less what you owe, with the fee check", async ({ page }) => {
+  const w = t.worth;
+  await page.goto("/net-worth");
+  await expect(page.getByText(w.empty)).toBeVisible();
+  await page.getByRole("button", { name: w.addAsset }).click();
+  await page.getByLabel(w.kind).first().selectOption("rrsp");
+  await page.getByLabel(w.value).fill("50000");
+  await page.getByLabel(w.feePct).fill("2");
+  await page.getByRole("button", { name: t.next.addDebt }).click();
+  await page.getByLabel(t.next.balance).fill("10000");
+  await expect(page.getByText("$40,000", { exact: true })).toBeVisible();
+  await expect(page.getByText(w.feesLine.replace("{amount}", "$1,000"))).toBeVisible();
+  await expectNoAxeProblems(page);
+});
+
 test("the language switch shows the page in French", async ({ page }) => {
   await page.goto("/check");
   await page.getByRole("button", { name: "Français" }).click();

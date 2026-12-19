@@ -13,6 +13,7 @@ import { checkBenefits } from "@/lib/benefits/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
 import { idleCashCost } from "@/lib/cash/engine";
+import { feeCheck } from "@/lib/networth/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 
 /** The few spending categories the quick check asks about; the card optimizer has them all. */
@@ -36,6 +37,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
   );
   const next = useMemo(() => compareForProfile(profile), [profile]);
   const cash = useMemo(() => idleCashCost(profile.idleCash, province, income), [profile.idleCash, province, income]);
+  const fees = useMemo(() => feeCheck(profile.assets), [profile.assets]);
   const setCash = (patch: Partial<typeof profile.idleCash>) => update({ idleCash: { ...profile.idleCash, ...patch } });
   const [cardsPart, rrspPart] = result.parts;
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
@@ -168,6 +170,18 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                     </details>
                   </>
                 )}
+              </div>
+              <div className="card">
+                <h3>{t.worth.feesTitle}</h3>
+                {fees ? (
+                  <>
+                    <p><strong>{fill(t.worth.feesLine, { amount: money(fees.yearly) })}</strong></p>
+                    <p className="muted">{fill(t.worth.feesOver, { amount: money(fees.over25) })}</p>
+                  </>
+                ) : (
+                  <p className="muted">{t.worth.feesNone}</p>
+                )}
+                <Link href="/net-worth">{t.worth.feesOpen}</Link>
               </div>
               <div className="card">
                 <h3>{t.cash.title}</h3>
