@@ -3,7 +3,7 @@
  * and after every federal budget (CLAUDE.md: official sources, link and date).
  *
  * - RRSP and TFSA dollar limits: "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE
- *   and the YAMPE", date modified 2026-12-01, read Dec 14, 2026.
+ *   and the YAMPE", date modified 2026-12-01, read Dec 14 and again Dec 19, 2026 (2028 RRSP limit added).
  *   https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
  * - RRSP deadline: "March 1, 2027 is the deadline for contributing to an RRSP
  *   for the 2026 tax year." FHSA: contributions made by December 31 count for
@@ -19,7 +19,7 @@ export const DATES_SOURCE = "https://www.canada.ca/en/revenue-agency/services/ta
 export const FHSA_SOURCE = "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/definitions.html";
 export const CHECKED_ON = "2026-12-14";
 
-export const RRSP_DOLLAR_LIMIT: Record<number, number> = { 2025: 32490, 2026: 33810, 2027: 35390 };
+export const RRSP_DOLLAR_LIMIT: Record<number, number> = { 2025: 32490, 2026: 33810, 2027: 35390, 2028: 36390 };
 
 /** Contributions made up to and including this date can be deducted for the tax year. Only CRA-published years are listed. */
 export const RRSP_DEADLINE: Record<number, string> = { 2026: "2027-03-01" };
