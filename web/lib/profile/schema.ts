@@ -52,6 +52,10 @@ export interface Profile {
   home: HomeCosts;
   /** Cards and loans with a balance, for "Where your next $1,000 goes". Up to MAX_DEBTS. */
   debts: Debt[];
+  /** What has gone into registered accounts, for the registered account guard. */
+  guard: GuardLog;
+  /** Monthly student loan payment, for the student loan payment check. */
+  studentLoanPayment: number;
   /** Opted in to anonymous counts of checks run (no amounts, nothing about the person). Off by default. */
   countChecks: boolean;
   /** Categories the person changed on a statement, by merchant name, kept for their next statement. */
@@ -108,6 +112,31 @@ export interface HomeCosts {
   northernOntario: boolean;
 }
 
+export interface RespChild {
+  name: string;
+  /** Everything put in for this child by everyone, withdrawals included, since the plan opened. */
+  lifetimeIn: number;
+  /** Put in this calendar year. */
+  yearIn: number;
+  /** Age at the end of this year. */
+  age: number;
+}
+
+export interface GuardLog {
+  /** Put in a TFSA this year. */
+  tfsaIn: number;
+  /** Taken out of a TFSA this year. */
+  tfsaOut: number;
+  /** RRSP contributions not yet deducted, since the notice of assessment's limit. */
+  rrspIn: number;
+  /** Put in an FHSA this year. */
+  fhsaIn: number;
+  resp: RespChild[];
+}
+
+export const MAX_RESP_CHILDREN = 6;
+export const EMPTY_GUARD: GuardLog = { tfsaIn: 0, tfsaOut: 0, rrspIn: 0, fhsaIn: 0, resp: [] };
+
 export const EMPTY_HOME: HomeCosts = { rentPaid: 0, propertyTax: 0, senior: false, northernOntario: false };
 /** Rates above this are taken as a typo. */
 export const MAX_DEBT_RATE = 60;
@@ -132,6 +161,8 @@ export const EMPTY_PROFILE: Profile = {
   idleCash: EMPTY_IDLE_CASH,
   home: EMPTY_HOME,
   debts: [],
+  guard: EMPTY_GUARD,
+  studentLoanPayment: 0,
   countChecks: false,
   merchantCategories: {},
 };
@@ -252,6 +283,33 @@ const profileSchema = z.object({
     )
     .catch([])
     .transform((d) => d.slice(0, MAX_DEBTS)),
+  guard: z
+    .object({
+      tfsaIn: amount,
+      tfsaOut: amount,
+      rrspIn: amount,
+      fhsaIn: amount,
+      resp: z
+        .array(z.unknown())
+        .catch([])
+        .transform((items) =>
+          items
+            .map((raw) =>
+              z
+                .object({
+                  name: z.string().catch("").transform((v) => v.replace(/[<>]/g, "").trim().slice(0, 40)),
+                  lifetimeIn: amount,
+                  yearIn: amount,
+                  age: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 40) : 0)),
+                })
+                .safeParse(raw),
+            )
+            .flatMap((r) => (r.success ? [r.data] : []))
+            .slice(0, MAX_RESP_CHILDREN),
+        ),
+    })
+    .catch(EMPTY_GUARD),
+  studentLoanPayment: amount,
   countChecks: z.boolean().catch(false),
   merchantCategories: z
     .record(z.string(), z.unknown())

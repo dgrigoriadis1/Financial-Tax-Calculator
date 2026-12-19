@@ -283,3 +283,27 @@ test("capital gains: a brokerage file gives the ACB and gain, and nothing is sav
   const saved = await page.evaluate(() => JSON.stringify(localStorage));
   expect(saved).not.toContain("XEQT");
 });
+
+test("registered account guard: a TFSA deposit over the room shows the monthly tax", async ({ page }) => {
+  const g = t.guard;
+  await page.goto("/tools/savings-room");
+  await page.getByLabel(t.room.tfsaRoom).fill("7000");
+  await page.getByLabel(g.tfsaIn).fill("5000");
+  await page.getByLabel(g.planned).fill("4000");
+  await expect(page.getByText(g.over.replace("{over}", "$2,000").replace("{tax}", "$20").replace("{safe}", "$2,000"))).toBeVisible();
+  await page.getByRole("button", { name: g.addChild }).click();
+  await page.getByLabel(g.childName).fill("Leo");
+  await page.getByLabel(g.childAge).fill("5");
+  await page.getByLabel(g.yearIn).fill("2500");
+  await expect(page.getByText(/Grant on this year's \$2,500: \$500/)).toBeVisible();
+  await expectNoAxeProblems(page);
+});
+
+test("student loan check: a single person under the threshold could pay $0", async ({ page }) => {
+  const l = t.loan;
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("40000");
+  await page.getByLabel(l.payment).fill("300");
+  await expect(page.getByText(l.zero.replace("{threshold}", "$3,866"))).toBeVisible();
+  await expectNoAxeProblems(page);
+});
