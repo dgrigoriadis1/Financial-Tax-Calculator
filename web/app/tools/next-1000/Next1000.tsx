@@ -84,7 +84,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
               {n.rate}
               <input type="number" inputMode="decimal" min={0} max={60} step={0.01} value={d.rate || ""} onChange={(e) => setDebt(i, { rate: num(e.target.value) })} />
             </label>
-            <button type="button" className="link-button" onClick={() => update({ debts: debts.filter((_, j) => j !== i) })}>{n.removeDebt}</button>
+            <button type="button" className="btn secondary" onClick={() => update({ debts: debts.filter((_, j) => j !== i) })} aria-label={`${n.removeDebt}: ${n.kinds[d.kind]}`}>{n.removeDebt}</button>
           </div>
         ))}
         {debts.length < MAX_DEBTS && (
