@@ -40,8 +40,9 @@ Every figure below is already what Anna uses; nothing changed in the data.
 | RBC Avion VI | 2.5% | [RBC Avion information box](https://www.rbcroyalbank.com/cards/cardapp/_assets-custom/pdf/avion_p.pdf), read Dec 19 |
 | CIBC (all its cards, Dividend VI and Aventura VI included) | 2.5% | [CIBC summary of annual interest rates and fees](https://www.cibc.com/content/dam/cibc-public-assets/personal-banking/credit-cards/documents/cibc-creditcard-annual-interest-rate-fees-11995-en.pdf), read Dec 19 |
 | Desjardins Odyssey WE, Odyssey Gold, Odyssey VIP | 2.5% | [Odyssey WE information form](https://www.desjardins.com/content/dam/pdf/en/personal/credit-cards/EI-Form-OWE_A.pdf); Gold and VIP from [Desjardins' travel FAQ](https://www.desjardins.com/en/credit-cards/faq/travel.html), which gives 2.5% for its cards generally. Read Dec 19 |
+| RBC ION+ | 2.5% | [RBC ION+ co-applicant form](https://www.rbcroyalbank.com/credit-cards/travel/ion-plus/co-app-ion-plus-en.pdf): 2.5% over RBC's benchmark rate, read Dec 19 |
 | Rogers Red WE | 2.5% | [Rogers Bank card page](https://www.rogersbank.com/en/rogers_red_worldelite_mastercard_details) (0% only for Red World Legend, not loaded), read Dec 19 |
-| Still to confirm (2.5% used) | | RBC Cash Back, Cash Back Preferred WE, ION+; MBNA Rewards WE (only the Amazon.ca card's sheet found, 2.5%); TD Aeroplan Platinum (its cardholder agreement is a long PDF, next to read) |
+| Still to confirm (2.5% used) | | RBC Cash Back, Cash Back Preferred WE (no fee sheet found on rbcroyalbank.com, Dec 19); MBNA Rewards WE (only the Amazon.ca card's sheet found, 2.5%); TD Aeroplan Platinum (its cardholder agreement is a long PDF, next to read) |
 
 ## Gaps, ranked (what to add first)
 
