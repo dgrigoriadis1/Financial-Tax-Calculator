@@ -11,6 +11,7 @@ import { EMPTY_BUDGET, hasBudget, parseBudget, type Budget } from "../budget/sch
 import { EMPTY_IDLE_CASH, type IdleCash } from "../cash/engine";
 import { ASSET_KINDS, MAX_ASSETS, MAX_FEE_PCT, type Asset } from "../networth/engine";
 import { MAX_HISTORY, type WorthPoint } from "../networth/history";
+import { EMPTY_MIX, type Mix } from "../networth/mix";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -41,6 +42,8 @@ export interface Profile {
   variableDebt: number;
   /** What you own, typed by hand, for the net worth page and the fee check. */
   assets: Asset[];
+  /** Target mix of stocks, bonds and cash, in percent, for the rebalance helper. */
+  targetMix: Mix;
   /** Net worth by month, for the history chart. */
   worthHistory: WorthPoint[];
   /** Cash that sits in chequing and the rates on both sides, for "money in the wrong bucket". */
@@ -125,6 +128,7 @@ export const EMPTY_PROFILE: Profile = {
   variableDebt: 0,
   assets: [],
   worthHistory: [],
+  targetMix: EMPTY_MIX,
   idleCash: EMPTY_IDLE_CASH,
   home: EMPTY_HOME,
   debts: [],
@@ -139,6 +143,12 @@ const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) &
 const rate = (raw: unknown) => {
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, 30) : 0;
+};
+
+/** A percent from 0 to 100, to one decimal. */
+const percent = (raw: unknown) => {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 10) / 10, 100) : 0;
 };
 
 /** One month of net worth history; a bad entry is dropped on its own, not the whole list. */
@@ -209,10 +219,14 @@ const profileSchema = z.object({
         interest: amount,
         eligDiv: amount,
         nonEligDiv: amount,
+        stocksPct: z.unknown().transform(percent),
       }),
     )
     .catch([])
     .transform((a) => a.slice(0, MAX_ASSETS)),
+  targetMix: z
+    .object({ stocks: z.unknown().transform(percent), bonds: z.unknown().transform(percent), cash: z.unknown().transform(percent) })
+    .catch(EMPTY_MIX),
   worthHistory: z
     .array(z.unknown())
     .catch([])

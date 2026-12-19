@@ -4,7 +4,7 @@ import { incomeAfterTax, incomeTotals } from "../lib/networth/income";
 import type { Asset } from "../lib/networth/engine";
 import { parseProfile } from "../lib/profile/schema";
 
-const a = (kind: Asset["kind"], interest = 0, eligDiv = 0, nonEligDiv = 0): Asset => ({ kind, name: "", value: 10000, feePct: 0, accountFee: 0, interest, eligDiv, nonEligDiv });
+const a = (kind: Asset["kind"], interest = 0, eligDiv = 0, nonEligDiv = 0): Asset => ({ kind, name: "", value: 10000, feePct: 0, accountFee: 0, interest, eligDiv, nonEligDiv, stocksPct: 0 });
 
 describe("net worth history", () => {
   it("records one point a month, updating it in place and keeping its note", () => {

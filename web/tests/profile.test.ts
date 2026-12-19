@@ -11,7 +11,7 @@ describe("shared profile", () => {
 
   it("keeps valid details and reads them back from JSON", () => {
     const p = parseProfile(JSON.stringify({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no" }));
-    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", rrspRoom: 0, tfsaRoom: 0, fhsaRoom: 0, budget: EMPTY_BUDGET, household: EMPTY_HOUSEHOLD, reminders: EMPTY_REMINDERS, variableDebt: 0, assets: [], worthHistory: [], idleCash: { balance: 0, chequingRate: 0, savingsRate: 0 }, home: EMPTY_HOME, debts: [], countChecks: false, merchantCategories: {} });
+    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", rrspRoom: 0, tfsaRoom: 0, fhsaRoom: 0, budget: EMPTY_BUDGET, household: EMPTY_HOUSEHOLD, reminders: EMPTY_REMINDERS, variableDebt: 0, assets: [], worthHistory: [], targetMix: { stocks: 0, bonds: 0, cash: 0 }, idleCash: { balance: 0, chequingRate: 0, savingsRate: 0 }, home: EMPTY_HOME, debts: [], countChecks: false, merchantCategories: {} });
   });
 
   it("cleans each field on its own instead of dropping the whole profile", () => {

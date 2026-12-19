@@ -11,6 +11,7 @@ import { addPoint, recordMonth, worthChange } from "@/lib/networth/history";
 import { TAXABLE_INCOME_KINDS, incomeAfterTax, incomeTotals } from "@/lib/networth/income";
 import { todayIso } from "@/lib/budget/engine";
 import { WorthChart } from "./WorthChart";
+import { MIX_CLASSES, actualMix, mixPercents, splitNewMoney, targetAddsUp } from "@/lib/networth/mix";
 import { useMasked } from "@/lib/ui/HideAmounts";
 
 const fill = (text: string, vars: Record<string, string>) =>
@@ -31,6 +32,13 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const thisMonth = useMemo(() => todayIso().slice(0, 7), []);
   const change = useMemo(() => worthChange(worthHistory), [worthHistory]);
   const [past, setPast] = useState({ month: "", net: "", note: "" });
+  const [newMoney, setNewMoney] = useState(1000);
+  const mix = useMemo(() => actualMix(assets), [assets]);
+  const mixPct = useMemo(() => mixPercents(mix), [mix]);
+  const target = profile.targetMix;
+  const targetTotal = target.stocks + target.bonds + target.cash;
+  const split = useMemo(() => splitNewMoney(mix, target, newMoney), [mix, target, newMoney]);
+  const hasMix = mix.stocks + mix.bonds > 0;
   const hasWorth = worth.own + worth.owe > 0;
   // One point a month: whenever the total changes, this month's point follows it.
   useEffect(() => {
@@ -76,6 +84,10 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <input type="number" inputMode="decimal" min={0} max={5} step={0.01} value={a.feePct || ""} onChange={(e) => setAsset(i, { feePct: num(e.target.value) })} />
                 </label>
                 <label>
+                  {t.mix.stocksPct}
+                  <input type="number" inputMode="decimal" min={0} max={100} step={5} value={a.stocksPct || ""} onChange={(e) => setAsset(i, { stocksPct: Math.min(100, num(e.target.value)) })} />
+                </label>
+                <label>
                   {w.accountFee}
                   <input type="number" inputMode="decimal" min={0} step={10} value={a.accountFee || ""} onChange={(e) => setAsset(i, { accountFee: num(e.target.value) })} />
                 </label>
@@ -106,7 +118,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
         ))}
         {assets.some((a) => INVESTMENT_KINDS.includes(a.kind)) && <p className="muted">{w.feeHint}</p>}
         {assets.length < MAX_ASSETS && (
-          <button type="button" className="btn" onClick={() => update({ assets: [...assets, { kind: "chequing", name: "", value: 0, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0 }] })}>{w.addAsset}</button>
+          <button type="button" className="btn" onClick={() => update({ assets: [...assets, { kind: "chequing", name: "", value: 0, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0, stocksPct: 0 }] })}>{w.addAsset}</button>
         )}
       </fieldset>
 
@@ -171,6 +183,55 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
           </div>
         )}
+      </section>
+
+      <section>
+        <h2>{t.mix.title}</h2>
+        <p className="muted"><RichText text={t.mix.intro} /></p>
+        <p className="muted">{t.mix.stocksHint}</p>
+        <fieldset>
+          <legend>{t.mix.targetHeading}</legend>
+          <div className="form-grid">
+            {MIX_CLASSES.map((c) => (
+              <label key={c}>
+                {t.mix.classes[c]} (%)
+                <input type="number" inputMode="decimal" min={0} max={100} step={5} value={target[c] || ""} onChange={(e) => update({ targetMix: { ...target, [c]: Math.min(100, num(e.target.value)) } })} />
+              </label>
+            ))}
+            <label>
+              {t.mix.newMoney}
+              <input type="number" inputMode="decimal" min={0} step={100} value={newMoney || ""} onChange={(e) => setNewMoney(num(e.target.value))} />
+            </label>
+          </div>
+        </fieldset>
+        {targetTotal > 0 && !targetAddsUp(target) && <p className="error">{fill(t.mix.notHundred, { total: pct(targetTotal) })}</p>}
+        {hasMix && targetAddsUp(target) ? (
+          <div className="cards">
+            <div className="card">
+              <ul>
+                {MIX_CLASSES.map((c) => (
+                  <li key={c}>{fill(t.mix.compare, { name: t.mix.classes[c], actual: pct(mixPct[c]), target: pct(target[c]) })}</li>
+                ))}
+              </ul>
+            </div>
+            {newMoney > 0 && (
+              <div className="card">
+                <h3>{t.mix.splitHeading}</h3>
+                <ul className="list">
+                  {MIX_CLASSES.map((c) => (
+                    <li key={c}>
+                      <span>{t.mix.classes[c]}</span>
+                      <strong>{money(split[c])}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="muted">{t.mix.none}</p>
+        )}
+        <p className="muted"><RichText text={t.mix.note} /></p>
       </section>
 
       <section>

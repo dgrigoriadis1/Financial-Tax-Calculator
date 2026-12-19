@@ -117,6 +117,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
       <div className="btn-row">
         <Link className="btn" href="/dashboard">{t.nav.dashboard}</Link>
         <button className="btn secondary" type="button" onClick={download}>{t.exportData.button}</button>
+        <Link className="btn secondary" href="/summary">{t.summary.link}</Link>
         <button
           className="btn secondary"
           type="button"
