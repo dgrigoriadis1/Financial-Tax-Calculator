@@ -36,6 +36,8 @@ export interface Profile {
   reminders: Reminders;
   /** What's owed on debts whose rate follows prime (variable mortgage, line of credit). */
   variableDebt: number;
+  /** Cards and loans with a balance, for "Where your next $1,000 goes". Up to MAX_DEBTS. */
+  debts: Debt[];
   /** Opted in to anonymous counts of checks run (no amounts, nothing about the person). Off by default. */
   countChecks: boolean;
   /** Categories the person changed on a statement, by merchant name, kept for their next statement. */
@@ -68,6 +70,21 @@ export const EMPTY_HOUSEHOLD: Household = { partner: false, partnerIncome: 0, ch
 
 export const MAX_CHILDREN = 10;
 
+export const DEBT_KINDS = ["card", "loan", "line"] as const;
+export type DebtKind = (typeof DEBT_KINDS)[number];
+
+export interface Debt {
+  kind: DebtKind;
+  /** What's owed now. */
+  balance: number;
+  /** Yearly interest rate, in percent (20.99 for 20.99%). */
+  rate: number;
+}
+
+export const MAX_DEBTS = 5;
+/** Rates above this are taken as a typo. */
+export const MAX_DEBT_RATE = 60;
+
 export const EMPTY_PROFILE: Profile = {
   province: "QC",
   income: 0,
@@ -82,6 +99,7 @@ export const EMPTY_PROFILE: Profile = {
   household: EMPTY_HOUSEHOLD,
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
+  debts: [],
   countChecks: false,
   merchantCategories: {},
 };
@@ -133,6 +151,16 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_REMINDERS),
   variableDebt: amount,
+  debts: z
+    .array(
+      z.object({
+        kind: z.enum(DEBT_KINDS).catch("card"),
+        balance: amount,
+        rate: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_DEBT_RATE) : 0)),
+      }),
+    )
+    .catch([])
+    .transform((d) => d.slice(0, MAX_DEBTS)),
   countChecks: z.boolean().catch(false),
   merchantCategories: z
     .record(z.string(), z.unknown())
@@ -156,7 +184,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0;
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0);
 }
 
 /** True once the person has told Anna about a partner or children. */

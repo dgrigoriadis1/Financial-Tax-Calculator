@@ -11,6 +11,7 @@ import type { LoadedCard } from "@/lib/cards/load";
 import { runMoneyCheck } from "@/lib/check/engine";
 import { checkBenefits } from "@/lib/benefits/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 
 /** The few spending categories the quick check asks about; the card optimizer has them all. */
@@ -32,6 +33,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
     () => checkBenefits({ province, income, workIncome: income, household }).filter((b) => b.status === "likely" || b.status === "reduced").length,
     [province, income, household],
   );
+  const next = useMemo(() => compareForProfile(profile), [profile]);
   const [cardsPart, rrspPart] = result.parts;
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
 
@@ -144,6 +146,20 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                     </details>
                   </>
                 )}
+              </div>
+              <div className="card">
+                <h3>{t.next.dashTitle}</h3>
+                {next.top ? (
+                  <>
+                    <p><strong>{fill(t.next.dashLine, { option: optionLabel(next.top, profile.debts, t.next, (n) => pct(n / 100)), amount: money(next.top.total) })}</strong></p>
+                    {next.top.withReturn + next.top.benefitsLater > 0 && (
+                      <p className="muted">{fill(t.next.dashBenefits, { amount: money(next.top.withReturn + next.top.benefitsLater) })}</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="muted">{t.next.dashNone}</p>
+                )}
+                <Link href="/tools/next-1000">{t.next.dashOpen}</Link>
               </div>
               <div className="card">
                 <h3>{t.check.benefitsTitle}</h3>

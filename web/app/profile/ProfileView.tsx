@@ -26,6 +26,8 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
     );
   }
 
+  const debtCount = profile.debts.filter((d) => d.balance > 0).length;
+  const debtTotal = profile.debts.reduce((sum, d) => sum + d.balance, 0);
   const spendLines = SPEND_CATEGORIES.filter((c) => (profile.spend[c] ?? 0) > 0).map(
     (c) => `${t.cards.categories[c]}: ${money(profile.spend[c] ?? 0)}`,
   );
@@ -78,6 +80,11 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dt>{t.profile.variableDebtRow}</dt>
         <dd>
           {profile.variableDebt > 0 ? money(profile.variableDebt) : t.profile.notSet} <Link href="/tools/rate-change">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.profile.debtsRow}</dt>
+        <dd>
+          {debtCount > 0 ? fill(t.profile.debtsSummary, { count: String(debtCount), total: money(debtTotal) }) : t.profile.notSet}{" "}
+          <Link href="/tools/next-1000">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.profile.countRow}</dt>
         <dd>

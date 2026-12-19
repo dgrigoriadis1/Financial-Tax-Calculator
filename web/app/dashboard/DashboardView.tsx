@@ -11,6 +11,7 @@ import { todayIso } from "@/lib/budget/engine";
 import { buildDashboard, type AgendaItem } from "@/lib/dashboard/engine";
 import { hasDetails } from "@/lib/profile/schema";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { withShared } from "@/lib/household/schema";
 
@@ -24,7 +25,9 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const { mine: shared } = useMyShared();
   const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
 
+  const next = useMemo(() => compareForProfile(profile), [profile]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const dateName = (s: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
 
@@ -104,6 +107,20 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             </ul>
           )}
           <Link href="/tools/savings-room">{d.roomOpen}</Link>
+        </div>
+        <div className="card">
+          <h3>{t.next.dashTitle}</h3>
+          {next.top ? (
+            <>
+              <p className="stat-value">{fill(t.next.dashLine, { option: optionLabel(next.top, profile.debts, t.next, pct), amount: money(next.top.total) })}</p>
+              {next.top.withReturn + next.top.benefitsLater > 0 && (
+                <p className="muted">{fill(t.next.dashBenefits, { amount: money(next.top.withReturn + next.top.benefitsLater) })}</p>
+              )}
+            </>
+          ) : (
+            <p className="muted">{t.next.dashNone}</p>
+          )}
+          <Link href="/tools/next-1000">{t.next.dashOpen}</Link>
         </div>
         {profile.variableDebt > 0 && (
           <div className="card">

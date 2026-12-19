@@ -94,6 +94,56 @@ export const CGEB = {
   endsAt: 65000,
   source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/goods-services-tax-harmonized-sales-tax-gst-hst-credit/goods-services-tax-harmonised-sales-tax-credit-payments-chart.html",
 };
+/**
+ * GST/HST credit, July 2026 to June 2027 (2025 base year): CRA payment
+ * amounts page (modified 2026-06-08) and Income Tax Act s. 122.5(3), read
+ * Dec 19, 2026 (https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.5.html).
+ * $445 for the person, $445 for a spouse or the first child of a single
+ * parent, $234 for each other child; a single person (or single parent) also
+ * gets up to $234, which for someone with no children phases in at 2% of
+ * income above $11,564. The total drops by 5% of adjusted family net income
+ * above $46,432.
+ */
+export const CGEB_LAW = {
+  individual: 445,
+  spouseOrFirstChild: 445,
+  child: 234,
+  singleSupplement: 234,
+  supplementFrom: 11564,
+  supplementRate: 0.02,
+  reducedAbove: 46432,
+  reductionRate: 0.05,
+  lawSource: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.5.html",
+};
+
+/** Yearly GST/HST credit from adjusted family net income (Income Tax Act s. 122.5(3)). */
+export function gstCredit(familyIncome: number, partner: boolean, kids: number): number {
+  const k = Math.max(0, Math.floor(kids));
+  const c = CGEB_LAW;
+  let max = c.individual;
+  if (partner) max += c.spouseOrFirstChild + c.child * k;
+  else if (k > 0) max += c.spouseOrFirstChild + c.child * (k - 1) + c.singleSupplement;
+  else max += Math.min(c.singleSupplement, c.supplementRate * Math.max(0, nonNeg(familyIncome) - c.supplementFrom));
+  return round2(Math.max(0, max - c.reductionRate * Math.max(0, nonNeg(familyIncome) - c.reducedAbove)));
+}
+
+/**
+ * Canada workers benefit, basic amount (Income Tax Act s. 122.7(2), read Dec
+ * 19, 2026, https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.7.html):
+ * 27% of working income above $3,000, up to the maximum, less 15% of adjusted
+ * net income above the threshold. The maximums and thresholds are the CRA's
+ * (same as CWB and CWB_FAMILY: $1,633 / $26,855 single, $2,813 / $30,639 family).
+ * Not for Québec or Alberta, which set their own amounts.
+ */
+export const CWB_RATES = { phaseIn: 0.27, phaseInFrom: 3000, reduction: 0.15, lawSource: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.7.html" };
+
+/** Yearly Canada workers benefit, basic amount, without the disability supplement. */
+export function canadaWorkersBenefit(workIncome: number, netIncome: number, family: boolean): number {
+  const f = family ? CWB_FAMILY : CWB;
+  const earned = Math.min(f.max, CWB_RATES.phaseIn * Math.max(0, nonNeg(workIncome) - CWB_RATES.phaseInFrom));
+  return round2(Math.max(0, earned - CWB_RATES.reduction * Math.max(0, nonNeg(netIncome) - f.reducedAbove)));
+}
+
 export const CWB = {
   max: 1633,
   reducedAbove: 26855,
@@ -297,9 +347,6 @@ const QC_WORK_PREMIUM_SOURCE =
 const MB_RENTERS_SOURCE = "https://www.gov.mb.ca/finance/personal/pcredits.html";
 
 
-const grade = (income: number, fullUpTo: number, endsAt: number): BenefitStatus =>
-  income <= fullUpTo ? "likely" : income < endsAt ? "reduced" : "no";
-
 export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   const h = raw.household ?? EMPTY_HOUSEHOLD;
   const under6 = Math.max(0, Math.floor(h.childrenUnder6));
@@ -324,22 +371,21 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
     });
   }
 
-  if (!family) {
-    out.push({ id: "cgeb", status: grade(income, CGEB.fullUpTo, CGEB.endsAt), upTo: CGEB.max, estimate: null, sourceUrl: CGEB.source });
-  } else {
-    const k = Math.min(kids, 4);
-    const max = k === 0 ? CGEB_FAMILY.coupleMax : CGEB_FAMILY.withChildrenMax[k];
-    const endsAt = k === 0 ? CGEB_FAMILY.coupleEndsAt : CGEB_FAMILY.withChildrenEndsAt[k];
-    out.push({ id: "cgeb", status: grade(income, CGEB_FAMILY.fullUpTo, endsAt), upTo: max, estimate: null, sourceUrl: CGEB.source });
+  {
+    const gst = gstCredit(income, h.partner, kids);
+    const max = gstCredit(0, h.partner, kids) + (family ? 0 : CGEB_LAW.singleSupplement);
+    out.push({ id: "cgeb", status: gst <= 0 ? "no" : gst >= max ? "likely" : "reduced", upTo: max, estimate: gst, sourceUrl: CGEB.source });
   }
 
   if (raw.province !== "QC" && raw.province !== "AB") {
     const f = family ? CWB_FAMILY : CWB;
+    const familyWork = work + (h.partner ? nonNeg(h.partnerIncome) : 0);
+    const cwb = canadaWorkersBenefit(familyWork, income, family);
     out.push({
       id: "cwb",
-      status: work <= 0 ? "no" : grade(income, f.reducedAbove, f.endsAt),
+      status: work <= 0 || cwb <= 0 ? "no" : cwb >= f.max ? "likely" : "reduced",
       upTo: f.max,
-      estimate: null,
+      estimate: cwb,
       sourceUrl: CWB.source,
     });
   }
