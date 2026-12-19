@@ -13,6 +13,10 @@ import { hasDetails } from "@/lib/profile/schema";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
 import { netWorth } from "@/lib/networth/engine";
+import { SLIPS_CHECKED_ON, type SlipId } from "@/lib/slips/engine";
+import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
+
+const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { withShared } from "@/lib/household/schema";
 
@@ -49,6 +53,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     if (a.kind === "rrspDeadline") return fill(d.agendaRrsp, { year: String(dash.room.rrsp.taxYear ?? "") });
     if (a.kind === "fhsaDeadline") return d.agendaFhsa;
     if (a.kind === "tfsaIncrease") return d.agendaTfsa;
+    if (a.kind === "slips") return fill(t.slips.agenda, { slips: (a.slips ?? []).map((id) => SLIP_SHORT[id]).join(", ") });
     return a.name;
   };
   const steps = [
@@ -144,6 +149,29 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             </p>
             <Link href="/tools/rate-change">{t.rate.dashOpen}</Link>
           </div>
+        )}
+      </section>
+
+      <section id="slips">
+        <h2>{fill(t.slips.title, { year: String(CURRENT_TAX_YEAR) })}</h2>
+        {dash.slips.length === 0 ? (
+          <p className="muted">{t.slips.none}</p>
+        ) : (
+          <>
+            <p className="muted">{fill(t.slips.intro, { year: String(CURRENT_TAX_YEAR) })}</p>
+            <ul className="list">
+              {dash.slips.map((s) => (
+                <li key={s.id}>
+                  <span>{t.slips.names[s.id]}</span>
+                  <span>
+                    {s.dueOn ? fill(t.slips.due, { date: dateName(s.dueOn) }) : t.slips.noDate}
+                    {s.sourceUrl && <> <a href={s.sourceUrl} rel="noopener noreferrer" target="_blank">{t.check.source}</a></>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="muted">{fill(t.slips.sources, { date: dateName(SLIPS_CHECKED_ON) })}</p>
+          </>
         )}
       </section>
 

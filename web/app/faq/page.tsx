@@ -1,7 +1,7 @@
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 
-const ORDER = ["free", "sell", "data", "statement", "sources", "advice", "shared", "counts"] as const;
+const ORDER = ["free", "sell", "data", "statement", "sources", "advice", "shared", "app", "counts"] as const;
 
 export default async function FaqPage() {
   const { t } = await getDictionary();

@@ -10,8 +10,10 @@ import { buildPlan, dayOf, hasPay, type Plan } from "../budget/engine";
 import { hasBudget } from "../budget/schema";
 import type { Profile } from "../profile/schema";
 import { runRoom, type RoomResult } from "../room/engine";
+import { expectedSlips, type ExpectedSlip, type SlipId } from "../slips/engine";
+import { CURRENT_TAX_YEAR } from "../tax/years";
 
-export type AgendaKind = "bill" | "planned" | "rrspDeadline" | "fhsaDeadline" | "tfsaIncrease";
+export type AgendaKind = "bill" | "planned" | "rrspDeadline" | "fhsaDeadline" | "tfsaIncrease" | "slips";
 
 export interface AgendaItem {
   date: string;
@@ -20,6 +22,8 @@ export interface AgendaItem {
   amount: number;
   /** Where to act on it. */
   href: string;
+  /** For "slips": which slips are due that day. */
+  slips?: SlipId[];
 }
 
 export interface Dashboard {
@@ -29,6 +33,8 @@ export interface Dashboard {
   /** Average left over per month over the next 12 months, 0 without a budget. */
   monthlyLeftover: number;
   agenda: AgendaItem[];
+  /** Tax slips to expect for the current tax year. */
+  slips: ExpectedSlip[];
   /** Which tools still have nothing to show. */
   missing: { income: boolean; spend: boolean; budget: boolean; room: boolean };
 }
@@ -63,6 +69,12 @@ export function buildDashboard(profile: Profile, cards: Card[], today: string): 
   if (room.tfsa.nextDate && within(room.tfsa.nextDate, AGENDA_DAYS)) {
     agenda.push({ date: room.tfsa.nextDate, kind: "tfsaIncrease", name: "", amount: room.tfsa.nextIncrease, href: "/tools/savings-room" });
   }
+  const slips = expectedSlips(profile, CURRENT_TAX_YEAR);
+  const byDate = new Map<string, SlipId[]>();
+  for (const s of slips) if (s.dueOn) byDate.set(s.dueOn, [...(byDate.get(s.dueOn) ?? []), s.id]);
+  for (const [date, ids] of byDate) {
+    if (within(date, DEADLINE_DAYS)) agenda.push({ date, kind: "slips", name: "", amount: 0, href: "/dashboard#slips", slips: ids });
+  }
   agenda.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
   return {
@@ -71,6 +83,7 @@ export function buildDashboard(profile: Profile, cards: Card[], today: string): 
     room,
     monthlyLeftover,
     agenda,
+    slips,
     missing: {
       income: income <= 0,
       spend: Object.keys(spend).length === 0,
