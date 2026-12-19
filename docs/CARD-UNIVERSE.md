@@ -27,7 +27,7 @@ The universe is the 12 cards verified before Dec 18 plus the 28 cards of the ori
 | Scotia Value Visa | Not added | Low-interest card with no rewards; belongs in a future "lowest interest" view, not the rewards optimizer |
 | HSBC World Elite | Retired | HSBC Canada's clients moved to RBC in 2024 (RBC's migrated clients page) |
 
-## Foreign transaction fees (checked Dec 18)
+## Foreign transaction fees (checked Dec 18 and 19)
 
 Every figure below is already what Anna uses; nothing changed in the data.
 
@@ -37,7 +37,11 @@ Every figure below is already what Anna uses; nothing changed in the data.
 | National Bank (all its cards) | 2.5% | [National Bank help centre](https://www.nbc.ca/personal/help-centre/credit-card/fees-rates-limits/fees-foreign-currency-credit-card.html) |
 | TD Cash Back VI, TD Aeroplan VI | 2.5% | TD's application forms: [Cash Back VI](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/cbi-roc-en.pdf), [Aeroplan VI](https://www.td.com/content/dam/tdct/document/pdf/personal-banking/aeroplan-roc-en.pdf). TD Aeroplan Platinum still to confirm |
 | Desjardins Cash Back Visa | 2.5% | Desjardins contract effective Oct 19, 2026 (loaded in PR 80) |
-| Still to confirm (2.5% used) | | RBC (Avion VI, Cash Back, Cash Back Preferred WE, ION+), CIBC (Dividend VI, Aventura VI: the only sheet found is the Costco card's), MBNA Rewards WE, Desjardins Odyssey WE, Rogers Red WE. Searches of each issuer's own site found no figure for these cards |
+| RBC Avion VI | 2.5% | [RBC Avion information box](https://www.rbcroyalbank.com/cards/cardapp/_assets-custom/pdf/avion_p.pdf), read Dec 19 |
+| CIBC (all its cards, Dividend VI and Aventura VI included) | 2.5% | [CIBC summary of annual interest rates and fees](https://www.cibc.com/content/dam/cibc-public-assets/personal-banking/credit-cards/documents/cibc-creditcard-annual-interest-rate-fees-11995-en.pdf), read Dec 19 |
+| Desjardins Odyssey WE, Odyssey Gold, Odyssey VIP | 2.5% | [Odyssey WE information form](https://www.desjardins.com/content/dam/pdf/en/personal/credit-cards/EI-Form-OWE_A.pdf); Gold and VIP from [Desjardins' travel FAQ](https://www.desjardins.com/en/credit-cards/faq/travel.html), which gives 2.5% for its cards generally. Read Dec 19 |
+| Rogers Red WE | 2.5% | [Rogers Bank card page](https://www.rogersbank.com/en/rogers_red_worldelite_mastercard_details) (0% only for Red World Legend, not loaded), read Dec 19 |
+| Still to confirm (2.5% used) | | RBC Cash Back, Cash Back Preferred WE, ION+; MBNA Rewards WE (only the Amazon.ca card's sheet found, 2.5%); TD Aeroplan Platinum (its cardholder agreement is a long PDF, next to read) |
 
 ## Gaps, ranked (what to add first)
 

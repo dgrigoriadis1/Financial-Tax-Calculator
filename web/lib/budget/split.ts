@@ -24,13 +24,13 @@ export interface PaychequeSplit {
   restTo: SplitTarget;
   /** True when the costs are more than the pay, so "the rest" is a shortfall. */
   short: boolean;
-  /** Paydays until the chosen account's room runs out at this pace, when room is known. */
+  /** Paydays until the chosen account's room runs out (or, for debt, the balance is paid) at this pace, when known. */
   paydaysOfRoom: number | null;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function splitPaycheque(plan: Plan, budget: Budget, spend: MonthlySpend, room: { tfsa: number; rrsp: number; fhsa: number }): PaychequeSplit {
+export function splitPaycheque(plan: Plan, budget: Budget, spend: MonthlySpend, room: { tfsa: number; rrsp: number; fhsa: number; debt?: number }): PaychequeSplit {
   const perYear = PAYDAYS_PER_YEAR[budget.payFrequency];
   const month = plan.months[0]?.month ?? plan.today.slice(0, 7);
   // Regular bills (weekly to monthly) go to the bills account. Quarterly and
@@ -46,7 +46,7 @@ export function splitPaycheque(plan: Plan, budget: Budget, spend: MonthlySpend, 
   const everyday = round2(everydayPerYear / perYear);
   const pay = round2(plan.payPerPayday);
   const rest = round2(pay - bills - comingUp - everyday);
-  const roomLeft = budget.splitTo === "chequing" ? 0 : room[budget.splitTo];
+  const roomLeft = budget.splitTo === "chequing" ? 0 : (room[budget.splitTo] ?? 0);
   return {
     pay,
     nextPayday: plan.nextPayday,

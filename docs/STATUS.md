@@ -102,6 +102,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-18 (evening: Where your next $1,000 goes, PRs 99 and 100)
+- **Done, by role:** Builder (test first) built "Where your next $1,000 goes" (Dimitri: "Next $1,000"): `/tools/next-1000` compares an RRSP, FHSA, TFSA or a card or loan, counting tax back, the change in benefits and interest saved, with room checks, a dashboard tile and a money check card (#99). The benefits engine now works out the GST/HST credit (Income Tax Act s. 122.5(3)) and the Canada workers benefit (s. 122.7(2)) in full. The brief's four cases match hand calculations (`docs/NEXT-1000.md`). Then each option got a button that sends what's left each payday to it, and the paycheque split can now send it to cards and loans (#100). Data steward confirmed foreign fees at 2.5% from the issuers' own documents for RBC Avion VI, CIBC (all cards), Desjardins Odyssey and Rogers Red WE; no data changed. Docs: refresh times corrected to 6:33 AM.
+- **On deck:** Data steward: foreign fees for RBC Cash Back, Cash Back Preferred WE and ION+, MBNA Rewards WE and TD Aeroplan Platinum. Builder: pass rent from the budget into the Ontario energy and property credit for Next $1,000.
+- **Resources used:** Firecrawl about 21 credits; GitHub Actions and Vercel Hobby builds for two pull requests.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-18 (evening: team rules trim, from Dimitri's prompt-audit reel)
 - **Done, by role:** Scout (Reels & Repos) checked Dimitri's reel on Claude Code's `/doctor prompt-audit` against Claude Code's own docs and changelog (v2.1.283, Sep 25, 2026) and ran the same checks by hand. Lead trimmed CLAUDE.md from 26 KB to 19 KB on his yes ("Do both"): repeats removed, "build cycle runs twice a day" corrected to every 3 hours, the agentic loop and "How a job runs" merged, the skill moment map moved to `docs/SKILLS.md`, the official-documents routine to `lead.md`, Firecrawl detail to `tester.md`, Reels & Repos intake added to `scout.md`. Every rule Dimitri gave kept word for word.
 - **On deck:** Scout: next R&R post and the Wednesday scouting run, now part of R&R.
@@ -111,7 +117,7 @@ Found while porting the original calculator. The port keeps the original behavio
 ### 2026-12-18 (late morning batch: PRs 87 to 91)
 - **Done, by role:** Builder (test first) showed how many days ago each card was checked (#87, first step of the refresh plan) and taught the statement upload to read OFX and QFX files (#88). Tester's new browser test found five places showing "{anna}" instead of the name; fixer corrected them and added a unit test that fails if it happens again (#89). Data steward confirmed foreign fees at the source (BMO, National Bank, TD Cash Back and Aeroplan VI at 2.5%, matching the data), added five Québec cards (#90 National Bank ECHO Cashback and Platinum, Desjardins Bonus Visa; #91 Desjardins Odyssey Gold and Odyssey Visa Infinite Privilege; 32 cards), held National Bank Allure and Syncro, and confirmed Nova Scotia's donation rates in its Income Tax Act. Québec's QPIP rate for the self-employed stays out: only a news article gives it.
 - **On deck, by role:** lead: the end-of-day data review with Dimitri (all the data, ideas for what's next, the refresh plan). Data steward: foreign fees still to confirm (RBC, CIBC, MBNA, Desjardins Odyssey, Rogers, TD Aeroplan Platinum).
-- **Resources used:** Firecrawl about 300 credits today of the free 1,000 a month; GitHub Actions and Vercel Hobby builds, within free limits.
+- **Resources used:** Firecrawl about 275 credits today of the free 1,000 a month (corrected Dec 19 from "about 300"); GitHub Actions and Vercel Hobby builds, within free limits.
 - **Needs from Dimitri:** the three decisions at the end of `docs/DATA-REFRESH.md`.
 
 ### 2026-12-18 (first-year fee rebates)

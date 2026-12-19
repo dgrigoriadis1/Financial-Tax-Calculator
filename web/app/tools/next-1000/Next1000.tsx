@@ -50,6 +50,9 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
     return null;
   };
 
+  // The split sends what's left to all cards and loans together, so only the first debt card offers it.
+  const firstDebt = result.options.find((o) => o.id === "debt")?.debtIndex;
+
   if (!ready) return null;
 
   return (
@@ -123,6 +126,13 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
                 )}
                 {o.solidarityMayAdd && <p className="muted"><RichText text={n.solidarity} /></p>}
                 <p className="muted">{over(o)}</p>
+                {o.id !== "debt" || o.debtIndex === firstDebt ? (
+                  profile.budget.splitTo === o.id ? (
+                    <p className="muted">{n.splitSet} <Link href="/budget">{n.splitOpen}</Link></p>
+                  ) : (
+                    <button type="button" className="btn secondary" onClick={() => update({ budget: { ...profile.budget, splitTo: o.id } })}>{n.splitButton}</button>
+                  )
+                ) : null}
                 {note && (
                   <p className="muted">
                     {note}
