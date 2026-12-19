@@ -259,3 +259,27 @@ test("the hide amounts switch turns on and is remembered", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: t.nav.showAmounts })).toBeVisible();
 });
+
+test("capital gains: a brokerage file gives the ACB and gain, and nothing is saved", async ({ page }) => {
+  const csv = [
+    "Transaction Date,Action,Symbol,Quantity,Gross Amount,Commission,Currency",
+    "2026-01-05,Buy,XEQT,100,1500.00,0,CAD",
+    "2026-02-05,Buy,XEQT,150,3000.00,0,CAD",
+    "2026-05-05,Sell,XEQT,-200,4000.00,0,CAD",
+    "2026-05-06,Buy,AAPL,5,1000.00,0,USD",
+  ].join("\n");
+  const g = t.gains;
+  await page.goto("/tools/capital-gains");
+  await page.getByLabel(g.fileLabel).setInputFiles({ name: "trades.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(page.getByRole("heading", { name: g.yearsHeading })).toBeVisible();
+  // CRA's average cost: 250 shares for $4,500 is $18.00 each, so 200 sold have an ACB of $3,600.
+  const row = page.getByRole("row", { name: /2026/ });
+  await expect(row).toContainText("$400.00");
+  await expect(row).toContainText("$200.00");
+  await expect(page.getByText(g.foreignNote.replace("{count}", "1"))).toBeVisible();
+  await page.getByText(g.salesHeading).click();
+  await expect(page.getByRole("cell", { name: "$3,600.00" })).toBeVisible();
+  await expectNoAxeProblems(page);
+  const saved = await page.evaluate(() => JSON.stringify(localStorage));
+  expect(saved).not.toContain("XEQT");
+});
