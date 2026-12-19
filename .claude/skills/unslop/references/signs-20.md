@@ -7,7 +7,7 @@ From a reel Dimitri sent on Dec 19, 2026, "for making sure things aren't looking
 | 1 | An arrow on every button | Arrows only where the button moves you forward (Next, Continue); never on Save or Add |
 | 2 | Little dots between words (Fast · Free · Private) | Write a sentence, or drop it |
 | 3 | Eyebrow labels over every heading | At most one per page, only where it names the section |
-| 4 | Cream backgrounds | Anna's palette has cream (brand rule); use it as a surface, not a default wash on every page, until Dimitri's look decision says otherwise |
+| 4 | Cream backgrounds | The design team sets page backgrounds as part of the looks it builds (Dimitri, Dec 19, 2026), until the redesign with a logo; cream is one colour, not a default wash on every page |
 | 5 | One italic word in the headline | No italics for emphasis; weight or colour instead |
 | 6 | Sparkle icons | None, Anna has no AI feature to decorate |
 | 7 | Everything inside a card | Cards only for things you can act on as a unit (a stack, a result); plain sections otherwise |
@@ -24,3 +24,5 @@ From a reel Dimitri sent on Dec 19, 2026, "for making sure things aren't looking
 | 18 | Two-word sentences for effect ("No fees. No catch.") | Whole sentences |
 | 19 | Sections fading in on scroll | Static content; motion only on interaction, with reduce-motion respected |
 | 20 | Dithering effects | None in the app |
+
+Built into the code (Dec 19, 2026): `web/tests/no-slop.test.ts` fails CI on the signs a test can catch in copy and styles (1, 2, 6, 8, 12, 13, 16, 17, 19). The rest are checked by the builder and design prep on every screen.

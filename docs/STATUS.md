@@ -103,6 +103,11 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-19 (evening: AI slop rules built into the code)
+- **Done, by role:** Scout (Reels & Repos), on Dimitri's answer: the design team sets page backgrounds within the looks until the redesign with a logo (CLAUDE.md brand rules, `signs-20.md`); `web/tests/no-slop.test.ts` now fails CI on the slop signs a test can catch in copy and styles; one copy line changed ("real paydays" to "actual paydays"). `npm run check` passed locally.
+- **On deck:** Builder and design prep: run `signs-20.md` on every screen.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-19 (resilience checklist, from Dimitri's reel on what breaks apps)
 - **Done, by role:** Scout (Reels & Repos) turned Dimitri's reel into `docs/RESILIENCE.md` (eleven real-life failures: lost or slow network, a network that returns a sign-in page, slow or failing services, double requests, expired sign-in, failed images, blank error screens, links to deleted items, payments later), added it to the security checklist, CLAUDE.md, the builder and tester files, the moment map and the PR template, and added backlog item 23 to work through it. Ten UX laws team rule merged (PR #117).
 - **On deck:** Lead: split backlog item 23 and start it; security: check every PR against the resilience list.
