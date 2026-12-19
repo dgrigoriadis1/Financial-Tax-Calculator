@@ -20,7 +20,7 @@ describe("tax slip checklist", () => {
       income: 70000,
       rrsp: 3000,
       fhsaRoom: 8000,
-      assets: [{ kind: "nonRegistered" as const, name: "", value: 10000, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0 }],
+      assets: [{ kind: "nonRegistered" as const, name: "", value: 10000, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0, stocksPct: 0 }],
     };
     const r = expectedSlips(p, 2026);
     expect(r.map((s) => s.id)).toEqual(["t4", "rl1", "t5", "t4fhsa", "t3", "rrspReceipt"]);

@@ -32,6 +32,8 @@ export interface Asset {
   eligDiv: number;
   /** Other (non-eligible) dividends received this year, in dollars (taxable accounts). */
   nonEligDiv: number;
+  /** Share in stocks, in percent, for the rebalance helper (investment accounts; the rest counts as bonds). */
+  stocksPct: number;
 }
 
 export interface NetWorth {
