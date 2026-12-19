@@ -12,6 +12,7 @@ import { runMoneyCheck } from "@/lib/check/engine";
 import { checkBenefits } from "@/lib/benefits/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
+import { idleCashCost } from "@/lib/cash/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 
 /** The few spending categories the quick check asks about; the card optimizer has them all. */
@@ -34,6 +35,8 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
     [province, income, household],
   );
   const next = useMemo(() => compareForProfile(profile), [profile]);
+  const cash = useMemo(() => idleCashCost(profile.idleCash, province, income), [profile.idleCash, province, income]);
+  const setCash = (patch: Partial<typeof profile.idleCash>) => update({ idleCash: { ...profile.idleCash, ...patch } });
   const [cardsPart, rrspPart] = result.parts;
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
 
@@ -93,6 +96,25 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend>{t.cash.heading}</legend>
+        <p className="muted"><RichText text={t.cash.hint} /></p>
+        <div className="form-grid">
+          <label>
+            {t.cash.balance}
+            <input type="number" inputMode="decimal" min={0} step={500} value={profile.idleCash.balance || ""} onChange={(e) => setCash({ balance: num(e.target.value) })} />
+          </label>
+          <label>
+            {t.cash.chequingRate}
+            <input type="number" inputMode="decimal" min={0} max={30} step={0.05} value={profile.idleCash.chequingRate || ""} onChange={(e) => setCash({ chequingRate: num(e.target.value) })} />
+          </label>
+          <label>
+            {t.cash.savingsRate}
+            <input type="number" inputMode="decimal" min={0} max={30} step={0.05} value={profile.idleCash.savingsRate || ""} onChange={(e) => setCash({ savingsRate: num(e.target.value) })} />
+          </label>
+        </div>
+      </fieldset>
+
       <section aria-live="polite">
         {!ready ? (
           <p className="muted">{t.check.enterSomething}</p>
@@ -145,6 +167,18 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                       <p className="muted">{t.check.rrspSource}</p>
                     </details>
                   </>
+                )}
+              </div>
+              <div className="card">
+                <h3>{t.cash.title}</h3>
+                {cash ? (
+                  <>
+                    <p><strong>{fill(t.cash.line, { amount: money(cash.yearly) })}</strong></p>
+                    <p className="muted"><RichText text={fill(t.cash.afterTax, { amount: money(cash.afterTax) })} /></p>
+                    <p className="muted">{t.cash.note}</p>
+                  </>
+                ) : (
+                  <p className="muted">{t.cash.none}</p>
                 )}
               </div>
               <div className="card">

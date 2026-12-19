@@ -12,11 +12,14 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { withShared } from "@/lib/household/schema";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
-import { addMonths, buildPlan, checkInQuestions, hasPay, todayIso } from "@/lib/budget/engine";
+import { addMonths, buildPlan, checkInQuestions, hasPay, PAYDAYS_PER_YEAR, todayIso } from "@/lib/budget/engine";
 import { INSTALMENT_SOURCE, unevenIncome } from "@/lib/budget/uneven";
 import { CheckIns } from "./CheckIns";
 import { takeHome } from "@/lib/budget/takehome";
 import { splitPaycheque } from "@/lib/budget/split";
+import { PAYCHEQUE_PERKS, paychequePerks, type PerkId } from "@/lib/cash/engine";
+
+const PAYCHEQUE_BANK = Object.fromEntries(PAYCHEQUE_PERKS.map((p) => [p.id, p.bank])) as Record<PerkId, string>;
 import {
   BILL_EVERY,
   MAX_ITEMS,
@@ -52,6 +55,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const paid = hasPay(income, budget);
   const uneven = useMemo(() => unevenIncome(province, income, budget.selfEmployedNet), [province, income, budget.selfEmployedNet]);
   const [selfEmployed, setSelfEmployed] = useState(budget.selfEmployedNet > 0);
+  const perks = useMemo(() => paychequePerks(plan.payPerPayday * PAYDAYS_PER_YEAR[budget.payFrequency] / 12), [plan.payPerPayday, budget.payFrequency]);
   const split = useMemo(() => splitPaycheque(plan, planBudget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom, debt: debtTotal }), [plan, planBudget, spend, tfsaRoom, rrspRoom, fhsaRoom, debtTotal]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -61,6 +65,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
   const dateName = (d: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateLong = (d: string) =>
+    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 0 }).format(n);
   const num = (raw: string) => {
     const v = Number(raw);
@@ -193,6 +199,25 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
             </select>
           </label>
           {split.nextPayday && <p className="muted">{fill(b.splitNote, { date: dateName(split.nextPayday) })}</p>}
+          {perks.monthlyPay > 0 && (
+            <>
+              <h3>{t.cash.perksHeading}</h3>
+              <p className="muted">{fill(t.cash.perksIntro, { pay: money(perks.monthlyPay) })}</p>
+              <ul>
+                {perks.perks.map((p) => (
+                  <li key={p.perk.id}>
+                    {fill(t.cash.perkNames[p.perk.id], { deposit: money(p.perk.monthlyDeposit) })}.{" "}
+                    {p.reaches ? t.cash.perkReaches : fill(t.cash.perkShort, { amount: money(p.short) })}{" "}
+                    <a href={p.perk.sourceUrl} rel="noopener noreferrer" target="_blank">{t.cash.source}</a>
+                  </li>
+                ))}
+              </ul>
+              {perks.together.length > 1 && (
+                <p>{fill(t.cash.perkTogether, { perks: perks.together.map((id) => PAYCHEQUE_BANK[id]).join(locale === "fr" ? " et " : " and ") })}</p>
+              )}
+              <p className="muted"><RichText text={fill(t.cash.perksNote, { date: dateLong(PAYCHEQUE_PERKS[0].checkedOn) })} /></p>
+            </>
+          )}
         </section>
       )}
 

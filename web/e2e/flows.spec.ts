@@ -81,6 +81,17 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
   await expectNoAxeProblems(page);
 });
 
+test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {
+  await page.goto("/check");
+  await page.getByLabel(t.check.income).fill("60000");
+  await page.getByLabel(t.check.rrsp).fill("1000");
+  await page.getByLabel(t.cash.balance).fill("10000");
+  await page.getByLabel(t.cash.chequingRate).fill("1.25");
+  await page.getByLabel(t.cash.savingsRate).fill("3");
+  await expect(page.getByText(t.cash.line.replace("{amount}", "$175"))).toBeVisible();
+  await expectNoAxeProblems(page);
+});
+
 test("the language switch shows the page in French", async ({ page }) => {
   await page.goto("/check");
   await page.getByRole("button", { name: "Français" }).click();
