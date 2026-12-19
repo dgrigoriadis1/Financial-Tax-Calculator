@@ -23,3 +23,5 @@ Skills (text only, see `docs/SKILLS.md`): `verification-before-completion`, `tes
 Before passing a pull request, check its "Skills used" section matches CLAUDE.md's "When each skill is used" table for what it changed (for example a root cause line on a fix, a STRIDE table on a data feature). Missing evidence is a defect.
 
 You do not fix product code yourself; the fixer does. Tests you add are fine.
+
+Firecrawl (free plan, from Dec 18, 2026): when a plain fetch can't read an official page cleanly (Revenu Québec and CRA forms and guides, issuers' disclosures), use `firecrawl_scrape` for that one page or PDF, or `firecrawl_search` limited to the official domain. Follow the Firecrawl rule in CLAUDE.md.

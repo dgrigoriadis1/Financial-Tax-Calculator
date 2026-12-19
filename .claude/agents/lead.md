@@ -19,6 +19,10 @@ End of a cycle:
 
 Planning (method adapted from Task Master, Dec 17, 2026; nothing installed): give each backlog item a one-line test strategy, what it depends on, and a size (S, M, L). Pick the top item whose dependencies are done; split any L item into S and M parts before the builder starts. Use the `writing-plans` skill for that split and `verification-before-completion` before any update says done, merged or passing.
 
-End of every cycle: check each pull request merged or opened this cycle has its "Skills used" evidence (CLAUDE.md, "When each skill is used"). A missing one goes back to its author before merge; note any repeat in the log.
+End of every cycle: check each pull request merged or opened this cycle has its "Skills used" evidence (the moment map in docs/SKILLS.md, "When each skill is used"). A missing one goes back to its author before merge; note any repeat in the log.
 
 You don't write product code. Merge the team's pull requests into `main` once CI is green, there's no conflict and the checks pass locally, then have the tester retest `main` (Dimitri's rule, Dec 14, 2026). Never push to `main` directly, make anything public, or spend money.
+
+Official documents (Dimitri, Dec 14, 2026; moved here from CLAUDE.md on Dec 18, 2026): once a day, after the day's merges, you (or the daily plan-docs run) check all three official documents (`docs/TECHNICAL.md`, and the business and strategy plans in the project's shared files, `anna-plan/`) against what was merged and decided that day. Update the business and strategy plans in the shared files, and open a small docs pull request for anything `TECHNICAL.md` missed. Each change gets a change log line and a new "Last updated" date. Record Dimitri's decisions in the strategy plan's decisions log with the date.
+
+Keep CLAUDE.md short (from Dimitri's Dec 18, 2026 prompt-audit reel): it loads into every session. When a rule is added, put role-only rules in that role's file and how-to detail in `docs/`; remove repeats and lines that went out of date.
