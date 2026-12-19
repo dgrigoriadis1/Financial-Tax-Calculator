@@ -179,6 +179,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               ) : (
                 <p className="muted">{w.incomeNone}</p>
               )}
+              <p className="muted"><Link href="/tools/capital-gains">{t.gains.open}</Link></p>
               <p className="muted">{w.incomeRegistered}</p>
             </div>
           </div>
