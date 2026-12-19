@@ -307,3 +307,27 @@ test("student loan check: a single person under the threshold could pay $0", asy
   await expect(page.getByText(l.zero.replace("{threshold}", "$3,866"))).toBeVisible();
   await expectNoAxeProblems(page);
 });
+
+test("dashboard stacks: turn one off, move one, get a suggestion, and it's remembered", async ({ page }) => {
+  const st = t.stacks;
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
+  await page.getByLabel(t.loan.payment).fill("300");
+  await page.goto("/dashboard");
+  const stacks = page.getByRole("region", { name: st.label });
+  // A student loan payment adds its stack on its own until the person changes anything.
+  await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeVisible();
+  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.getByRole("checkbox", { name: st.names.worth }).uncheck();
+  await expect(stacks.getByRole("heading", { name: t.worth.dashTitle })).toBeHidden();
+  await page.getByRole("button", { name: `${st.up}: ${st.names.loan}` }).click();
+  await page.getByRole("checkbox", { name: st.names.loan }).uncheck();
+  await expect(page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) })).toBeHidden();
+  await expectNoAxeProblems(page);
+  await page.reload();
+  await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeHidden();
+  await expect(stacks.getByRole("heading", { name: t.worth.dashTitle })).toBeHidden();
+  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.getByRole("button", { name: st.reset }).click();
+  await expect(stacks.getByRole("heading", { name: t.worth.dashTitle })).toBeVisible();
+});
