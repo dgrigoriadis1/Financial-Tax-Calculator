@@ -9,6 +9,7 @@ import { rememberCategories } from "../statement/parse";
 import { PROVINCE_CODES, type ProvinceCode } from "../tax/provinces";
 import { EMPTY_BUDGET, hasBudget, parseBudget, type Budget } from "../budget/schema";
 import { EMPTY_IDLE_CASH, type IdleCash } from "../cash/engine";
+import { ASSET_KINDS, MAX_ASSETS, MAX_FEE_PCT, type Asset } from "../networth/engine";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -37,6 +38,8 @@ export interface Profile {
   reminders: Reminders;
   /** What's owed on debts whose rate follows prime (variable mortgage, line of credit). */
   variableDebt: number;
+  /** What you own, typed by hand, for the net worth page and the fee check. */
+  assets: Asset[];
   /** Cash that sits in chequing and the rates on both sides, for "money in the wrong bucket". */
   idleCash: IdleCash;
   /** Ontario home costs and situation, for the Ontario Trillium benefit parts. */
@@ -75,7 +78,7 @@ export const EMPTY_HOUSEHOLD: Household = { partner: false, partnerIncome: 0, ch
 
 export const MAX_CHILDREN = 10;
 
-export const DEBT_KINDS = ["card", "loan", "line"] as const;
+export const DEBT_KINDS = ["card", "loan", "line", "mortgage"] as const;
 export type DebtKind = (typeof DEBT_KINDS)[number];
 
 export interface Debt {
@@ -117,6 +120,7 @@ export const EMPTY_PROFILE: Profile = {
   household: EMPTY_HOUSEHOLD,
   reminders: EMPTY_REMINDERS,
   variableDebt: 0,
+  assets: [],
   idleCash: EMPTY_IDLE_CASH,
   home: EMPTY_HOME,
   debts: [],
@@ -177,6 +181,21 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_REMINDERS),
   variableDebt: amount,
+  assets: z
+    .array(
+      z.object({
+        kind: z.enum(ASSET_KINDS).catch("other"),
+        name: z.string().catch("").transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 40)),
+        value: amount,
+        feePct: z.unknown().transform((raw) => {
+          const n = Number(raw);
+          return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_FEE_PCT) : 0;
+        }),
+        accountFee: amount,
+      }),
+    )
+    .catch([])
+    .transform((a) => a.slice(0, MAX_ASSETS)),
   idleCash: z
     .object({ balance: amount, chequingRate: z.unknown().transform(rate), savingsRate: z.unknown().transform(rate) })
     .catch(EMPTY_IDLE_CASH),
@@ -216,7 +235,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0;
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0);
 }
 
 /** True once the person has told Anna about a partner or children. */

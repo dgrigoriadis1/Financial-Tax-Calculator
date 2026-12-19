@@ -12,6 +12,7 @@ import { buildDashboard, type AgendaItem } from "@/lib/dashboard/engine";
 import { hasDetails } from "@/lib/profile/schema";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
+import { netWorth } from "@/lib/networth/engine";
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { withShared } from "@/lib/household/schema";
 
@@ -26,6 +27,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
 
   const next = useMemo(() => compareForProfile(profile), [profile]);
+  const worth = useMemo(() => netWorth(profile.assets, profile.debts), [profile.assets, profile.debts]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
@@ -107,6 +109,15 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             </ul>
           )}
           <Link href="/tools/savings-room">{d.roomOpen}</Link>
+        </div>
+        <div className="card">
+          <h3>{t.worth.dashTitle}</h3>
+          {worth.own + worth.owe > 0 ? (
+            <p className="stat-value">{money(worth.net)}</p>
+          ) : (
+            <p className="muted">{t.worth.dashNone}</p>
+          )}
+          <Link href="/net-worth">{t.worth.dashOpen}</Link>
         </div>
         <div className="card">
           <h3>{t.next.dashTitle}</h3>
