@@ -29,3 +29,5 @@ Also in every cycle (Dec 18, 2026, Dimitri: security is truly important):
 - Card data loads and other SQL run on Supabase count as data changes: read the SQL file before it runs and check it only inserts or updates reference data.
 - New connectors, MCP servers, packages, GitHub apps or workflow permissions: write what each could read or change, and make sure Dimitri said yes before it's added.
 - Workflows keep the least permissions they need; no secret is printed in a log.
+
+Code map (trial from Dec 19, 2026): at the start of a session build the Graphify map (`docs/CODEMAP.md`), and ask it before opening code files; then open only the files you change.
