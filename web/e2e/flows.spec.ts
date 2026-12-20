@@ -373,3 +373,29 @@ test("colour wheel: one colour builds a whole look that passes axe in light and 
   await expect(page.locator("html")).toHaveAttribute("style", /color-scheme:dark/);
   await expectNoAxeProblems(page);
 });
+
+test("undo: a removed card balance comes back, and stack suggestions can wait", async ({ page }) => {
+  const n = t.next;
+  await page.goto("/tools/next-1000");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByLabel(n.balance).fill("2500");
+  await page.getByRole("button", { name: `${n.removeDebt}: ${n.kinds.card}` }).click();
+  await expect(page.getByLabel(n.balance)).toHaveCount(0);
+  await page.getByRole("status").getByRole("button", { name: t.budget.undo }).click();
+  await expect(page.getByLabel(n.balance)).toHaveValue("2500");
+
+  const st = t.stacks;
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
+  await page.goto("/dashboard");
+  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.getByRole("button", { name: st.presetBudgeting }).click();
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.loan.payment).fill("300");
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: `${st.notNow}: ${st.names.loan}` }).click();
+  await expect(page.getByRole("button", { name: `${st.notNow}: ${st.names.loan}` })).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) })).toBeHidden();
+  await expectNoAxeProblems(page);
+});

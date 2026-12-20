@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addStack, DEFAULT_STACKS, moveStack, parseStacks, relevantStacks, removeStack, resetStacks, suggestedStacks, visibleStacks } from "../lib/dashboard/stacks";
+import { addStack, applyPreset, DEFAULT_STACKS, moveStack, snoozeStack, STACK_IDS, parseStacks, relevantStacks, removeStack, resetStacks, suggestedStacks, visibleStacks } from "../lib/dashboard/stacks";
 import { EMPTY_PROFILE, parseProfile } from "../lib/profile/schema";
 
 const prefs = parseStacks(undefined);
@@ -43,8 +43,25 @@ describe("dashboard stacks", () => {
   });
 
   it("reads stored choices safely", () => {
-    expect(parseStacks({ custom: true, order: ["worth", "nope", "worth", "gains"], hidden: ["gains", 3] })).toEqual({ order: ["worth"], hidden: ["gains"], custom: true });
+    expect(parseStacks({ custom: true, order: ["worth", "nope", "worth", "gains"], hidden: ["gains", 3] })).toEqual({ order: ["worth"], hidden: ["gains"], custom: true, snoozed: {} });
     expect(parseStacks({ order: ["worth"] }).order).toEqual(DEFAULT_STACKS);
     expect(parseProfile({ stacks: "x" }).stacks).toEqual(resetStacks());
+  });
+
+  it("Not now keeps a suggestion away for 30 days", () => {
+    const p = { ...EMPTY_PROFILE, studentLoanPayment: 250 };
+    const custom = moveStack(prefs, visibleStacks(prefs, EMPTY_PROFILE), "worth", -1);
+    const later = snoozeStack(custom, "loan", "2026-12-19");
+    expect(later.snoozed.loan).toBe("2027-01-18");
+    expect(suggestedStacks(later, p, "2026-12-20")).toEqual([]);
+    expect(suggestedStacks(later, p, "2027-01-18")).toEqual(["loan"]);
+    expect(parseStacks({ ...later, snoozed: { loan: "2027-01-18", nope: "2027-01-01", worth: "soon" } }).snoozed).toEqual({ loan: "2027-01-18" });
+  });
+
+  it("presets: just budgeting, or everything", () => {
+    expect(applyPreset(prefs, "budgeting")).toMatchObject({ order: ["found", "pay", "room"], custom: true });
+    expect(visibleStacks(applyPreset(prefs, "everything"), EMPTY_PROFILE)).toEqual([...STACK_IDS]);
+    // Stacks a preset leaves out can still be suggested.
+    expect(suggestedStacks(applyPreset(prefs, "budgeting"), { ...EMPTY_PROFILE, studentLoanPayment: 250 })).toEqual(["loan"]);
   });
 });

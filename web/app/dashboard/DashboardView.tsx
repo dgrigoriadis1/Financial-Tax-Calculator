@@ -2,7 +2,7 @@
 
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -18,7 +18,7 @@ import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 
 const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
-import { addStack, moveStack, removeStack, resetStacks, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
+import { addStack, applyPreset, moveStack, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
 import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
@@ -39,7 +39,9 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const worth = useMemo(() => netWorth(profile.assets, profile.debts), [profile.assets, profile.debts]);
   const st = t.stacks;
   const shown = useMemo(() => visibleStacks(profile.stacks, profile), [profile]);
-  const suggestions = useMemo(() => suggestedStacks(profile.stacks, profile), [profile]);
+  const suggestions = useMemo(() => suggestedStacks(profile.stacks, profile, today), [profile, today]);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const slide = (dir: -1 | 1) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.85, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const setStacks = (stacks: StackPrefs) => update({ stacks });
   const guardOver = useMemo(() => {
     const g = profile.guard;
@@ -242,7 +244,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
       <section aria-labelledby="stacks-heading">
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
-        <div className="stacks" role="region" aria-label={st.label} tabIndex={0} aria-live="polite">
+        <div className="stacks-nav">
+          <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}>←</button>
+          <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}>→</button>
+        </div>
+        <div className="stacks" ref={rowRef} role="region" aria-label={st.label} tabIndex={0} aria-live="polite">
           {shown.map((id) => (
             <div key={id} className="card stack" data-stack={id}>
               {stack(id)}
@@ -253,15 +259,25 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           <p className="muted">
             <RichText text={st.suggested} />{" "}
             {suggestions.map((id) => (
-              <button key={id} type="button" className="btn secondary" onClick={() => setStacks(addStack(profile.stacks, shown, id))}>
-                <RichText text={fill(st.add, { name: st.names[id] })} />
-              </button>
+              <span key={id} className="suggest">
+                <button type="button" className="btn secondary btn-small" onClick={() => setStacks(addStack(profile.stacks, shown, id))}>
+                  <RichText text={fill(st.add, { name: st.names[id] })} />
+                </button>{" "}
+                <button type="button" className="btn secondary btn-small" aria-label={`${st.notNow}: ${plain(st.names[id])}`} onClick={() => setStacks(snoozeStack({ ...profile.stacks, order: shown, custom: true }, id, today))}>
+                  {st.notNow}
+                </button>
+              </span>
             ))}
           </p>
         )}
         <details>
           <summary>{st.arrange}</summary>
           <p className="muted">{st.arrangeHint}</p>
+          <p>
+            {st.presets}:{" "}
+            <button type="button" className="btn secondary btn-small" onClick={() => setStacks(applyPreset(profile.stacks, "budgeting"))}>{st.presetBudgeting}</button>{" "}
+            <button type="button" className="btn secondary btn-small" onClick={() => setStacks(applyPreset(profile.stacks, "everything"))}>{st.presetEverything}</button>
+          </p>
           <ul className="list">
             {[...shown, ...STACK_IDS.filter((id) => !shown.includes(id))].map((id) => {
               const on = shown.includes(id);

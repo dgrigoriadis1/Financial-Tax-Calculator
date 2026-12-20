@@ -20,21 +20,37 @@ export interface StackPrefs {
   hidden: StackId[];
   /** False until the person changes anything; until then new defaults still apply. */
   custom: boolean;
+  /** Suggestions the person said Not now to, with the day they may come back (YYYY-MM-DD). */
+  snoozed: Partial<Record<StackId, string>>;
 }
 
-export const EMPTY_STACKS: StackPrefs = { order: [...DEFAULT_STACKS], hidden: [], custom: false };
+/** Not now hides a suggestion for this many days (Dimitri, Dec 19). */
+export const SNOOZE_DAYS = 30;
+
+export const PRESETS = {
+  budgeting: ["found", "pay", "room"],
+  everything: [...STACK_IDS],
+} as const satisfies Record<string, readonly StackId[]>;
+
+export const EMPTY_STACKS: StackPrefs = { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} };
 
 export const isStackId = (v: unknown): v is StackId => typeof v === "string" && (STACK_IDS as readonly string[]).includes(v);
 
 /** Reads stored stack choices safely: unknown ids and repeats are dropped. */
 export function parseStacks(raw: unknown): StackPrefs {
-  if (!raw || typeof raw !== "object") return { ...EMPTY_STACKS, order: [...DEFAULT_STACKS] };
+  if (!raw || typeof raw !== "object") return { ...EMPTY_STACKS, order: [...DEFAULT_STACKS], snoozed: {} };
   const r = raw as Record<string, unknown>;
   const custom = r.custom === true;
   const uniq = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter(isStackId))] : []);
   const hidden = uniq(r.hidden);
   const order = custom ? uniq(r.order).filter((id) => !hidden.includes(id)) : [...DEFAULT_STACKS];
-  return { order, hidden, custom };
+  const snoozed: Partial<Record<StackId, string>> = {};
+  if (r.snoozed && typeof r.snoozed === "object") {
+    for (const [k, v] of Object.entries(r.snoozed as Record<string, unknown>)) {
+      if (isStackId(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) snoozed[k] = v;
+    }
+  }
+  return { order, hidden, custom, snoozed };
 }
 
 /** Which stacks would have something real to show for this person. */
@@ -55,18 +71,30 @@ export function visibleStacks(prefs: StackPrefs, p: Profile): StackId[] {
   return [...prefs.order, ...extra];
 }
 
-/** Hidden or never-added stacks that would have something to show, to suggest adding. */
-export function suggestedStacks(prefs: StackPrefs, p: Profile): StackId[] {
+/** Hidden or never-added stacks that would have something to show, to suggest adding; Not now keeps one away until its date. */
+export function suggestedStacks(prefs: StackPrefs, p: Profile, today = "0000-00-00"): StackId[] {
   const shown = visibleStacks(prefs, p);
-  return relevantStacks(p).filter((id) => !shown.includes(id) && !prefs.hidden.includes(id));
+  return relevantStacks(p).filter((id) => !shown.includes(id) && !prefs.hidden.includes(id) && !((prefs.snoozed[id] ?? "") > today));
+}
+
+export function snoozeStack(prefs: StackPrefs, id: StackId, today: string): StackPrefs {
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + SNOOZE_DAYS);
+  return { ...prefs, snoozed: { ...prefs.snoozed, [id]: d.toISOString().slice(0, 10) } };
+}
+
+export function applyPreset(prefs: StackPrefs, preset: keyof typeof PRESETS): StackPrefs {
+  const order = [...PRESETS[preset]];
+  // A preset only sets what shows; it doesn't count as turning the rest off, so Anna can still suggest them.
+  return { ...prefs, order, hidden: [], custom: true };
 }
 
 export function addStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
-  return { order: shown.includes(id) ? shown : [...shown, id], hidden: prefs.hidden.filter((h) => h !== id), custom: true };
+  return { ...prefs, order: shown.includes(id) ? shown : [...shown, id], hidden: prefs.hidden.filter((h) => h !== id), custom: true };
 }
 
 export function removeStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
-  return { order: shown.filter((s) => s !== id), hidden: prefs.hidden.includes(id) ? prefs.hidden : [...prefs.hidden, id], custom: true };
+  return { ...prefs, order: shown.filter((s) => s !== id), hidden: prefs.hidden.includes(id) ? prefs.hidden : [...prefs.hidden, id], custom: true };
 }
 
 export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: -1 | 1): StackPrefs {
@@ -79,5 +107,5 @@ export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: 
 }
 
 export function resetStacks(): StackPrefs {
-  return { order: [...DEFAULT_STACKS], hidden: [], custom: false };
+  return { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} };
 }

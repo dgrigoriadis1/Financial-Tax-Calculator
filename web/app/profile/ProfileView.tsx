@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useState } from "react";
+import { UndoToast } from "@/components/UndoToast";
+import type { Profile } from "@/lib/profile/schema";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -14,7 +16,7 @@ import { profileSheets } from "@/lib/export/profile";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
-  const [cleared, setCleared] = useState(false);
+  const [cleared, setCleared] = useState<Profile | null>(null);
   const money = useMasked((n: number) =>
     new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
 
@@ -29,7 +31,14 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
   };
 
   if (!ready) return null;
-  if (cleared) return <p className="notice">{t.profile.cleared}</p>;
+  if (cleared) {
+    return (
+      <>
+        <p className="notice">{t.profile.cleared}</p>
+        <UndoToast message={t.profile.cleared} undoLabel={t.budget.undo} onUndo={() => update(cleared)} onDone={() => setCleared(null)} />
+      </>
+    );
+  }
   if (!hasDetails(profile)) {
     return (
       <p>
@@ -122,8 +131,9 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
           className="btn secondary"
           type="button"
           onClick={() => {
+            const before = profile;
             clear();
-            setCleared(true);
+            setCleared(before);
           }}
         >
           {t.profile.clear}
