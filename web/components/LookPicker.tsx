@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, generateLook, hsl, lookVars } from "@/lib/ui/colourwheel";
-import { DEFAULT_LOOK, isLookId, LOOK_IDS, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
+import { DEFAULT_LOOK, DEVICE_STORAGE_KEY, isLookId, LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
 
 type Choice = LookId | typeof CUSTOM_LOOK;
 
@@ -15,6 +15,21 @@ const save = (key: string, value: string) => {
     // Storage blocked: the look still applies for this visit.
   }
 };
+
+const read = (key: string) => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+/** Re-runs the same rule the page used before it painted (lib/ui/prepaint.ts), so the device setting is respected. */
+function applySaved(fallback: () => void) {
+  const apply = (window as unknown as { annaApplyLook?: () => void }).annaApplyLook;
+  if (typeof apply === "function") apply();
+  else fallback();
+}
 
 function Swatch({ tok }: { tok: LookTokens }) {
   return (
@@ -31,11 +46,14 @@ export function LookPicker({ t }: { t: Dictionary }) {
   const [look, setLook] = useState<Choice>(DEFAULT_LOOK);
   const [hue, setHue] = useState(205);
   const [dark, setDark] = useState(false);
+  const [device, setDevice] = useState(false);
   const custom = useMemo(() => generateLook(hue, dark), [hue, dark]);
 
   useEffect(() => {
-    const v = document.documentElement.getAttribute("data-look");
+    // The saved choice, not what's showing: following the device may show its partner.
+    const v = read(LOOK_STORAGE_KEY);
     if (isLookId(v) || v === CUSTOM_LOOK) setLook(v);
+    setDevice(read(DEVICE_STORAGE_KEY) === "1");
     try {
       const saved = JSON.parse(window.localStorage.getItem(CUSTOM_STORAGE_KEY) ?? "null");
       if (saved && Number.isFinite(saved.hue)) {
@@ -49,19 +67,31 @@ export function LookPicker({ t }: { t: Dictionary }) {
 
   const applyCustom = (h: number, d: boolean) => {
     const vars = lookVars(generateLook(h, d));
-    const html = document.documentElement;
-    html.setAttribute("data-look", CUSTOM_LOOK);
-    html.setAttribute("style", vars);
+    // The other mode too, for when the look follows the device.
+    const alt = lookVars(generateLook(h, !d));
     save(LOOK_STORAGE_KEY, CUSTOM_LOOK);
-    save(CUSTOM_STORAGE_KEY, JSON.stringify({ hue: h, dark: d, vars }));
+    save(CUSTOM_STORAGE_KEY, JSON.stringify({ hue: h, dark: d, vars, alt }));
+    applySaved(() => {
+      document.documentElement.setAttribute("data-look", CUSTOM_LOOK);
+      document.documentElement.setAttribute("style", vars);
+    });
   };
 
   const choose = (id: Choice) => {
     setLook(id);
     if (id === CUSTOM_LOOK) return applyCustom(hue, dark);
-    document.documentElement.removeAttribute("style");
-    document.documentElement.setAttribute("data-look", id);
     save(LOOK_STORAGE_KEY, id);
+    applySaved(() => {
+      document.documentElement.removeAttribute("style");
+      document.documentElement.setAttribute("data-look", id);
+    });
+  };
+
+  const changeDevice = (on: boolean) => {
+    setDevice(on);
+    save(DEVICE_STORAGE_KEY, on ? "1" : "0");
+    if (look === CUSTOM_LOOK) applyCustom(hue, dark);
+    else applySaved(() => undefined);
   };
 
   const changeCustom = (h: number, d: boolean) => {
@@ -109,6 +139,16 @@ export function LookPicker({ t }: { t: Dictionary }) {
           {l.customDark}
         </label>
         <p className="muted">{l.customHint}</p>
+      </div>
+      <div className="look-wheel">
+        <label className="checkbox">
+          <input type="checkbox" checked={device} onChange={(e) => changeDevice(e.target.checked)} />
+          {l.device}
+        </label>
+        <p className="muted">
+          {l.deviceHint}{" "}
+          {look !== CUSTOM_LOOK ? l.devicePartner.replace("{look}", l.names[look]).replace("{partner}", l.names[LOOK_PARTNER[look]]) : l.deviceCustom}
+        </p>
       </div>
     </fieldset>
   );

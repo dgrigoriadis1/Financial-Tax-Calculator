@@ -8,8 +8,8 @@ import { ProfileProvider } from "@/lib/profile/ProfileProvider";
 import { SharedProvider } from "@/lib/household/SharedProvider";
 import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
 import { ServiceWorker } from "@/components/ServiceWorker";
-import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, SAFE_VARS } from "@/lib/ui/colourwheel";
-import { DEFAULT_LOOK, LOOK_IDS, LOOK_STORAGE_KEY, looksCss } from "@/lib/ui/looks";
+import { DEFAULT_LOOK, looksCss } from "@/lib/ui/looks";
+import { prePaintScript } from "@/lib/ui/prepaint";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: looksCss() }} />
         {/* Applies the saved look before the page paints, so it doesn't flash the default first. */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var v=localStorage.getItem(${JSON.stringify(LOOK_STORAGE_KEY)});var h=document.documentElement;if(${JSON.stringify(LOOK_IDS)}.indexOf(v)>-1)h.setAttribute("data-look",v);else if(v==="${CUSTOM_LOOK}"){var c=JSON.parse(localStorage.getItem(${JSON.stringify(CUSTOM_STORAGE_KEY)})||"null");if(c&&typeof c.vars==="string"&&new RegExp(${JSON.stringify(SAFE_VARS.source)}).test(c.vars)){h.setAttribute("data-look",v);h.setAttribute("style",c.vars)}}}catch(e){}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript() }} />
       </head>
       <body>
         <HideAmountsProvider>

@@ -1,0 +1,24 @@
+/**
+ * The small script that picks the look before the page paints, so it never
+ * flashes the default first. It also follows the device's light or dark
+ * setting when the person turned on "Match my device" (design direction,
+ * Dec 19: light is the default, dark is a switch people turn on).
+ *
+ * Each look has a partner in the other mode, so following the device swaps a
+ * light look for its dark partner and back. A colour-wheel look keeps both its
+ * light and dark versions. The function is exposed as window.annaApplyLook so
+ * the look picker re-runs the same rule after a change.
+ */
+import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, SAFE_VARS } from "./colourwheel";
+import { DEFAULT_LOOK, LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, DEVICE_STORAGE_KEY } from "./looks";
+
+export function prePaintScript(): string {
+  const dark = LOOK_IDS.filter((id) => LOOKS[id].dark);
+  const j = JSON.stringify;
+  return `(function(){var K=${j(LOOK_STORAGE_KEY)},C=${j(CUSTOM_STORAGE_KEY)},D=${j(DEVICE_STORAGE_KEY)},ids=${j(LOOK_IDS)},dark=${j(dark)},pair=${j(LOOK_PARTNER)},re=new RegExp(${j(SAFE_VARS.source)});`
+    + `function q(){try{return window.matchMedia("(prefers-color-scheme: dark)")}catch(e){return null}}`
+    + `function apply(){try{var h=document.documentElement,v=localStorage.getItem(K),dev=localStorage.getItem(D)==="1",m=q(),pd=!!(dev&&m&&m.matches);`
+    + `if(v===${j(CUSTOM_LOOK)}){var c=JSON.parse(localStorage.getItem(C)||"null");if(c&&typeof c.vars==="string"&&re.test(c.vars)){var s=c.vars;if(dev&&(c.dark===true)!==pd&&typeof c.alt==="string"&&re.test(c.alt))s=c.alt;h.setAttribute("data-look",v);h.setAttribute("style",s);return}v=null}`
+    + `if(ids.indexOf(v)<0)v=${j(DEFAULT_LOOK)};if(dev&&(dark.indexOf(v)>-1)!==pd)v=pair[v];h.removeAttribute("style");h.setAttribute("data-look",v)}catch(e){}}`
+    + `apply();window.annaApplyLook=apply;var m=q();if(m){try{m.addEventListener("change",apply)}catch(e){}}})();`;
+}

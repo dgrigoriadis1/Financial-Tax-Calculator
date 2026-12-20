@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { generateLook, lookVars } from "../lib/ui/colourwheel";
+import { LOOK_IDS, LOOK_PARTNER, LOOKS, type LookId } from "../lib/ui/looks";
+import { prePaintScript } from "../lib/ui/prepaint";
+
+/** Runs the real script against a stand-in page and returns what it set. */
+function run(store: Record<string, string>, prefersDark: boolean) {
+  const attrs: Record<string, string> = {};
+  const listeners: (() => void)[] = [];
+  const media = { matches: prefersDark, addEventListener: (_: string, f: () => void) => listeners.push(f) };
+  const win: Record<string, unknown> = { matchMedia: () => media };
+  const doc = {
+    documentElement: {
+      setAttribute: (k: string, v: string) => { attrs[k] = v; },
+      removeAttribute: (k: string) => { delete attrs[k]; },
+    },
+  };
+  const ls = { getItem: (k: string) => (k in store ? store[k] : null) };
+  new Function("window", "document", "localStorage", prePaintScript())(win, doc, ls);
+  return { attrs, listeners, media, win };
+}
+
+describe("look before paint", () => {
+  it("uses Stack Glass when nothing is saved, even on a dark device", () => {
+    expect(run({}, true).attrs["data-look"]).toBe("glass");
+  });
+
+  it("keeps the picked look when Match my device is off", () => {
+    expect(run({ "anna-look": "ice" }, true).attrs["data-look"]).toBe("ice");
+    expect(run({ "anna-look": "night" }, false).attrs["data-look"]).toBe("night");
+  });
+
+  it("swaps to the partner when the device mode differs", () => {
+    for (const id of LOOK_IDS) {
+      const want = LOOKS[id].dark ? id : LOOK_PARTNER[id];
+      expect(run({ "anna-look": id, "anna-look-device": "1" }, true).attrs["data-look"]).toBe(want);
+      expect(LOOKS[want].dark).toBe(true);
+      const light = run({ "anna-look": id, "anna-look-device": "1" }, false).attrs["data-look"] as LookId;
+      expect(LOOKS[light].dark).toBe(false);
+    }
+  });
+
+  it("every look's partner is in the other mode and points back", () => {
+    for (const id of LOOK_IDS) {
+      expect(LOOKS[LOOK_PARTNER[id]].dark).toBe(!LOOKS[id].dark);
+      expect(LOOK_PARTNER[LOOK_PARTNER[id]]).toBe(id);
+    }
+  });
+
+  it("switches a colour-wheel look to its other version, and follows a change on the device", () => {
+    const vars = lookVars(generateLook(18, false));
+    const alt = lookVars(generateLook(18, true));
+    const custom = JSON.stringify({ hue: 18, dark: false, vars, alt });
+    const r = run({ "anna-look": "custom", "anna-look-custom": custom, "anna-look-device": "1" }, true);
+    expect(r.attrs.style).toBe(alt);
+    r.media.matches = false;
+    r.listeners.forEach((f) => f());
+    expect(r.attrs.style).toBe(vars);
+    expect(typeof r.win.annaApplyLook).toBe("function");
+  });
+
+  it("ignores a saved colour look that isn't plain colour values", () => {
+    const bad = JSON.stringify({ dark: false, vars: "background:url(https://example.com/x)" });
+    const r = run({ "anna-look": "custom", "anna-look-custom": bad }, false);
+    expect(r.attrs["data-look"]).toBe("glass");
+    expect(r.attrs.style).toBeUndefined();
+  });
+});

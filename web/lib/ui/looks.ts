@@ -12,6 +12,11 @@ export const LOOK_IDS = ["glass", "ice", "classic", "liquid", "night", "ember"] 
 export type LookId = (typeof LOOK_IDS)[number];
 export const DEFAULT_LOOK: LookId = "glass";
 export const LOOK_STORAGE_KEY = "anna-look";
+/** "1" when the look follows the device's light or dark setting. */
+export const DEVICE_STORAGE_KEY = "anna-look-device";
+
+/** Each look's partner in the other mode, used when the look follows the device. */
+export const LOOK_PARTNER: Record<LookId, LookId> = { glass: "night", night: "glass", ice: "liquid", liquid: "ice", classic: "ember", ember: "classic" };
 
 export const isLookId = (v: unknown): v is LookId => typeof v === "string" && (LOOK_IDS as readonly string[]).includes(v);
 
