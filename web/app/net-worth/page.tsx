@@ -2,6 +2,7 @@ import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 import { NetWorthView } from "./NetWorthView";
 import { HouseholdWorth } from "./HouseholdWorth";
+import { CurrencyCost } from "./CurrencyCost";
 import { getHousehold } from "@/app/budget/shared/actions";
 
 export default async function NetWorthPage() {
@@ -13,6 +14,7 @@ export default async function NetWorthPage() {
       <h1>{t.worth.title}</h1>
       <p className="muted"><RichText text={t.worth.intro} /></p>
       <NetWorthView t={t} locale={locale} />
+      <CurrencyCost t={t} locale={locale} />
       <HouseholdWorth t={t} locale={locale} members={members} />
       <p className="muted"><RichText text={t.worth.nfa} /></p>
     </>
