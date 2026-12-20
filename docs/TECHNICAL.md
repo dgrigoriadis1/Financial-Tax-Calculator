@@ -171,7 +171,7 @@ Dec 14, 2026).
 - Security headers in `web/next.config.ts`: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, camera/microphone/location turned off. Loosening the CSP needs the security role's sign-off.
 - No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
 - The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
-- Québec Law 25 and PIPEDA are the privacy baseline. The controls in place, the gaps in order, and how they map to SOC 2 and ISO 27001 are in `docs/COMPLIANCE.md`; the incident runbook is `docs/INCIDENTS.md` and the proposed retention rules `docs/RETENTION.md`. The data page carries the privacy notice sections; a lawyer reviews them before launch.
+- Québec Law 25 and PIPEDA are the privacy baseline. The controls in place, the gaps in order, and how they map to SOC 2 and ISO 27001 are in `docs/COMPLIANCE.md`; the incident runbook is `docs/INCIDENTS.md` and the retention rules `docs/RETENTION.md`, run daily by `public.run_retention()`. The data page carries the privacy notice sections; a lawyer reviews them before launch.
 
 ## 7. How work gets built and checked
 
