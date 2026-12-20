@@ -65,3 +65,13 @@ describe("dashboard stacks", () => {
     expect(suggestedStacks(applyPreset(prefs, "budgeting"), { ...EMPTY_PROFILE, studentLoanPayment: 250 })).toEqual(["loan"]);
   });
 });
+
+describe("drag to reorder", () => {
+  it("puts a stack at the place it's dropped", async () => {
+    const { moveStackTo, EMPTY_STACKS } = await import("../lib/dashboard/stacks");
+    const shown = ["found", "pay", "room", "worth"] as const;
+    expect(moveStackTo(EMPTY_STACKS, [...shown], "worth", 0).order).toEqual(["worth", "found", "pay", "room"]);
+    expect(moveStackTo(EMPTY_STACKS, [...shown], "found", 2).order).toEqual(["pay", "room", "found", "worth"]);
+    expect(moveStackTo(EMPTY_STACKS, [...shown], "found", 9)).toBe(EMPTY_STACKS);
+  });
+});

@@ -106,6 +106,15 @@ export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: 
   return { ...prefs, order, custom: true };
 }
 
+/** Drag to reorder: puts a shown stack at a new place in the list. */
+export function moveStackTo(prefs: StackPrefs, shown: StackId[], id: StackId, to: number): StackPrefs {
+  const i = shown.indexOf(id);
+  if (i < 0 || to < 0 || to >= shown.length || to === i) return prefs;
+  const order = shown.filter((s) => s !== id);
+  order.splice(to, 0, id);
+  return { ...prefs, order, custom: true };
+}
+
 export function resetStacks(): StackPrefs {
   return { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} };
 }

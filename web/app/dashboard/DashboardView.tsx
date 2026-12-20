@@ -2,7 +2,7 @@
 
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -18,7 +18,7 @@ import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 
 const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
-import { addStack, applyPreset, moveStack, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
+import { addStack, applyPreset, moveStack, moveStackTo, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
 import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
@@ -41,6 +41,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const shown = useMemo(() => visibleStacks(profile.stacks, profile), [profile]);
   const suggestions = useMemo(() => suggestedStacks(profile.stacks, profile, today), [profile, today]);
   const rowRef = useRef<HTMLDivElement>(null);
+  // Drag to reorder with a finger, mouse or pen; the arrow buttons stay for keyboards.
+  const [dragging, setDragging] = useState<StackId | null>(null);
   const slide = (dir: -1 | 1) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.85, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const setStacks = (stacks: StackPrefs) => update({ stacks });
   const guardOver = useMemo(() => {
@@ -283,7 +285,28 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
               const on = shown.includes(id);
               const i = shown.indexOf(id);
               return (
-                <li key={id}>
+                <li key={id} data-stack={id} className={dragging === id ? "dragging" : undefined}>
+                  {on && (
+                    <span
+                      className="drag-handle"
+                      aria-hidden="true"
+                      title={st.drag}
+                      onPointerDown={(e) => {
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        setDragging(id);
+                      }}
+                      onPointerMove={(e) => {
+                        if (dragging !== id) return;
+                        const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-stack]")?.dataset.stack;
+                        const to = shown.indexOf(over as StackId);
+                        if (to >= 0 && over !== id) setStacks(moveStackTo(profile.stacks, shown, id, to));
+                      }}
+                      onPointerUp={() => setDragging(null)}
+                      onPointerCancel={() => setDragging(null)}
+                    >
+                      ⠿
+                    </span>
+                  )}
                   <label className="inline">
                     <input type="checkbox" checked={on} onChange={() => setStacks(on ? removeStack(profile.stacks, shown, id) : addStack(profile.stacks, shown, id))} />
                     <RichText text={st.names[id]} />

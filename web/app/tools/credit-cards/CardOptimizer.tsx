@@ -146,6 +146,14 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
           <ol className="results">
             {ranked.map(({ card, value, eligible }) => (
               <li key={card.id}>
+                {/* Card-shaped slot for the issuer's own card picture, which needs the issuer's permission
+                    before it can be shown (design direction, Dec 19). The source is named under it. */}
+                <figure className="card-slot">
+                  <div className="card-slot-shape" aria-hidden="true">
+                    <span>{card.issuer}</span>
+                  </div>
+                  <figcaption className="muted">{t.cards.pictureSource.replace("{issuer}", card.issuer)}</figcaption>
+                </figure>
                 <h3>
                   {card.issuer} {card.name}
                   {card.id === currentCard && <span className="muted"> ({t.cards.yourCard})</span>}
