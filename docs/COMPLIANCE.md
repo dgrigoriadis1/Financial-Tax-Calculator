@@ -36,8 +36,8 @@ gathering the records.
 ## Gaps, in the order to close them
 
 1. **Delete my account.** Done Dec 20, 2026 on Dimitri's yes: `delete_my_account()` removes the person's account and every row tied to it; My account has the button, with a 6-second Undo.
-2. **Person in charge of personal information.** Law 25 s. 3.1: by default the person with the highest authority in the business. Dimitri names who it is, and the privacy notice gives their contact.
-3. **Privacy notice.** The `/data` page covers what's kept and where. Still to add: purposes, how long each thing is kept, rights and how to use them, the person in charge, cookies. A lawyer reviews it.
+2. **Person in charge of personal information.** Law 25 s. 3.1: by default the person with the highest authority in the business. The `/data` page has a place for their full name and email (`web/lib/privacy.ts`), blank for now at Dimitri's request (Dec 20). Fill both in before launch.
+3. **Privacy notice.** The `/data` page covers what's kept and where. Purposes, how long each thing is kept, rights, cookies and a place for the person in charge are in. Still to do: name that person, and a lawyer reviews it.
 4. **Privacy impact assessment for data leaving Québec** (Law 25 s. 17). The database is in Montréal, but Vercel serves pages from outside Québec and GitHub holds code (no user data). Write the assessment before launch.
 5. **Retention.** Done for invites, security log and feedback: a daily job deletes them by the rules in `docs/RETENTION.md`. Inactive accounts wait until Anna can send the warning email.
 6. **Confidentiality incident plan** (Law 25 s. 3.5 to 3.8): runbook in `docs/INCIDENTS.md`. The register itself is kept privately by Dimitri.

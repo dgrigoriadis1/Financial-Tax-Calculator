@@ -804,6 +804,9 @@ export const en = {
       contactP: "{anna} is a private preview, not yet a company. Before it opens to the public, this page will name the person in charge of protecting personal information and how to reach them, as Québec's privacy law requires.",
     },
     faq: "More answers are in the questions and answers.",
+    officerName: "Full name",
+    officerEmail: "Email",
+    officerBlank: "Not named yet",
   },
   slips: {
     title: "Tax slips to expect for {year}",
@@ -1995,6 +1998,9 @@ export const fr: Dictionary = {
       contactP: "{anna} est un aperçu privé, pas encore une entreprise. Avant son ouverture au public, cette page nommera la personne responsable de la protection des renseignements personnels et comment la joindre, comme l'exige la loi québécoise.",
     },
     faq: "D'autres réponses se trouvent dans les questions et réponses.",
+    officerName: "Nom complet",
+    officerEmail: "Courriel",
+    officerBlank: "Pas encore nommée",
   },
   slips: {
     title: "Feuillets d'impôt à attendre pour {year}",
