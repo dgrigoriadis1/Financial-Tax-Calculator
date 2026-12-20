@@ -1,9 +1,11 @@
 # How long Anna keeps each kind of data
 
-A proposal for Dimitri to approve. Law 25 asks that personal information be destroyed or
+Approved by Dimitri on Dec 20, 2026. Law 25 asks that personal information be destroyed or
 anonymised once its purpose is done ([s. 23](https://www.legisquebec.gouv.qc.ca/en/document/cs/P-39.1)).
-Deleting on a schedule needs a scheduled database job, which is a database function change,
-so it waits for his yes. Until then, nothing is deleted automatically.
+A daily database job (`public.run_retention()`, scheduled with pg_cron at 08:17 UTC) deletes
+expired invite links, security log entries and feedback by the rules below
+(`supabase/migrations/20261220150000_retention_schedule.sql`). The inactive-account rule needs
+an email first, so it waits until Anna can send email.
 
 | Data | Proposed rule | Why |
 | --- | --- | --- |
