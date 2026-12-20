@@ -55,6 +55,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/benefits/` | Benefits and credits check |
 | `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
 | `web/lib/next1000/`, `web/lib/networth/`, `web/lib/gains/`, `web/lib/cash/`, `web/lib/guard/`, `web/lib/studentloan/`, `web/lib/slips/`, `web/lib/export/` | Next $1,000 comparison; net worth and investment fees; capital gains (ACB) from a brokerage file; money in the wrong bucket and where the paycheque lands; registered account guard; student loan payment check; tax slip checklist; Excel export of your details |
+| `web/lib/family/`, `web/lib/connections/`, `web/lib/ui/looks.ts`, `web/lib/ui/colourwheel.ts`, `web/lib/ui/prepaint.ts`, `web/lib/audit.ts` | Family stack (kids' education grant, shared household costs); connections layer for outside accounts (sample source only); looks, colour wheel and Stack Bold style, applied before the page paints; security log helper |
 | `web/lib/check/`, `web/lib/dashboard/` | Money check and the dashboard that combines every tool |
 | `web/lib/household/` | Shared budget (households, members, invites) |
 | `web/lib/statement/` | CSV, OFX and QFX statement parsing and category sorting, in the browser |
@@ -153,6 +154,7 @@ sources and when each set was last checked.
 | `tax_scenarios` | Saved tax estimates | Only that user; deleted with the account |
 | `calendar_feeds` | One secret token per user for their private calendar link | Only that user; the feed route reads details for that token alone through a database function |
 | `households`, `household_members`, `household_invites` | Shared budgets, who's in them (with look-only members), one-time invite links; each member may share their own net worth totals (`shared_worth`) | Members of that household only |
+| `audit_events` | Security log: account events (sign-in, sign-out, sharing, invites, calendar links) with their time only, no details | That user reads and adds their own; nobody can change or delete rows through the app |
 | `check_counts` | Anonymous counts: tool, result or useful/not useful, language, day. No personal data | Insert only; the app adds one only after the person opts in |
 | `feedback` | Messages from the feedback form | Anyone can send; nobody can read it back through the app |
 | `reward_programs`, `cards`, `card_earn_rates`, `card_perks`, `card_cap_groups` | Verified card data with source link and check date | Public read-only; written only by reviewed SQL loads |
@@ -169,7 +171,7 @@ Dec 14, 2026).
 - Security headers in `web/next.config.ts`: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, camera/microphone/location turned off. Loosening the CSP needs the security role's sign-off.
 - No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
 - The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
-- Québec Law 25 and PIPEDA are the privacy baseline (from the v1 spec and the strategy). A written privacy notice and consent checklist come before public launch.
+- Québec Law 25 and PIPEDA are the privacy baseline. The controls in place, the gaps in order, and how they map to SOC 2 and ISO 27001 are in `docs/COMPLIANCE.md`; the incident runbook is `docs/INCIDENTS.md` and the proposed retention rules `docs/RETENTION.md`. The data page carries the privacy notice sections; a lawyer reviews them before launch.
 
 ## 7. How work gets built and checked
 
