@@ -37,7 +37,8 @@ test("the money check's answers carry over to the tax calculator", async ({ page
   await page.goto("/check");
   await page.getByLabel(t.check.income).fill("82000");
   await page.goto("/tools/tax-calculator");
-  await expect(page.getByLabel(t.fields.employment)).toHaveValue("82000");
+  // The visible field by its role: while the page streams in, a hidden copy of the form can briefly sit in the page.
+  await expect(page.getByRole("spinbutton", { name: t.fields.employment })).toHaveValue("82000");
   await expect(page.getByRole("heading", { name: t.tax.results })).toBeVisible();
   await expectNoAxeProblems(page);
 });
