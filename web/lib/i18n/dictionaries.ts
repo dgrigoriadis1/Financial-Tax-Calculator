@@ -1083,6 +1083,10 @@ export const en = {
     dark: "Dark",
     default: "default",
     names: { glass: "Stack Glass", ice: "Stack Ice", classic: "Classic", liquid: "Stack Liquid", night: "Stack Night", ember: "Stack Ember" },
+    custom: "Your colour",
+    colour: "Colour",
+    customDark: "Dark version",
+    customHint: "Slide to pick a colour and choose Your colour. Every text colour is checked so it stays easy to read.",
   },
   account: {
     title: "My account",
@@ -2176,6 +2180,10 @@ export const fr: Dictionary = {
     dark: "Sombre",
     default: "par défaut",
     names: { glass: "Stack Verre", ice: "Stack Glace", classic: "Classique", liquid: "Stack Liquide", night: "Stack Nuit", ember: "Stack Braise" },
+    custom: "Votre couleur",
+    colour: "Couleur",
+    customDark: "Version sombre",
+    customHint: "Glissez pour choisir une couleur et sélectionnez Votre couleur. Chaque couleur de texte est vérifiée pour rester facile à lire.",
   },
   account: {
     title: "Mon compte",

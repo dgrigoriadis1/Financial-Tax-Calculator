@@ -181,3 +181,7 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 .look-swatch span:last-child { width: 26px; height: 26px; border-radius: 999px; }
 .look-name { font-weight: 600; }
 .look-mode { grid-column: 2; font-size: 0.82rem; color: var(--muted); }
+.look-wheel { display: grid; gap: 10px; margin-top: 14px; max-width: 420px; }
+.hue-slider { appearance: none; -webkit-appearance: none; height: 14px; border-radius: 999px; padding: 0; border: 1px solid var(--field-border); }
+.hue-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); }
+.hue-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); }
