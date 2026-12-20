@@ -425,6 +425,8 @@ test("first screen: one layer per stack, and the shape grows when a stack is add
   const before = await layers.count();
   expect(before).toBeGreaterThan(0);
   await expectNoAxeProblems(page);
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
   await page.locator("summary", { hasText: t.stacks.arrange }).click();
   await page.getByRole("button", { name: t.stacks.presetEverything }).click();
