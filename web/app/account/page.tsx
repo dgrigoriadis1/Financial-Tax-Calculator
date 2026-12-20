@@ -16,6 +16,10 @@ export default async function AccountPage() {
     .order("created_at", { ascending: false })
     .limit(50);
   const rows = (data ?? []) as Row[];
+  // The person's own security log: event and time only.
+  const { data: events } = await supabase.from("audit_events").select("id, event, created_at").order("created_at", { ascending: false }).limit(20);
+  const when = new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Toronto" });
+  const names = t.account.events as Record<string, string>;
   const money = new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
 
   return (
@@ -37,6 +41,19 @@ export default async function AccountPage() {
                 <input type="hidden" name="id" value={r.id} />
                 <button className="btn secondary" type="submit">{t.account.delete}</button>
               </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h2>{t.account.activity}</h2>
+      <p className="muted">{t.account.activityHint}</p>
+      {(events ?? []).length === 0 ? (
+        <p>{t.account.activityNone}</p>
+      ) : (
+        <ul className="list">
+          {(events ?? []).map((e) => (
+            <li key={e.id}>
+              <span>{names[e.event] ?? e.event}</span> <span className="muted">{when.format(new Date(e.created_at))}</span>
             </li>
           ))}
         </ul>

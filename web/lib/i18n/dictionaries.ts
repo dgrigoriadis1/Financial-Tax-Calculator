@@ -1150,6 +1150,15 @@ export const en = {
     scenarios: "Saved tax estimates",
     empty: "You have not saved any estimates yet.",
     delete: "Delete",
+    activity: "Recent activity on your account",
+    activityHint: "Sign-ins, sharing and links, so you can spot anything you didn't do. Only the event and the time are kept, and only you can see them. Times are Toronto time.",
+    activityNone: "Nothing yet.",
+    events: {
+      sign_in: "Signed in", sign_out: "Signed out", household_created: "Started a shared budget", household_joined: "Joined a shared budget",
+      household_left: "Left a shared budget", invite_created: "Made an invite link", member_access_changed: "Changed who can edit the shared budget",
+      worth_shared: "Shared your net worth totals", worth_unshared: "Stopped sharing your net worth totals",
+      calendar_link_created: "Made a new private calendar link", calendar_link_turned_off: "Turned off your private calendar link",
+    },
   },
 } as const;
 
@@ -2303,6 +2312,15 @@ export const fr: Dictionary = {
     scenarios: "Estimations d'impôt enregistrées",
     empty: "Vous n'avez encore enregistré aucune estimation.",
     delete: "Supprimer",
+    activity: "Activité récente de votre compte",
+    activityHint: "Connexions, partages et liens, pour repérer ce que vous n'avez pas fait. Seuls l'événement et l'heure sont gardés, et vous seul les voyez. Heure de Toronto.",
+    activityNone: "Rien pour l'instant.",
+    events: {
+      sign_in: "Connexion", sign_out: "Déconnexion", household_created: "Budget partagé créé", household_joined: "Budget partagé rejoint",
+      household_left: "Budget partagé quitté", invite_created: "Lien d'invitation créé", member_access_changed: "Accès au budget partagé modifié",
+      worth_shared: "Totaux de valeur nette partagés", worth_unshared: "Partage de la valeur nette arrêté",
+      calendar_link_created: "Nouveau lien de calendrier privé", calendar_link_turned_off: "Lien de calendrier privé désactivé",
+    },
   },
 };
 
