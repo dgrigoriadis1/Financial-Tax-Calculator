@@ -538,3 +538,13 @@ test("pension timing: a short horizon favours an early start and a long one a la
   await expect(page.getByRole("heading", { name: p.bestHeading.replace("{age}", "62").replace("{until}", "72") })).toBeVisible();
   await expectNoAxeProblems(page);
 });
+
+test("currency cost: brokerages are listed cheapest first with your own rate", async ({ page }) => {
+  const f = t.fx;
+  await page.goto("/net-worth");
+  await page.getByRole("spinbutton", { name: f.yearly }).fill("12000");
+  await page.getByRole("spinbutton", { name: f.own }).fill("0.2");
+  const firstRow = page.locator("table").filter({ hasText: f.colWhere }).locator("tbody tr").first();
+  await expect(firstRow).toContainText(f.yourRate);
+  await expectNoAxeProblems(page);
+});

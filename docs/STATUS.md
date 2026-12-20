@@ -106,6 +106,7 @@ Found while porting the original calculator. The port keeps the original behavio
 ### 2026-12-20 (from the strategy plan's ranked list, on Dimitri's "keep building")
 - Benefits check: Alberta child and family benefit and B.C. family benefit (PR 143).
 - Benefits for Saskatchewan, Nova Scotia, New Brunswick, Newfoundland and Labrador and PEI, so every province now has its own benefits.
+- What buying US dollars costs (net worth page): yearly conversion cost at Wealthsimple, RBC Direct Investing and National Bank Direct Brokerage from their own pricing pages, plus the person's own rate.
 - When to start CPP and OAS (`/tools/pension-timing`): every start age 60 to 70 by month and total to a chosen age, OAS recovery tax and residence share, break-even for waiting to 70; Québec gets a pointer to Retraite Québec. Figures from Canada.ca, read Dec 20.
 
 ### 2026-12-19 (evening: AI slop rules built into the code)
