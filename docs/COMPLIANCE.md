@@ -38,8 +38,8 @@ gathering the records.
 2. **Person in charge of personal information.** Law 25 s. 3.1: by default the person with the highest authority in the business. Dimitri names who it is, and the privacy notice gives their contact.
 3. **Privacy notice.** The `/data` page covers what's kept and where. Still to add: purposes, how long each thing is kept, rights and how to use them, the person in charge, cookies. A lawyer reviews it.
 4. **Privacy impact assessment for data leaving Québec** (Law 25 s. 17). The database is in Montréal, but Vercel serves pages from outside Québec and GitHub holds code (no user data). Write the assessment before launch.
-5. **Retention.** Set how long each table keeps rows (feedback, security log, invites) and delete on schedule. Needs a scheduled database job, so Dimitri's yes.
-6. **Confidentiality incident plan** (Law 25 s. 3.5 to 3.8): who checks, the incident register, when to tell the Commission d'accès à l'information and the people affected. A written runbook first.
+5. **Retention.** Proposal in `docs/RETENTION.md`. Deleting on schedule needs a scheduled database job, so Dimitri's yes.
+6. **Confidentiality incident plan** (Law 25 s. 3.5 to 3.8): runbook in `docs/INCIDENTS.md`. The register itself is kept privately by Dimitri.
 7. **Vendor reviews.** Supabase, Vercel and GitHub: keep a note of each one's security reports and data processing terms. Confirm on their own trust pages before relying on any of it.
 8. **Outside data connections** (banks, brokerages): the connections layer is built (`web/lib/connections/engine.ts`, `/connections`) with a made-up sample source only. A real provider charges per user and has its own data terms, so it needs Dimitri's yes and a privacy impact assessment.
 
