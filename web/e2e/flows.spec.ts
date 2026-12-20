@@ -470,3 +470,23 @@ test("style: Stack Bold can be picked and is remembered", async ({ page }) => {
   await page.getByRole("radio", { name: l.styles.soft }).check();
   await expect(page.locator("html")).toHaveAttribute("data-style", "soft");
 });
+
+test("stacks: drag a stack to the top", async ({ page }) => {
+  const st = t.stacks;
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
+  await page.goto("/dashboard");
+  await page.setViewportSize({ width: 1280, height: 1600 });
+  await page.locator("summary", { hasText: st.arrange }).click();
+  const items = page.locator("li[data-stack]");
+  await items.first().scrollIntoViewIfNeeded();
+  const last = page.locator("li[data-stack]:has(.drag-handle)").last();
+  const lastId = await last.getAttribute("data-stack");
+  const from = await last.locator(".drag-handle").boundingBox();
+  const to = await items.first().boundingBox();
+  await page.mouse.move(from!.x + 5, from!.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(to!.x + 20, to!.y + 5, { steps: 8 });
+  await page.mouse.up();
+  await expect(items.first()).toHaveAttribute("data-stack", lastId!);
+});
