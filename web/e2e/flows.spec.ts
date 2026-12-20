@@ -363,7 +363,7 @@ test("colour wheel: one colour builds a whole look that passes axe in light and 
   const l = t.looks;
   await page.goto("/profile");
   await page.getByRole("radio", { name: new RegExp(l.custom) }).check();
-  await page.getByLabel(l.colour).fill("18");
+  await page.getByRole("slider", { name: l.colour }).fill("18");
   await expect(page.locator("html")).toHaveAttribute("data-look", "custom");
   await expectNoAxeProblems(page);
   await page.getByLabel(l.customDark).check();
