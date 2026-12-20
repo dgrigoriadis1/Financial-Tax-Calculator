@@ -945,6 +945,7 @@ export const en = {
   },
   pensions: {
     title: "When to start CPP and OAS",
+    open: "Planning for retirement? See when to start CPP and OAS",
     intro: "Starting your Canada Pension Plan early means smaller payments for longer; starting late means bigger payments for fewer years. {anna} compares every start age from 60 to 70 by what you'd get each month and in total, in today's dollars and before tax.",
     quebec: "You live in Québec, so your pension is the Québec Pension Plan, with its own start ages (up to 72) and rates. The CPP figures below don't apply to it; Old Age Security works the same.",
     qppLink: "Retraite Québec",
@@ -2201,6 +2202,7 @@ export const fr: Dictionary = {
   },
   pensions: {
     title: "Quand commencer le RPC et la SV",
+    open: "Vous planifiez votre retraite? Voyez quand commencer le RPC et la SV",
     intro: "Commencer votre pension du Régime de pensions du Canada tôt donne des paiements plus petits pendant plus longtemps; commencer tard donne des paiements plus gros pendant moins d'années. {anna} compare chaque âge de début de 60 à 70 ans selon ce que vous recevriez chaque mois et au total, en dollars d'aujourd'hui et avant impôt.",
     quebec: "Vous habitez au Québec : votre pension est celle du Régime de rentes du Québec, avec ses propres âges de début (jusqu'à 72 ans) et ses taux. Les montants du RPC ci-dessous ne s'y appliquent pas; la Sécurité de la vieillesse fonctionne de la même façon.",
     qppLink: "Retraite Québec",
