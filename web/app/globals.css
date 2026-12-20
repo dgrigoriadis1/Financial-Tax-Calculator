@@ -237,3 +237,11 @@ li.dragging .drag-handle { cursor: grabbing; }
 .card-slot { margin: 0 0 10px; }
 .card-slot-shape { width: 168px; max-width: 100%; aspect-ratio: 1.586; border-radius: 10px; border: 1.5px dashed var(--field-border); background: var(--card); display: flex; align-items: flex-end; padding: 10px 12px; color: var(--ink); font-weight: 700; font-size: 0.85rem; }
 .card-slot figcaption { font-size: 0.8rem; margin-top: 4px; }
+
+/* Phones: one small layer per stack next to the arrows; the one in view lights up. */
+.stacks-nav { align-items: center; }
+.stacks-layers { display: inline-flex; flex-direction: column-reverse; gap: 3px; margin-right: auto; }
+.stacks-layers span { display: block; width: 34px; height: 5px; border-radius: 3px; background: var(--line); transition: background-color 160ms ease-out, width 160ms ease-out; }
+.stacks-layers span.on { background: var(--forest); width: 42px; }
+.stacks-pos { font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) { .stacks-layers span { transition: none; } }

@@ -491,3 +491,17 @@ test("stacks: drag a stack to the top", async ({ page }) => {
   await page.mouse.up();
   await expect(items.first()).toHaveAttribute("data-stack", lastId!);
 });
+
+test("on a phone, the layer for the stack in view lights up as you move through them", async ({ page }) => {
+  const st = t.stacks;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
+  await page.goto("/dashboard");
+  const pos = page.locator(".stacks-pos");
+  await expect(pos).toHaveText(st.position.replace("{n}", "1").replace("{total}", "3"));
+  await page.getByRole("button", { name: st.next }).click();
+  await expect(pos).toHaveText(st.position.replace("{n}", "2").replace("{total}", "3"));
+  await expect(page.locator(".stacks-layers span.on")).toHaveCount(1);
+  await expectNoAxeProblems(page);
+});
