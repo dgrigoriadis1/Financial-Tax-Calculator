@@ -5,29 +5,31 @@ import { EMPTY_PROFILE, parseProfile } from "../lib/profile/schema";
 const prefs = parseStacks(undefined);
 
 describe("dashboard stacks", () => {
-  it("starts with the usual stacks", () => {
+  it("starts new people with three stacks (design direction, Dec 19)", () => {
+    expect(DEFAULT_STACKS).toHaveLength(3);
     expect(visibleStacks(prefs, EMPTY_PROFILE)).toEqual(DEFAULT_STACKS);
     expect(suggestedStacks(prefs, EMPTY_PROFILE)).toEqual([]);
   });
 
-  it("adds relevant stacks on its own until the person customises", () => {
+  it("suggests relevant stacks and never adds one without a tap", () => {
     const p = { ...EMPTY_PROFILE, variableDebt: 200000, studentLoanPayment: 250 };
     expect(relevantStacks(p)).toEqual(["rate", "loan"]);
-    expect(visibleStacks(prefs, p)).toEqual([...DEFAULT_STACKS, "rate", "loan"]);
+    expect(visibleStacks(prefs, p)).toEqual(DEFAULT_STACKS);
+    expect(suggestedStacks(prefs, p)).toEqual(["rate", "loan"]);
   });
 
   it("after a change, shows exactly the person's list and suggests what's missing", () => {
     const p = { ...EMPTY_PROFILE, studentLoanPayment: 250 };
     const shown = visibleStacks(prefs, EMPTY_PROFILE);
-    const moved = moveStack(prefs, shown, "worth", -1);
-    expect(moved.order.slice(2, 4)).toEqual(["worth", "room"]);
+    const moved = moveStack(prefs, shown, "room", -1);
+    expect(moved.order).toEqual(["found", "room", "pay"]);
     expect(visibleStacks(moved, p)).toEqual(moved.order);
     expect(suggestedStacks(moved, p)).toEqual(["loan"]);
   });
 
   it("a removed stack isn't suggested again; adding it back brings it to the end", () => {
     const p = { ...EMPTY_PROFILE, studentLoanPayment: 250 };
-    const shown = visibleStacks(prefs, p);
+    const shown = visibleStacks(addStack(prefs, visibleStacks(prefs, p), "loan"), p);
     const off = removeStack(prefs, shown, "loan");
     expect(visibleStacks(off, p)).not.toContain("loan");
     expect(suggestedStacks(off, p)).toEqual([]);
@@ -39,7 +41,7 @@ describe("dashboard stacks", () => {
   it("can't move past either end", () => {
     const shown = visibleStacks(prefs, EMPTY_PROFILE);
     expect(moveStack(prefs, shown, "found", -1)).toBe(prefs);
-    expect(moveStack(prefs, shown, "next", 1)).toBe(prefs);
+    expect(moveStack(prefs, shown, "room", 1)).toBe(prefs);
   });
 
   it("reads stored choices safely", () => {
@@ -50,7 +52,7 @@ describe("dashboard stacks", () => {
 
   it("Not now keeps a suggestion away for 30 days", () => {
     const p = { ...EMPTY_PROFILE, studentLoanPayment: 250 };
-    const custom = moveStack(prefs, visibleStacks(prefs, EMPTY_PROFILE), "worth", -1);
+    const custom = moveStack(prefs, visibleStacks(prefs, EMPTY_PROFILE), "room", -1);
     const later = snoozeStack(custom, "loan", "2026-12-19");
     expect(later.snoozed.loan).toBe("2027-01-18");
     expect(suggestedStacks(later, p, "2026-12-20")).toEqual([]);
