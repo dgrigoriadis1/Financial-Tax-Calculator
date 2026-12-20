@@ -25,6 +25,13 @@ export const LOOK_PARTNER: Record<LookId, LookId> = {
   transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
 };
 
+/** The shape style, separate from colour (design direction, Dec 19): soft layers by default, or Stack Bold's outlines and hard shadows. */
+export const STYLE_IDS = ["soft", "bold"] as const;
+export type StyleId = (typeof STYLE_IDS)[number];
+export const DEFAULT_STYLE: StyleId = "soft";
+export const STYLE_STORAGE_KEY = "anna-style";
+export const isStyleId = (v: unknown): v is StyleId => typeof v === "string" && (STYLE_IDS as readonly string[]).includes(v);
+
 export const isLookId = (v: unknown): v is LookId => typeof v === "string" && (LOOK_IDS as readonly string[]).includes(v);
 
 export interface LookTokens {

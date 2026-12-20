@@ -8,7 +8,7 @@ import { ProfileProvider } from "@/lib/profile/ProfileProvider";
 import { SharedProvider } from "@/lib/household/SharedProvider";
 import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
 import { ServiceWorker } from "@/components/ServiceWorker";
-import { DEFAULT_LOOK, looksCss } from "@/lib/ui/looks";
+import { DEFAULT_LOOK, DEFAULT_STYLE, looksCss } from "@/lib/ui/looks";
 import { prePaintScript } from "@/lib/ui/prepaint";
 import "./globals.css";
 
@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const { locale, t } = await getDictionary();
   const { user } = await getUser();
   return (
-    <html lang={locale === "fr" ? "fr-CA" : "en-CA"} data-look={DEFAULT_LOOK} suppressHydrationWarning>
+    <html lang={locale === "fr" ? "fr-CA" : "en-CA"} data-look={DEFAULT_LOOK} data-style={DEFAULT_STYLE} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: looksCss() }} />
         {/* Applies the saved look before the page paints, so it doesn't flash the default first. */}
