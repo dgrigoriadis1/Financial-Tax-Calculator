@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getDictionary } from "@/lib/i18n/server";
 import { getUser } from "@/lib/supabase/server";
 import { deleteScenario } from "./actions";
+import { DeleteAccount } from "./DeleteAccount";
 
 type Row = { id: string; name: string; province: string; tax_year: number; created_at: string; result: { totalTax?: number } | null };
 
@@ -58,6 +59,7 @@ export default async function AccountPage() {
           ))}
         </ul>
       )}
+      <DeleteAccount t={t} />
     </>
   );
 }

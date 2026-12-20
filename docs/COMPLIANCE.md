@@ -31,10 +31,11 @@ gathering the records.
 | Security log | Account events (sign-in, sign-out, sharing, invites, calendar links) with time only; people see their own on My account; rows can't be changed or deleted through the app | `audit_events`, Dec 20, 2026 |
 | Right of access and portability | Your details download as an Excel file | `/profile` |
 | Correction | Every detail can be changed by the person | Each tool |
+| Deletion | Delete my account removes the account and every row tied to it | `delete_my_account()`, `/account` |
 
 ## Gaps, in the order to close them
 
-1. **Delete my account.** Deleting the account and all its rows needs a database function. Waiting on Dimitri's yes (he approves every Supabase function change).
+1. **Delete my account.** Done Dec 20, 2026 on Dimitri's yes: `delete_my_account()` removes the person's account and every row tied to it; My account has the button, with a 6-second Undo.
 2. **Person in charge of personal information.** Law 25 s. 3.1: by default the person with the highest authority in the business. Dimitri names who it is, and the privacy notice gives their contact.
 3. **Privacy notice.** The `/data` page covers what's kept and where. Still to add: purposes, how long each thing is kept, rights and how to use them, the person in charge, cookies. A lawyer reviews it.
 4. **Privacy impact assessment for data leaving Québec** (Law 25 s. 17). The database is in Montréal, but Vercel serves pages from outside Québec and GitHub holds code (no user data). Write the assessment before launch.
