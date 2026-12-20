@@ -81,3 +81,14 @@ describe("style before paint", () => {
     expect(run({ "anna-style": "<script>" }, false).attrs["data-style"]).toBe("soft");
   });
 });
+
+describe("script-safe JSON", () => {
+  it("can't end the script tag or break a line, and still reads back the same", async () => {
+    const { scriptJson } = await import("../lib/ui/prepaint");
+    const v = "</script><b>&\u2028/x/";
+    const out = scriptJson(v);
+    expect(out).not.toMatch(/[<>&\u2028]/);
+    expect(JSON.parse(out)).toBe(v);
+    expect(prePaintScript()).not.toContain("</");
+  });
+});
