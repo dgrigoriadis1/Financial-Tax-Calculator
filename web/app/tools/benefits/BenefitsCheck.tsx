@@ -143,7 +143,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
                 <p><strong>{b[r.status]}</strong></p>
                 {r.upTo !== null && <p>{fill(b.upTo, { amount: money(r.upTo) })}</p>}
                 {r.estimate !== null && r.estimate > 0 && <p><RichText text={fill(b.estimate, { amount: money(r.estimate) })} /></p>}
-                <p className="muted">{b.notes[r.id]}</p>
+                <p className="muted"><RichText text={b.notes[r.id]} /></p>
                 <p className="muted">
                   {fill(b.checkedOn, { date: dateName })}{" "}
                   <a href={r.sourceUrl} rel="noopener noreferrer" target="_blank">{b.official}</a>

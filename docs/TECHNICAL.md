@@ -117,7 +117,8 @@ sources and when each set was last checked.
   official page and check date; points to the official page where Anna
   doesn't have the amount yet. Ontario's sales tax credit, energy and
   property tax credit (including couples, single parents and seniors) and
-  the Northern Ontario energy credit are worked out for families too.
+  the Northern Ontario energy credit are worked out for families too. The B.C. family
+  benefit is worked out in full; the Alberta child and family benefit shows its maximum.
 - **Rate change cost** (`lib/rates/`): the extra yearly interest from the
   latest Bank of Canada change on debt that follows prime; updated after
   each announcement.

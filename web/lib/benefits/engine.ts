@@ -56,7 +56,7 @@ import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
 export const BENEFITS_CHECKED_ON = "2026-12-14";
 
-export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern";
+export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
 export type BenefitStatus = "likely" | "reduced" | "no" | "check";
 
@@ -347,6 +347,77 @@ const QC_WORK_PREMIUM_SOURCE =
 const MB_RENTERS_SOURCE = "https://www.gov.mb.ca/finance/personal/pcredits.html";
 
 
+/**
+ * Alberta child and family benefit, July 2026 to June 2027 (2025 base year).
+ * CRA Province of Alberta page (modified 2026-05-11) and alberta.ca, read
+ * Dec 20, 2026. Base component $1,529 for the first child and $764 for each
+ * of the second to fourth; working component $782, $712, $426, $141 for the
+ * first to fourth child, phasing in at 15% of family work income above
+ * $2,760. The base part is reduced above $28,116 of adjusted family net
+ * income and the working part above $47,115. Neither page gives the
+ * reduction rates, so Anna gives the most it pays and no estimate.
+ */
+export const ACFB = {
+  base: [1529, 764, 764, 764],
+  working: [782, 712, 426, 141],
+  workFrom: 2760,
+  workRate: 0.15,
+  baseReducedAbove: 28116,
+  workingReducedAbove: 47115,
+  source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-alberta.html",
+};
+
+function sumFirst(list: number[], n: number): number {
+  return list.slice(0, Math.min(n, list.length)).reduce((a, b) => a + b, 0);
+}
+
+/** The most the Alberta benefit pays a family: the base part plus the working part as far as work income has phased it in. */
+export function albertaFamilyMax(kids: number, familyWork: number): number {
+  const n = Math.max(0, Math.floor(kids));
+  if (n === 0) return 0;
+  const workingMax = sumFirst(ACFB.working, n);
+  const phasedIn = Math.min(workingMax, ACFB.workRate * Math.max(0, nonNeg(familyWork) - ACFB.workFrom));
+  return round2(sumFirst(ACFB.base, n) + phasedIn);
+}
+
+/**
+ * B.C. family benefit, July 2026 to June 2027 (2025 base year): gov.bc.ca
+ * (updated 2026-06-17), read Dec 20, 2026. Up to $1,750, $1,100 and $900 for
+ * the first, second and each other child, plus up to $500 for a single
+ * parent; reduced by 4% of adjusted family net income above $30,176 but not
+ * below $775, $750 and $725 per child up to $96,562; above that, those
+ * amounts are reduced by 4% of the income over $96,562 (B.C. Income Tax Act
+ * s. 13.092).
+ */
+export const BCFB = {
+  max: [1750, 1100, 900],
+  floor: [775, 750, 725],
+  singleParent: 500,
+  rate: 0.04,
+  from: 30176,
+  floorUntil: 96562,
+  source: "https://www2.gov.bc.ca/gov/content/family-social-supports/affordability/family-benefit",
+};
+
+function perChild(list: number[], n: number): number {
+  let t = 0;
+  for (let i = 0; i < n; i++) t += list[Math.min(i, list.length - 1)];
+  return t;
+}
+
+/** Yearly B.C. family benefit from adjusted family net income. */
+export function bcFamilyBenefit(familyIncome: number, kids: number, singleParent: boolean): number {
+  const n = Math.max(0, Math.floor(kids));
+  if (n === 0) return 0;
+  const income = nonNeg(familyIncome);
+  const max = perChild(BCFB.max, n) + (singleParent ? BCFB.singleParent : 0);
+  const floor = perChild(BCFB.floor, n);
+  if (income <= BCFB.floorUntil) {
+    return round2(Math.max(floor, max - BCFB.rate * Math.max(0, income - BCFB.from)));
+  }
+  return round2(Math.max(0, floor - BCFB.rate * (income - BCFB.floorUntil)));
+}
+
 export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   const h = raw.household ?? EMPTY_HOUSEHOLD;
   const under6 = Math.max(0, Math.floor(h.childrenUnder6));
@@ -481,6 +552,33 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
 
   if (raw.province === "MB") {
     out.push({ id: "mbRenters", status: "likely", upTo: MB_RENTERS_CREDIT_MAX, estimate: null, sourceUrl: MB_RENTERS_SOURCE });
+  }
+
+  if (raw.province === "AB" && kids > 0) {
+    const familyWork = work + (h.partner ? nonNeg(h.partnerIncome) : 0);
+    const max = albertaFamilyMax(kids, familyWork);
+    out.push({
+      id: "abFamily",
+      // Without the reduction rates, past the working threshold Anna can
+      // only say some may still be paid.
+      status: income <= ACFB.baseReducedAbove ? "likely" : income <= ACFB.workingReducedAbove ? "reduced" : "check",
+      upTo: max,
+      estimate: null,
+      sourceUrl: ACFB.source,
+    });
+  }
+
+  if (raw.province === "BC" && kids > 0) {
+    const single = !h.partner;
+    const est = bcFamilyBenefit(income, kids, single);
+    const max = perChild(BCFB.max, kids) + (single ? BCFB.singleParent : 0);
+    out.push({
+      id: "bcFamily",
+      status: est <= 0 ? "no" : est >= max ? "likely" : "reduced",
+      upTo: max,
+      estimate: est,
+      sourceUrl: BCFB.source,
+    });
   }
 
   return out;

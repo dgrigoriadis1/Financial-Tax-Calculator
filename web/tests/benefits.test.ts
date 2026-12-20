@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOEC, northernOntarioEnergyCredit, OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { NOEC, northernOntarioEnergyCredit, OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, albertaFamilyMax, bcFamilyBenefit, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
@@ -202,5 +202,36 @@ describe("Northern Ontario energy credit (CRA 2026 NOEC sheets)", () => {
     const n = r.find((b) => b.id === "onNorthern");
     expect(n?.upTo).toBe(NOEC.single.max);
     expect(n?.status).toBe("likely");
+  });
+});
+
+describe("Alberta and B.C. family benefits (2026-27)", () => {
+  const kids = (under6: number, older: number, partner = false, partnerIncome = 0) => ({
+    partner, partnerIncome, childrenUnder6: under6, children6to17: older,
+  });
+  it("B.C. pays the most below $30,176 and a single parent gets $500 more", () => {
+    expect(bcFamilyBenefit(20000, 2, false)).toBe(2850);
+    expect(bcFamilyBenefit(20000, 2, true)).toBe(3350);
+  });
+  it("B.C. falls by 4% above $30,176 but not below the per-child floor", () => {
+    // 1 child: 1750 - 0.04 * (40000 - 30176) = 1357.04
+    expect(bcFamilyBenefit(40000, 1, false)).toBe(1357.04);
+    expect(bcFamilyBenefit(90000, 1, false)).toBe(775);
+    // Above $96,562 the floor shrinks by 4%: 775 - 0.04 * 3438 = 637.48
+    expect(bcFamilyBenefit(100000, 1, false)).toBe(637.48);
+    expect(bcFamilyBenefit(200000, 1, false)).toBe(0);
+  });
+  it("Alberta's working part phases in at 15% above $2,760", () => {
+    expect(albertaFamilyMax(1, 0)).toBe(1529);
+    expect(albertaFamilyMax(1, 3760)).toBe(1679);
+    expect(albertaFamilyMax(2, 60000)).toBe(1529 + 764 + 782 + 712);
+  });
+  it("shows only in the province, only with children", () => {
+    const ab = checkBenefits({ province: "AB", income: 25000, workIncome: 25000, household: kids(1, 0) as never });
+    expect(ab.find((b) => b.id === "abFamily")?.status).toBe("likely");
+    expect(checkBenefits({ province: "AB", income: 25000, workIncome: 25000 }).find((b) => b.id === "abFamily")).toBeUndefined();
+    const bc = checkBenefits({ province: "BC", income: 50000, workIncome: 50000, household: kids(0, 1) as never });
+    expect(bc.find((b) => b.id === "bcFamily")?.estimate).toBeCloseTo(1457.04, 2);
+    expect(checkBenefits({ province: "ON", income: 50000, workIncome: 50000, household: kids(0, 1) as never }).find((b) => b.id === "bcFamily")).toBeUndefined();
   });
 });
