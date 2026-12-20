@@ -341,3 +341,20 @@ test("home screen app: the offline page loads, passes axe, and the service worke
   await expect(page.getByRole("heading", { name: "Vous êtes hors ligne" })).toBeVisible();
   await expectNoAxeProblems(page);
 });
+
+test("looks: Stack Glass by default; each look passes axe and is remembered", async ({ page }) => {
+  const l = t.looks;
+  await page.goto("/profile");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
+  for (const id of ["ice", "classic", "liquid", "night", "ember", "glass"] as const) {
+    await page.getByRole("radio", { name: new RegExp(l.names[id]) }).check();
+    await expect(page.locator("html")).toHaveAttribute("data-look", id);
+    await expectNoAxeProblems(page);
+  }
+  await page.getByRole("radio", { name: new RegExp(l.names.ember) }).check();
+  await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "ember");
+  await expectNoAxeProblems(page);
+  await page.goto("/check");
+  await expectNoAxeProblems(page);
+});

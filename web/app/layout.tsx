@@ -8,6 +8,7 @@ import { ProfileProvider } from "@/lib/profile/ProfileProvider";
 import { SharedProvider } from "@/lib/household/SharedProvider";
 import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { DEFAULT_LOOK, LOOK_IDS, LOOK_STORAGE_KEY, looksCss } from "@/lib/ui/looks";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +25,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const { locale, t } = await getDictionary();
   const { user } = await getUser();
   return (
-    <html lang={locale === "fr" ? "fr-CA" : "en-CA"}>
+    <html lang={locale === "fr" ? "fr-CA" : "en-CA"} data-look={DEFAULT_LOOK} suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: looksCss() }} />
+        {/* Applies the saved look before the page paints, so it doesn't flash the default first. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var v=localStorage.getItem(${JSON.stringify(LOOK_STORAGE_KEY)});if(${JSON.stringify(LOOK_IDS)}.indexOf(v)>-1)document.documentElement.setAttribute("data-look",v)}catch(e){}})();` }} />
+      </head>
       <body>
         <HideAmountsProvider>
         <ProfileProvider signedIn={Boolean(user)}>
