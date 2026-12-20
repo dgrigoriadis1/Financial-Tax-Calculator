@@ -457,3 +457,16 @@ test("the page title folds into the header after scrolling, on wide screens", as
   await page.mouse.wheel(0, -5000);
   await expect(title).toHaveText("");
 });
+
+test("style: Stack Bold can be picked and is remembered", async ({ page }) => {
+  const l = t.looks;
+  await page.goto("/profile");
+  await expect(page.locator("html")).toHaveAttribute("data-style", "soft");
+  await page.getByRole("radio", { name: l.styles.bold }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-style", "bold");
+  await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-style", "bold");
+  await page.goto("/profile");
+  await page.getByRole("radio", { name: l.styles.soft }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-style", "soft");
+});

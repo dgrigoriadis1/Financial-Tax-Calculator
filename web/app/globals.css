@@ -212,3 +212,18 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 }
 @keyframes layer-settle { from { transform: translateY(-10px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .home-stack-layers li { animation: none; } }
+
+/* Stack Bold, the second style: thick outlines and hard offset shadows in the look's own text colour,
+   so it works with every colourway, light or dark (design direction, Dec 19). */
+.style-row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 0 0 14px; }
+.style-label { font-weight: 600; }
+[data-style="bold"] .card, [data-style="bold"] fieldset, [data-style="bold"] .notice, [data-style="bold"] .toast {
+  border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+}
+[data-style="bold"] .btn { border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 700; }
+[data-style="bold"] .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+[data-style="bold"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), [data-style="bold"] select, [data-style="bold"] textarea { border: 2px solid var(--ink); }
+[data-style="bold"] .home-stack-layers li { border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink) !important; }
+[data-style="bold"] .site-header { border-bottom: 2.5px solid var(--ink); }
+[data-style="bold"] h1, [data-style="bold"] h2 { letter-spacing: -0.01em; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { [data-style="bold"] .btn:active { transform: none; } }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, generateLook, hsl, lookVars } from "@/lib/ui/colourwheel";
-import { DEFAULT_LOOK, DEVICE_STORAGE_KEY, FUN_LOOK_IDS, isLookId, MAIN_LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
+import { DEFAULT_LOOK, DEFAULT_STYLE, DEVICE_STORAGE_KEY, isStyleId, STYLE_IDS, STYLE_STORAGE_KEY, type StyleId, FUN_LOOK_IDS, isLookId, MAIN_LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
 
 type Choice = LookId | typeof CUSTOM_LOOK;
 
@@ -47,6 +47,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
   const [hue, setHue] = useState(205);
   const [dark, setDark] = useState(false);
   const [device, setDevice] = useState(false);
+  const [style, setStyle] = useState<StyleId>(DEFAULT_STYLE);
   const custom = useMemo(() => generateLook(hue, dark), [hue, dark]);
 
   useEffect(() => {
@@ -54,6 +55,8 @@ export function LookPicker({ t }: { t: Dictionary }) {
     const v = read(LOOK_STORAGE_KEY);
     if (isLookId(v) || v === CUSTOM_LOOK) setLook(v);
     setDevice(read(DEVICE_STORAGE_KEY) === "1");
+    const st = read(STYLE_STORAGE_KEY);
+    if (isStyleId(st)) setStyle(st);
     try {
       const saved = JSON.parse(window.localStorage.getItem(CUSTOM_STORAGE_KEY) ?? "null");
       if (saved && Number.isFinite(saved.hue)) {
@@ -87,6 +90,12 @@ export function LookPicker({ t }: { t: Dictionary }) {
     });
   };
 
+  const chooseStyle = (id: StyleId) => {
+    setStyle(id);
+    save(STYLE_STORAGE_KEY, id);
+    document.documentElement.setAttribute("data-style", id);
+  };
+
   const changeDevice = (on: boolean) => {
     setDevice(on);
     save(DEVICE_STORAGE_KEY, on ? "1" : "0");
@@ -104,6 +113,15 @@ export function LookPicker({ t }: { t: Dictionary }) {
     <fieldset>
       <legend>{l.heading}</legend>
       <p className="muted"><RichText text={l.hint} /></p>
+      <div className="style-row" role="radiogroup" aria-label={l.style}>
+        <span className="style-label">{l.style}</span>
+        {STYLE_IDS.map((id) => (
+          <label key={id} className="checkbox">
+            <input type="radio" name="style" value={id} checked={style === id} onChange={() => chooseStyle(id)} />
+            {l.styles[id]}
+          </label>
+        ))}
+      </div>
       <div className="look-grid" role="radiogroup" aria-label={l.heading}>
         {MAIN_LOOK_IDS.map((id) => (
           <label key={id} className="look-option">

@@ -73,3 +73,11 @@ describe("look before paint", () => {
     expect(r.attrs.style).toBeUndefined();
   });
 });
+
+describe("style before paint", () => {
+  it("is soft unless Stack Bold was picked", () => {
+    expect(run({}, false).attrs["data-style"]).toBe("soft");
+    expect(run({ "anna-style": "bold" }, false).attrs["data-style"]).toBe("bold");
+    expect(run({ "anna-style": "<script>" }, false).attrs["data-style"]).toBe("soft");
+  });
+});
