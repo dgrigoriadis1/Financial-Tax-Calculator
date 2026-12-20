@@ -526,3 +526,15 @@ test("family: a child's RESP shows what's left for the full grant, and the stack
   await page.getByRole("button", { name: t.stacks.add.replace("{name}", t.stacks.names.family) }).click();
   await expect(page.getByRole("region", { name: t.stacks.label }).getByRole("heading", { name: t.stacks.names.family })).toBeVisible();
 });
+
+test("pension timing: a short horizon favours an early start and a long one a late start", async ({ page }) => {
+  const p = t.pensions;
+  await page.goto("/tools/pension-timing");
+  await page.getByRole("spinbutton", { name: p.cppAt65 }).fill("1000");
+  await page.getByRole("spinbutton", { name: p.until }).fill("95");
+  await expect(page.getByRole("heading", { name: p.bestHeading.replace("{age}", "70").replace("{until}", "95") })).toBeVisible();
+  await expect(page.getByText(p.breakEven.replace("{age}", "82"))).toBeVisible();
+  await page.getByRole("spinbutton", { name: p.until }).fill("72");
+  await expect(page.getByRole("heading", { name: p.bestHeading.replace("{age}", "62").replace("{until}", "72") })).toBeVisible();
+  await expectNoAxeProblems(page);
+});

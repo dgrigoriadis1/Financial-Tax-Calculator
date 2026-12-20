@@ -103,6 +103,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-20 (from the strategy plan's ranked list, on Dimitri's "keep building")
+- Benefits check: Alberta child and family benefit and B.C. family benefit (PR 143).
+- When to start CPP and OAS (`/tools/pension-timing`): every start age 60 to 70 by month and total to a chosen age, OAS recovery tax and residence share, break-even for waiting to 70; Québec gets a pointer to Retraite Québec. Figures from Canada.ca, read Dec 20.
+
 ### 2026-12-19 (evening: AI slop rules built into the code)
 - **Done, by role:** Scout (Reels & Repos), on Dimitri's answer: the design team sets page backgrounds within the looks until the redesign with a logo (CLAUDE.md brand rules, `signs-20.md`); `web/tests/no-slop.test.ts` now fails CI on the slop signs a test can catch in copy and styles; one copy line changed ("real paydays" to "actual paydays"). `npm run check` passed locally.
 - **On deck:** Builder and design prep: run `signs-20.md` on every screen.

@@ -54,6 +54,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/room/` | RRSP, TFSA and FHSA room, limits and deadlines |
 | `web/lib/benefits/` | Benefits and credits check |
 | `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
+| `web/lib/pensions/` | When to start CPP and OAS: start-age factors, OAS residence share and recovery tax, totals by age, break-even |
 | `web/lib/next1000/`, `web/lib/networth/`, `web/lib/gains/`, `web/lib/cash/`, `web/lib/guard/`, `web/lib/studentloan/`, `web/lib/slips/`, `web/lib/export/` | Next $1,000 comparison; net worth and investment fees; capital gains (ACB) from a brokerage file; money in the wrong bucket and where the paycheque lands; registered account guard; student loan payment check; tax slip checklist; Excel export of your details |
 | `web/lib/family/`, `web/lib/connections/`, `web/lib/ui/looks.ts`, `web/lib/ui/colourwheel.ts`, `web/lib/ui/prepaint.ts`, `web/lib/audit.ts` | Family stack (kids' education grant, shared household costs); connections layer for outside accounts (sample source only); looks, colour wheel and Stack Bold style, applied before the page paints; security log helper |
 | `web/lib/check/`, `web/lib/dashboard/` | Money check and the dashboard that combines every tool |
