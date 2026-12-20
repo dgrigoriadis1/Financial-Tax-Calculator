@@ -85,7 +85,8 @@ export function snoozeStack(prefs: StackPrefs, id: StackId, today: string): Stac
 
 export function applyPreset(prefs: StackPrefs, preset: keyof typeof PRESETS): StackPrefs {
   const order = [...PRESETS[preset]];
-  return { ...prefs, order, hidden: STACK_IDS.filter((id) => !order.includes(id)), custom: true };
+  // A preset only sets what shows; it doesn't count as turning the rest off, so Anna can still suggest them.
+  return { ...prefs, order, hidden: [], custom: true };
 }
 
 export function addStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {

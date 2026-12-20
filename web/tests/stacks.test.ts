@@ -61,5 +61,7 @@ describe("dashboard stacks", () => {
   it("presets: just budgeting, or everything", () => {
     expect(applyPreset(prefs, "budgeting")).toMatchObject({ order: ["found", "pay", "room"], custom: true });
     expect(visibleStacks(applyPreset(prefs, "everything"), EMPTY_PROFILE)).toEqual([...STACK_IDS]);
+    // Stacks a preset leaves out can still be suggested.
+    expect(suggestedStacks(applyPreset(prefs, "budgeting"), { ...EMPTY_PROFILE, studentLoanPayment: 250 })).toEqual(["loan"]);
   });
 });
