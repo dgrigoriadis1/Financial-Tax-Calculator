@@ -59,6 +59,10 @@ main { padding: 40px 0 64px; min-height: 60vh; }
 
 .btn { display: inline-block; padding: 12px 20px; border-radius: 999px; background: var(--forest); color: var(--cream); text-decoration: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .btn:hover { background: var(--forest-soft); }
+/* Press: the button settles onto its own edge and springs back (design direction, Dec 19). No ripple or glow. */
+.btn { box-shadow: 0 4px 0 var(--line); transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
 .btn.secondary { background: transparent; color: var(--forest); border: 1.5px solid var(--forest); }
 .btn-small { padding: 6px 14px; font-size: 0.9rem; }
 .useful { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -72,11 +76,13 @@ fieldset:disabled input, fieldset:disabled select { background: var(--card); }
 .card h3 { margin-top: 0; }
 /* Dashboard stacks: a grid on wide screens, a swipe row on phones that scrolls inside its own box (layout rules, Dec 19). */
 .stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; max-width: 100%; }
-.stacks-hint { display: none; }
+.stacks-hint, .stacks-nav { display: none; }
+.stacks-nav { gap: 8px; justify-content: flex-end; margin-bottom: 8px; }
 @media (max-width: 720px) {
   .stacks { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; gap: 14px; padding-bottom: 6px; }
   .stacks > .stack { flex: 0 0 85%; min-width: 0; scroll-snap-align: start; }
   .stacks-hint { display: block; }
+  .stacks-nav { display: flex; }
 }
 label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: 1rem; }
 .badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--line); color: var(--ink); }

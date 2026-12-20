@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/RichText";
+import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import { basicCesg, fullGrantDeposit, guard, GUARD_CHECKED_ON, GUARD_SOURCES, respGuard, tfsaGuard, type GuardResult } from "@/lib/guard/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -32,6 +33,14 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
   const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
   const set = (patch: Partial<GuardLog>) => update({ guard: { ...log, ...patch } });
+  const logRef = useRef(log);
+  logRef.current = log;
+  const undo = useUndo();
+  const removeChild = (i: number) => {
+    const item = log.resp[i];
+    set({ resp: log.resp.filter((_, j) => j !== i) });
+    undo.offer({ name: shortName(item, i), undo: () => update({ guard: { ...logRef.current, resp: reinsert(logRef.current.resp, item, i) } }) });
+  };
   const setChild = (i: number, patch: Partial<RespChild>) => set({ resp: log.resp.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   const childName = (c: RespChild, i: number) => (c.name ? fill(g.respFor, { name: c.name }) : fill(g.respUnnamed, { n: String(i + 1) }));
   const shortName = (c: RespChild, i: number) => c.name || fill(g.respUnnamed, { n: String(i + 1) });
@@ -96,7 +105,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
             </label>
             {field(g.lifetimeIn, c.lifetimeIn, (v) => setChild(i, { lifetimeIn: v }))}
             {field(g.yearIn, c.yearIn, (v) => setChild(i, { yearIn: v }))}
-            <button type="button" className="btn secondary" aria-label={`${g.removeChild}: ${childName(c, i)}`} onClick={() => set({ resp: log.resp.filter((_, j) => j !== i) })}>
+            <button type="button" className="btn secondary" aria-label={`${g.removeChild}: ${childName(c, i)}`} onClick={() => removeChild(i)}>
               {g.removeChild}
             </button>
           </div>
@@ -145,6 +154,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
         <a href={GUARD_SOURCES.resp}>{g.srcResp}</a>, <a href={GUARD_SOURCES.cesg}>{g.srcCesg}</a>.
       </p>
       <p className="muted">{g.nfa}</p>
+      {undo.removed && <UndoToast message={t.budget.removedLine.replace("{name}", undo.removed.name)} undoLabel={t.budget.undo} onUndo={undo.removed.undo} onDone={undo.done} />}
     </section>
   );
 }

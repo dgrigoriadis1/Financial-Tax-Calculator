@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DebtsEditor } from "@/components/DebtsEditor";
+import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { ASSET_KINDS, INVESTMENT_KINDS, MAX_ASSETS, feeCheck, netWorth, type Asset, type AssetKind } from "@/lib/networth/engine";
@@ -26,6 +27,14 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const w = t.worth;
   const { profile, update, ready } = useProfile();
   const { assets, debts, worthHistory, province, income, rrsp } = profile;
+  const assetsRef = useRef(assets);
+  assetsRef.current = assets;
+  const undoAsset = useUndo();
+  const removeAsset = (i: number) => {
+    const item = assets[i];
+    update({ assets: assets.filter((_, j) => j !== i) });
+    undoAsset.offer({ name: item.name || w.kinds[item.kind], undo: () => update({ assets: reinsert(assetsRef.current, item, i) }) });
+  };
   const worth = useMemo(() => netWorth(assets, debts), [assets, debts]);
   const fees = useMemo(() => feeCheck(assets), [assets]);
   const invest = useMemo(() => incomeAfterTax(province, income, rrsp, incomeTotals(assets)), [province, income, rrsp, assets]);
@@ -113,7 +122,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                 )}
               </>
             )}
-            <button type="button" className="btn secondary" onClick={() => update({ assets: assets.filter((_, j) => j !== i) })} aria-label={`${w.remove}: ${a.name || w.kinds[a.kind]}`}>{w.remove}</button>
+            <button type="button" className="btn secondary" onClick={() => removeAsset(i)} aria-label={`${w.remove}: ${a.name || w.kinds[a.kind]}`}>{w.remove}</button>
           </div>
         ))}
         {assets.some((a) => INVESTMENT_KINDS.includes(a.kind)) && <p className="muted">{w.feeHint}</p>}
@@ -297,6 +306,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
           </button>
         </fieldset>
       </section>
+      {undoAsset.removed && <UndoToast message={t.budget.removedLine.replace("{name}", undoAsset.removed.name)} undoLabel={t.budget.undo} onUndo={undoAsset.removed.undo} onDone={undoAsset.done} />}
     </div>
   );
 }
