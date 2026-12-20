@@ -12,9 +12,13 @@
 import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, SAFE_VARS } from "./colourwheel";
 import { DEFAULT_LOOK, DEFAULT_STYLE, DEVICE_STORAGE_KEY, LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, STYLE_IDS, STYLE_STORAGE_KEY } from "./looks";
 
+/** JSON for inside a <script>: escapes the characters that could end the tag or break the line (CodeQL js/bad-code-sanitization). */
+const unsafe: Record<string, string> = { "<": "\\u003C", ">": "\\u003E", "/": "\\u002F", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029" };
+export const scriptJson = (v: unknown): string => JSON.stringify(v).replace(/[<>/&\u2028\u2029]/g, (c) => unsafe[c]);
+
 export function prePaintScript(): string {
   const dark = LOOK_IDS.filter((id) => LOOKS[id].dark);
-  const j = JSON.stringify;
+  const j = scriptJson;
   return `(function(){var K=${j(LOOK_STORAGE_KEY)},C=${j(CUSTOM_STORAGE_KEY)},D=${j(DEVICE_STORAGE_KEY)},ids=${j(LOOK_IDS)},dark=${j(dark)},pair=${j(LOOK_PARTNER)},re=new RegExp(${j(SAFE_VARS.source)}),S=${j(STYLE_STORAGE_KEY)},styles=${j(STYLE_IDS)};`
     + `function q(){try{return window.matchMedia("(prefers-color-scheme: dark)")}catch(e){return null}}`
     + `function apply(){try{var h=document.documentElement,v=localStorage.getItem(K),dev=localStorage.getItem(D)==="1",m=q(),pd=!!(dev&&m&&m.matches),st=localStorage.getItem(S);h.setAttribute("data-style",styles.indexOf(st)>-1?st:${j(DEFAULT_STYLE)});`
