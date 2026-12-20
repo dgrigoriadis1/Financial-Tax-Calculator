@@ -476,8 +476,10 @@ test("stacks: drag a stack to the top", async ({ page }) => {
   await page.goto("/tools/benefits");
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
+  await page.setViewportSize({ width: 1280, height: 1600 });
   await page.locator("summary", { hasText: st.arrange }).click();
   const items = page.locator("li[data-stack]");
+  await items.first().scrollIntoViewIfNeeded();
   const last = page.locator("li[data-stack]:has(.drag-handle)").last();
   const lastId = await last.getAttribute("data-stack");
   const from = await last.locator(".drag-handle").boundingBox();
