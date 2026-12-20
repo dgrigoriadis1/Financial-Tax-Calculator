@@ -30,6 +30,7 @@ describe("looks", () => {
     for (const id of LOOK_IDS) expect(css).toContain(`[data-look="${id}"]`);
     expect(css).not.toMatch(/[<>]/);
     expect(isLookId("ember")).toBe(true);
-    expect(isLookId("matchday")).toBe(false);
+    expect(isLookId("matchday")).toBe(true);
+    expect(isLookId("bold")).toBe(false);
   });
 });

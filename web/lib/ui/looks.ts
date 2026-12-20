@@ -8,7 +8,10 @@
  * The page sets data-look on <html>; globals.css maps each look to the same
  * CSS variables, so every page and tool picks it up without its own styles.
  */
-export const LOOK_IDS = ["glass", "ice", "classic", "liquid", "night", "ember"] as const;
+export const MAIN_LOOK_IDS = ["glass", "ice", "classic", "liquid", "night", "ember"] as const;
+/** Optional playful skins (design direction, Dec 19): Montreal Transit, Matchday, Arcade, Downtown Skyscraper. */
+export const FUN_LOOK_IDS = ["transit", "matchday", "arcade", "skyline"] as const;
+export const LOOK_IDS = [...MAIN_LOOK_IDS, ...FUN_LOOK_IDS] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 export const DEFAULT_LOOK: LookId = "glass";
 export const LOOK_STORAGE_KEY = "anna-look";
@@ -16,7 +19,11 @@ export const LOOK_STORAGE_KEY = "anna-look";
 export const DEVICE_STORAGE_KEY = "anna-look-device";
 
 /** Each look's partner in the other mode, used when the look follows the device. */
-export const LOOK_PARTNER: Record<LookId, LookId> = { glass: "night", night: "glass", ice: "liquid", liquid: "ice", classic: "ember", ember: "classic" };
+export const LOOK_PARTNER: Record<LookId, LookId> = {
+  glass: "night", night: "glass", ice: "liquid", liquid: "ice", classic: "ember", ember: "classic",
+  // A fun theme is one look, so it stays as it is.
+  transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
+};
 
 export const isLookId = (v: unknown): v is LookId => typeof v === "string" && (LOOK_IDS as readonly string[]).includes(v);
 
@@ -81,6 +88,29 @@ export const LOOKS: Record<LookId, LookTokens> = {
     pageBg: "radial-gradient(420px 380px at 20% 100%, rgba(255,110,50,0.30), transparent 65%), radial-gradient(380px 320px at 90% 10%, rgba(255,190,90,0.18), transparent 65%), linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)",
     card: "#2C1A12", ink: "#FFF4EC", muted: "#E6CDBE", accent: "#FFB25A", accentSoft: "#FFC47F", line: "#4A2E20", fieldBg: "#22130D", fieldBorder: "#A07A62",
     headerBg: "#2C1A12", headerInk: "#FFF4EC", logo: "#FF8F7A", headerHover: "#FFB25A", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2416", noticeLine: "#6A4428",
+  },
+  // Fun themes. Original colours, no logos or club, transit or game marks.
+  transit: {
+    dark: false, base: "#F4F4F2",
+    pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, #F4F4F2",
+    card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#DADAD6", fieldBg: "#FFFFFF", fieldBorder: "#767676",
+    headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
+  },
+  matchday: {
+    dark: false, base: "#EEF5EC", pageBg: "repeating-linear-gradient(90deg, #EEF5EC 0 64px, #E5EFE2 64px 128px)",
+    card: "#FFFFFF", ink: "#10240F", muted: "#3E5240", accent: "#1E6B2E", accentSoft: "#17562A", line: "#CFE0CB", fieldBg: "#FFFFFF", fieldBorder: "#6E8570",
+    headerBg: "#1E6B2E", headerInk: "#FFFFFF", logo: "#FFD27A", headerHover: "#FFE08A", warn: "#9C3A20", gold: "#6B5410", noticeBg: "#FFF7DD", noticeLine: "#E6D49A",
+  },
+  arcade: {
+    dark: true, base: "#0D0B1E",
+    pageBg: "linear-gradient(rgba(92,242,214,0.06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255,122,217,0.06) 1px, transparent 1px) 0 0 / 24px 24px, #0D0B1E",
+    card: "#1A1733", ink: "#F5F3FF", muted: "#C9C4E8", accent: "#5CF2D6", accentSoft: "#8AF7E4", line: "#3A3566", fieldBg: "#120F28", fieldBorder: "#8C86C0",
+    headerBg: "#1A1733", headerInk: "#F5F3FF", logo: "#FF7AD9", headerHover: "#FFE66D", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2440", noticeLine: "#544A80",
+  },
+  skyline: {
+    dark: true, base: "#0E1420", pageBg: "linear-gradient(180deg, #0E1420 0%, #1B2436 100%)",
+    card: "#1A2232", ink: "#F2F5FA", muted: "#B8C2D4", accent: "#FFC857", accentSoft: "#FFD98A", line: "#2F3A50", fieldBg: "#121A28", fieldBorder: "#8592AA",
+    headerBg: "#1A2232", headerInk: "#F2F5FA", logo: "#FF8F7A", headerHover: "#FFC857", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2618", noticeLine: "#5A4A28",
   },
 };
 

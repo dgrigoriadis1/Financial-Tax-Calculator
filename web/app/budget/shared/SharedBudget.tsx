@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useRouter } from "next/navigation";
 import { RichText } from "@/components/RichText";
@@ -27,6 +27,8 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const [data, setData] = useState<SharedData | null>(household?.data ?? null);
   const [invite, setInvite] = useState<{ link: string; expires: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  // Leaving waits 6 seconds with an Undo, instead of an "Are you sure?" box (design direction, Dec 19).
+  const [leaving, setLeaving] = useState(false);
   const today = useMemo(() => todayIso(), []);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -48,6 +50,17 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
       router.refresh();
     }
   };
+
+  useEffect(() => {
+    if (!leaving) return;
+    const id = window.setTimeout(() => {
+      setLeaving(false);
+      start(async () => done(await leaveHousehold()));
+    }, 6000);
+    return () => window.clearTimeout(id);
+    // Only the Leave press starts the wait; done and start don't change what it does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
 
   if (!household || !data) {
     return (
@@ -342,13 +355,19 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         <button
           className="btn secondary"
           type="button"
-          disabled={pending}
-          onClick={() => {
-            if (window.confirm(s.leaveConfirm)) start(async () => done(await leaveHousehold()));
-          }}
+          disabled={pending || leaving}
+          onClick={() => setLeaving(true)}
         >
           {s.leave}
         </button>
+        {leaving && (
+          <div className="toast" role="status" aria-live="polite">
+            <span>{s.leaving}</span>
+            <button type="button" className="link-button" onClick={() => setLeaving(false)}>
+              {t.budget.undo}
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -46,6 +46,11 @@ h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0.2em 0 0.4em; }
 
 .site-header { background: var(--header-bg, var(--forest)); color: var(--header-ink, var(--cream)); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; }
+/* The page title folds into the header once it scrolls away (design direction, Dec 19). */
+.header-title { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity 180ms ease-out, transform 180ms ease-out; }
+.header-title.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .header-title { transform: none; transition: opacity 180ms linear; } }
+.look-subheading { margin-top: 20px; }
 .logo { font-family: var(--font-serif); font-size: 1.6rem; text-decoration: none; }
 .nav-list { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; flex-wrap: wrap; align-items: center; }
 .nav-list a, .link-button { color: var(--header-ink, var(--cream)); text-decoration: none; font: inherit; }
@@ -130,6 +135,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .nav-toggle { display: none; background: transparent; color: var(--header-ink, var(--cream)); border: 1px solid var(--header-ink, var(--cream)); border-radius: var(--radius); padding: 6px 14px; font: inherit; cursor: pointer; }
 @media (max-width: 820px) {
   .site-header { position: static; }
+  .header-title { display: none; }
   .nav-toggle { display: inline-block; }
   .site-nav .nav-list { display: none; }
   .site-nav.open { flex-basis: 100%; }
@@ -164,13 +170,16 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 .site-header dialog.page-search :focus-visible { outline-color: var(--focus); }
 
 /* Loading placeholders: grey shapes in the page's layout while it loads. */
-.skeleton { background: var(--line); border-radius: 8px; margin: 14px 0; animation: skeleton-pulse 1.4s ease-in-out infinite; }
-.skeleton-title { height: 2.2rem; width: 55%; margin-top: 28px; }
-.skeleton-line { height: 1rem; width: 85%; }
-.skeleton-line.short { width: 60%; }
-.skeleton-card { height: 9rem; border-radius: var(--radius); }
-@keyframes skeleton-pulse { 50% { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+/* Loading: layers settle in one by one after 300 ms; Reduce motion makes it a plain fade. */
+.load-line, .load-layer { opacity: 0; animation: load-settle 200ms ease-out forwards; animation-delay: 300ms; }
+.load-layer { background: var(--line); border-radius: 14px; margin: 14px 0; box-shadow: 0 4px 0 var(--card); }
+.load-title { height: 2.2rem; width: 55%; margin-top: 28px; animation-delay: 360ms; }
+.load-line-block { height: 1rem; width: 85%; animation-delay: 480ms; }
+.load-line-block.short { width: 60%; animation-delay: 600ms; }
+.load-card { height: 9rem; border-radius: var(--radius); animation-delay: 720ms; }
+@keyframes load-settle { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes load-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .load-line, .load-layer { animation-name: load-fade; } }
 
 /* Undo after a removal. */
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; gap: 16px; align-items: center; background: var(--forest); color: var(--cream); padding: 12px 18px; border-radius: var(--radius); max-width: min(32rem, 92vw); }
