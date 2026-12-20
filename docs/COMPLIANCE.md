@@ -41,7 +41,7 @@ gathering the records.
 5. **Retention.** Set how long each table keeps rows (feedback, security log, invites) and delete on schedule. Needs a scheduled database job, so Dimitri's yes.
 6. **Confidentiality incident plan** (Law 25 s. 3.5 to 3.8): who checks, the incident register, when to tell the Commission d'accès à l'information and the people affected. A written runbook first.
 7. **Vendor reviews.** Supabase, Vercel and GitHub: keep a note of each one's security reports and data processing terms. Confirm on their own trust pages before relying on any of it.
-8. **Outside data connections** (banks, brokerages): a connections layer with a pretend source first. A real provider charges per user and has its own data terms, so it needs Dimitri's yes and a privacy impact assessment.
+8. **Outside data connections** (banks, brokerages): the connections layer is built (`web/lib/connections/engine.ts`, `/connections`) with a made-up sample source only. A real provider charges per user and has its own data terms, so it needs Dimitri's yes and a privacy impact assessment.
 
 ## How this maps to SOC 2 and ISO 27001
 

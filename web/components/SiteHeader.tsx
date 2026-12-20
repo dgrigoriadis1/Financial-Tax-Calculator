@@ -50,6 +50,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                   { href: "/tools/next-1000", label: t.nav.next1000 },
                   { href: "/net-worth", label: t.nav.netWorth },
                   { href: "/family", label: t.family.title },
+                  { href: "/connections", label: t.connections.title },
                   { href: "/tools/capital-gains", label: t.nav.capitalGains },
                   { href: "/summary", label: t.summary.link },
                   { href: "/profile", label: t.nav.myDetails },

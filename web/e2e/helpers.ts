@@ -14,6 +14,7 @@ export const PAGES = [
   "/budget/shared/join",
   "/net-worth",
   "/family",
+  "/connections",
   "/data",
   "/summary",
   "/profile",
