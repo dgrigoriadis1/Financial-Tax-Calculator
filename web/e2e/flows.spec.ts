@@ -433,3 +433,27 @@ test("first screen: one layer per stack, and the shape grows when a stack is add
   await page.goto("/");
   await expect(layers).toHaveCount(9);
 });
+
+test("fun themes: each one passes axe and follows the page", async ({ page }) => {
+  const l = t.looks;
+  await page.goto("/profile");
+  for (const id of ["transit", "matchday", "arcade", "skyline"] as const) {
+    await page.getByRole("radio", { name: l.names[id] }).check();
+    await expect(page.locator("html")).toHaveAttribute("data-look", id);
+    await expectNoAxeProblems(page);
+  }
+  await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "skyline");
+  await expectNoAxeProblems(page);
+});
+
+test("the page title folds into the header after scrolling, on wide screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto("/faq");
+  const title = page.getByTestId("header-title");
+  await expect(title).toHaveText("");
+  await page.mouse.wheel(0, 1500);
+  await expect(title).toHaveText(plain(t.faq.title));
+  await page.mouse.wheel(0, -5000);
+  await expect(title).toHaveText("");
+});

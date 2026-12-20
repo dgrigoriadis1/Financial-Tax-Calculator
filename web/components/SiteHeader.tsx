@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { setLocale, signOut } from "@/app/actions";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { HeaderTitle } from "./HeaderTitle";
 import { NavToggle } from "./NavToggle";
 import { AnnaWord } from "./RichText";
 import { PageSearch } from "./PageSearch";
@@ -18,6 +19,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         <Link href="/" className="logo" aria-label={`Anna, ${t.nav.home}`}>
           <AnnaWord />
         </Link>
+        <HeaderTitle />
         <NavToggle label={t.nav.menu}>
           <ul className="nav-list" id="site-nav-list">
             <li><Link href="/dashboard">{t.nav.dashboard}</Link></li>

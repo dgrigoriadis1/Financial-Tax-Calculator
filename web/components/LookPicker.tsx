@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, generateLook, hsl, lookVars } from "@/lib/ui/colourwheel";
-import { DEFAULT_LOOK, DEVICE_STORAGE_KEY, isLookId, LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
+import { DEFAULT_LOOK, DEVICE_STORAGE_KEY, FUN_LOOK_IDS, isLookId, MAIN_LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
 
 type Choice = LookId | typeof CUSTOM_LOOK;
 
@@ -105,7 +105,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
       <legend>{l.heading}</legend>
       <p className="muted"><RichText text={l.hint} /></p>
       <div className="look-grid" role="radiogroup" aria-label={l.heading}>
-        {LOOK_IDS.map((id) => (
+        {MAIN_LOOK_IDS.map((id) => (
           <label key={id} className="look-option">
             <input type="radio" name="look" value={id} checked={look === id} onChange={() => choose(id)} />
             <Swatch tok={LOOKS[id]} />
@@ -119,6 +119,18 @@ export function LookPicker({ t }: { t: Dictionary }) {
           <span className="look-name">{l.custom}</span>
           <span className="look-mode">{dark ? l.dark : l.light}</span>
         </label>
+      </div>
+      <h3 className="look-subheading">{l.fun}</h3>
+      <p className="muted">{l.funHint}</p>
+      <div className="look-grid" role="radiogroup" aria-label={l.fun}>
+        {FUN_LOOK_IDS.map((id) => (
+          <label key={id} className="look-option">
+            <input type="radio" name="look" value={id} checked={look === id} onChange={() => choose(id)} />
+            <Swatch tok={LOOKS[id]} />
+            <span className="look-name">{l.names[id]}</span>
+            <span className="look-mode">{LOOKS[id].dark ? l.dark : l.light}</span>
+          </label>
+        ))}
       </div>
       <div className="look-wheel">
         <label>
@@ -147,7 +159,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
         </label>
         <p className="muted">
           {l.deviceHint}{" "}
-          {look !== CUSTOM_LOOK ? l.devicePartner.replace("{look}", l.names[look]).replace("{partner}", l.names[LOOK_PARTNER[look]]) : l.deviceCustom}
+          {look !== CUSTOM_LOOK && LOOK_PARTNER[look] === look ? l.deviceSame.replace("{look}", l.names[look]) : look !== CUSTOM_LOOK ? l.devicePartner.replace("{look}", l.names[look]).replace("{partner}", l.names[LOOK_PARTNER[look]]) : l.deviceCustom}
         </p>
       </div>
     </fieldset>

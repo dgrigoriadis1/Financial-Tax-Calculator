@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateLook, lookVars } from "../lib/ui/colourwheel";
-import { LOOK_IDS, LOOK_PARTNER, LOOKS, type LookId } from "../lib/ui/looks";
+import { FUN_LOOK_IDS, MAIN_LOOK_IDS, LOOK_PARTNER, LOOKS, type LookId } from "../lib/ui/looks";
 import { prePaintScript } from "../lib/ui/prepaint";
 
 /** Runs the real script against a stand-in page and returns what it set. */
@@ -31,7 +31,7 @@ describe("look before paint", () => {
   });
 
   it("swaps to the partner when the device mode differs", () => {
-    for (const id of LOOK_IDS) {
+    for (const id of MAIN_LOOK_IDS) {
       const want = LOOKS[id].dark ? id : LOOK_PARTNER[id];
       expect(run({ "anna-look": id, "anna-look-device": "1" }, true).attrs["data-look"]).toBe(want);
       expect(LOOKS[want].dark).toBe(true);
@@ -41,9 +41,16 @@ describe("look before paint", () => {
   });
 
   it("every look's partner is in the other mode and points back", () => {
-    for (const id of LOOK_IDS) {
+    for (const id of MAIN_LOOK_IDS) {
       expect(LOOKS[LOOK_PARTNER[id]].dark).toBe(!LOOKS[id].dark);
       expect(LOOK_PARTNER[LOOK_PARTNER[id]]).toBe(id);
+    }
+  });
+
+  it("a fun theme stays itself when it follows the device", () => {
+    for (const id of FUN_LOOK_IDS) {
+      expect(run({ "anna-look": id, "anna-look-device": "1" }, true).attrs["data-look"]).toBe(id);
+      expect(run({ "anna-look": id, "anna-look-device": "1" }, false).attrs["data-look"]).toBe(id);
     }
   });
 

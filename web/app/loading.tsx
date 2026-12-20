@@ -1,14 +1,19 @@
-/** Shown while a page's data loads: grey placeholders in the shape of a page. Bilingual because it renders before the page knows its words. */
+/**
+ * Shown while a page's data loads. Nothing shows for short waits (under 300 ms);
+ * after that, layers in the shape of a page settle in one by one, with a plain
+ * line saying what's happening. No shimmer (design direction, Dec 19).
+ * Bilingual because it renders before the page knows its words.
+ */
 export default function Loading() {
   return (
-    <div className="wrap" aria-busy="true">
-      <p role="status" aria-live="polite" className="visually-hidden">
-        Loading… / Chargement…
+    <div className="wrap loading-layers" aria-busy="true">
+      <p role="status" aria-live="polite" className="muted load-line">
+        Loading your page… / Chargement de votre page…
       </p>
-      <div className="skeleton skeleton-title" />
-      <div className="skeleton skeleton-line" />
-      <div className="skeleton skeleton-line short" />
-      <div className="skeleton skeleton-card" />
+      <div className="load-layer load-title" />
+      <div className="load-layer load-line-block" />
+      <div className="load-layer load-line-block short" />
+      <div className="load-layer load-card" />
     </div>
   );
 }
