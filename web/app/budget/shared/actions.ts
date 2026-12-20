@@ -16,6 +16,7 @@ import {
   type SharedData,
 } from "@/lib/household/schema";
 import { getUser } from "@/lib/supabase/server";
+import { logEvent } from "@/lib/audit";
 
 export interface Household {
   id: string;
@@ -56,6 +57,7 @@ export async function createHousehold(nickname: string): Promise<boolean> {
   const { supabase, user } = await getUser();
   if (!supabase || !user) return false;
   const { error } = await supabase.rpc("create_household", { my_nickname: nicknameSchema.parse(String(nickname ?? "")) });
+  if (!error) await logEvent(supabase, "household_created");
   return !error;
 }
 
@@ -66,6 +68,7 @@ export async function makeInvite(): Promise<{ token: string; expires: string } |
   const token = newFeedToken();
   const { data, error } = await supabase.rpc("create_household_invite", { raw_token: token });
   if (error || typeof data !== "string") return null;
+  await logEvent(supabase, "invite_created");
   return { token, expires: data };
 }
 
@@ -99,7 +102,10 @@ export async function setMemberCanEdit(memberId: string, allowed: boolean): Prom
   const { supabase, user } = await getUser();
   if (!supabase || !user || !/^[0-9a-f-]{36}$/i.test(String(memberId ?? ""))) return "error";
   const { error } = await supabase.rpc("set_member_can_edit", { member: memberId, allowed: allowed === true });
-  if (!error) return "ok";
+  if (!error) {
+    await logEvent(supabase, "member_access_changed");
+    return "ok";
+  }
   return /keep it up/.test(error.message) ? "lastEditor" : "error";
 }
 
@@ -120,6 +126,7 @@ export async function shareMyWorth(raw: unknown): Promise<boolean> {
   const worth = raw == null ? null : parseSharedWorth(raw);
   if (raw != null && !worth) return false;
   const { error } = await supabase.from("household_members").update({ shared_worth: worth }).eq("user_id", user.id);
+  if (!error) await logEvent(supabase, worth ? "worth_shared" : "worth_unshared");
   return !error;
 }
 
@@ -127,6 +134,7 @@ export async function leaveHousehold(): Promise<boolean> {
   const { supabase, user } = await getUser();
   if (!supabase || !user) return false;
   const { error } = await supabase.rpc("leave_household");
+  if (!error) await logEvent(supabase, "household_left");
   return !error;
 }
 
@@ -138,7 +146,10 @@ export async function joinHousehold(token: string, nickname: string): Promise<Jo
   if (!INVITE_TOKEN.test(token)) return "invalid";
   const { error } = await supabase.rpc("join_household", { raw_token: token, my_nickname: nicknameSchema.parse(String(nickname ?? "")) });
   (await cookies()).delete(JOIN_COOKIE);
-  if (!error) return "joined";
+  if (!error) {
+    await logEvent(supabase, "household_joined");
+    return "joined";
+  }
   if (/already/.test(error.message)) return "already";
   if (/full/.test(error.message)) return "full";
   if (/invite not valid/.test(error.message)) return "invalid";

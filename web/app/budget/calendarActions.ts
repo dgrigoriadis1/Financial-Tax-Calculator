@@ -2,6 +2,7 @@
 
 import { getUser } from "@/lib/supabase/server";
 import { newFeedToken } from "@/lib/calendar/ics";
+import { logEvent } from "@/lib/audit";
 
 /** The signed-in person's feed token, or null. */
 export async function getFeedToken(): Promise<string | null> {
@@ -17,7 +18,9 @@ export async function makeFeedToken(): Promise<string | null> {
   if (!supabase || !user) return null;
   const token = newFeedToken();
   const { error } = await supabase.from("calendar_feeds").upsert({ user_id: user.id, token, created_at: new Date().toISOString() });
-  return error ? null : token;
+  if (error) return null;
+  await logEvent(supabase, "calendar_link_created");
+  return token;
 }
 
 /** Turns the link off. */
@@ -25,5 +28,6 @@ export async function turnOffFeed(): Promise<boolean> {
   const { supabase, user } = await getUser();
   if (!supabase || !user) return false;
   const { error } = await supabase.from("calendar_feeds").delete().eq("user_id", user.id);
+  if (!error) await logEvent(supabase, "calendar_link_turned_off");
   return !error;
 }

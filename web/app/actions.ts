@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { logEvent } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { LOCALE_COOKIE } from "@/lib/i18n/server";
@@ -19,6 +20,10 @@ export async function setLocale(formData: FormData) {
 
 export async function signOut() {
   const supabase = await createClient();
-  if (supabase) await supabase.auth.signOut();
+  if (supabase) {
+    // Logged first, while the session can still write its own row.
+    await logEvent(supabase, "sign_out");
+    await supabase.auth.signOut();
+  }
   redirect("/");
 }
