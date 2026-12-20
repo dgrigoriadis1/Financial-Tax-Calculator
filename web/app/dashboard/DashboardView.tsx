@@ -43,6 +43,18 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const rowRef = useRef<HTMLDivElement>(null);
   // Drag to reorder with a finger, mouse or pen; the arrow buttons stay for keyboards.
   const [dragging, setDragging] = useState<StackId | null>(null);
+  // Which stack is in view on a phone, so its layer lights up next to the arrows.
+  const [current, setCurrent] = useState(0);
+  const onRowScroll = () => {
+    const row = rowRef.current;
+    if (!row) return;
+    const cards = Array.from(row.children) as HTMLElement[];
+    let best = 0;
+    cards.forEach((c, i) => {
+      if (Math.abs(c.offsetLeft - row.offsetLeft - row.scrollLeft) < Math.abs(cards[best].offsetLeft - row.offsetLeft - row.scrollLeft)) best = i;
+    });
+    setCurrent(best);
+  };
   const slide = (dir: -1 | 1) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.85, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const setStacks = (stacks: StackPrefs) => update({ stacks });
   const guardOver = useMemo(() => {
@@ -247,10 +259,16 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
         <div className="stacks-nav">
+          <span className="stacks-layers" aria-hidden="true">
+            {shown.map((id, i) => (
+              <span key={id} className={i === current ? "on" : undefined} />
+            ))}
+          </span>
+          <span className="muted stacks-pos">{st.position.replace("{n}", String(Math.min(current, shown.length - 1) + 1)).replace("{total}", String(shown.length))}</span>
           <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}>←</button>
           <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}>→</button>
         </div>
-        <div className="stacks" ref={rowRef} role="region" aria-label={st.label} tabIndex={0} aria-live="polite">
+        <div className="stacks" ref={rowRef} onScroll={onRowScroll} role="region" aria-label={st.label} tabIndex={0} aria-live="polite">
           {shown.map((id) => (
             <div key={id} className="card stack" data-stack={id}>
               {stack(id)}
