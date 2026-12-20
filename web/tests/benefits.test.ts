@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOEC, northernOntarioEnergyCredit, OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, albertaFamilyMax, bcFamilyBenefit, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
+import { NOEC, northernOntarioEnergyCredit, OEPTC_SENIOR, CCB, CGEB, CWB, OEPTC, OSTC, QC_SOLIDARITY, QC_WORK_PREMIUM_2026, canadaChildBenefit, ontarioSalesTaxCreditFamily, quebecSolidarityFamilyMax, quebecWorkPremium2026, checkBenefits, novaScotiaAffordable, newBrunswickHst, peiChild, peiEssentials, albertaFamilyMax, bcFamilyBenefit, ontarioEnergyPropertyCredit, ontarioSalesTaxCredit } from "../lib/benefits/engine";
 import { parseProfile } from "../lib/profile/schema";
 
 const find = (r: ReturnType<typeof checkBenefits>, id: string) => r.find((b) => b.id === id);
@@ -233,5 +233,39 @@ describe("Alberta and B.C. family benefits (2026-27)", () => {
     const bc = checkBenefits({ province: "BC", income: 50000, workIncome: 50000, household: kids(0, 1) as never });
     expect(bc.find((b) => b.id === "bcFamily")?.estimate).toBeCloseTo(1457.04, 2);
     expect(checkBenefits({ province: "ON", income: 50000, workIncome: 50000, household: kids(0, 1) as never }).find((b) => b.id === "bcFamily")).toBeUndefined();
+  });
+});
+
+describe("Saskatchewan and Atlantic benefits (2026-27, CRA provincial pages)", () => {
+  it("Nova Scotia affordable living credit: $255 + $60 a child, less 5% above $30,000", () => {
+    expect(novaScotiaAffordable(20000, 2)).toBe(375);
+    expect(novaScotiaAffordable(34000, 0)).toBe(55);
+    expect(novaScotiaAffordable(40000, 0)).toBe(0);
+  });
+  it("New Brunswick HST credit: a single parent's first child counts $300", () => {
+    expect(newBrunswickHst(20000, false, 0)).toBe(300);
+    expect(newBrunswickHst(20000, false, 2)).toBe(700);
+    expect(newBrunswickHst(20000, true, 2)).toBe(800);
+    expect(newBrunswickHst(45000, false, 0)).toBe(100);
+  });
+  it("PEI child benefit steps down at $45,000 and stops above $80,000", () => {
+    expect(peiChild(40000, 1)).toBe(409.92);
+    expect(peiChild(60000, 1)).toBe(289.92);
+    expect(peiChild(90000, 1)).toBe(0);
+  });
+  it("PEI essentials benefit never goes below $175", () => {
+    expect(peiEssentials(50000, false)).toBe(310);
+    expect(peiEssentials(101750, false)).toBe(242.5);
+    expect(peiEssentials(200000, true)).toBe(175);
+  });
+  it("each province shows only its own", () => {
+    const ids = (province: "SK" | "NS" | "NB" | "NL" | "PE") => checkBenefits({ province, income: 30000, workIncome: 30000 }).map((b) => b.id);
+    expect(ids("SK")).toContain("skLowIncome");
+    expect(ids("NS")).toContain("nsAffordable");
+    expect(ids("NS")).not.toContain("nsChild");
+    expect(ids("NB")).toContain("nbHst");
+    expect(ids("NL")).toContain("nlIncome");
+    expect(ids("PE")).toContain("peEssentials");
+    expect(ids("PE")).not.toContain("skLowIncome");
   });
 });
