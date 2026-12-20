@@ -1076,6 +1076,14 @@ export const en = {
     rateNone: "Add a variable-rate balance to see what a Bank of Canada change costs you.",
     rrspBy: "RRSP deadline: {date}.",
   },
+  looks: {
+    heading: "Look",
+    hint: "Pick how {anna} looks on this device. Light is the default; the dark looks are there if you want them.",
+    light: "Light",
+    dark: "Dark",
+    default: "default",
+    names: { glass: "Stack Glass", ice: "Stack Ice", classic: "Classic", liquid: "Stack Liquid", night: "Stack Night", ember: "Stack Ember" },
+  },
   account: {
     title: "My account",
     signedInAs: "Signed in as",
@@ -2160,6 +2168,14 @@ export const fr: Dictionary = {
     gainsOpen: "Calculer vos gains",
     rateNone: "Ajoutez un solde à taux variable pour voir ce que coûte un changement de la Banque du Canada.",
     rrspBy: "Date limite REER : {date}.",
+  },
+  looks: {
+    heading: "Apparence",
+    hint: "Choisissez l'apparence d'{anna} sur cet appareil. Le clair est par défaut; les apparences sombres sont là si vous les voulez.",
+    light: "Claire",
+    dark: "Sombre",
+    default: "par défaut",
+    names: { glass: "Stack Verre", ice: "Stack Glace", classic: "Classique", liquid: "Stack Liquide", night: "Stack Nuit", ember: "Stack Braise" },
   },
   account: {
     title: "Mon compte",

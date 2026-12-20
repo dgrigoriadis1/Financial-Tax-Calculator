@@ -1,3 +1,4 @@
+import { LookPicker } from "@/components/LookPicker";
 import { RichText } from "@/components/RichText";
 import { loadCards } from "@/lib/cards/load";
 import { getDictionary } from "@/lib/i18n/server";
@@ -14,6 +15,7 @@ export default async function ProfilePage() {
       <p><RichText text={t.profile.intro} /></p>
       <p className="muted"><RichText text={user ? t.profile.privacySignedIn : t.profile.privacy} /></p>
       <ProfileView t={t} locale={locale} cardNames={Object.fromEntries(cards.map((c) => [c.id, `${c.issuer} ${c.name}`]))} />
+      <LookPicker t={t} />
     </>
   );
 }
