@@ -358,3 +358,18 @@ test("looks: Stack Glass by default; each look passes axe and is remembered", as
   await page.goto("/check");
   await expectNoAxeProblems(page);
 });
+
+test("colour wheel: one colour builds a whole look that passes axe in light and dark, and is remembered", async ({ page }) => {
+  const l = t.looks;
+  await page.goto("/profile");
+  await page.getByRole("radio", { name: new RegExp(l.custom) }).check();
+  await page.getByRole("slider", { name: l.colour }).fill("18");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "custom");
+  await expectNoAxeProblems(page);
+  await page.getByLabel(l.customDark).check();
+  await expectNoAxeProblems(page);
+  await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "custom");
+  await expect(page.locator("html")).toHaveAttribute("style", /color-scheme:dark/);
+  await expectNoAxeProblems(page);
+});
