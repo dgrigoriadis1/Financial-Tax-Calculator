@@ -399,3 +399,37 @@ test("undo: a removed card balance comes back, and stack suggestions can wait", 
   await expect(page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) })).toBeHidden();
   await expectNoAxeProblems(page);
 });
+
+test("match my device: a light look swaps to its dark partner when the device goes dark, and back", async ({ page }) => {
+  const l = t.looks;
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/profile");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
+  await page.getByLabel(l.device).check();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "night");
+  await expectNoAxeProblems(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "night");
+  await page.goto("/profile");
+  await expect(page.getByRole("radio", { name: new RegExp(l.names.glass) })).toBeChecked();
+  await page.getByLabel(l.device).uncheck();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
+});
+
+test("first screen: one layer per stack, and the shape grows when a stack is added", async ({ page }) => {
+  await page.goto("/");
+  const layers = page.getByRole("list", { name: t.stacks.label }).getByRole("listitem");
+  const before = await layers.count();
+  expect(before).toBeGreaterThan(0);
+  await expectNoAxeProblems(page);
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
+  await page.goto("/dashboard");
+  await page.locator("summary", { hasText: t.stacks.arrange }).click();
+  await page.getByRole("button", { name: t.stacks.presetEverything }).click();
+  await page.goto("/");
+  await expect(layers).toHaveCount(9);
+});

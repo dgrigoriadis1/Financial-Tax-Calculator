@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeStack } from "@/components/HomeStack";
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 
@@ -14,6 +15,7 @@ export default async function HomePage() {
         <Link className="btn secondary" href="/dashboard">{t.nav.dashboard}</Link>
         <Link className="btn secondary" href="/sign-in">{t.home.ctaAccount}</Link>
       </div>
+      <HomeStack t={t} />
       <h2>{t.home.toolsHeading}</h2>
       <div className="cards">
         <div className="card">

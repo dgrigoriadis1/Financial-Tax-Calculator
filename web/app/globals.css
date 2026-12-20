@@ -191,3 +191,15 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 .hue-slider { appearance: none; -webkit-appearance: none; height: 14px; border-radius: 999px; padding: 0; border: 1px solid var(--field-border); }
 .hue-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); }
 .hue-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); }
+
+/* First screen: one layer per stack, narrowest on top (design direction, Dec 19). */
+.home-stack { margin: 28px 0; }
+.home-stack-layers { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 10px; justify-items: center; max-width: 520px; }
+.home-stack-layers li {
+  box-sizing: border-box; max-width: 100%; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 14px; box-shadow: 0 5px 0 var(--forest); font-weight: 600; text-align: center;
+  animation: layer-settle 220ms ease-out both;
+}
+@keyframes layer-settle { from { transform: translateY(-10px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .home-stack-layers li { animation: none; } }
