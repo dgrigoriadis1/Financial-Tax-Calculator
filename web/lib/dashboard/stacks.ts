@@ -11,7 +11,8 @@ export const STACK_IDS = ["found", "pay", "room", "guard", "worth", "next", "rat
 export type StackId = (typeof STACK_IDS)[number];
 
 /** Shown to everyone until they change it. */
-export const DEFAULT_STACKS: StackId[] = ["found", "pay", "room", "worth", "next"];
+/** New people start with three stacks (design direction, Dec 19); more are suggested from what they add, never added on their own. */
+export const DEFAULT_STACKS: StackId[] = ["found", "pay", "room"];
 
 export interface StackPrefs {
   /** Stacks turned on, in the order shown. */
@@ -56,6 +57,8 @@ export function parseStacks(raw: unknown): StackPrefs {
 /** Which stacks would have something real to show for this person. */
 export function relevantStacks(p: Profile): StackId[] {
   const out: StackId[] = [];
+  if (p.assets.length > 0 || p.debts.length > 0) out.push("worth");
+  if (p.debts.length > 0) out.push("next");
   if (p.variableDebt > 0) out.push("rate");
   const g = p.guard;
   if (g.tfsaIn + g.tfsaOut + g.rrspIn + g.fhsaIn > 0 || g.resp.length > 0) out.push("guard");
@@ -64,11 +67,9 @@ export function relevantStacks(p: Profile): StackId[] {
   return out;
 }
 
-/** The stacks to show, in order: the person's own list, plus defaults' relevant extras until they customise. */
-export function visibleStacks(prefs: StackPrefs, p: Profile): StackId[] {
-  if (prefs.custom) return prefs.order;
-  const extra = relevantStacks(p).filter((id) => !prefs.order.includes(id) && !prefs.hidden.includes(id));
-  return [...prefs.order, ...extra];
+/** The stacks to show, in order: exactly the person's own list. Nothing is added without a tap. */
+export function visibleStacks(prefs: StackPrefs, _p?: Profile): StackId[] {
+  return prefs.order;
 }
 
 /** Hidden or never-added stacks that would have something to show, to suggest adding; Not now keeps one away until its date. */
