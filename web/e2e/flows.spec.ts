@@ -433,7 +433,7 @@ test("first screen: one layer per stack, and the shape grows when a stack is add
   await page.locator("summary", { hasText: t.stacks.arrange }).click();
   await page.getByRole("button", { name: t.stacks.presetEverything }).click();
   await page.goto("/");
-  await expect(layers).toHaveCount(9);
+  await expect(layers).toHaveCount(10);
 });
 
 test("fun themes: each one passes axe and follows the page", async ({ page }) => {
@@ -505,4 +505,24 @@ test("on a phone, the layer for the stack in view lights up as you move through 
   await expect(pos).toHaveText(st.position.replace("{n}", "2").replace("{total}", "3"));
   await expect(page.locator(".stacks-layers span.on")).toHaveCount(1);
   await expectNoAxeProblems(page);
+});
+
+test("family: a child's RESP shows what's left for the full grant, and the stack can be added", async ({ page }) => {
+  const g = t.guard;
+  const f = t.family;
+  await page.goto("/family");
+  await expect(page.getByText(f.kidsNone)).toBeVisible();
+  await page.goto("/tools/savings-room");
+  await page.getByRole("button", { name: g.addChild }).click();
+  await page.getByLabel(g.childName).fill("Leo");
+  await page.getByLabel(g.childAge).fill("5");
+  await page.getByLabel(g.yearIn).fill("1000");
+  await page.goto("/family");
+  await expect(page.getByRole("listitem").filter({ hasText: "Leo" })).toContainText("$1,500");
+  await expectNoAxeProblems(page);
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: t.stacks.add.replace("{name}", t.stacks.names.family) }).click();
+  await expect(page.getByRole("region", { name: t.stacks.label }).getByRole("heading", { name: t.stacks.names.family })).toBeVisible();
 });
