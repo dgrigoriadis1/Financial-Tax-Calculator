@@ -245,3 +245,8 @@ li.dragging .drag-handle { cursor: grabbing; }
 .stacks-layers span.on { background: var(--forest); width: 42px; }
 .stacks-pos { font-size: 0.85rem; }
 @media (prefers-reduced-motion: reduce) { .stacks-layers span { transition: none; } }
+
+/* Data page: person in charge of personal information */
+.officer { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0.5rem 0 0; }
+.officer dt { font-weight: 600; }
+.officer dd { margin: 0; overflow-wrap: anywhere; }
