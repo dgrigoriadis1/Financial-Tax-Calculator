@@ -56,7 +56,7 @@ import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
 export const BENEFITS_CHECKED_ON = "2026-12-14";
 
-export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily";
+export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily" | "skLowIncome" | "nsChild" | "nsAffordable" | "nbChild" | "nbHst" | "nlChild" | "nlIncome" | "peChild" | "peEssentials";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
 export type BenefitStatus = "likely" | "reduced" | "no" | "check";
 
@@ -418,6 +418,57 @@ export function bcFamilyBenefit(familyIncome: number, kids: number, singleParent
   return round2(Math.max(0, floor - BCFB.rate * (income - BCFB.floorUntil)));
 }
 
+const CRA_PROVINCE = "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-";
+
+/**
+ * Saskatchewan, Nova Scotia, New Brunswick, Newfoundland and Labrador and
+ * Prince Edward Island, July 2026 to June 2027 (2025 base year), from the
+ * CRA's page for each province, read Dec 20, 2026 (modified 2026-11-30,
+ * 2026-07-30, 2026-06-12, 2026-06-08 and 2026-10-15). Where a page gives
+ * the full rule, Anna works the amount out; where it gives only the most
+ * and where the reduction starts, Anna gives the most and no estimate.
+ */
+export const SLITC = { person: 460, spouse: 460, child: 181, maxChildren: 2, familyMax: 1282, reducedAbove: 39345, partUpTo: 81668, source: `${CRA_PROVINCE}saskatchewan.html` };
+export const NSCB = { perChild: 1524.96, fullUpTo: 26000, partUpTo: 34000, source: `${CRA_PROVINCE}nova-scotia.html` };
+export const NSALTC = { base: 255, child: 60, rate: 0.05, reducedAbove: 30000, source: `${CRA_PROVINCE}nova-scotia.html` };
+export const NBCTB = { perChild: 250, reducedAbove: 20000, source: `${CRA_PROVINCE}new-brunswick.html` };
+export const NBHSTC = { person: 300, spouse: 300, child: 100, firstChildSingle: 300, rate: 0.02, reducedAbove: 35000, source: `${CRA_PROVINCE}new-brunswick.html` };
+export const NLCB = { perMonth: [157.33, 166.83, 179.16, 192.5], reducedAbove: 20397, source: `${CRA_PROVINCE}newfoundland-labrador.html` };
+export const NLIS = { single: 520, couple: 589, child: 231, source: `${CRA_PROVINCE}newfoundland-labrador.html` };
+export const PEICB = { lowPerMonth: 34.16, midPerMonth: 24.16, lowUnder: 45000, upTo: 80000, source: `${CRA_PROVINCE}prince-edward-island.html` };
+export const PEIEB = { min: 175, single: { max: 310, fullUpTo: 95000, minFrom: 108500 }, family: { max: 365, fullUpTo: 95000, minFrom: 114000 }, source: `${CRA_PROVINCE}prince-edward-island.html` };
+
+/** Nova Scotia affordable living tax credit: $255 plus $60 a child, less 5% of family income above $30,000. */
+export function novaScotiaAffordable(familyIncome: number, kids: number): number {
+  const max = NSALTC.base + NSALTC.child * Math.max(0, Math.floor(kids));
+  return round2(Math.max(0, max - NSALTC.rate * Math.max(0, nonNeg(familyIncome) - NSALTC.reducedAbove)));
+}
+
+/** New Brunswick HST credit: $300 each adult, $100 a child ($300 for a single parent's first), less 2% above $35,000. */
+export function newBrunswickHst(familyIncome: number, partner: boolean, kids: number): number {
+  const n = Math.max(0, Math.floor(kids));
+  const children = n === 0 ? 0 : !partner ? NBHSTC.firstChildSingle + NBHSTC.child * (n - 1) : NBHSTC.child * n;
+  const max = NBHSTC.person + (partner ? NBHSTC.spouse : 0) + children;
+  return round2(Math.max(0, max - NBHSTC.rate * Math.max(0, nonNeg(familyIncome) - NBHSTC.reducedAbove)));
+}
+
+/** Prince Edward Island child benefit: $34.16 a month a child under $45,000, $24.16 up to $80,000, then nothing. */
+export function peiChild(familyIncome: number, kids: number): number {
+  const n = Math.max(0, Math.floor(kids));
+  const income = nonNeg(familyIncome);
+  const monthly = income < PEICB.lowUnder ? PEICB.lowPerMonth : income <= PEICB.upTo ? PEICB.midPerMonth : 0;
+  return round2(monthly * 12 * n);
+}
+
+/** Prince Edward Island essentials benefit: the most up to $95,000, then down in a straight line to $175, which everyone who qualifies gets. */
+export function peiEssentials(familyIncome: number, family: boolean): number {
+  const p = family ? PEIEB.family : PEIEB.single;
+  const income = nonNeg(familyIncome);
+  if (income <= p.fullUpTo) return p.max;
+  if (income >= p.minFrom) return PEIEB.min;
+  return round2(p.max - ((p.max - PEIEB.min) * (income - p.fullUpTo)) / (p.minFrom - p.fullUpTo));
+}
+
 export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
   const h = raw.household ?? EMPTY_HOUSEHOLD;
   const under6 = Math.max(0, Math.floor(h.childrenUnder6));
@@ -579,6 +630,52 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
       estimate: est,
       sourceUrl: BCFB.source,
     });
+  }
+
+  if (raw.province === "SK") {
+    const max = Math.min(SLITC.familyMax, SLITC.person + (h.partner || kids > 0 ? SLITC.spouse : 0) + SLITC.child * Math.min(kids, SLITC.maxChildren));
+    out.push({ id: "skLowIncome", status: income <= SLITC.reducedAbove ? "likely" : income < SLITC.partUpTo ? "reduced" : "no", upTo: max, estimate: null, sourceUrl: SLITC.source });
+  }
+
+  if (raw.province === "NS") {
+    if (kids > 0) {
+      const max = round2(NSCB.perChild * kids);
+      const full = income <= NSCB.fullUpTo;
+      out.push({ id: "nsChild", status: full ? "likely" : income < NSCB.partUpTo ? "reduced" : "no", upTo: max, estimate: full ? max : income >= NSCB.partUpTo ? 0 : null, sourceUrl: NSCB.source });
+    }
+    const max = NSALTC.base + NSALTC.child * kids;
+    const est = novaScotiaAffordable(income, kids);
+    out.push({ id: "nsAffordable", status: est <= 0 ? "no" : est >= max ? "likely" : "reduced", upTo: max, estimate: est, sourceUrl: NSALTC.source });
+  }
+
+  if (raw.province === "NB") {
+    if (kids > 0) {
+      out.push({ id: "nbChild", status: income <= NBCTB.reducedAbove ? "likely" : "check", upTo: NBCTB.perChild * kids, estimate: null, sourceUrl: NBCTB.source });
+    }
+    const max = newBrunswickHst(0, h.partner, kids);
+    const est = newBrunswickHst(income, h.partner, kids);
+    out.push({ id: "nbHst", status: est <= 0 ? "no" : est >= max ? "likely" : "reduced", upTo: max, estimate: est, sourceUrl: NBHSTC.source });
+  }
+
+  if (raw.province === "NL") {
+    if (kids > 0) {
+      let max = 0;
+      for (let i = 0; i < kids; i++) max += NLCB.perMonth[Math.min(i, NLCB.perMonth.length - 1)] * 12;
+      out.push({ id: "nlChild", status: income <= NLCB.reducedAbove ? "likely" : "check", upTo: round2(max), estimate: null, sourceUrl: NLCB.source });
+    }
+    // The CRA page gives the most but not the income limits, so Anna points to it.
+    out.push({ id: "nlIncome", status: "check", upTo: (h.partner ? NLIS.couple : NLIS.single) + NLIS.child * kids, estimate: null, sourceUrl: NLIS.source });
+  }
+
+  if (raw.province === "PE") {
+    if (kids > 0) {
+      const est = peiChild(income, kids);
+      const max = round2(PEICB.lowPerMonth * 12 * kids);
+      out.push({ id: "peChild", status: est <= 0 ? "no" : est >= max ? "likely" : "reduced", upTo: max, estimate: est, sourceUrl: PEICB.source });
+    }
+    const est = peiEssentials(income, family);
+    const max = family ? PEIEB.family.max : PEIEB.single.max;
+    out.push({ id: "peEssentials", status: est >= max ? "likely" : "reduced", upTo: max, estimate: est, sourceUrl: PEIEB.source });
   }
 
   return out;
