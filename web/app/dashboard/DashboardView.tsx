@@ -22,6 +22,7 @@ import { addStack, applyPreset, moveStack, moveStackTo, removeStack, resetStacks
 import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
+import { familySummary } from "@/lib/family/engine";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -242,6 +243,23 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <Link href="/tools/benefits#loan-heading">{st.loanOpen}</Link>
           </>
         );
+      case "family": {
+        const fam = familySummary(profile.guard.resp, shared, today);
+        return (
+          <>
+            <h3>{st.names.family}</h3>
+            {fam.kidsToFullGrant > 0 && (
+              <>
+                <p className="badge">{st.tags.todo}</p>
+                <p className="stat-value">{fill(st.familyKids, { amount: money(fam.kidsToFullGrant) })}</p>
+              </>
+            )}
+            {fam.sharedMonthly > 0 && <p>{fill(st.familyShared, { amount: money(fam.sharedMonthly) })}</p>}
+            {!fam.any && <p className="muted">{st.familyNone}</p>}
+            <Link href="/family">{st.familyOpen}</Link>
+          </>
+        );
+      }
       case "gains":
         return (
           <>

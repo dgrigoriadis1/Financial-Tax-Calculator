@@ -7,7 +7,7 @@
  */
 import type { Profile } from "../profile/schema";
 
-export const STACK_IDS = ["found", "pay", "room", "guard", "worth", "next", "rate", "loan", "gains"] as const;
+export const STACK_IDS = ["found", "pay", "room", "guard", "worth", "next", "rate", "loan", "gains", "family"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
 /** Shown to everyone until they change it. */
@@ -64,6 +64,7 @@ export function relevantStacks(p: Profile): StackId[] {
   if (g.tfsaIn + g.tfsaOut + g.rrspIn + g.fhsaIn > 0 || g.resp.length > 0) out.push("guard");
   if (p.studentLoanPayment > 0) out.push("loan");
   if (p.assets.some((a) => a.kind === "nonRegistered" && a.value > 0)) out.push("gains");
+  if (p.guard.resp.length > 0) out.push("family");
   return out;
 }
 
