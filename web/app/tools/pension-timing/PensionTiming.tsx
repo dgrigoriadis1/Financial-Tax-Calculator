@@ -1,0 +1,96 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { breakEven, CPP, cppTotal, OAS, PENSIONS_CHECKED_ON, QPP_SOURCE, timingTable } from "@/lib/pensions/engine";
+import { useProfile } from "@/lib/profile/ProfileProvider";
+import { useMasked } from "@/lib/ui/HideAmounts";
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+
+export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) {
+  const p = t.pensions;
+  const { profile, ready } = useProfile();
+  const [cppAt65, setCpp] = useState(CPP.average65);
+  const [years, setYears] = useState(40);
+  const [other, setOther] = useState(0);
+  const [until, setUntil] = useState(90);
+
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
+  const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const num = (raw: string) => {
+    const v = Number(raw);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  };
+
+  const result = useMemo(() => timingTable({ cppAt65, yearsInCanada: years, otherIncome: other, untilAge: until }), [cppAt65, years, other, until]);
+  const even = useMemo(() => breakEven((s, u) => cppTotal(cppAt65, s, u), 65, 70), [cppAt65]);
+
+  if (!ready) return null;
+
+  return (
+    <div>
+      {profile.province === "QC" && (
+        <p className="notice"><RichText text={p.quebec} /> <a href={QPP_SOURCE} target="_blank" rel="noopener noreferrer">{p.qppLink}</a></p>
+      )}
+      <fieldset>
+        <legend>{p.inputs}</legend>
+        <label>
+          {p.cppAt65}
+          <input type="number" inputMode="decimal" min={0} step={10} value={cppAt65 || ""} onChange={(e) => setCpp(num(e.target.value))} />
+        </label>
+        <p className="muted">{fill(p.cppHint, { max: money(CPP.max65), average: money(CPP.average65) })}</p>
+        <label>
+          {p.years}
+          <input type="number" inputMode="numeric" min={0} max={60} step={1} value={years || ""} onChange={(e) => setYears(num(e.target.value))} />
+        </label>
+        <label>
+          {p.other}
+          <input type="number" inputMode="decimal" min={0} step={1000} value={other || ""} onChange={(e) => setOther(num(e.target.value))} />
+        </label>
+        <p className="muted">{fill(p.otherHint, { from: money(OAS.recoveryFrom) })}</p>
+        <label>
+          {p.until}
+          <input type="number" inputMode="numeric" min={71} max={105} step={1} value={until || ""} onChange={(e) => setUntil(num(e.target.value))} />
+        </label>
+      </fieldset>
+
+      <section aria-live="polite">
+        <h2>{fill(p.bestHeading, { age: String(result.best), until: String(until) })}</h2>
+        {even !== null && <p>{fill(p.breakEven, { age: String(even) })}</p>}
+        <table>
+          <caption className="visually-hidden">{fill(p.tableCaption, { until: String(until) })}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{p.colStart}</th>
+              <th scope="col">{p.colCpp}</th>
+              <th scope="col">{p.colOas}</th>
+              <th scope="col">{fill(p.colTotal, { until: String(until) })}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.rows.map((r) => (
+              <tr key={r.startAge} aria-current={r.startAge === result.best ? "true" : undefined}>
+                <th scope="row">{r.startAge === result.best ? <strong>{r.startAge}</strong> : r.startAge}</th>
+                <td>{money(r.cppMonthly)}</td>
+                <td>{money(r.oasMonthly)}</td>
+                <td>{r.startAge === result.best ? <strong>{money(r.total)}</strong> : money(r.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="muted">{p.oasNote}</p>
+      </section>
+
+      <p className="muted">
+        {fill(t.benefits.checkedOn, { date: dateName(PENSIONS_CHECKED_ON) })}{" "}
+        <a href={CPP.source} target="_blank" rel="noopener noreferrer">{p.cppSource}</a>,{" "}
+        <a href={OAS.amountSource} target="_blank" rel="noopener noreferrer">{p.oasSource}</a>,{" "}
+        <a href={OAS.recoverySource} target="_blank" rel="noopener noreferrer">{p.recoverySource}</a>
+      </p>
+    </div>
+  );
+}
