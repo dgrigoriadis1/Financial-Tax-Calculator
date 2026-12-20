@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 
-const ORDER = ["browser", "account", "where", "files", "shared", "never", "counts", "feedback"] as const;
+const ORDER = ["purpose", "browser", "account", "where", "files", "shared", "never", "counts", "feedback", "keep", "rights", "cookies", "contact"] as const;
 
 export default async function DataPage() {
   const { t } = await getDictionary();
