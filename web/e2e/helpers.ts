@@ -41,6 +41,8 @@ export async function useLocale(context: BrowserContext, locale: Locale, baseURL
 
 /** Runs axe-core in the real browser, colour contrast included, and fails on any WCAG 2.1 A or AA problem. */
 export async function expectNoAxeProblems(page: Page) {
+  // Let fades finish first: axe measures colour as drawn, so text caught mid-fade (the header title after a scroll) reads as low contrast.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), undefined, { timeout: 5000 }).catch(() => {});
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
   const violations = await page.evaluate(async () => {
     const w = window as unknown as { axe: { run: (ctx: Document, opts: object) => Promise<{ violations: { id: string; help: string; nodes: { target: string[] }[] }[] }> } };
