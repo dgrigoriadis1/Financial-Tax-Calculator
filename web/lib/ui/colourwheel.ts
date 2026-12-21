@@ -8,7 +8,7 @@
  * in dark, lightened) until its label passes.
  */
 import { logoInkFor } from "./brand";
-import { contrast, lookPairs, type LookTokens } from "./looks";
+import { contrast, lookPairs, nameOnLayers, type LookTokens } from "./looks";
 
 export const CUSTOM_LOOK = "custom";
 export const CUSTOM_STORAGE_KEY = "anna-look-custom";
@@ -95,7 +95,7 @@ export function lookVars(l: LookTokens): string {
     "--cream": l.base, "--page-bg": l.base, "--card": l.card, "--ink": l.ink, "--muted": l.muted, "--forest": l.accent,
     "--forest-soft": l.accentSoft, "--focus": l.accent, "--line": l.line, "--field-bg": l.fieldBg, "--field-border": l.fieldBorder,
     "--header-bg": l.headerBg, "--header-ink": l.headerInk, "--anna-red": l.logo, "--gold": l.headerHover, "--anna-red-text": l.warn,
-    "--gold-text": l.gold, "--notice-bg": l.noticeBg, "--notice-line": l.noticeLine, "--logo-top": logoInkFor(contrast, l.headerBg),
+    "--gold-text": l.gold, "--notice-bg": l.noticeBg, "--notice-line": l.noticeLine, "--logo-top": logoInkFor(contrast, l.headerBg), "--name-on-layer": nameOnLayers(l),
     "color-scheme": l.dark ? "dark" : "light",
   };
   l.layers.forEach((c, i) => { v[`--layer-${i + 1}`] = c; });

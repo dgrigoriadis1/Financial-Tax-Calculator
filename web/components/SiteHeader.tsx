@@ -16,9 +16,10 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        {/* The name logo (stacked A + "nna"). The accessible name starts with the name it shows (WCAG 2.5.3), then says where it goes. */}
-        <Link href="/" className="logo" aria-label={`${BRAND_NAME}, ${t.nav.home}`}>
+        {/* The name logo (stacked A + "nna") is drawn, so the link is named by hidden text: the name it shows, then where it goes (WCAG 2.5.3). */}
+        <Link href="/" className="logo">
           <BrandLockup />
+          <span className="visually-hidden">{`${BRAND_NAME}, ${t.nav.home}`}</span>
         </Link>
         <HeaderTitle />
         <NavToggle label={t.nav.menu}>

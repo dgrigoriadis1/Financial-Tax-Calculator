@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, DEFAULT_LOOK, isLookId, LOOK_IDS, lookExtraVars, lookPairs, LOOKS, looksCss, mix, over } from "../lib/ui/looks";
+import { contrast, DEFAULT_LOOK, isLookId, LOOK_IDS, lookExtraVars, lookPairs, LOOKS, looksCss, mix, nameOnLayers, over } from "../lib/ui/looks";
 
 describe("looks", () => {
   it("Stack Glass is the default and it's light (Dimitri, Dec 19)", () => {
@@ -57,6 +57,17 @@ describe("looks", () => {
     }
     expect(lookExtraVars(LOOKS.classic)["--logo-top"]).toBe("#FFFFFF");
     expect(lookExtraVars(LOOKS.ice)["--logo-top"]).toBe("#17171A");
+  });
+
+  it("the red name on a stack layer stays red-ish and reads at 4.5:1 on every layer", () => {
+    for (const id of LOOK_IDS) {
+      const l = LOOKS[id];
+      const name = nameOnLayers(l);
+      expect(lookExtraVars(l)["--name-on-layer"]).toBe(name);
+      for (const c of [...l.layers, ...l.layers.map((x) => mix(x, l.card, 0.65))]) expect(contrast(name, c)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Where the red already reads, it is left as it is.
+    expect(nameOnLayers({ ...LOOKS.glass, layers: ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"] })).toBe(LOOKS.glass.warn.toUpperCase());
   });
 
   it("lays see-through colours over the page like the browser", () => {

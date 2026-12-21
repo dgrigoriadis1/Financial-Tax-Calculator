@@ -61,7 +61,7 @@ h1 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin: 0.2em 0 0.4em; }
 .look-subheading { margin-top: 20px; }
 /* The name logo: stacked A + "nna" in Inter Tight 800 (design hand-off). Its colours are fixed in every look;
    only the top bar and the "nna" turn white on a dark top bar (--logo-top, set per look). */
-.logo { display: inline-flex; align-items: flex-end; text-decoration: none; color: var(--logo-top, var(--header-ink)); padding: 6px 2px; border-radius: 8px; }
+.logo { position: relative; display: inline-flex; align-items: flex-end; text-decoration: none; color: var(--logo-top, var(--header-ink)); padding: 6px 2px; border-radius: 8px; }
 .brand-lockup { display: inline-flex; align-items: flex-end; gap: 2px; }
 .brand-mark { position: relative; display: inline-block; flex: none; width: 29px; height: 33px; }
 .brand-frame { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
@@ -247,6 +247,8 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 .home-stack-layers li:nth-last-child(5n+4) { --lc: var(--layer-4, color-mix(in srgb, var(--muted) 22%, var(--card))); --le: var(--layer-4-edge, var(--muted)); }
 .home-stack-layers li:nth-last-child(5n+5) { --lc: var(--layer-5, var(--card)); --le: var(--layer-5-edge, var(--line)); }
 .home-stack-layers li:nth-last-child(n+6) { background: color-mix(in srgb, var(--lc) 65%, var(--card)); }
+/* The red name on a coloured layer: the look's red, nudged until it reads at 4.5:1 on every layer (looks.ts nameOnLayers). */
+.home-stack-layers .anna { color: var(--name-on-layer, var(--ink)); }
 @keyframes layer-settle { from { transform: translateY(-10px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .home-stack-layers li { animation: none; } }
 

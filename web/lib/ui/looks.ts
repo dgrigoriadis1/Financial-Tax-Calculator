@@ -97,6 +97,21 @@ export interface LookTokens {
   radius?: number;
 }
 
+// WCAG 2 contrast.
+const channel = (c: number) => {
+  const s = c / 255;
+  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+};
+const luminance = (hex: string) => {
+  const h = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+};
+export function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
 // Colour helpers for the tokens below and the contrast checks.
 const parse = (c: string): [number, number, number, number] => {
   const m = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/);
@@ -121,11 +136,19 @@ export function mix(a: string, b: string, share: number): string {
   return toHex([0, 1, 2].map((i) => x[i] * share + y[i] * (1 - share)));
 }
 
-/** Stack layers from five solid colours: see-through over the page (stronger on light looks), with a darker edge. */
-function stackLayers(colours: string[], base: string, dark: boolean) {
-  const alpha = dark ? 0.34 : 0.55;
+/**
+ * Stack layers from five solid colours: see-through over the page (stronger on
+ * light looks), with a darker edge. Where the text wouldn't reach 4.5:1 on a
+ * layer, that layer is made a little more see-through until it does.
+ */
+function stackLayers(colours: string[], base: string, dark: boolean, ink: string) {
+  const start = dark ? 0.34 : 0.55;
+  const ok = (c: string) => contrast(ink, c) >= 4.5;
   return {
-    layers: colours.map((c) => mix(c, base, alpha)),
+    layers: colours.map((c) => {
+      for (let a = start; a > 0; a -= 0.01) if (ok(mix(c, base, a))) return mix(c, base, a);
+      return base;
+    }),
     layerEdges: colours.map((c) => (dark ? mix(c, base, 0.7) : mix(mix(c, "#000000", 0.8), base, 0.6))),
   };
 }
@@ -141,7 +164,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     dark: false, base: "#f7f3ee", card: "#fffdf9", ink: "#1f2420", muted: "#5d6660", accent: "#1b3a2d", accentSoft: "#2c5442",
     line: "#e2dbd1", fieldBg: "#ffffff", fieldBorder: "#858a83", headerBg: "#1b3a2d", headerInk: "#f7f3ee", logo: "#c4634f",
     headerHover: "#c9a24d", warn: "#a84f3c", gold: "#866722", noticeBg: "#fff6e6", noticeLine: "#ecd9ae",
-    ...stackLayers(["#1B3A2D", "#C9A24D", "#C4634F", "#8FA89A", "#FFFFFF"], "#f7f3ee", false),
+    ...stackLayers(["#1B3A2D", "#C9A24D", "#C4634F", "#8FA89A", "#FFFFFF"], "#f7f3ee", false, "#1f2420"),
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
@@ -162,7 +185,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
     headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
     headerGlass: "rgba(255,255,255,0.88)",
-    ...stackLayers(["#BFD7FF", "#A6E3F5", "#D2E9FF", "#9CC3FF", "#FFFFFF"], "#EEF4FD", false),
+    ...stackLayers(["#BFD7FF", "#A6E3F5", "#D2E9FF", "#9CC3FF", "#FFFFFF"], "#EEF4FD", false, "#0B2545"),
   },
   liquid: {
     dark: true, base: "#1A1033",
@@ -186,7 +209,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     card: "#1C1C24", ink: "#F4F3F7", muted: "#B9B7C4", accent: "#F4F3F7", accentSoft: "#D8D6E0", line: "#34343F", fieldBg: "#14141A", fieldBorder: "#8A889A",
     headerBg: "#1C1C24", headerInk: "#F4F3F7", logo: "#FF8F7A", headerHover: "#C9BCFF", warn: "#FF9C8A", gold: "#E8C46A", noticeBg: "#2A2418", noticeLine: "#5A4A28",
     headerGlass: "rgba(22,22,28,0.86)",
-    ...stackLayers(["#7A68E0", "#3FB7C2", "#A7CF4C", "#F08A5D", "#D8D6E0"], "#101014", true),
+    ...stackLayers(["#7A68E0", "#3FB7C2", "#A7CF4C", "#F08A5D", "#D8D6E0"], "#101014", true, "#F4F3F7"),
   },
   ember: {
     dark: true, base: "#1C0F0A",
@@ -194,7 +217,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     card: "#2C1A12", ink: "#FFF4EC", muted: "#E6CDBE", accent: "#FFB25A", accentSoft: "#FFC47F", line: "#4A2E20", fieldBg: "#22130D", fieldBorder: "#A07A62",
     headerBg: "#2C1A12", headerInk: "#FFF4EC", logo: "#FF8F7A", headerHover: "#FFB25A", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2416", noticeLine: "#6A4428",
     headerGlass: "rgba(34,18,12,0.86)",
-    ...stackLayers(["#B5482A", "#E0703A", "#FFB25A", "#FFD7A3", "#FFF4EC"], "#1C0F0A", true),
+    ...stackLayers(["#B5482A", "#E0703A", "#FFB25A", "#FFD7A3", "#FFF4EC"], "#1C0F0A", true, "#FFF4EC"),
   },
   // Fun themes. Original colours, no logos or club, transit or game marks.
   transit: {
@@ -202,28 +225,43 @@ export const LOOKS: Record<LookId, LookTokens> = {
     pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, #F4F4F2",
     card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#DADAD6", fieldBg: "#FFFFFF", fieldBorder: "#767676",
     headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
-    ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false),
+    ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false, "#1A1A1A"),
   },
   matchday: {
     dark: false, base: "#EEF5EC", pageBg: "repeating-linear-gradient(90deg, #EEF5EC 0 64px, #E5EFE2 64px 128px)",
     card: "#FFFFFF", ink: "#10240F", muted: "#3E5240", accent: "#1E6B2E", accentSoft: "#17562A", line: "#CFE0CB", fieldBg: "#FFFFFF", fieldBorder: "#6E8570",
     headerBg: "#1E6B2E", headerInk: "#FFFFFF", logo: "#FFD27A", headerHover: "#FFE08A", warn: "#9C3A20", gold: "#6B5410", noticeBg: "#FFF7DD", noticeLine: "#E6D49A",
-    ...stackLayers(["#1E6B2E", "#7BB661", "#FFD27A", "#9CC9E8", "#FFFFFF"], "#EEF5EC", false),
+    ...stackLayers(["#1E6B2E", "#7BB661", "#FFD27A", "#9CC9E8", "#FFFFFF"], "#EEF5EC", false, "#10240F"),
   },
   arcade: {
     dark: true, base: "#0D0B1E",
     pageBg: "linear-gradient(rgba(92,242,214,0.06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255,122,217,0.06) 1px, transparent 1px) 0 0 / 24px 24px, #0D0B1E",
     card: "#1A1733", ink: "#F5F3FF", muted: "#C9C4E8", accent: "#5CF2D6", accentSoft: "#8AF7E4", line: "#3A3566", fieldBg: "#120F28", fieldBorder: "#8C86C0",
     headerBg: "#1A1733", headerInk: "#F5F3FF", logo: "#FF7AD9", headerHover: "#FFE66D", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2440", noticeLine: "#544A80",
-    ...stackLayers(["#5CF2D6", "#FF7AD9", "#FFE66D", "#8C86C0", "#F5F3FF"], "#0D0B1E", true),
+    ...stackLayers(["#5CF2D6", "#FF7AD9", "#FFE66D", "#8C86C0", "#F5F3FF"], "#0D0B1E", true, "#F5F3FF"),
   },
   skyline: {
     dark: true, base: "#0E1420", pageBg: "linear-gradient(180deg, #0E1420 0%, #1B2436 100%)",
     card: "#1A2232", ink: "#F2F5FA", muted: "#B8C2D4", accent: "#FFC857", accentSoft: "#FFD98A", line: "#2F3A50", fieldBg: "#121A28", fieldBorder: "#8592AA",
     headerBg: "#1A2232", headerInk: "#F2F5FA", logo: "#FF8F7A", headerHover: "#FFC857", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2618", noticeLine: "#5A4A28",
-    ...stackLayers(["#FFC857", "#FF8F7A", "#7FB3FF", "#B8C2D4", "#F2F5FA"], "#0E1420", true),
+    ...stackLayers(["#FFC857", "#FF8F7A", "#7FB3FF", "#B8C2D4", "#F2F5FA"], "#0E1420", true, "#F2F5FA"),
   },
 };
+
+/**
+ * The red name (the word Anna) where it sits on a stack layer: the look's red,
+ * darkened on light looks or lightened on dark ones just enough to reach 4.5:1
+ * on every layer, the lighter second round included.
+ */
+export function nameOnLayers(l: LookTokens): string {
+  const under = [...l.layers, ...l.layers.map((c) => mix(c, l.card, 0.65))];
+  const toward = l.dark ? "#FFFFFF" : "#000000";
+  for (let step = 0; step <= 50; step++) {
+    const c = mix(l.warn, toward, 1 - step / 50);
+    if (under.every((b) => contrast(c, b) >= 4.5)) return c;
+  }
+  return l.ink;
+}
 
 /** The see-through and shape tokens, with their fallbacks for looks that don't set them. */
 export function lookExtraVars(l: LookTokens): Record<string, string> {
@@ -239,6 +277,7 @@ export function lookExtraVars(l: LookTokens): Record<string, string> {
     "--good": l.good ?? l.accent,
     "--on-accent": l.onAccent ?? l.base,
     "--logo-top": logoInkFor(contrast, l.headerBg),
+    "--name-on-layer": nameOnLayers(l),
   };
   l.layers.forEach((c, i) => { v[`--layer-${i + 1}`] = c; });
   l.layerEdges.forEach((c, i) => { v[`--layer-${i + 1}-edge`] = c; });
@@ -252,21 +291,6 @@ export function looksCss(): string {
     const extra = Object.entries(lookExtraVars(l)).map(([k, x]) => `${k}:${x}`).join(";");
     return `[data-look="${id}"]{color-scheme:${l.dark ? "dark" : "light"};--cream:${l.base};--page-bg:${l.pageBg ?? l.base};--card:${l.card};--ink:${l.ink};--muted:${l.muted};--forest:${l.accent};--forest-soft:${l.accentSoft};--focus:${l.accent};--line:${l.line};--field-bg:${l.fieldBg};--field-border:${l.fieldBorder};--header-bg:${l.headerBg};--header-ink:${l.headerInk};--anna-red:${l.logo};--gold:${l.headerHover};--anna-red-text:${l.warn};--gold-text:${l.gold};--notice-bg:${l.noticeBg};--notice-line:${l.noticeLine};${extra}}`;
   }).join("\n");
-}
-
-// WCAG 2 contrast.
-const channel = (c: number) => {
-  const s = c / 255;
-  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-};
-const luminance = (hex: string) => {
-  const h = hex.replace("#", "");
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-};
-export function contrast(a: string, b: string): number {
-  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
 }
 
 /** Every text and edge pair a look has to pass: [name, foreground, background, minimum]. */
@@ -304,9 +328,13 @@ export function lookPairs(l: LookTokens): [string, string, string, number][] {
     const bar = over(l.headerGlass, l.base);
     pairs.push(["header text on see-through bar", l.headerInk, bar, 4.5], ["header hover on see-through bar", l.headerHover, bar, 4.5], ["logo name on see-through bar", logoTop, bar, 3]);
   }
-  // Stack layers: the text on each, also in the lighter second round when a stack has more than five layers.
+  // Stack layers: the text and the red name on each, also in the lighter second round when a stack has more than five layers.
   l.layers.forEach((c, i) => {
-    pairs.push([`text on layer ${i + 1}`, l.ink, c, 4.5], [`text on layer ${i + 1}, second round`, l.ink, mix(c, l.card, 0.65), 4.5]);
+    const second = mix(c, l.card, 0.65);
+    pairs.push(
+      [`text on layer ${i + 1}`, l.ink, c, 4.5], [`text on layer ${i + 1}, second round`, l.ink, second, 4.5],
+      [`the red name on layer ${i + 1}`, nameOnLayers(l), c, 4.5], [`the red name on layer ${i + 1}, second round`, nameOnLayers(l), second, 4.5],
+    );
   });
   return pairs;
 }
