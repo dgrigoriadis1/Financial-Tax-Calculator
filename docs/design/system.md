@@ -18,7 +18,7 @@ Start from Apple's Human Interface Guidelines and build every screen from the sa
 | Type | 34 large title, 28 title, 22, 20, 17 body and headline, 15 secondary, 13 footnote, 12 caption; respects the person's text size |
 | Radius | 8 small controls, 14 cards (today's `--radius`), 22 sheets; nested corners get smaller inside |
 | Tap targets | at least 44 by 44 px |
-| Motion | 120 ms press, 200 ms move, 250 ms sheet, ease-out; Reduce motion turns them into fades |
+| Motion | 120 ms press, 200 ms move, 250 ms sheet, ease-out; Reduce motion turns them into fades. Which small transitions to use: `docs/design/transitions.md` |
 | Elevation | at most three surface levels per look |
 | Colour | from the chosen look's tokens (`docs/design/look-tokens.json`); text roles from one neutral ramp |
 
