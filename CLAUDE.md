@@ -153,6 +153,10 @@ Anna has three official documents that must always match the work: `docs/TECHNIC
 
 Every screen follows the ten laws in `docs/design/ux-laws.md` (Hick, Fitts, Jakob, Miller, peak-end, Doherty, Tesler, aesthetic-usability, Von Restorff, goal-gradient): one main action per screen, at the bottom in thumb reach on phones, familiar patterns, short steps, feedback under 0.4 seconds, Anna carries the complexity, the accent marks only the main action, and progress shows only real steps. The builder checks before building, design prep when reviewing, the tester before passing.
 
+## Design system: consistent, fast, familiar (from Dimitri, Dec 21, 2026)
+
+Every screen follows `docs/design/system.md`: one set of spacing, type, radius and motion tokens taken from Apple's Human Interface Guidelines ("starting from design systems that already work so it feels like a sleep and expensive Apple app"); every tap answers at once and saves in the background ("every touch click loading bar has a quick response and works in the background"); and the layout basics stay familiar ("Don't overly innovate the layout basics").
+
 ## The look is Dimitri's call (from Dimitri, Dec 14, 2026)
 
 The look and feel of Anna matters a great deal to him, and the final UI design will be worked out in a conversation with him later. Until then:

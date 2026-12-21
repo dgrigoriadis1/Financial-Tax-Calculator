@@ -32,3 +32,5 @@ Code map (trial from Dec 19, 2026): at the start of a session build the Graphify
 Before passing a screen, check the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026), including tap targets and feedback under 0.4 seconds at phone width.
 
 Test the cases in `docs/RESILIENCE.md` for every change that saves, fetches or adds a page (Dimitri, Dec 19, 2026).
+
+Check `docs/design/system.md` on every screen: 44 px tap targets, feedback within 400 ms, no layout shift (Dimitri, Dec 21, 2026).
