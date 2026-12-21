@@ -8,6 +8,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES, type SpendCategory } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { MAX_FILE_BYTES, merchantKey, monthlyByCategory, parseStatementFile, rememberCategories, summarize, type ParseResult } from "@/lib/statement/parse";
+import { TableScroll } from "@/components/TableScroll";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -41,7 +42,13 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) return setError(s.tooBig);
     if (!/\.(csv|ofx|qfx)$/i.test(file.name) && file.type !== "text/csv") return setError(s.notCsv);
-    const parsed = parseStatementFile(await file.text());
+    let parsed: ParseResult;
+    try {
+      parsed = parseStatementFile(await file.text());
+    } catch {
+      // The browser couldn't read the file (moved, locked or not text).
+      return setError(s.nothingFound);
+    }
     if (parsed.transactions.length === 0) return setError(s.nothingFound);
     // Start from the categories the person chose on earlier statements.
     const keys = new Set(parsed.transactions.map((tr) => merchantKey(tr.description)));
@@ -116,12 +123,13 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
           <details>
             <summary>{s.merchantsHeading}</summary>
             <p className="muted"><RichText text={s.merchantsHint} /></p>
+            <TableScroll label={s.merchantsHeading}>
             <table>
               <thead>
                 <tr>
-                  <th>{s.colMerchant}</th>
-                  <th>{s.colTotal}</th>
-                  <th>{s.colCategory}</th>
+                  <th scope="col">{s.colMerchant}</th>
+                  <th scope="col">{s.colTotal}</th>
+                  <th scope="col">{s.colCategory}</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,6 +157,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
                 ))}
               </tbody>
             </table>
+            </TableScroll>
           </details>
         </section>
       )}

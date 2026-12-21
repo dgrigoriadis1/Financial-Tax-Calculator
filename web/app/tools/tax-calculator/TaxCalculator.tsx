@@ -9,7 +9,8 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { EMPTY_INPUTS, calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, TAX_YEARS, isTaxYear } from "@/lib/tax/years";
-import { saveScenario } from "./actions";
+import { saveScenario, type SaveResult } from "./actions";
+import { settle } from "@/lib/ui/safe";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { incomeTotals } from "@/lib/networth/income";
 
@@ -34,7 +35,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
     setInputs((prev) => ({ ...prev, province: profile.province, employment: profile.income, rrsp: profile.rrsp, interest: invest.interest, eligDiv: invest.eligDiv, nonEligDiv: invest.nonEligDiv }));
   }, [ready, profile]);
   const [name, setName] = useState("");
-  const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "saved" | "error" | "signedOut">("idle");
   const [pending, startTransition] = useTransition();
 
   const result = useMemo(() => calculateTax(inputs), [inputs]);
@@ -46,24 +47,28 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   const pct = (n: number) => (locale === "fr" ? `${n.toFixed(1).replace(".", ",")} %` : `${n.toFixed(1)}%`);
   const balance = (n: number) => `${n > 0 ? t.tax.youOwe : t.tax.refund}: ${money(Math.abs(n))}`;
 
+  // Amounts are never below zero: a minus sign typed by mistake counts as nothing, like an empty box.
+  const amount = (raw: string) => {
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  };
   const setNumber = (key: NumericKey, raw: string) => {
-    const value = raw === "" ? 0 : Number(raw);
-    const clean = Number.isFinite(value) ? value : 0;
+    const clean = amount(raw);
     setInputs((prev) => ({ ...prev, [key]: clean }));
     if (key === "employment") update({ income: clean });
     if (key === "rrsp") update({ rrsp: clean });
     setStatus("idle");
   };
   const setCredit = (id: string, raw: string) => {
-    const value = raw === "" ? 0 : Number(raw);
-    setInputs((prev) => ({ ...prev, provCredits: { ...prev.provCredits, [id]: Number.isFinite(value) ? value : 0 } }));
+    setInputs((prev) => ({ ...prev, provCredits: { ...prev.provCredits, [id]: amount(raw) } }));
     setStatus("idle");
   };
 
   const onSave = () =>
     startTransition(async () => {
-      const r = await saveScenario(name || `${province.name} ${new Date().toISOString().slice(0, 10)}`, inputs);
-      setStatus(r.ok ? "saved" : "error");
+      // A name of only spaces gets the default name, so the save never fails on it.
+      const r = await settle<SaveResult>(() => saveScenario(name.trim() || `${province.name} ${new Date().toISOString().slice(0, 10)}`, inputs), { ok: false, reason: "error" });
+      setStatus(r.ok ? "saved" : r.reason === "signed_out" ? "signedOut" : "error");
     });
 
   const visibleFields = (fields: NumericKey[]) => fields.filter((f) => f !== "qpip" || province.hasQPIP);
@@ -170,8 +175,9 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
               <input type="text" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <button className="btn" type="button" onClick={onSave} disabled={pending}>{t.tax.save}</button>
-            {status === "saved" && <span>{t.tax.saved}</span>}
-            {status === "error" && <span className="error">{t.auth.error}</span>}
+            {status === "saved" && <span role="status">{t.tax.saved}</span>}
+            {status === "error" && <span className="error" role="alert">{t.auth.error}</span>}
+            {status === "signedOut" && <Link href="/sign-in">{t.tax.signInToSave}</Link>}
           </div>
         ) : (
           <p><Link href="/sign-in">{t.tax.signInToSave}</Link></p>

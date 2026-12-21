@@ -14,6 +14,7 @@ import { todayIso } from "@/lib/budget/engine";
 import { WorthChart } from "./WorthChart";
 import { MIX_CLASSES, actualMix, mixPercents, splitNewMoney, targetAddsUp } from "@/lib/networth/mix";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { TableScroll } from "@/components/TableScroll";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -253,6 +254,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
             <WorthChart points={worthHistory} money={money} monthName={monthName} label={w.historyLabel} />
             <details>
               <summary>{w.historyTable}</summary>
+              <TableScroll label={w.historyTable}>
               <table>
                 <thead>
                   <tr><th scope="col">{w.colMonth}</th><th scope="col">{w.colNet}</th><th scope="col">{w.colNote}</th><th scope="col"><span className="visually-hidden">{w.remove}</span></th></tr>
@@ -272,6 +274,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                   ))}
                 </tbody>
               </table>
+              </TableScroll>
             </details>
           </>
         ) : (

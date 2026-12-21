@@ -111,7 +111,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
 
       <section aria-live="polite" className="cards">
         <div className="card">
-          <h3>{r.rrspTitle}</h3>
+          <h2 className="minor">{r.rrspTitle}</h2>
           {result.rrsp.deadline && result.rrsp.taxYear != null ? (
             <p>{fill(r.rrspDeadline, { year: String(result.rrsp.taxYear), date: dateName(result.rrsp.deadline), days: String(result.rrsp.daysLeft) })}</p>
           ) : (
@@ -129,7 +129,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
         </div>
 
         <div className="card">
-          <h3>{r.tfsaTitle}</h3>
+          <h2 className="minor">{r.tfsaTitle}</h2>
           {tfsaRoom > 0 ? <p><strong>{fill(r.tfsaRoomLine, { room: money(tfsaRoom) })}</strong></p> : <p className="muted">{r.tfsaEnter}</p>}
           {result.tfsa.nextDate && tfsaRoom > 0 && (
             <p>{fill(r.tfsaNext, { date: dateName(result.tfsa.nextDate), amount: money(result.tfsa.nextIncrease), after: money(result.tfsa.roomAfter) })}</p>
@@ -138,7 +138,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
         </div>
 
         <div className="card">
-          <h3>{r.fhsaTitle}</h3>
+          <h2 className="minor">{r.fhsaTitle}</h2>
           {result.fhsa.contribution > 0 && income > 0 ? (
             <>
               <p><strong>{fill(r.fhsaLine, { amount: money(result.fhsa.contribution), date: dateName(result.fhsa.deadline), refund: money(result.fhsa.refund) })}</strong></p>

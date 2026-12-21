@@ -16,6 +16,7 @@ import { idleCashCost } from "@/lib/cash/engine";
 import { RATES_CHECKED_ON, ratesByRegular } from "@/lib/cash/rates";
 import { feeCheck } from "@/lib/networth/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
+import { TableScroll } from "@/components/TableScroll";
 
 /** The few spending categories the quick check asks about; the card optimizer has them all. */
 const CHECK_CATEGORIES: SpendCategory[] = ["grocery", "dining", "gas", "transit", "online", "other"];
@@ -120,6 +121,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
         </div>
         <details>
           <summary>{fill(t.cash.postedTitle, { date: dateLong(RATES_CHECKED_ON) })}</summary>
+          <TableScroll label={t.cash.postedTitle.replace(" {date}", "")}>
           <table>
             <caption className="visually-hidden">{t.cash.postedTitle.replace(" {date}", "")}</caption>
             <thead>
@@ -137,6 +139,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
               ))}
             </tbody>
           </table>
+          </TableScroll>
           <p className="muted"><RichText text={t.cash.postedNote} /></p>
         </details>
       </fieldset>

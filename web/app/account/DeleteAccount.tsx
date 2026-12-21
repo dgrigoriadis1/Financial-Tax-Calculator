@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { PROFILE_STORAGE_KEY } from "@/lib/profile/schema";
+import { settle } from "@/lib/ui/safe";
 import { deleteMyAccount } from "./actions";
 
 /**
@@ -21,7 +22,7 @@ export function DeleteAccount({ t }: { t: Dictionary }) {
     const id = window.setTimeout(() => {
       setWaiting(false);
       start(async () => {
-        const ok = await deleteMyAccount();
+        const ok = await settle(deleteMyAccount, false);
         if (!ok) return setFailed(true);
         try {
           window.localStorage.removeItem(PROFILE_STORAGE_KEY);

@@ -5,6 +5,7 @@ import { RichText } from "@/components/RichText";
 import { compareFx, FX_CHECKED_ON } from "@/lib/fx/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { TableScroll } from "@/components/TableScroll";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -46,6 +47,7 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
         </label>
       </fieldset>
       {yearly > 0 && (
+        <TableScroll label={f.title}>
         <table>
           <caption className="visually-hidden">{fill(f.caption, { amount: money(yearly) })}</caption>
           <thead>
@@ -61,6 +63,7 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
             ))}
           </tbody>
         </table>
+        </TableScroll>
       )}
       <p className="muted"><RichText text={fill(f.note, { date: dateName(FX_CHECKED_ON) })} /></p>
     </section>

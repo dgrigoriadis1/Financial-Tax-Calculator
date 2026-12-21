@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { CopyButton } from "@/components/CopyButton";
+import { TableScroll } from "@/components/TableScroll";
 import { UndoToast } from "@/components/UndoToast";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -281,7 +282,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
             <p className="muted">{b.mathSource}</p>
           </details>
         )}
-        <label>
+        <label className="checkbox">
           <input
             type="checkbox"
             checked={selfEmployed}
@@ -457,7 +458,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           </button>
         )}
 
-        <h3>{b.soonHeading}</h3>
+        <h2 className="minor">{b.soonHeading}</h2>
         {soon.length === 0 ? (
           <p className="muted">{b.soonNone}</p>
         ) : (
@@ -519,7 +520,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
 
         {plan.changes.length > 0 && (
           <>
-            <h3>{b.changesHeading}</h3>
+            <h2 className="minor">{b.changesHeading}</h2>
             <ul className="list">
               {plan.changes.map((c) => (
                 <li key={c.id}>
@@ -541,7 +542,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
       {paid && (
         <section>
           <h2>{b.monthsHeading}</h2>
-          <div style={{ overflowX: "auto" }}>
+          <TableScroll label={b.monthsHeading}>
             <table className="months">
               <thead>
                 <tr>
@@ -573,7 +574,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="muted">{b.monthsNote}</p>
         </section>
       )}

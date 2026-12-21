@@ -138,7 +138,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
           <span className="look-mode">{dark ? l.dark : l.light}</span>
         </label>
       </div>
-      <h3 className="look-subheading">{l.fun}</h3>
+      <h2 className="minor look-subheading">{l.fun}</h2>
       <p className="muted">{l.funHint}</p>
       <div className="look-grid" role="radiogroup" aria-label={l.fun}>
         {FUN_LOOK_IDS.map((id) => (

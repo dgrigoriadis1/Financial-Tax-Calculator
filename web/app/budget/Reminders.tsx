@@ -48,7 +48,7 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
       <h2>{r.heading}</h2>
       <p className="muted"><RichText text={r.intro} /></p>
       <div className="form-grid">
-        <label>
+        <label className="checkbox">
           <input type="checkbox" checked={reminders.weekly} onChange={(e) => update({ reminders: { ...reminders, weekly: e.target.checked } })} />{" "}
           {r.weekly}
         </label>

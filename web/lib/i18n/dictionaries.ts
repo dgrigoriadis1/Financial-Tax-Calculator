@@ -168,6 +168,7 @@ export const en = {
     sent: "Check your email for the sign-in link.",
     notConfigured: "Accounts are not switched on in this preview yet.",
     error: "That did not work. Please try again.",
+    linkExpired: "That sign-in link didn't work. Links last one hour and work once. Enter your email below for a new one.",
   },
   shared: {
     title: "Shared budget",
@@ -1451,6 +1452,7 @@ export const fr: Dictionary = {
     sent: "Consultez vos courriels pour le lien de connexion.",
     notConfigured: "Les comptes ne sont pas encore activés dans cet aperçu.",
     error: "Cela n'a pas fonctionné. Veuillez réessayer.",
+    linkExpired: "Ce lien de connexion n'a pas fonctionné. Les liens sont valides une heure et une seule fois. Entrez votre courriel ci-dessous pour en recevoir un nouveau.",
   },
   shared: {
     title: "Budget partagé",

@@ -6,6 +6,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { breakEven, CPP, cppTotal, OAS, PENSIONS_CHECKED_ON, QPP_SOURCE, timingTable } from "@/lib/pensions/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { TableScroll } from "@/components/TableScroll";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -27,6 +28,8 @@ export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) 
   };
 
   const result = useMemo(() => timingTable({ cppAt65, yearsInCanada: years, otherIncome: other, untilAge: until }), [cppAt65, years, other, until]);
+  // The age the table counts to: the engine keeps it between 71 and 105, so the words match the table while someone types.
+  const untilAge = Math.min(105, Math.max(71, Math.floor(until) || 90));
   const even = useMemo(() => breakEven((s, u) => cppTotal(cppAt65, s, u), 65, 70), [cppAt65]);
 
   if (!ready) return null;
@@ -59,16 +62,17 @@ export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) 
       </fieldset>
 
       <section aria-live="polite">
-        <h2>{fill(p.bestHeading, { age: String(result.best), until: String(until) })}</h2>
+        <h2>{fill(p.bestHeading, { age: String(result.best), until: String(untilAge) })}</h2>
         {even !== null && <p>{fill(p.breakEven, { age: String(even) })}</p>}
+        <TableScroll label={fill(p.tableCaption, { until: String(untilAge) })}>
         <table>
-          <caption className="visually-hidden">{fill(p.tableCaption, { until: String(until) })}</caption>
+          <caption className="visually-hidden">{fill(p.tableCaption, { until: String(untilAge) })}</caption>
           <thead>
             <tr>
               <th scope="col">{p.colStart}</th>
               <th scope="col">{p.colCpp}</th>
               <th scope="col">{p.colOas}</th>
-              <th scope="col">{fill(p.colTotal, { until: String(until) })}</th>
+              <th scope="col">{fill(p.colTotal, { until: String(untilAge) })}</th>
             </tr>
           </thead>
           <tbody>
@@ -82,6 +86,7 @@ export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) 
             ))}
           </tbody>
         </table>
+        </TableScroll>
         <p className="muted">{p.oasNote}</p>
       </section>
 

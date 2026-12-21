@@ -63,7 +63,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
         <legend>{b.householdHeading}</legend>
         <p className="muted">{b.householdHint}</p>
         <div className="form-grid">
-          <label>
+          <label className="checkbox">
             <input type="checkbox" checked={household.partner} onChange={(e) => update({ household: { ...household, partner: e.target.checked } })} />{" "}
             {b.partner}
           </label>
@@ -144,7 +144,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
           <div className="cards">
             {results.map((r) => (
               <div className="card" key={r.id}>
-                <h3>{b.names[r.id]}</h3>
+                <h2 className="minor">{b.names[r.id]}</h2>
                 <p><strong>{b[r.status]}</strong></p>
                 {r.upTo !== null && <p>{fill(b.upTo, { amount: money(r.upTo) })}</p>}
                 {r.estimate !== null && r.estimate > 0 && <p><RichText text={fill(b.estimate, { amount: money(r.estimate) })} /></p>}

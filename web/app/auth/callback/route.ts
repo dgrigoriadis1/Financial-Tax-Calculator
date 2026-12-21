@@ -17,5 +17,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL(next, url.origin));
     }
   }
-  return NextResponse.redirect(new URL("/sign-in", url.origin));
+  // An expired, used or broken link: back to sign-in, which says so and offers a new link.
+  return NextResponse.redirect(new URL("/sign-in?link=expired", url.origin));
 }
