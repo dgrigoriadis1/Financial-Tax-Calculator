@@ -265,7 +265,8 @@ test("budget goals: a new pace changes the monthly amount and the landing month;
   await page.getByLabel(g.target).fill("12000");
   await page.getByLabel(g.saved).fill("2000");
   await page.getByLabel(`${g.date}: ${g.dateMonth}`).selectOption("3");
-  await page.getByLabel(g.dateYear).selectOption(String(year));
+  // The budget page also has "Yearly salary", so the year picker is found as a picker whose name starts with "Year".
+  await page.getByRole("combobox", { name: new RegExp(`^${esc(g.dateYear)}`) }).selectOption(String(year));
   const around = lineRe(g.lineAround, { monthly: money(close.monthly), date: formatMonth(date, "en"), late: formatMonth(close.lands, "en") });
   await expect(page.getByText(around)).toBeVisible();
 
