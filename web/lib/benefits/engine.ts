@@ -56,7 +56,7 @@ import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
 export const BENEFITS_CHECKED_ON = "2026-12-14";
 
-export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily" | "skLowIncome" | "nsChild" | "nsAffordable" | "nbChild" | "nbHst" | "nlChild" | "nlIncome" | "peChild" | "peEssentials";
+export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily" | "skLowIncome" | "nsChild" | "nsAffordable" | "nbChild" | "nbHst" | "nlChild" | "nlIncome" | "peChild" | "peEssentials" | "cdcp";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
 export type BenefitStatus = "likely" | "reduced" | "no" | "check";
 
@@ -86,6 +86,8 @@ export interface BenefitsInputs {
   senior?: boolean;
   /** Lived in Northern Ontario on December 31, 2025 (Northern Ontario energy credit). */
   northernOntario?: boolean;
+  /** Has access to private dental coverage of any kind (Canadian Dental Care Plan). */
+  dentalCoverage?: boolean;
 }
 
 export const CGEB = {
@@ -418,6 +420,20 @@ export function bcFamilyBenefit(familyIncome: number, kids: number, singleParent
   return round2(Math.max(0, floor - BCFB.rate * (income - BCFB.floorUntil)));
 }
 
+/**
+ * Canadian Dental Care Plan: Canada.ca "Do you qualify" (modified 2026-12-17),
+ * read Dec 21, 2026. All four must hold: no access to private dental
+ * coverage (work, pension, a family member's plan, one bought, or a health
+ * spending account that covers dental), both partners filed a return,
+ * adjusted family net income under $90,000, and both are Canadian residents
+ * for tax purposes. It pays part of the cost of care rather than a fixed sum,
+ * so Anna shows no amount.
+ */
+export const CDCP = {
+  incomeUnder: 90000,
+  source: "https://www.canada.ca/en/services/benefits/dental/dental-care-plan/qualify.html",
+};
+
 const CRA_PROVINCE = "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-";
 
 /**
@@ -676,6 +692,12 @@ export function checkBenefits(raw: BenefitsInputs): BenefitResult[] {
     const est = peiEssentials(income, family);
     const max = family ? PEIEB.family.max : PEIEB.single.max;
     out.push({ id: "peEssentials", status: est >= max ? "likely" : "reduced", upTo: max, estimate: est, sourceUrl: PEIEB.source });
+  }
+
+  if (raw.dentalCoverage !== true && income < CDCP.incomeUnder) {
+    out.push({ id: "cdcp", status: "check", upTo: null, estimate: null, sourceUrl: CDCP.source });
+  } else {
+    out.push({ id: "cdcp", status: "no", upTo: null, estimate: null, sourceUrl: CDCP.source });
   }
 
   return out;

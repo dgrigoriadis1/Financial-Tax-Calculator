@@ -24,11 +24,11 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
   const { profile, update } = useProfile();
   const { province, income, household, home } = profile;
   // Home costs are kept in the profile, so Next $1,000 counts the same Ontario credit.
-  const { rentPaid, propertyTax, senior, northernOntario: northern } = home;
+  const { rentPaid, propertyTax, senior, northernOntario: northern, dentalCoverage } = home;
   const setHome = (patch: Partial<typeof home>) => update({ home: { ...home, ...patch } });
   const results = useMemo(
-    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household, senior, northernOntario: northern }),
-    [province, income, rentPaid, propertyTax, household, senior, northern],
+    () => checkBenefits({ province, income, workIncome: income, rentPaid, propertyTax, household, senior, northernOntario: northern, dentalCoverage }),
+    [province, income, rentPaid, propertyTax, household, senior, northern, dentalCoverage],
   );
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -131,6 +131,11 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
           </label>
         </fieldset>
       )}
+
+      <label className="checkbox">
+        <input type="checkbox" checked={dentalCoverage} onChange={(e) => setHome({ dentalCoverage: e.target.checked })} />{" "}
+        {b.dental}
+      </label>
 
       <section aria-live="polite">
         {income <= 0 ? (
