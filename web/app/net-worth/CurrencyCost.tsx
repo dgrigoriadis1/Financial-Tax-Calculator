@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
 import { compareFx, FX_CHECKED_ON } from "@/lib/fx/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { useProfile } from "@/lib/profile/ProfileProvider";
 import { TableScroll } from "@/components/TableScroll";
 
 const fill = (text: string, vars: Record<string, string>) =>
@@ -12,9 +13,13 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
   const f = t.fx;
-  const [yearly, setYearly] = useState(0);
-  const [size, setSize] = useState(0);
-  const [own, setOwn] = useState("");
+  // Kept in the shared profile, so the figures are there next time and for other tools.
+  const { profile, ready, update } = useProfile();
+  const { yearly, size, own } = profile.fx;
+  const setFx = (change: Partial<typeof profile.fx>) => update({ fx: { ...profile.fx, ...change } });
+  const setYearly = (v: number) => setFx({ yearly: v });
+  const setSize = (v: number) => setFx({ size: v });
+  const setOwn = (v: string) => setFx({ own: v });
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
@@ -24,8 +29,10 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
     const v = Number(raw);
     return Number.isFinite(v) && v > 0 ? v : 0;
   };
-  const ownPct = own.trim() === "" ? undefined : Number(own);
+  const ownPct = own.trim() === "" ? undefined : Number(own.replace(",", "."));
   const rows = useMemo(() => compareFx(yearly, size, ownPct), [yearly, size, ownPct]);
+
+  if (!ready) return null;
 
   return (
     <section>

@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.22 (living document)**
+**Version 3.23 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -85,11 +85,19 @@ This keeps the v1 spec's "API-first" principle. Each figure carries its
 official source and check date in the code; `docs/SOURCES.md` lists the
 sources and when each set was last checked.
 
-- **Shared profile** (`lib/profile/`): province, income and pay frequency,
-  employment type, RRSP plan, card spending and current card, budget,
-  savings room and household. Kept in the browser when signed out and in
-  `profiles.details` when signed in. Every tool fills in from it and saves
-  changes back, so one change updates every tool.
+- **Shared profile** (`lib/profile/`): the one living financial profile.
+  Province, income and pay frequency, employment type, RRSP plan, card
+  spending and current card, budget, savings room and account guard,
+  household and home, debts, net worth accounts and history, tax slip and
+  deduction figures (`taxReturn`), pension timing, year turned 18, currency
+  spending (`fx`) and the parental leave plan. Kept in the browser when
+  signed out and in `profiles.details` when signed in. Every tool reads it
+  and writes changes back, so one change updates every tool; no tool keeps
+  its own copy. Each field has a default, so older saved profiles load.
+  `docs/PROFILE-MAP.md` lists every input and where it lives;
+  `tests/one-profile.test.ts` fails on a new browser key, cookie, table
+  write or database function outside its allowed list. A real connection
+  writes what it pulls through `connectionChange` (`lib/connections/`).
 - **Tax engine** (`lib/tax/`): federal and provincial income tax for all ten
   provinces (territories not yet), tax years 2025 and 2026, plus 2027
   figures used for budget months in 2027. Basic personal amount as a credit,
@@ -269,7 +277,8 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
-| Dec 21, 2026 | 3.22 | Design tokens (backlog item 24, Dimitri Dec 21): spacing, type, weight, radius, line, motion and size scales in `globals.css`; every rule and inline style on them; figures in the number font; `tests/design-tokens.test.ts`. |
+| Dec 21, 2026 | 3.22 | One living financial profile (backlog 28): tax calculator slip figures, pension timing, year turned 18, currency cost and the leave plan moved into the shared profile; `docs/PROFILE-MAP.md`; `connectionChange`; `tests/one-profile.test.ts`. |
+| Dec 21, 2026 | 3.23 | Design tokens (backlog item 24, Dimitri Dec 21): spacing, type, weight, radius, line, motion and size scales in `globals.css`; every rule and inline style on them; figures in the number font; `tests/design-tokens.test.ts`. |
 | Dec 21, 2026 | 3.21 | First run (`docs/design/onboarding.md`, Dimitri Dec 21): five screens with a mockup; backlog item 29. |
 | Dec 21, 2026 | 3.20 | Parental leave pay planner (`lib/family/leave.ts`, `/family/leave`): EI and QPIP weeks and rates from the official pages, month-by-month take-home and the gap, added to the budget as a planned cost. |
 | Dec 21, 2026 | 3.19 | Release test (`docs/RESILIENCE.md`, Dimitri Dec 21): cases 12 to 14, six-area test with P0, P1 and P2 severity; tester step; backlog item 27. |

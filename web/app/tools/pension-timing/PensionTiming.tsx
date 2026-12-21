@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { breakEven, CPP, cppTotal, OAS, PENSIONS_CHECKED_ON, QPP_SOURCE, timingTable } from "@/lib/pensions/engine";
@@ -13,11 +13,14 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) {
   const p = t.pensions;
-  const { profile, ready } = useProfile();
-  const [cppAt65, setCpp] = useState(CPP.average65);
-  const [years, setYears] = useState(40);
-  const [other, setOther] = useState(0);
-  const [until, setUntil] = useState(90);
+  const { profile, ready, update } = useProfile();
+  // Kept in the shared profile, so the figures from a Service Canada statement are typed once.
+  const { cppAt65, yearsInCanada: years, otherIncome: other, untilAge: until } = profile.pensions;
+  const set = (change: Partial<typeof profile.pensions>) => update({ pensions: { ...profile.pensions, ...change } });
+  const setCpp = (v: number) => set({ cppAt65: v });
+  const setYears = (v: number) => set({ yearsInCanada: v });
+  const setOther = (v: number) => set({ otherIncome: v });
+  const setUntil = (v: number) => set({ untilAge: v });
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));

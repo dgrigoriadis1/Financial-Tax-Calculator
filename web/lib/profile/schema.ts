@@ -13,6 +13,10 @@ import { EMPTY_IDLE_CASH, type IdleCash } from "../cash/engine";
 import { ASSET_KINDS, MAX_ASSETS, MAX_FEE_PCT, type Asset } from "../networth/engine";
 import { MAX_HISTORY, type WorthPoint } from "../networth/history";
 import { EMPTY_MIX, type Mix } from "../networth/mix";
+import { EMPTY_INPUTS, type TaxInputs } from "../tax/engine";
+import { CURRENT_TAX_YEAR, TAX_YEARS, type TaxYear } from "../tax/years";
+import { CPP } from "../pensions/engine";
+import { LEAVE_PLANS, type LeavePlan } from "../family/leave";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -63,7 +67,65 @@ export interface Profile {
   countChecks: boolean;
   /** Categories the person changed on a statement, by merchant name, kept for their next statement. */
   merchantCategories: Record<string, SpendCategory>;
+  /** Tax slip and receipt figures from the tax calculator. Province, income and RRSP live above, once. */
+  taxReturn: TaxReturn;
+  /** What the pension timing tool needs: expected CPP at 65, years in Canada, other retirement income, age to plan to. */
+  pensions: PensionPlan;
+  /** Year the person turned 18, for TFSA room when they never put money in one (0 when not given). */
+  turned18: number;
+  /** Spending in other currencies, for the currency cost check. */
+  fx: FxHabits;
+  /** Parental leave plan, for the leave pay planner. */
+  leave: LeavePrefs;
 }
+
+/** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
+export type TaxReturn = Omit<TaxInputs, "province" | "employment" | "rrsp" | "year"> & { year: TaxYear };
+type TaxReturnNumber = keyof Omit<TaxReturn, "provCredits" | "year">;
+export const TAX_RETURN_NUMBERS = Object.keys(EMPTY_INPUTS).filter(
+  (k) => !["province", "employment", "rrsp", "year", "provCredits"].includes(k),
+) as TaxReturnNumber[];
+export const EMPTY_TAX_RETURN: TaxReturn = {
+  ...(Object.fromEntries(TAX_RETURN_NUMBERS.map((k) => [k, 0])) as Record<TaxReturnNumber, number>),
+  provCredits: {},
+  year: CURRENT_TAX_YEAR,
+};
+
+export interface PensionPlan {
+  /** Monthly CPP at 65, from the Service Canada statement of contributions. */
+  cppAt65: number;
+  /** Years lived in Canada after 18, for OAS. */
+  yearsInCanada: number;
+  /** Other yearly income in retirement, for the OAS recovery tax. */
+  otherIncome: number;
+  /** Age to count to. */
+  untilAge: number;
+}
+export const EMPTY_PENSIONS: PensionPlan = { cppAt65: CPP.average65, yearsInCanada: 40, otherIncome: 0, untilAge: 90 };
+
+export interface FxHabits {
+  /** Yearly spending in other currencies, in Canadian dollars. */
+  yearly: number;
+  /** Size of a typical transfer to another currency. */
+  size: number;
+  /** The person's own card or bank fee in percent, as typed ("" when not given; 0 is a real answer). */
+  own: string;
+}
+export const EMPTY_FX: FxHabits = { yearly: 0, size: 0, own: "" };
+
+export interface LeavePrefs {
+  /** First day of leave, YYYY-MM-DD ("" when not given). */
+  start: string;
+  /** The plan picked; "" means the first plan offered in the person's province. */
+  plan: LeavePlan | "";
+  birthParent: boolean;
+  /** Parental weeks; null means the longest the plan allows. */
+  weeks: number | null;
+  /** Employer top-up, percent of salary. */
+  topUpPct: number;
+  topUpWeeks: number;
+}
+export const EMPTY_LEAVE: LeavePrefs = { start: "", plan: "", birthParent: true, weeks: null, topUpPct: 0, topUpWeeks: 0 };
 
 export const HEADS_UP_DAYS = [0, 1, 3, 7] as const;
 export type HeadsUpDays = (typeof HEADS_UP_DAYS)[number];
@@ -175,6 +237,11 @@ export const EMPTY_PROFILE: Profile = {
   stacks: EMPTY_STACKS,
   countChecks: false,
   merchantCategories: {},
+  taxReturn: EMPTY_TAX_RETURN,
+  pensions: EMPTY_PENSIONS,
+  turned18: 0,
+  fx: EMPTY_FX,
+  leave: EMPTY_LEAVE,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -201,6 +268,34 @@ const worthPointSchema = z.object({
     .transform((n) => Math.max(-MAX_AMOUNT, Math.min(MAX_AMOUNT, Math.round(n * 100) / 100))),
   note: z.string().catch("").transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 60)),
 });
+
+/** A whole or decimal number from 0 to max; a missing value takes the default. */
+const bounded = (fallback: number, max: number, whole = false) =>
+  z.unknown().optional().transform((raw) => {
+    if (raw === undefined || raw === null || raw === "") return fallback;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    const v = Math.min(n, max);
+    return whole ? Math.floor(v) : Math.round(v * 100) / 100;
+  });
+
+const taxReturnSchema = z
+  .object({
+    ...(Object.fromEntries(TAX_RETURN_NUMBERS.map((k) => [k, amount])) as Record<TaxReturnNumber, typeof amount>),
+    provCredits: z
+      .record(z.string(), z.unknown())
+      .catch({})
+      .transform((raw) => {
+        const out: Record<string, number> = {};
+        for (const [k, v] of Object.entries(raw)) {
+          const n = amount.parse(v);
+          if (/^[a-zA-Z]{1,40}$/.test(k) && n > 0) out[k] = n;
+        }
+        return out;
+      }),
+    year: z.coerce.number().catch(CURRENT_TAX_YEAR).transform((n): TaxYear => ((TAX_YEARS as readonly number[]).includes(n) ? (n as TaxYear) : CURRENT_TAX_YEAR)),
+  })
+  .catch(EMPTY_TAX_RETURN);
 
 const childCount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), MAX_CHILDREN) : 0));
 
@@ -328,6 +423,37 @@ const profileSchema = z.object({
     .record(z.string(), z.unknown())
     .catch({})
     .transform((raw) => rememberCategories({}, raw as Record<string, SpendCategory>)),
+  taxReturn: taxReturnSchema,
+  pensions: z
+    .object({
+      cppAt65: bounded(EMPTY_PENSIONS.cppAt65, 10_000),
+      yearsInCanada: bounded(EMPTY_PENSIONS.yearsInCanada, 60, true),
+      otherIncome: bounded(0, MAX_AMOUNT),
+      untilAge: bounded(EMPTY_PENSIONS.untilAge, 105, true),
+    })
+    .catch(EMPTY_PENSIONS),
+  turned18: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 9999) : 0)),
+  fx: z
+    .object({
+      yearly: amount,
+      size: amount,
+      own: z.string().catch("").transform((s) => (/^\d{0,3}([.,]\d{0,6})?$/.test(s.trim()) ? s.trim() : "")),
+    })
+    .catch(EMPTY_FX),
+  leave: z
+    .object({
+      start: z.string().catch("").transform((s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "")),
+      plan: z.enum(LEAVE_PLANS).or(z.literal("")).catch(""),
+      birthParent: z.boolean().catch(true),
+      weeks: z.unknown().optional().transform((raw) => {
+        if (raw === null || raw === undefined || raw === "") return null;
+        const n = Number(raw);
+        return Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n), 80) : null;
+      }),
+      topUpPct: bounded(0, 100),
+      topUpWeeks: bounded(0, 80, true),
+    })
+    .catch(EMPTY_LEAVE),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -346,7 +472,12 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS);
+}
+
+/** True once any tax slip or receipt figure is in. */
+export function hasTaxReturn(r: TaxReturn): boolean {
+  return TAX_RETURN_NUMBERS.some((k) => r[k] > 0) || Object.keys(r.provCredits).length > 0;
 }
 
 /** True once the person has told Anna about a partner or children. */

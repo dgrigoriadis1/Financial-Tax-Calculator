@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -37,8 +37,9 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
     [province, income, rrspRoom, rrsp, tfsaRoom, fhsaRoom, monthlyLeftover, today],
   );
 
-  const [turned18, setTurned18] = useState("");
-  const neverRoom = /^\d{4}$/.test(turned18) ? tfsaRoomNeverContributed(Number(turned18), Number(today.slice(0, 4))) : 0;
+  // Kept in the shared profile (0 when not given).
+  const turned18 = profile.turned18;
+  const neverRoom = turned18 >= 1000 ? tfsaRoomNeverContributed(turned18, Number(today.slice(0, 4))) : 0;
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
@@ -98,7 +99,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
           <div className="form-grid">
             <label>
               {r.turned18}
-              <input type="number" inputMode="numeric" min={1900} max={2100} step={1} value={turned18} onChange={(e) => setTurned18(e.target.value)} />
+              <input type="number" inputMode="numeric" min={1900} max={2100} step={1} value={turned18 || ""} onChange={(e) => update({ turned18: num(e.target.value) })} />
             </label>
             {neverRoom > 0 && (
               <div className="self-end">

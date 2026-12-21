@@ -7,11 +7,12 @@
  * No real provider is connected. A real one charges per person and has its
  * own data terms, so picking one waits for Dimitri (docs/COMPLIANCE.md, gap 8).
  * Until then the only provider is a sample with made-up accounts, used to test
- * the layer end to end. Nothing here writes to a person's details: the page
- * shows what would come in, and a person chooses what to keep.
+ * the layer end to end. The sample page writes nothing to a person's details.
+ * A real connection writes what it pulls into the one shared profile through
+ * `connectionChange`, never into a store of its own (backlog 28).
  */
-import type { AssetKind, Asset } from "../networth/engine";
-import type { Debt, DebtKind } from "../profile/schema";
+import { MAX_ASSETS, type AssetKind, type Asset } from "../networth/engine";
+import { MAX_DEBTS, type Debt, type DebtKind, type Profile } from "../profile/schema";
 import type { Transaction } from "../statement/parse";
 
 export const ACCOUNT_TYPES = [
@@ -103,6 +104,35 @@ export function mapAccounts(accounts: ProviderAccount[]): Mapped {
     });
   }
   return out;
+}
+
+/**
+ * The profile change for what a connection pulled: an account already in the profile
+ * (same name) gets the new balance and keeps what the person typed about it (fees,
+ * income); a debt of the same kind and rate gets the new balance; anything new is
+ * added, up to the profile's limits. Spending goes through the statement sorter, where
+ * the person checks categories before it changes their monthly spending.
+ */
+export function connectionChange(profile: Pick<Profile, "assets" | "debts">, mapped: Mapped): Pick<Profile, "assets" | "debts"> {
+  const assets = [...profile.assets];
+  for (const a of mapped.assets) {
+    const i = assets.findIndex((x) => x.name.toLowerCase() === a.name.toLowerCase() && x.name !== "");
+    if (i >= 0) assets[i] = { ...assets[i], kind: a.kind, value: a.value };
+    else if (assets.length < MAX_ASSETS) assets.push(a);
+  }
+  const debts = [...profile.debts];
+  const matched = new Set<number>();
+  for (const d of mapped.debts) {
+    const i = debts.findIndex((x, j) => !matched.has(j) && x.kind === d.kind && x.rate === d.rate);
+    if (i >= 0) {
+      debts[i] = { ...debts[i], balance: d.balance };
+      matched.add(i);
+    } else if (debts.length < MAX_DEBTS) {
+      debts.push(d);
+      matched.add(debts.length - 1);
+    }
+  }
+  return { assets, debts };
 }
 
 /** Money out, in Canadian dollars, as the statement sorter reads it. Money in and transfers between the person's own accounts stay out. */
