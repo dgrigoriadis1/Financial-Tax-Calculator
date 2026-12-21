@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.12 (living document)**
+**Version 3.13 (living document)**
 **Last updated:** December 20, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -28,6 +28,7 @@ security on every table. The MVP map in `docs/MVP.md` is built.
 
 | Layer | What we use | Notes |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.13 | Pull requests #147 to #156: CDCP and savings rates (#149), card payment timing (#150), statement dates in Coming up and the calendar feed (#154), ten more cards, 42 in all (#155), ready-for-testers pass with page resilience and tables that fit the screen (#156). |
 | App | Next.js (App Router), React, TypeScript | In `web/`; server actions for writes |
 | Validation | zod | Every browser input is validated on the server and results are recomputed there |
 | Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch. To stay within the free plan's daily build limit, `web/vercel.json` builds only `main` and `preview/<name>` branches; team branches are tested in GitHub Actions only (Dec 14) |
@@ -54,7 +55,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/room/` | RRSP, TFSA and FHSA room, limits and deadlines |
 | `web/lib/benefits/` | Benefits and credits check |
 | `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
-| `web/lib/credit/` | Card payment timing: share of the limit in use and the next statement date |
+| `web/lib/credit/` | Card payment timing: share of the limit in use, the next statement date and the statement dates for Coming up and the calendar feed |
 | `web/lib/cash/rates.ts` | Regular savings rates each bank posts, with source and date |
 | `web/lib/fx/` | Currency conversion cost by brokerage, from each brokerage's published rate tiers |
 | `web/lib/pensions/` | When to start CPP and OAS: start-age factors, OAS residence share and recovery tax, totals by age, break-even |
@@ -107,7 +108,7 @@ sources and when each set was last checked.
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
   travel habits; the yearly gap to the best card, also as pre-tax pay.
-  32 verified cards (Dec 18, 2026), each showing how many days ago it was
+  42 verified cards (Dec 21, 2026), each showing how many days ago it was
   checked; the data steward checks them weekly. Data upkeep follows
   `docs/DATA-REFRESH.md`: a weekly card sweep, welcome-offer change alerts,
   calendar re-checks of tax figures, and old offers or cards stop counting
@@ -148,6 +149,15 @@ sources and when each set was last checked.
 - **Dashboard stacks:** each tool is a stack on the dashboard that can be turned
   on, off and reordered; the app can be added to a phone's home screen and shows
   an offline page instead of an error.
+- **Card payment timing** (`lib/credit/`): share of each card's limit in use,
+  the overall share, and each card's statement dates, which the budget's next
+  60 days, dashboard Coming up, the reminder preview and the calendar feed show
+  (no amounts).
+- **Page resilience** (`lib/ui/safe.ts`, `app/global-error.tsx`): one failed
+  load shows its own message instead of breaking the page; a full-page error
+  screen as a last resort; an expired sign-in link gets its own message.
+  Wide tables wrap to the screen (`components/TableScroll.tsx`, class
+  `table-fit`) so no page scrolls sideways.
 - **Statement sorting** (`lib/statement/`): a bank or card CSV, OFX or QFX export (French exports included) sorted
   by merchant into categories in the browser; corrections are remembered.
   The file never leaves the browser.
