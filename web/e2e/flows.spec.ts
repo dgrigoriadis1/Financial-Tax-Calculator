@@ -583,3 +583,21 @@ test("pension timing: the table fits a 320 px phone with no sideways scrolling",
   expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expectNoAxeProblems(page);
 });
+
+test("parental leave: salary from the profile gives a month-by-month plan, and the gap goes into the budget", async ({ page }) => {
+  const errors = watchErrors(page);
+  const l = t.leave;
+  await page.goto("/family/leave");
+  await expect(page.getByText(l.needIncome)).toBeVisible();
+  await page.goto("/check");
+  await page.getByLabel(t.check.province).selectOption("ON");
+  await page.getByLabel(t.check.income).fill("70000");
+  await page.goto("/family");
+  await page.getByRole("link", { name: l.familyLink }).click();
+  await expect(page.getByRole("heading", { name: l.resultHeading })).toBeVisible();
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.getByRole("button", { name: l.addBudget }).click();
+  await expect(page.getByRole("link", { name: l.openBudget })).toBeVisible();
+  await expectNoAxeProblems(page);
+  expect(errors).toEqual([]);
+});
