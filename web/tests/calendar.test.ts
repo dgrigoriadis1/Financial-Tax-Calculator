@@ -36,6 +36,22 @@ describe("calendar feed", () => {
     expect(events.every((e) => e.description.startsWith("Open in Anna: https://anna.example/"))).toBe(true);
   });
 
+  it("adds each card's statement dates for the year, with no amounts", () => {
+    const profile = { ...EMPTY_PROFILE, debts: [{ kind: "card" as const, balance: 900, rate: 20.99, limit: 3000, statementDay: 15 }, { kind: "card" as const, balance: 100, rate: 19.99 }] };
+    const events = feedEvents(profile, "2026-12-21", labels, money, "https://anna.example").filter((e) => e.uid.startsWith("statement-"));
+    expect(events).toHaveLength(12);
+    expect(events[0]).toEqual({
+      uid: "statement-1-2027-01-15",
+      date: "2027-01-15",
+      title: "Card 1 statement",
+      description: "Paying part of the balance before this date lowers what the card reports to the credit bureaus. Open in Anna: https://anna.example/net-worth",
+    });
+    expect(events.at(-1)?.date).toBe("2027-12-15");
+    expect(events.some((e) => /\$|900|3000/.test(e.title + e.description))).toBe(false);
+    const fr = feedEvents(profile, "2026-12-21", plainLabels(dictionaries.fr.calendar), money, "https://anna.example");
+    expect(fr.some((e) => e.title === "Relevé de la carte 1")).toBe(true);
+  });
+
   it("writes valid all-day iCalendar events with escaped text and CRLF lines", () => {
     const ics = buildIcs([{ uid: "a", date: "2027-01-01", title: "Rent, hydro; misc", description: "x" }], "Anna", "20261214T000000Z");
     expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);

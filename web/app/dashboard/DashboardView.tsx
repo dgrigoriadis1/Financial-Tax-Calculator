@@ -94,6 +94,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     if (a.kind === "rrspDeadline") return fill(d.agendaRrsp, { year: String(dash.room.rrsp.taxYear ?? "") });
     if (a.kind === "fhsaDeadline") return d.agendaFhsa;
     if (a.kind === "tfsaIncrease") return d.agendaTfsa;
+    if (a.kind === "statement") return fill(t.reminders.statement, { n: String(a.card ?? "") });
     if (a.kind === "slips") return fill(t.slips.agenda, { slips: (a.slips ?? []).map((id) => SLIP_SHORT[id]).join(", ") });
     return a.name;
   };
@@ -391,7 +392,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         ) : (
           <ul className="list">
             {dash.agenda.map((a) => (
-              <li key={`${a.kind}-${a.name}-${a.date}`}>
+              <li key={`${a.kind}-${a.name}-${a.card ?? ""}-${a.date}`}>
                 <span>
                   {dateName(a.date)}: <Link href={a.href}>{agendaLabel(a)}</Link>
                 </span>

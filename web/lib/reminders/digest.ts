@@ -50,6 +50,9 @@ export interface DigestLabels {
   rrspDeadline: string;
   fhsaDeadline: string;
   tfsaIncrease: string;
+  /** "Card {n} statement", and why its date matters. */
+  statement: string;
+  statementNote: string;
   footer: string;
 }
 
@@ -62,7 +65,15 @@ export function digestLines(d: Digest, l: DigestLabels, money: (n: number) => st
   if (d.items.length === 0 && !d.setAside) lines.push(l.nothing);
   for (const a of d.items) {
     const what =
-      a.kind === "rrspDeadline" ? l.rrspDeadline : a.kind === "fhsaDeadline" ? l.fhsaDeadline : a.kind === "tfsaIncrease" ? l.tfsaIncrease : a.name;
+      a.kind === "rrspDeadline"
+        ? l.rrspDeadline
+        : a.kind === "fhsaDeadline"
+          ? l.fhsaDeadline
+          : a.kind === "tfsaIncrease"
+            ? l.tfsaIncrease
+            : a.kind === "statement"
+              ? `${fill(l.statement, { n: String(a.card ?? "") })} (${l.statementNote})`
+              : a.name;
     lines.push(`${dateName(a.date)}: ${what}${a.amount > 0 ? `, ${money(a.amount)}` : ""}`);
   }
   if (d.setAside) lines.push(fill(l.setAside, { amount: money(d.setAside.amount), date: dateName(d.setAside.date) }));
