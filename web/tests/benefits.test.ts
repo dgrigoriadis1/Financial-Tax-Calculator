@@ -269,3 +269,20 @@ describe("Saskatchewan and Atlantic benefits (2026-27, CRA provincial pages)", (
     expect(ids("PE")).not.toContain("skLowIncome");
   });
 });
+
+describe("Canadian Dental Care Plan (Canada.ca, modified 2026-12-17)", () => {
+  const cdcp = (income: number, dentalCoverage?: boolean) =>
+    checkBenefits({ province: "QC", income, workIncome: income, dentalCoverage }).find((b) => b.id === "cdcp");
+  it("may qualify under $90,000 without private coverage", () => {
+    expect(cdcp(60000)?.status).toBe("check");
+    expect(cdcp(60000)?.estimate).toBeNull();
+  });
+  it("private coverage or $90,000 and up rules it out", () => {
+    expect(cdcp(60000, true)?.status).toBe("no");
+    expect(cdcp(90000)?.status).toBe("no");
+  });
+  it("uses family income", () => {
+    const r = checkBenefits({ province: "ON", income: 50000, workIncome: 50000, household: { partner: true, partnerIncome: 45000, childrenUnder6: 0, children6to17: 0 } });
+    expect(r.find((b) => b.id === "cdcp")?.status).toBe("no");
+  });
+});

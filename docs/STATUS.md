@@ -103,6 +103,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-21 (rate watcher first step and dental care plan, Dimitri's "Both")
+- Money check: regular savings rates posted by EQ Bank, RBC, CIBC, Tangerine, Scotiabank and BMO, from each bank's page, read Dec 21. Watching them for changes needs a scheduled check (main chat).
+- Benefits check: Canadian Dental Care Plan, with a tick box for private dental coverage (Canada.ca, modified 2026-12-17).
+
 ### 2026-12-20 (from the strategy plan's ranked list, on Dimitri's "keep building")
 - Benefits check: Alberta child and family benefit and B.C. family benefit (PR 143).
 - Benefits for Saskatchewan, Nova Scotia, New Brunswick, Newfoundland and Labrador and PEI, so every province now has its own benefits.
