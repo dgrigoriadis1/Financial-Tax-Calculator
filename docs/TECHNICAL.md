@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
-**Version 3.13 (living document)**
-**Last updated:** December 20, 2026
+**Version 3.14 (living document)**
+**Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -28,10 +28,10 @@ security on every table. The MVP map in `docs/MVP.md` is built.
 
 | Layer | What we use | Notes |
 | --- | --- | --- |
-| Dec 21, 2026 | 3.13 | Pull requests #147 to #156: CDCP and savings rates (#149), card payment timing (#150), statement dates in Coming up and the calendar feed (#154), ten more cards, 42 in all (#155), ready-for-testers pass with page resilience and tables that fit the screen (#156). |
 | App | Next.js (App Router), React, TypeScript | In `web/`; server actions for writes |
 | Validation | zod | Every browser input is validated on the server and results are recomputed there |
 | Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch. To stay within the free plan's daily build limit, `web/vercel.json` builds only `main` and `preview/<name>` branches; team branches are tested in GitHub Actions only (Dec 14) |
+| Look, fonts and logo | Tokens in `web/lib/ui/looks.ts` and `web/app/globals.css`; fonts by `next/font/google`; logo in `web/lib/ui/brand.ts` | Unbounded (headings), Inter Tight (text), JetBrains Mono (numbers), downloaded at build time and served from Anna's own domain, so browsers never contact Google (latin and latin-ext for French). The name logo and the block mark come from the design hand-off (Dec 21) |
 | Database and sign-in | Supabase (Postgres, Auth), project `anna`, Canada Central region | In its own Supabase organization, separate from Dimitri's other projects |
 | Tests | Vitest (unit), Playwright (browser), an accessibility scan | Browser tests open every page in English and French and walk the main flows |
 | Code scanning | GitHub CodeQL, Dependabot (weekly) | Security role triages alerts |
@@ -209,7 +209,7 @@ living budget, savings room and dashboard. Next steps are in the backlog in
   (may cost money; Dimitri's call).
 - Calendar links work only once the site is public, because calendar apps
   can't sign in to Vercel.
-- The look: Stack Glass is the default on every page (Dec 20), with Stack Ice, Classic, opt-in dark looks, Stack Bold, fun themes, a colour wheel and "Match my device" in the Look setting; pages are tested in every look. Further polish and a logo come in a later redesign with Dimitri.
+- The look: Stack Glass is the default on every page (Dec 20), with Stack Ice, Classic, opt-in dark looks, Stack Bold, fun themes, a colour wheel and "Match my device" in the Look setting; pages are tested in every look. Design step 1 (Dec 21, Dimitri's yes): the design hand-off's Stack Glass tokens (see-through cards, number colour, radius, shadows, blurred top bar), the three fonts, the name logo that turns into the block on scroll (`BrandLockup`), the block as app icon, browser tab icon and loading mark, and a different colour for every layer of the home stack (`--layer-1` to `--layer-5`, also built by the colour wheel). The home page shows Stack Liquid, the first screen, until a look is picked (`FIRST_SCREEN_LOOK`, applied in `prepaint.ts` and again on each page change by `LookRoute`). Pages one at a time come next, fun themes last.
 
 **Tool standard (adapted from the v1 spec's seven-component anatomy).** A
 new tool is an Anna tool only if it: has a pure engine in `web/lib/<tool>/`
@@ -255,6 +255,8 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.14 | Design step 1: the look, fonts and logo on the shared parts (top bar, navigation, cards, buttons, stack layers, icons, loading). Stack Glass tokens from the design hand-off, Stack Liquid as the home page's first look until one is picked, every look given five stack layer colours checked for contrast. The 3.13 line below moved here from the Stack table. |
+| Dec 21, 2026 | 3.13 | Pull requests #147 to #156: CDCP and savings rates (#149), card payment timing (#150), statement dates in Coming up and the calendar feed (#154), ten more cards, 42 in all (#155), ready-for-testers pass with page resilience and tables that fit the screen (#156). |
 | Dec 20, 2026 | 3.12 | Daily docs update for pull requests #123 to #146: the looks (Stack Glass default, look setting, colour wheel, Stack Bold, themes, tested in every look), stack interactions, delete my account and nightly scheduled deletions, privacy officer placeholder, what buying US dollars costs in net worth; version line matches the change log (the body was updated in #139). |
 | Dec 19, 2026 | 3.11 | Daily docs update: section 3 to 5 now describe the tools merged Dec 19 (#99 to #115): Next $1,000, net worth, capital gains, the smaller checks, advisor summary, data page and Excel download, dashboard stacks, home screen app; `household_members.shared_worth`. |
 | Dec 19, 2026 | 3.10 | No AI slop built into the code: `web/tests/no-slop.test.ts` checks English and French copy and the app's styles for the slop signs a test can catch; one copy fix ("real paydays" to "actual paydays"). Brand rule: the design team sets page backgrounds within the looks until the logo redesign (Dimitri, Dec 19). |

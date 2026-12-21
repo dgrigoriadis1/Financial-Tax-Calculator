@@ -3,7 +3,8 @@ import { setLocale, signOut } from "@/app/actions";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { HeaderTitle } from "./HeaderTitle";
 import { NavToggle } from "./NavToggle";
-import { AnnaWord } from "./RichText";
+import { BrandLockup } from "./BrandLockup";
+import { BRAND_NAME } from "@/lib/ui/brand";
 import { PageSearch } from "./PageSearch";
 import { HideAmountsToggle } from "@/lib/ui/HideAmounts";
 
@@ -15,9 +16,10 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        {/* The accessible name starts with the visible word "Anna" (WCAG 2.5.3), then says where it goes. */}
-        <Link href="/" className="logo" aria-label={`Anna, ${t.nav.home}`}>
-          <AnnaWord />
+        {/* The name logo (stacked A + "nna") is drawn, so the link is named by hidden text: the name it shows, then where it goes (WCAG 2.5.3). */}
+        <Link href="/" className="logo">
+          <BrandLockup />
+          <span className="visually-hidden">{`${BRAND_NAME}, ${t.nav.home}`}</span>
         </Link>
         <HeaderTitle />
         <NavToggle label={t.nav.menu}>

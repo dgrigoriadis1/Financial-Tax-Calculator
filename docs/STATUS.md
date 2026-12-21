@@ -85,6 +85,7 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## In review
 
+- `design-step1`: design step 1 (Dimitri's yes, Dec 21): hand-off tokens, fonts and logo on the shared parts; pages one at a time next.
 - `anna/backlog-strategy`: compliance rules and the strategy review's backlog items.
 
 ## Defects

@@ -16,8 +16,10 @@
   --field-border: #858a83;
   --focus: #1b3a2d;
   --radius: 14px;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* The look's fonts (design hand-off, Dec 21, 2026), loaded by next/font in app/layout.tsx. */
+  --font-head: var(--font-unbounded), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter-tight), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-num: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -35,25 +37,38 @@ body {
   line-height: 1.55;
 }
 a { color: var(--forest); }
-h1, h2, h3 { font-family: var(--font-serif); color: var(--forest); line-height: 1.2; }
-h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 0.2em 0 0.4em; }
+h1, h2, h3 { font-family: var(--font-head); color: var(--forest); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-weight: 600; }
+/* Unbounded is a wide face, so headings run a little smaller than the old serif. */
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin: 0.2em 0 0.4em; }
 
 .anna { color: var(--anna-red-text); font-weight: 700; }
-.logo .anna { color: var(--anna-red); }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 .muted { color: var(--muted); }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; color: var(--gold-text); font-weight: 700; }
 
-.site-header { background: var(--header-bg, var(--forest)); color: var(--header-ink, var(--cream)); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+/* The top bar: see-through and blurred where the look says so (Stack Glass tab_extra), solid otherwise. */
+.site-header {
+  background: var(--header-glass, var(--header-bg, var(--forest))); color: var(--header-ink, var(--cream));
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--line); box-shadow: var(--bar-shadow, none); position: sticky; top: 0; z-index: 20;
+}
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; }
 /* The page title folds into the header once it scrolls away (design direction, Dec 19). */
 .header-title { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity 180ms ease-out, transform 180ms ease-out; }
 .header-title.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .header-title { transform: none; transition: opacity 180ms linear; } }
 .look-subheading { margin-top: 20px; }
-.logo { font-family: var(--font-serif); font-size: 1.6rem; text-decoration: none; }
+/* The name logo: stacked A + "nna" in Inter Tight 800 (design hand-off). Its colours are fixed in every look;
+   only the top bar and the "nna" turn white on a dark top bar (--logo-top, set per look). */
+.logo { position: relative; display: inline-flex; align-items: flex-end; text-decoration: none; color: var(--logo-top, var(--header-ink)); padding: 6px 2px; border-radius: 8px; }
+.brand-lockup { display: inline-flex; align-items: flex-end; gap: 2px; }
+.brand-mark { position: relative; display: inline-block; flex: none; width: 29px; height: 33px; }
+.brand-frame { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.brand-frame:first-child { opacity: 1; }
+.brand-rest { font-family: var(--font-sans); font-weight: 800; font-size: 28px; letter-spacing: -0.04em; line-height: 0.78; }
 .nav-list { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; flex-wrap: wrap; align-items: center; }
-.nav-list a, .link-button { color: var(--header-ink, var(--cream)); text-decoration: none; font: inherit; }
+.nav-list a, .link-button { color: var(--header-ink, var(--cream)); text-decoration: none; font: inherit; font-weight: 500; }
 .link-button { background: none; border: 0; padding: 0; cursor: pointer; }
 .nav-list a:hover, .link-button:hover { color: var(--gold); }
 
@@ -62,7 +77,7 @@ main { padding: 40px 0 64px; min-height: 60vh; overflow-wrap: break-word; }
 .site-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 0.92rem; }
 .nfa { font-weight: 600; }
 
-.btn { display: inline-block; padding: 12px 20px; border-radius: 999px; background: var(--forest); color: var(--cream); text-decoration: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.btn { display: inline-block; padding: 12px 20px; border-radius: 999px; background: var(--forest); color: var(--on-accent, var(--cream)); text-decoration: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .btn:hover { background: var(--forest-soft); }
 /* Press: the button settles onto its own edge and springs back (design direction, Dec 19). No ripple or glow. */
 .btn { box-shadow: 0 4px 0 var(--line); transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out; }
@@ -77,7 +92,8 @@ fieldset:disabled input, fieldset:disabled select { background: var(--card); }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+/* Cards, stats and form groups take the look's surface: see-through glass with a light edge and soft shadow on Stack Glass. */
+.card { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: 22px; }
 .card h3 { margin-top: 0; }
 /* Dashboard stacks: a grid on wide screens, a swipe row on phones that scrolls inside its own box (layout rules, Dec 19). */
 .stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; max-width: 100%; }
@@ -93,8 +109,8 @@ label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--
 .badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--line); color: var(--ink); }
 
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 18px; }
-fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 0 0 18px; background: var(--card); }
-legend { font-family: var(--font-serif); color: var(--forest); font-size: 1.15rem; padding: 0 6px; }
+fieldset { border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: 18px; margin: 0 0 18px; background: var(--surface, var(--card)); }
+legend { font-family: var(--font-head); font-weight: 600; color: var(--forest); font-size: 1.05rem; padding: 0 6px; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
 input, select, textarea { font: inherit; padding: 9px 11px; border: 1px solid var(--field-border); border-radius: 10px; background: var(--field-bg, #fff); color: var(--ink); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
@@ -104,9 +120,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .skip-link:focus { top: 12px; }
 
 .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.stat { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: 16px; }
 .stat .label { font-size: 0.82rem; color: var(--muted); }
-.stat .value { font-family: var(--font-serif); font-size: 1.6rem; color: var(--forest); }
+/* Numbers: JetBrains Mono in the look's number colour, digits lined up. */
+.stat .value { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.4rem; color: var(--num, var(--forest)); }
 .stat .value.owe { color: var(--anna-red-text); }
 .notice { background: var(--notice-bg, #fff6e6); border: 1px solid var(--notice-line, #ecd9ae); padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; }
 .error { color: var(--anna-red-text); }
@@ -140,7 +157,7 @@ h2.minor { font-size: 1.17em; }
 .months th, .months td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
 .months th[scope="row"], .months thead th:first-child { text-align: left; }
 .months thead th { color: var(--muted); font-weight: 600; }
-.stat-value { font-family: var(--font-serif); font-size: 1.5rem; color: var(--forest); margin: 0.2em 0; }
+.stat-value { font-family: var(--font-num); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.35rem; color: var(--num, var(--forest)); margin: 0.2em 0; }
 
 /* Site navigation: a Menu button on phones, the full list on wider screens. */
 .nav-toggle { display: none; background: transparent; color: var(--header-ink, var(--cream)); border: 1px solid var(--header-ink, var(--cream)); border-radius: var(--radius); padding: 6px 14px; font: inherit; cursor: pointer; }
@@ -173,7 +190,7 @@ h2.minor { font-size: 1.17em; }
 }
 
 /* Page search dialog (Ctrl+K / Cmd+K). */
-dialog.page-search { width: min(32rem, 92vw); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); padding: 16px; }
+dialog.page-search { width: min(32rem, 92vw); border: 1px solid var(--line); border-radius: var(--radius); background: var(--sheet, var(--card)); color: var(--ink); padding: 16px; }
 dialog.page-search::backdrop { background: rgb(0 0 0 / 0.35); }
 dialog.page-search input { width: 100%; margin-bottom: 12px; }
 /* The dialog sits inside the header but on a light card, so it uses the page's own link and focus colours. */
@@ -188,6 +205,7 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 .load-line-block { height: 1rem; width: 85%; animation-delay: 480ms; }
 .load-line-block.short { width: 60%; animation-delay: 600ms; }
 .load-card { height: 9rem; border-radius: var(--radius); animation-delay: 720ms; }
+.load-mark { display: block; width: 40px; height: 45px; margin: 28px 0 8px; }
 @keyframes load-settle { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes load-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .load-line, .load-layer { animation-name: load-fade; } }
@@ -216,11 +234,21 @@ dialog.page-search input { width: 100%; margin-bottom: 12px; }
 .home-stack { margin: 28px 0; }
 .home-stack-layers { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 10px; justify-items: center; max-width: 520px; }
 .home-stack-layers li {
-  box-sizing: border-box; max-width: 100%; background: var(--card); color: var(--ink);
+  box-sizing: border-box; max-width: 100%; background: var(--lc, var(--card)); color: var(--ink);
   border: 1px solid var(--line); border-radius: 14px;
-  padding: 10px 14px; box-shadow: 0 5px 0 var(--forest); font-weight: 600; text-align: center;
+  padding: 10px 14px; box-shadow: 0 5px 0 var(--le, var(--forest)); font-weight: 600; text-align: center;
   animation: layer-settle 220ms ease-out both;
 }
+/* Every layer in a stack is a different colour, counted from the bottom as in the logo (design hand-off: never two
+   of the same in one stack). Past five layers the colours come round again a shade lighter, so none repeats. */
+.home-stack-layers li:nth-last-child(5n+1) { --lc: var(--layer-1, color-mix(in srgb, var(--forest) 22%, var(--card))); --le: var(--layer-1-edge, var(--forest)); }
+.home-stack-layers li:nth-last-child(5n+2) { --lc: var(--layer-2, color-mix(in srgb, var(--gold-text) 22%, var(--card))); --le: var(--layer-2-edge, var(--gold-text)); }
+.home-stack-layers li:nth-last-child(5n+3) { --lc: var(--layer-3, color-mix(in srgb, var(--anna-red-text) 22%, var(--card))); --le: var(--layer-3-edge, var(--anna-red-text)); }
+.home-stack-layers li:nth-last-child(5n+4) { --lc: var(--layer-4, color-mix(in srgb, var(--muted) 22%, var(--card))); --le: var(--layer-4-edge, var(--muted)); }
+.home-stack-layers li:nth-last-child(5n+5) { --lc: var(--layer-5, var(--card)); --le: var(--layer-5-edge, var(--line)); }
+.home-stack-layers li:nth-last-child(n+6) { background: color-mix(in srgb, var(--lc) 65%, var(--card)); }
+/* The red name on a coloured layer: the look's red, nudged until it reads at 4.5:1 on every layer (looks.ts nameOnLayers). */
+.home-stack-layers .anna { color: var(--name-on-layer, var(--ink)); }
 @keyframes layer-settle { from { transform: translateY(-10px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .home-stack-layers li { animation: none; } }
 

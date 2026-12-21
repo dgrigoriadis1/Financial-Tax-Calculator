@@ -10,8 +10,9 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 /**
  * The first screen's stack (design direction, Dec 19: "Stack Liquid, the layers
  * forming the logo"). One layer per stack the person has on, narrowest on top,
- * so the shape grows as they stack more of their money. Layers settle in once
- * on load; with Reduce motion they simply appear.
+ * so the shape grows as they stack more of their money. Each layer takes its own
+ * colour from the look (globals.css, never two of the same in one stack). Layers
+ * settle in once on load; with Reduce motion they simply appear.
  */
 export function HomeStack({ t }: { t: Dictionary }) {
   const { profile } = useProfile();
@@ -28,7 +29,6 @@ export function HomeStack({ t }: { t: Dictionary }) {
             key={id}
             style={{
               width: `${n > 1 ? 64 + (36 * i) / (n - 1) : 100}%`,
-              boxShadow: `0 5px 0 color-mix(in srgb, var(--forest) ${100 - Math.round((60 * i) / Math.max(1, n - 1))}%, var(--card))`,
               animationDelay: `${i * 70}ms`,
             }}
           >
