@@ -619,8 +619,9 @@ test("first run: pick what you want help with, add a goal and a pace, and it sho
 
   await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeFocused();
   await page.getByRole("button", { name: g.add }).click();
-  await page.getByLabel(g.kind, { exact: true }).selectOption("trip");
-  await page.getByLabel(g.target, { exact: true }).fill("6000");
+  // A select's name includes its chosen option ("Kind Something else"), so labels match from the start.
+  await page.getByLabel(g.kind).selectOption("trip");
+  await page.getByLabel(g.target).fill("6000");
   await expect(page.getByText(/^Set aside /)).toBeVisible();
   await expectNoAxeProblems(page);
   await page.getByRole("button", { name: s.next }).click();
@@ -649,8 +650,8 @@ test("first run: pick what you want help with, add a goal and a pace, and it sho
 
   await expect(page).toHaveURL(/\/budget$/);
   await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();
-  await expect(page.getByLabel(g.target, { exact: true })).toHaveValue("6000");
-  await expect(page.getByLabel(g.pace, { exact: true })).toHaveValue("aggressive");
+  await expect(page.getByLabel(g.target)).toHaveValue("6000");
+  await expect(page.getByLabel(new RegExp(`^${g.pace}`))).toHaveValue("aggressive");
   await expect(page.getByRole("heading", { name: g.checkHeading, exact: true })).toBeVisible();
   await expect(page.getByText(/^Your spending (leaves|is) /)).toBeVisible();
   await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
