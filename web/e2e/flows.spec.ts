@@ -640,7 +640,7 @@ test("first run: pick what you want help with, add a goal and a pace, and it sho
 
   await expect(page.getByRole("heading", { name: s.tasteHeading })).toBeVisible();
   await page.getByLabel(t.budget.salary).fill("70000");
-  await expect(page.getByText(/lands each month after tax/)).toBeVisible();
+  await expect(page.getByText(/^About .* lands each month after tax$/)).toBeVisible();
   await expectNoAxeProblems(page);
   await page.getByRole("button", { name: s.next }).click();
 
