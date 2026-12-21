@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.29 (living document)**
+**Version 3.30 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -161,7 +161,10 @@ sources and when each set was last checked.
   property tax credit (including couples, single parents and seniors) and
   the Northern Ontario energy credit are worked out for families too. The B.C. family
   benefit is worked out in full; the Alberta child and family benefit shows its maximum. Saskatchewan and the four
-  Atlantic provinces come from the CRA's page for each province.
+  Atlantic provinces come from the CRA's page for each province. The
+  Canadian Dental Care Plan check (`cdcp`) asks whether the person has any
+  private dental coverage and applies Canada.ca's eligibility rules, with the
+  page's date (#149).
 - **Parental leave pay planner** (`lib/family/leave.ts`, page `/family/leave`,
   linked from the family stack): from the profile's salary, province and pay
   schedule, a start date, the plan (EI standard or extended outside Québec,
@@ -259,6 +262,7 @@ Dec 14, 2026).
 - Anyone signed in can delete their account and all its data from My account; scheduled deletions run nightly under the retention rules (`docs/RETENTION.md`), both approved by Dimitri on Dec 20. The data page keeps a place for the person in charge of personal information (Law 25), left blank for now.
 - No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
 - The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
+- Insert rate limits on `feedback` and `check_counts` (database triggers), a hidden honeypot field on sign-in to stop bots, and a backup and alert plan. `docs/SECURITY-LAUNCH.md` tracks 20 launch items with their status and the payment rules P1 to P13 for later (Dec 21).
 - Québec Law 25 and PIPEDA are the privacy baseline. The controls in place, the gaps in order, and how they map to SOC 2 and ISO 27001 are in `docs/COMPLIANCE.md`; the incident runbook is `docs/INCIDENTS.md` and the retention rules `docs/RETENTION.md`, run daily by `public.run_retention()`. The data page carries the privacy notice sections; a lawyer reviews them before launch.
 
 ## 7. How work gets built and checked
@@ -268,6 +272,8 @@ Dec 14, 2026).
 - CI on every pull request: type check, unit tests, build, accessibility scan of every page in English and French, `npm audit` (high and above), Playwright browser tests of every page and the main flows, row-level security check, no secrets or `.env` files. CodeQL runs separately. Vercel builds a private preview for each pull request.
 - A build cycle runs every 3 hours (Dimitri, Dec 15, to save usage); Dimitri gets a progress update at 7 PM Toronto time.
 - Every session follows the agentic loop (find the work, do it, check it, note what finished, repeat; Dimitri can step in at any point), with a security review for sign-in, data, Supabase, headers, dependencies and `.github/` (`docs/TEAM-ARCHITECTURE.md`). Design work passes the dashboard unslop checklist.
+- Model tiers (Dimitri, Dec 21, #153): each `.claude/agents/` file names its model. Lead and security stay on the session's model and make every decision; the other roles run on a lighter model, and a read-mostly `checker` role does mechanical jobs. The lead reviews their work before merge.
+- One source of truth and one look (Dimitri, Dec 21, in `CLAUDE.md`): every figure lives in the one living financial profile (`docs/PROFILE-MAP.md`), and every page uses the design system's tokens (`docs/design/system.md`). Every idea Dimitri adds flows to every team and into these documents, and each job starts from the latest idea log, `docs/STATUS.md` and the design hand-off.
 - Save usage (Dimitri, Dec 15): bundle several fixes into one pull request, run the full checks once per batch, and send one report per batch.
 
 ## 8. What's next
@@ -326,6 +332,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.30 | Daily docs update for pull requests #147 to #176: body sections caught up with the change log lines the team added: the dental care plan check in the benefits check, security gaps closed and the launch list (section 6), model tiers, and the one-profile, design-system and idea-flow rules (section 7). |
 | Dec 21, 2026 | 3.29 | First run follows the five onboarding rules and the design team's setup decisions (backlog item 31, `step3-setup.md`): one question a screen, a goal one detail at a time, province rows, money fields with the number keypad (`components/MoneyInput.tsx`, `typedMoney`), pay schedule, RRSP when tax was picked, and a last look that leads with the money check's result and its sources, take-home second. Stacks: Take-home, Budget, Profile and Goals stacks; four always on (`DEFAULT_STACKS`); Goals and Savings room suggested. Figure source line as one plain sentence ("Entered by you in your profile", "Linked from <account>, updated today", "Worked out from your profile", `DERIVED`). `tests/first-run.test.ts`; browser flows walk every screen in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.28 | Tester pass: browser flows for the first run in English and French (goal with amount, date and pace, plan, first look, keep going, the budget's set-aside and goal-vs-spending line), the budget's goals card (pace and Undo), the five tools that keep figures in the profile (reload keeps values and results), a 320 px check of every first-run step (`e2e/goals-profile.spec.ts`). PR 156 leftovers: one table style, a save-failed message with Retry (`lib/profile/sync.ts`), short live regions, roomier check-in rows, "Use a different email" on sign-in. |
 | Dec 21, 2026 | 3.27 | Five onboarding rules (`docs/design/onboarding.md`, Dimitri Dec 21); backlog item 31. |
