@@ -17,6 +17,13 @@ describe("dashboard", () => {
     expect(d.agenda.map((a) => a.kind)).toEqual(["tfsaIncrease", "rrspDeadline"]);
   });
 
+  it("puts card statement dates in Coming up for the next 60 days only", () => {
+    const d = buildDashboard(profile({ debts: [{ kind: "card", balance: 500, rate: 20.99, statementDay: 20 }, { kind: "card", balance: 0, rate: 0, statementDay: 0 }] }), [], TODAY);
+    const statements = d.agenda.filter((a) => a.kind === "statement");
+    expect(statements.map((a) => a.date)).toEqual(["2026-12-20", "2027-01-20"]);
+    expect(statements.every((a) => a.card === 1 && a.amount === 0 && a.href === "/net-worth")).toBe(true);
+  });
+
   it("uses the money check's own total, so the numbers match", () => {
     const p = profile({ province: "ON", income: 80000, rrsp: 5000 });
     const d = buildDashboard(p, [], TODAY);

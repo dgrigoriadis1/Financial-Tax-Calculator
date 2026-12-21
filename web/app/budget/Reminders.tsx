@@ -35,6 +35,8 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
     rrspDeadline: r.rrspDeadline,
     fhsaDeadline: r.fhsaDeadline,
     tfsaIncrease: r.tfsaIncrease,
+    statement: r.statement,
+    statementNote: r.statementNote,
     footer: r.footer,
   };
   const lines = digestLines(digest, labels, money, dateName);
