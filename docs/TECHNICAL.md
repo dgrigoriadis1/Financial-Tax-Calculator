@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.20 (living document)**
+**Version 3.21 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -269,6 +269,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.21 | First run (`docs/design/onboarding.md`, Dimitri Dec 21): five screens with a mockup; backlog item 29. |
 | Dec 21, 2026 | 3.20 | Parental leave pay planner (`lib/family/leave.ts`, `/family/leave`): EI and QPIP weeks and rates from the official pages, month-by-month take-home and the gap, added to the budget as a planned cost. |
 | Dec 21, 2026 | 3.19 | Release test (`docs/RESILIENCE.md`, Dimitri Dec 21): cases 12 to 14, six-area test with P0, P1 and P2 severity; tester step; backlog item 27. |
 | Dec 21, 2026 | 3.18 | Security gaps closed: insert rate-limit triggers on `feedback` and `check_counts`, sign-in honeypot, backup and alert plan, and payment rules P1 to P13 for later (`docs/SECURITY-LAUNCH.md`). |
