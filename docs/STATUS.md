@@ -70,6 +70,8 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## Data to check
 
+- CIBC Aeroplan Visa Infinite (Dec 21): annual fee goes from $139 to $159 on Jan 12, 2027 (CIBC's page). Update that day.
+- Dec 21 cards with no conversion fee on their pages, 2.5% used: TD Cash Back Visa, Scotia Momentum No-Fee, Scene+ Visa, RBC ION Visa, MBNA Rewards Platinum Plus.
 - Québec QPIP for the self-employed (Dec 18): not yet in the uneven-income set-aside. A news article gives 0.764% for 2026; Revenu Québec's QPIP page lists only the employee and employer rates, and no official page with the self-employed rate turned up. Added once an official source shows it.
 - Brim World Elite (Dec 18): Brim's page says both "1.5% foreign transaction fee" and "0% foreign transaction fees"; 1.5% used. Income and welcome offer not on the page.
 - Conversion fees not on the card pages, 2.5% used: TD Aeroplan Platinum, CIBC Dividend VI and Aventura VI, MBNA Rewards WE, Desjardins Odyssey Gold, Odyssey WE and Odyssey Visa Infinite Privilege, Rogers Red WE. Confirmed at 2.5% on Dec 18 at the source: BMO (fee sheet valid Nov 2, 2026), National Bank (help centre), TD Cash Back VI and TD Aeroplan VI (application forms); see docs/CARD-UNIVERSE.md. BMO's two welcome offers aren't counted: their conditions aren't on the pages.
@@ -103,8 +105,13 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-21 (three builders side by side, Dimitri's "Start them")
+- More cards: ten widely held cards read from each issuer's page and loaded after the security review, 42 in all (PR 155, `web/tests/card-data.test.ts` checks the data file).
+- Card statement dates: each card's next statement shows in the budget's next 60 days, dashboard Coming up, the reminder preview and the calendar feed for 12 months, with no amounts (PR 154).
+- Ready for testers: every page checked for errors, empty states and headings; a full-page error screen, an expired sign-in link message, a helper that keeps one failed load from breaking a page, and tables that wrap to the screen with no sideways scrolling (PR 156). Left for later: table styling, a message when a sync fails, large live regions read aloud, cramped check-in rows, "use a different email" on sign-in.
+
 ### 2026-12-21 (card payment timing, Dimitri's "Both")
-- Cards and lines take a credit limit, cards a statement day. Anna shows the share of each limit in use, the overall share, and the next statement date to pay before (Equifax Canada on credit utilization, June 19, 2025). No target percentage, because Equifax gives none. Adding the date to Coming up is a later step.
+- Cards and lines take a credit limit, cards a statement day. Anna shows the share of each limit in use, the overall share, and the next statement date to pay before (Equifax Canada on credit utilization, June 19, 2025). No target percentage, because Equifax gives none. The statement dates now show in Coming up and the calendar feed (PR 154).
 
 ### 2026-12-21 (rate watcher first step and dental care plan, Dimitri's "Both")
 - Money check: regular savings rates posted by EQ Bank, RBC, CIBC, Tangerine, Scotiabank and BMO, from each bank's page, read Dec 21. Watching them for changes needs a scheduled check (main chat).

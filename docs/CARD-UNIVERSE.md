@@ -2,7 +2,7 @@
 
 **Last checked:** December 21, 2026 (ten-card batch), and December 18, 2026 for the rest, reading each issuer's own page with Firecrawl. Updated after every card batch.
 
-The universe is the 12 cards verified before Dec 18 plus the 28 cards of the original optimizer (`/mnt/project-files/anna-source`, overlapping on 5), plus ten widely held cards read Dec 21. 32 are loaded; the ten Dec 21 cards are in `supabase/data/2026-12-21-more-cards.sql`, checked in a rolled-back transaction and waiting for the security review before they run. Point values and their research: `docs/POINT-VALUES.md`.
+The universe is the 12 cards verified before Dec 18 plus the 28 cards of the original optimizer (`/mnt/project-files/anna-source`, overlapping on 5), plus ten widely held cards read Dec 21. 42 are loaded: the ten Dec 21 cards (`supabase/data/2026-12-21-more-cards.sql`) passed the security review and were loaded Dec 21. Point values and their research: `docs/POINT-VALUES.md`.
 
 ## Status of every card
 
@@ -26,10 +26,10 @@ The universe is the 12 cards verified before Dec 18 plus the 28 cards of the ori
 | Neo World Elite | Read, held | Rates depend on partner stores; base rate to confirm |
 | Scotia Value Visa | Not added | Low-interest card with no rewards; belongs in a future "lowest interest" view, not the rewards optimizer |
 | HSBC World Elite | Retired | HSBC Canada's clients moved to RBC in 2024 (RBC's migrated clients page) |
-| CIBC Dividend Visa, CIBC Aeroplan Visa Infinite, CIBC Aeroplan Visa | Read Dec 21, ready to load | Aeroplan VI fee goes from $139 to $159 on Jan 12, 2027 (on CIBC's page): update that day. Aeroplan bonus caps ($80,000 and $40,000) counted on groceries and gas together, as for TD's Aeroplan cards |
-| BMO CashBack World Elite | Read Dec 21, ready to load | Per-statement limits $500 groceries, $300 transit, $300 gas, $500 bills (bills counted as utilities only). Welcome offer not counted (spend tiers not on the page) |
-| TD Cash Back Visa, Scotia Momentum No-Fee Visa, Scotiabank Scene+ Visa, RBC ION Visa | Read Dec 21, ready to load | TD: $5,000 a year per 1% category. Momentum No-Fee: one shared $15,000 limit; welcome counted as the $80 bonus part only. Scene+ store-specific 2x not counted |
-| MBNA Rewards Platinum Plus, Rogers Red Mastercard | Read Dec 21, ready to load | MBNA: new program row at 0.5 cents (cash, 200 points = $1), 1 cent for travel. Rogers: 1% without a Rogers service, as for Red World Elite |
+| CIBC Dividend Visa, CIBC Aeroplan Visa Infinite, CIBC Aeroplan Visa | Loaded Dec 21 | Aeroplan VI fee goes from $139 to $159 on Jan 12, 2027 (on CIBC's page): update that day. Aeroplan bonus caps ($80,000 and $40,000) counted on groceries and gas together, as for TD's Aeroplan cards |
+| BMO CashBack World Elite | Loaded Dec 21 | Per-statement limits $500 groceries, $300 transit, $300 gas, $500 bills (bills counted as utilities only). Welcome offer not counted (spend tiers not on the page) |
+| TD Cash Back Visa, Scotia Momentum No-Fee Visa, Scotiabank Scene+ Visa, RBC ION Visa | Loaded Dec 21 | TD: $5,000 a year per 1% category. Momentum No-Fee: one shared $15,000 limit; welcome counted as the $80 bonus part only. Scene+ store-specific 2x not counted |
+| MBNA Rewards Platinum Plus, Rogers Red Mastercard | Loaded Dec 21 | MBNA: new program row at 0.5 cents (cash, 200 points = $1), 1 cent for travel. Rogers: 1% without a Rogers service, as for Red World Elite |
 
 ## Foreign transaction fees (checked Dec 18 and 19)
 
