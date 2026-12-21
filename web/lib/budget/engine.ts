@@ -13,6 +13,8 @@ import type { ProvinceCode } from "../tax/provinces";
 import { takeHome } from "./takehome";
 import { unevenIncome } from "./uneven";
 import { taxYearFor } from "../tax/years";
+import { goalPlan, goalsInMonth } from "../goals/engine";
+import type { Goal } from "../goals/schema";
 import { MAX_ITEMS, type Bill, type BillEvery, type Budget, type PayFrequency, type Planned, type PlannedKind } from "./schema";
 
 const DAY = 86_400_000;
@@ -73,6 +75,8 @@ export interface PlanInput {
   income: number;
   spend: MonthlySpend;
   budget: Budget;
+  /** Goals from the shared profile; each one is a monthly set-aside until it lands (lib/goals/engine.ts). */
+  goals?: Goal[];
 }
 
 export interface Occurrence {
@@ -95,6 +99,8 @@ export interface MonthPlan {
   regular: number;
   everyday: number;
   setAside: number;
+  /** Set aside for goals this month. */
+  goals: number;
   leftOver: number;
   due: Occurrence[];
 }
@@ -118,6 +124,8 @@ export interface Plan {
   payPerPayday: number;
   /** What to move to savings on the next payday, for yearly bills and planned expenses. */
   setAsidePerPayday: number;
+  /** What the goals take from each payday this month. */
+  goalsPerPayday: number;
   months: MonthPlan[];
   comingUp: Occurrence[];
   /** Every monthly-or-longer bill and planned expense in the next 12 months, by date (for the calendar feed). */
@@ -276,6 +284,8 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     setAsideNext += (amountIn(budget, b.id, b.amount, firstMonth) * TIMES_PER_YEAR[b.every]) / perYear;
   }
 
+  const goalPlans = (input.goals ?? []).map((g) => goalPlan(g, todayStr));
+
   const everyday = Object.values(input.spend).reduce<number>((s, v) => s + (v ?? 0), 0);
   const billDue: Occurrence[] = [];
   const months: MonthPlan[] = [];
@@ -303,7 +313,8 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     due.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     // Yearly costs are already in "regular" as a monthly share; planned expenses come out as set-asides.
     const setAside = setAsideByMonth.get(month) ?? 0;
-    months.push({ month, salary, pay, regular, everyday, setAside, leftOver: pay - regular - everyday - setAside, due });
+    const goals = goalsInMonth(goalPlans, i);
+    months.push({ month, salary, pay, regular, everyday, setAside, goals, leftOver: pay - regular - everyday - setAside - goals, due });
   }
 
   const soon = today + 60;
@@ -335,6 +346,7 @@ export function buildPlan(input: PlanInput, todayStr: string, horizonMonths = 12
     paydaysPerYear: perYear,
     payPerPayday: (monthlyPay(input, amountIn(budget, "salary", input.income, firstMonth), firstMonth) * 12) / perYear,
     setAsidePerPayday: setAsideNext,
+    goalsPerPayday: ((months[0]?.goals ?? 0) * 12) / perYear,
     months,
     comingUp,
     yearAhead,

@@ -5,14 +5,15 @@
  * their own bank. Anna gives the numbers only and never moves money.
  *
  * Every amount comes from the living budget, so the split always adds up to
- * the pay: bills + coming up + everyday + the rest = pay per payday.
+ * the pay: bills + coming up + goals + everyday + the rest = pay per payday.
+ * The goals line shows only when the profile has goals that need money.
  */
 import type { MonthlySpend } from "../cards/engine";
 import { LUMPY, PAYDAYS_PER_YEAR, TIMES_PER_YEAR, amountIn, type Plan } from "./engine";
 import type { Budget, SplitTarget } from "./schema";
 
 export interface SplitLine {
-  id: "bills" | "comingUp" | "everyday" | "rest";
+  id: "bills" | "comingUp" | "goals" | "everyday" | "rest";
   amount: number;
 }
 
@@ -43,9 +44,10 @@ export function splitPaycheque(plan: Plan, budget: Budget, spend: MonthlySpend, 
   const everydayPerYear = Object.values(spend).reduce<number>((s, v) => s + (v ?? 0), 0) * 12;
   const bills = round2(billsPerYear / perYear);
   const comingUp = round2(plan.setAsidePerPayday);
+  const goals = round2(plan.goalsPerPayday ?? 0);
   const everyday = round2(everydayPerYear / perYear);
   const pay = round2(plan.payPerPayday);
-  const rest = round2(pay - bills - comingUp - everyday);
+  const rest = round2(pay - bills - comingUp - goals - everyday);
   const roomLeft = budget.splitTo === "chequing" ? 0 : (room[budget.splitTo] ?? 0);
   return {
     pay,
@@ -53,6 +55,7 @@ export function splitPaycheque(plan: Plan, budget: Budget, spend: MonthlySpend, 
     lines: [
       { id: "bills", amount: bills },
       { id: "comingUp", amount: comingUp },
+      ...(goals > 0 ? [{ id: "goals" as const, amount: goals }] : []),
       { id: "everyday", amount: everyday },
       { id: "rest", amount: rest },
     ],

@@ -47,11 +47,11 @@ export const AGENDA_DAYS = 60;
 export const DEADLINE_DAYS = 90;
 
 export function buildDashboard(profile: Profile, cards: Card[], today: string): Dashboard {
-  const { province, income, rrsp, spend, currentCard, travel, budget, rrspRoom, tfsaRoom, fhsaRoom } = profile;
+  const { province, income, rrsp, spend, currentCard, travel, budget, rrspRoom, tfsaRoom, fhsaRoom, goals } = profile;
   const check = runMoneyCheck({ province, income, rrsp, spend, currentCard, travel }, cards);
   const paid = hasPay(income, budget);
   const withBudget = hasBudget(budget) && paid;
-  const plan = paid ? buildPlan({ province, income, spend, budget }, today) : null;
+  const plan = paid ? buildPlan({ province, income, spend, budget, goals }, today) : null;
   const monthlyLeftover = withBudget && plan ? Math.max(0, plan.months.reduce((s, m) => s + m.leftOver, 0) / plan.months.length) : 0;
   const room = runRoom({ province, income, rrspRoom, rrspPlanned: rrsp, tfsaRoom, fhsaRoom, monthlyLeftover }, today);
 

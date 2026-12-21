@@ -18,6 +18,7 @@ import { CURRENT_TAX_YEAR, TAX_YEARS, type TaxYear } from "../tax/years";
 import { CPP } from "../pensions/engine";
 import { LEAVE_PLANS, type LeavePlan } from "../family/leave";
 import { linkedSchema, withLinked, type Linked } from "./source";
+import { parseGoals, type Goal } from "../goals/schema";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -78,6 +79,8 @@ export interface Profile {
   fx: FxHabits;
   /** Parental leave plan, for the leave pay planner. */
   leave: LeavePrefs;
+  /** Goals up to 10 years out, each a monthly set-aside in the living budget (lib/goals/). */
+  goals: Goal[];
 }
 
 /** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
@@ -245,6 +248,7 @@ export const EMPTY_PROFILE: Profile = {
   turned18: 0,
   fx: EMPTY_FX,
   leave: EMPTY_LEAVE,
+  goals: [],
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -459,6 +463,7 @@ const profileSchema = z.object({
       topUpWeeks: bounded(0, 80, true),
     })
     .catch(EMPTY_LEAVE),
+  goals: z.unknown().transform(parseGoals),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -477,7 +482,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS);
 }
 
 /** True once any tax slip or receipt figure is in. */

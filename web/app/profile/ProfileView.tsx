@@ -10,6 +10,8 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { hasDetails } from "@/lib/profile/schema";
 import { hasBudget } from "@/lib/budget/schema";
+import { todayIso } from "@/lib/budget/engine";
+import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
 import { buildXlsx } from "@/lib/export/xlsx";
 import { profileSheets } from "@/lib/export/profile";
@@ -93,6 +95,13 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
             ? fill(t.profile.budgetSummary, { freq, costs: String(b.bills.length), planned: String(b.planned.length), changes: String(b.changes.length) })
             : t.profile.notSet}{" "}
           <Link href="/budget">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.profile.goalsRow}</dt>
+        <dd>
+          {profile.goals.length > 0
+            ? fill(t.profile.goalsSummary, { count: String(profile.goals.length), amount: money(goalsMonthly(profile.goals, todayIso())) })
+            : t.profile.notSet}{" "}
+          <Link href="/budget#goals">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.profile.householdRow}</dt>
         <dd>

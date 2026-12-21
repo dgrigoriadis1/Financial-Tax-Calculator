@@ -40,6 +40,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                 close={t.nav.close}
                 pages={[
                   { href: "/dashboard", label: t.nav.dashboard },
+                  { href: "/start", label: t.start.title },
                   { href: "/check", label: t.nav.moneyCheck },
                   { href: "/budget", label: t.nav.budget },
                   { href: "/budget/statement", label: t.nav.statement },

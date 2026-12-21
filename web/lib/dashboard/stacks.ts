@@ -120,3 +120,31 @@ export function moveStackTo(prefs: StackPrefs, shown: StackId[], id: StackId, to
 export function resetStacks(): StackPrefs {
   return { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} };
 }
+
+/**
+ * First run, screen 1 (docs/design/onboarding.md): "What do you want help with?", up to three.
+ * Each answer starts the stacks below; nothing is picked for the person.
+ */
+export const HELP_ANSWERS = ["tax", "budget", "benefits", "cards", "debt", "save"] as const;
+export type HelpAnswer = (typeof HELP_ANSWERS)[number];
+export const MAX_HELP_ANSWERS = 3;
+
+const HELP_STACKS: Record<HelpAnswer, StackId[]> = {
+  tax: ["pay", "room"],
+  budget: ["pay"],
+  benefits: ["found"],
+  cards: ["found"],
+  debt: ["next", "worth"],
+  save: ["room", "pay"],
+};
+
+/** The stacks a first run starts from its answers, in answer order, each once; the usual three when nothing was picked. */
+export function stacksFor(answers: readonly HelpAnswer[]): StackId[] {
+  if (answers.length === 0) return [...DEFAULT_STACKS];
+  return [...new Set(answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]))];
+}
+
+/** Stack choices from the first run's plan screen: the ones left on, in order. */
+export function firstRunStacks(prefs: StackPrefs, on: StackId[]): StackPrefs {
+  return { ...prefs, order: [...new Set(on)], hidden: prefs.hidden.filter((h) => !on.includes(h)), custom: true };
+}

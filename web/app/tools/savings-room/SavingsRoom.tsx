@@ -20,17 +20,17 @@ const fill = (text: string, vars: Record<string, string>) =>
 export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
   const r = t.room;
   const { profile, update } = useProfile();
-  const { province, income, spend, rrsp, rrspRoom, tfsaRoom, fhsaRoom } = profile;
+  const { province, income, spend, rrsp, rrspRoom, tfsaRoom, fhsaRoom, goals } = profile;
   const { mine: shared } = useMyShared();
   const budget = useMemo(() => withShared(profile.budget, shared), [profile.budget, shared]);
   const today = useMemo(() => todayIso(), []);
 
-  // Average left over per month across the budget's next 12 months.
+  // Average left over per month across the budget's next 12 months, after goals (the dashboard counts it the same way).
   const monthlyLeftover = useMemo(() => {
     if (!hasBudget(budget) || !hasPay(income, budget)) return 0;
-    const months = buildPlan({ province, income, spend, budget }, today).months;
+    const months = buildPlan({ province, income, spend, budget, goals }, today).months;
     return Math.max(0, months.reduce((s, m) => s + m.leftOver, 0) / months.length);
-  }, [province, income, spend, budget, today]);
+  }, [province, income, spend, budget, goals, today]);
 
   const result = useMemo(
     () => runRoom({ province, income, rrspRoom, rrspPlanned: rrsp, tfsaRoom, fhsaRoom, monthlyLeftover }, today),

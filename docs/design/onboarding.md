@@ -23,3 +23,19 @@ Answers to stacks (starting set; the design team can change it):
 | Save for a home or a goal | Savings room, goals |
 
 Rules: answers are saved only in the browser until the person saves; nothing is sent to anyone; the answers can be changed later in Your stacks; every screen fits the phone width with no sideways scroll; motion follows `docs/design/system.md` and `docs/design/transitions.md`.
+
+## Goals (Dimitri, Dec 21, 2026: "Add it now")
+
+Dimitri: "part of the onboarding should talk about goals, what goals they want to set 5-10 years from now, how do they want achieve them, and do they wanna meet those goals aggressively or kind of land somewhat around those goals". Canvas: "Goals and planning" (four onboarding screens, budget on phone and desktop).
+
+Built at `/start` (backlog item 30), after "What do you want help with?":
+
+| Screen | What it does |
+| --- | --- |
+| What are you working toward? | Add goals: kind (trip, emergency fund, first home, car, pay off debt, retire early, something else), what it costs, saved so far, month and year to reach it (up to 10 years). Skip is always there |
+| How hard do you want to push? | Shown only when a goal needs money. Two choices with this month's total for each: Push hard (every goal lands on its date) or Land close (each lands up to a quarter of the time later, never more than a year; less each month). Nothing pre-picked; each goal's pace can be changed later |
+| Your plan | The stacks the answers start, each switchable, and each goal with its monthly amount and the total |
+| A first look at your month | Salary and province give take-home a month (tax calculator figures) and what's left after the goals |
+| Save your plan | Email sign-in link, or keep going without saving (to the budget) |
+
+In the budget, Your goals edits the same goals and checks them against spending: above or under what the goals need, by how much, the everyday limit that keeps every goal on pace, and when each goal lands at today's spending. Spending is typed or applied from a statement; the canvas's live bank lines wait for Dimitri's yes on bank sync.

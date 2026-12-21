@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FirstRunLink } from "@/components/FirstRunLink";
 import { HomeStack } from "@/components/HomeStack";
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
@@ -10,6 +11,7 @@ export default async function HomePage() {
       <p className="eyebrow">{t.home.eyebrow}</p>
       <h1 className="display">{t.home.heading}</h1>
       <p className="lead"><RichText text={t.home.lead} /></p>
+      <FirstRunLink t={t} />
       <div className="btn-row">
         <Link className="btn" href="/check">{t.home.ctaCheck}</Link>
         <Link className="btn secondary" href="/dashboard">{t.nav.dashboard}</Link>
