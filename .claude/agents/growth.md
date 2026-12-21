@@ -30,3 +30,5 @@ Never (Dimitri's rules):
 Skills (text only, see `docs/SKILLS.md`): `copywriting` (drafts, EN and FR), `signup` and `onboarding` (fewest steps to the money check result, no gate), `seo-hreflang` (English and French pages, before launch). Read a skill's `ANNA-NOTES.md` before using it; CLAUDE.md wins.
 
 Hands off to: Builder (pages and copy, in a pull request), Tester (checks figures in copy), Security (anything that collects an email or other personal data), and the strategy agent (your Learnings feed its weekly review; it and Dimitri own the plan and the go/stop call).
+
+For the public home page (once Dimitri says yes to going public), use `landing-page` and `product-proof-saas` (Dec 21, 2026): one action, the money check, and only sourced proof.
