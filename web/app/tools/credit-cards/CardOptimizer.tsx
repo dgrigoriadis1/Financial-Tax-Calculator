@@ -124,7 +124,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
       {!hasSpend ? (
         <p className="muted">{t.cards.enterSpend}</p>
       ) : (
-        <section aria-live="polite">
+        <section>
           <div className="card">
             <h2>{t.cards.gapHeading}</h2>
             {!gap.counted || !gap.best ? (
@@ -133,7 +133,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
               <p><RichText text={t.check.cardsSame} /></p>
             ) : (
               <>
-                <p><strong>{fill(t.check.cardsLine, { best: `${gap.best.issuer} ${gap.best.name}`, amount: money(gap.amount) })}</strong></p>
+                <p aria-live="polite" aria-atomic="true"><strong>{fill(t.check.cardsLine, { best: `${gap.best.issuer} ${gap.best.name}`, amount: money(gap.amount) })}</strong></p>
                 <p>{gap.current.name ? fill(t.check.cardsMine, { amount: money(gap.current.netAnnual) }) : t.check.cardsNoRewards}</p>
                 {income > 0 && (
                   <p>{fill(t.check.cardsPreTax, { amount: money(gap.amount), preTax: money(gap.preTax), rate: pct(gap.marginalRate) })}</p>

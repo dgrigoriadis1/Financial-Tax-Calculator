@@ -70,7 +70,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
         </div>
       ))}
       {cards.length > 0 && (
-        <div aria-live="polite">
+        <div>
           <h2 className="minor">{c.heading}</h2>
           <ul>
             {debts.map((d, i) => {
@@ -81,7 +81,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
               return <li key={i}>{line} {next ? c.payBefore.replace("{date}", dateName(next)) : c.addDay}</li>;
             })}
           </ul>
-          {overall !== null && <p>{c.overall.replace("{pct}", String(overall))}</p>}
+          {overall !== null && <p aria-live="polite" aria-atomic="true">{c.overall.replace("{pct}", String(overall))}</p>}
           <p className="muted">{c.why} <a href={UTILIZATION_SOURCE} target="_blank" rel="noopener noreferrer">{c.source}</a></p>
         </div>
       )}

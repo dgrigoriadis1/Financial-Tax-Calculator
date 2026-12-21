@@ -145,14 +145,14 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
         <DebtsEditor t={t} locale={locale} />
       </fieldset>
 
-      <section aria-live="polite">
+      <section>
         <h2>{w.resultHeading}</h2>
         {!hasWorth ? (
           <p className="muted">{w.empty}</p>
         ) : (
           <div className="cards">
             <div className="card">
-              <Figure {...fig} source={worthSource(assets, profile.debts)} amount={worth.net} owed={worth.net < 0} />
+              <Figure {...fig} source={worthSource(assets, profile.debts)} amount={worth.net} owed={worth.net < 0} live />
               <p>{fill(w.ownLine, { amount: money(worth.own) })}</p>
               <p>{fill(w.oweLine, { amount: money(worth.owe) })}</p>
               {worth.byKind.length > 0 && (
@@ -264,13 +264,13 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               <TableScroll label={w.historyTable}>
               <table>
                 <thead>
-                  <tr><th scope="col">{w.colMonth}</th><th scope="col">{w.colNet}</th><th scope="col">{w.colNote}</th><th scope="col"><span className="visually-hidden">{w.remove}</span></th></tr>
+                  <tr><th scope="col">{w.colMonth}</th><th scope="col" className="num">{w.colNet}</th><th scope="col">{w.colNote}</th><th scope="col"><span className="visually-hidden">{w.remove}</span></th></tr>
                 </thead>
                 <tbody>
                   {worthHistory.map((p) => (
                     <tr key={p.month}>
                       <td>{monthName(p.month)}</td>
-                      <td>{money(p.net)}</td>
+                      <td className="num">{money(p.net)}</td>
                       <td>{p.note}</td>
                       <td>
                         {p.month !== thisMonth && (

@@ -267,12 +267,27 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var
 .stat .value.small { font-size: var(--text-lg); }
 .stat .value.owe { color: var(--owed); }
 .notice { background: var(--notice-bg); border: 1px solid var(--notice-line); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--text-md); }
+/* A save to the account failed: the message and its Retry button, wrapping on a phone. */
+.sync-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-4) 0; }
 .error { color: var(--owed); }
 
 .list { list-style: none; padding: 0; margin: 0; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 /* A long name someone typed wraps inside its row instead of pushing the amount off a phone screen. */
 .list li > :first-child { min-width: 0; }
+/* Check-ins on /budget: the question on its own line on a phone, buttons beside or under it, each a full tap tall. */
+.checkin-list li { flex-wrap: wrap; padding: var(--space-4) 0; gap: var(--space-3) var(--space-4); }
+.checkin-list li > :first-child { flex: 1 1 var(--stat-min); }
+.checkin-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gap-button); }
+.checkin-actions .btn { min-height: var(--tap); }
+
+/* Tables: one style everywhere (tester pass, Dec 21): header row in the semibold weight and the muted ink,
+   1px hairlines between rows, figures right-aligned in the number font (td.num, th.num). */
+table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
+th, td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { color: var(--muted); font-weight: var(--weight-semibold); }
+tbody th { font-weight: var(--weight-medium); }
+td.num, th.num { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
 /* Tables fit their box and wrap long cells (components/TableScroll.tsx): no sideways scrolling, even inside the box. */
 .table-fit { max-width: 100%; margin-bottom: var(--space-3); }
@@ -294,10 +309,9 @@ h2.minor { font-size: var(--text-h3); }
 }
 
 /* Living budget: 12-month table. Functional only; the final look is decided with Dimitri. */
-.months { width: 100%; border-collapse: collapse; font-size: var(--text-md); background: var(--card); }
-.months th, .months td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.months { background: var(--card); }
+.months th, .months td { text-align: right; }
 .months th[scope="row"], .months thead th:first-child { text-align: left; }
-.months thead th { color: var(--muted); font-weight: var(--weight-semibold); }
 .stat-value { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; font-size: var(--text-h3); color: var(--num); margin: 0.2em 0; }
 /* A figure and where it came from (components/Figure.tsx): the amount in the number font and the ink colour,
    red only for money owed, with one small source line beneath it. */

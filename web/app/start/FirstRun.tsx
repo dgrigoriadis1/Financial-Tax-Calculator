@@ -221,9 +221,9 @@ export function FirstRun({ t, locale, signedIn, canSave }: { t: Dictionary; loca
             </label>
           </div>
           {payMonthly > 0 && (
-            <div className="results" aria-live="polite">
+            <div className="results">
               <div className="stat">
-                <Figure locale={locale} labels={t.figure} source={TYPED} amount={payMonthly} line={s.tastePay} size="tile" />
+                <Figure locale={locale} labels={t.figure} source={TYPED} amount={payMonthly} line={s.tastePay} size="tile" live />
               </div>
               {goalsTotal > 0 && (
                 <div className="stat">

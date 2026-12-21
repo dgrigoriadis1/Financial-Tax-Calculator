@@ -137,7 +137,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
         {b.dental}
       </label>
 
-      <section aria-live="polite">
+      <section>
         {income <= 0 ? (
           <p className="muted">{b.needIncome}</p>
         ) : (

@@ -54,10 +54,10 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
         </label>
       </fieldset>
 
-      <section aria-live="polite">
+      <section>
         {profile.variableDebt > 0 ? (
           <>
-            <p className="stat-value">{fill(rose ? r.costUp : r.costDown, { yearly: money(Math.abs(cost.yearly)), monthly: money(Math.abs(cost.monthly)) })}</p>
+            <p className="stat-value" aria-live="polite" aria-atomic="true">{fill(rose ? r.costUp : r.costDown, { yearly: money(Math.abs(cost.yearly)), monthly: money(Math.abs(cost.monthly)) })}</p>
             <p className="muted">{fill(r.math, { balance: money(profile.variableDebt), change: pct(Math.abs(RATE_CHANGE.change)) })}</p>
             <p className="muted">{r.fixedPayments}</p>
           </>

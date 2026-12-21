@@ -147,13 +147,13 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
         </details>
       </fieldset>
 
-      <section aria-live="polite">
+      <section>
         {!ready ? (
           <p className="muted">{t.check.enterSomething}</p>
         ) : (
           <>
             {result.total > 0 ? (
-              <Figure as="h2" locale={locale} labels={t.figure} source={TYPED} amount={result.total} line={t.check.found} />
+              <Figure as="h2" locale={locale} labels={t.figure} source={TYPED} amount={result.total} line={t.check.found} live />
             ) : (
               <h2><RichText text={t.check.nothingFound} /></h2>
             )}

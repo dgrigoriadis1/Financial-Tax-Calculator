@@ -80,9 +80,9 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
       {error && <p className="error" role="alert"><RichText text={error} /></p>}
 
       {summary && result && (
-        <section aria-live="polite">
+        <section>
           <h2><RichText text={s.resultHeading} /></h2>
-          <p>
+          <p aria-live="polite" aria-atomic="true">
             {fill(s.coverage, { count: String(result.transactions.length), from: dateName(summary.from), to: dateName(summary.to), total: money(summary.total) })}
           </p>
           {(result.skipped > 0 || result.unreadable > 0) && (
@@ -128,7 +128,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
               <thead>
                 <tr>
                   <th scope="col">{s.colMerchant}</th>
-                  <th scope="col">{s.colTotal}</th>
+                  <th scope="col" className="num">{s.colTotal}</th>
                   <th scope="col">{s.colCategory}</th>
                 </tr>
               </thead>
@@ -136,7 +136,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
                 {summary.merchants.map((m) => (
                   <tr key={m.key}>
                     <td>{m.key === "…" ? s.restMerchants : m.key}</td>
-                    <td>{money(m.total)}</td>
+                    <td className="num">{money(m.total)}</td>
                     <td>
                       <select
                         aria-label={fill(s.categoryFor, { merchant: m.key })}

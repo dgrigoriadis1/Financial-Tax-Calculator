@@ -286,11 +286,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
               <span key={id} className={i === current ? "on" : undefined} />
             ))}
           </span>
-          <span className="muted stacks-pos">{st.position.replace("{n}", String(Math.min(current, shown.length - 1) + 1)).replace("{total}", String(shown.length))}</span>
+          <span className="muted stacks-pos" aria-live="polite" aria-atomic="true">{st.position.replace("{n}", String(Math.min(current, shown.length - 1) + 1)).replace("{total}", String(shown.length))}</span>
           <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}>←</button>
           <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}>→</button>
         </div>
-        <div className="stacks" ref={rowRef} onScroll={onRowScroll} role="region" aria-label={st.label} tabIndex={0} aria-live="polite">
+        <div className="stacks" ref={rowRef} onScroll={onRowScroll} role="region" aria-label={st.label} tabIndex={0}>
           {shown.map((id) => (
             <div key={id} className="card stack" data-stack={id}>
               {stack(id)}

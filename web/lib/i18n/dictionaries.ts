@@ -169,6 +169,12 @@ export const en = {
     notConfigured: "Accounts are not switched on in this preview yet.",
     error: "That did not work. Please try again.",
     linkExpired: "That sign-in link didn't work. Links last one hour and work once. Enter your email below for a new one.",
+    sentTo: "We sent a sign-in link to {email}. It lasts one hour.",
+    different: "Use a different email",
+  },
+  sync: {
+    failed: "Couldn't save to your account just now. Your change is kept on this device and will be saved when the connection is back.",
+    retry: "Retry",
   },
   shared: {
     title: "Shared budget",
@@ -512,6 +518,7 @@ export const en = {
     checkInDifferent: "Different amount",
     checkInActual: "What came out",
     checkInSave: "Save",
+    checkInDone: "Noted: {name}.",
     checkInNote: "A different amount updates that cost from that month on, and you can see or undo it under What changed.",
     nfa: "Estimates to plan with, not financial advice.",
   },
@@ -1614,6 +1621,12 @@ export const fr: Dictionary = {
     notConfigured: "Les comptes ne sont pas encore activés dans cet aperçu.",
     error: "Cela n'a pas fonctionné. Veuillez réessayer.",
     linkExpired: "Ce lien de connexion n'a pas fonctionné. Les liens sont valides une heure et une seule fois. Entrez votre courriel ci-dessous pour en recevoir un nouveau.",
+    sentTo: "Nous avons envoyé un lien de connexion à {email}. Il est valide une heure.",
+    different: "Utiliser un autre courriel",
+  },
+  sync: {
+    failed: "Impossible d'enregistrer dans votre compte pour l'instant. Votre changement est gardé sur cet appareil et sera enregistré quand la connexion reviendra.",
+    retry: "Réessayer",
   },
   shared: {
     title: "Budget partagé",
@@ -1957,6 +1970,7 @@ export const fr: Dictionary = {
     checkInDifferent: "Autre montant",
     checkInActual: "Montant réel",
     checkInSave: "Enregistrer",
+    checkInDone: "C'est noté : {name}.",
     checkInNote: "Un autre montant met cette dépense à jour à partir de ce mois-là; vous pouvez le voir ou l'annuler sous Ce qui a changé.",
     nfa: "Des estimations pour planifier, pas un conseil financier.",
   },

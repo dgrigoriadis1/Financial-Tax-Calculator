@@ -9,6 +9,7 @@ import { ProfileProvider } from "@/lib/profile/ProfileProvider";
 import { SharedProvider } from "@/lib/household/SharedProvider";
 import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { SyncNotice } from "@/components/SyncNotice";
 import { LookRoute } from "@/components/LookRoute";
 import { BRAND_NAME } from "@/lib/ui/brand";
 import { DEFAULT_LOOK, DEFAULT_STYLE, looksCss } from "@/lib/ui/looks";
@@ -44,12 +45,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <HideAmountsProvider>
-        <ProfileProvider signedIn={Boolean(user)}>
+        <ProfileProvider signedIn={Boolean(user)} userId={user?.id ?? ""}>
           <SharedProvider signedIn={Boolean(user)}>
           <a className="skip-link" href="#main">{t.nav.skip}</a>
           <SiteHeader t={t} locale={locale} signedIn={Boolean(user)} />
           <main id="main" tabIndex={-1}>
             <div className="wrap">
+              <SyncNotice t={t} />
               {children}
               <p className="back-to-top"><a href="#main">{t.nav.backToTop}</a></p>
             </div>

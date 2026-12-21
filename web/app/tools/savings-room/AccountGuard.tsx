@@ -62,9 +62,9 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
     if (!check || planned <= 0) return null;
     if (check.account !== "resp" && check.room === 0) return <p className="muted">{fill(g.roomNeeded, { account: accountName(check.account) })}</p>;
     if (check.over === 0) return <p>{fill(g.fits, { safe: money(Math.max(0, check.safeMax - planned)) })}</p>;
-    if (check.account === "rrsp" && check.taxedExcess === 0) return <p role="status">{fill(g.inBuffer, { over: money(check.over) })}</p>;
-    if (check.account === "rrsp") return <p role="status">{fill(g.overBuffer, { over: money(check.over), taxed: money(check.taxedExcess), tax: money(check.monthlyTax), safe: money(check.safeMax) })}</p>;
-    return <p role="status">{fill(g.over, { over: money(check.over), tax: money(check.monthlyTax), safe: money(check.safeMax) })}</p>;
+    if (check.account === "rrsp" && check.taxedExcess === 0) return <p>{fill(g.inBuffer, { over: money(check.over) })}</p>;
+    if (check.account === "rrsp") return <p>{fill(g.overBuffer, { over: money(check.over), taxed: money(check.taxedExcess), tax: money(check.monthlyTax), safe: money(check.safeMax) })}</p>;
+    return <p>{fill(g.over, { over: money(check.over), tax: money(check.monthlyTax), safe: money(check.safeMax) })}</p>;
   };
 
   const tfsa = tfsaGuard(profile.tfsaRoom, log.tfsaIn, log.tfsaOut, 0, year);
@@ -129,7 +129,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
           </select>
         </label>
         {field(g.planned, planned, setPlanned)}
-        <div aria-live="polite">{outcome()}</div>
+        <div aria-live="polite" aria-atomic="true">{outcome()}</div>
       </fieldset>
 
       <ul>
