@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.19 (living document)**
+**Version 3.20 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -60,7 +60,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/fx/` | Currency conversion cost by brokerage, from each brokerage's published rate tiers |
 | `web/lib/pensions/` | When to start CPP and OAS: start-age factors, OAS residence share and recovery tax, totals by age, break-even |
 | `web/lib/next1000/`, `web/lib/networth/`, `web/lib/gains/`, `web/lib/cash/`, `web/lib/guard/`, `web/lib/studentloan/`, `web/lib/slips/`, `web/lib/export/` | Next $1,000 comparison; net worth and investment fees; capital gains (ACB) from a brokerage file; money in the wrong bucket and where the paycheque lands; registered account guard; student loan payment check; tax slip checklist; Excel export of your details |
-| `web/lib/family/`, `web/lib/connections/`, `web/lib/ui/looks.ts`, `web/lib/ui/colourwheel.ts`, `web/lib/ui/prepaint.ts`, `web/lib/audit.ts` | Family stack (kids' education grant, shared household costs); connections layer for outside accounts (sample source only); looks, colour wheel and Stack Bold style, applied before the page paints; security log helper |
+| `web/lib/family/`, `web/lib/connections/`, `web/lib/ui/looks.ts`, `web/lib/ui/colourwheel.ts`, `web/lib/ui/prepaint.ts`, `web/lib/audit.ts` | Family stack (kids' education grant, shared household costs, parental leave pay planner); connections layer for outside accounts (sample source only); looks, colour wheel and Stack Bold style, applied before the page paints; security log helper |
 | `web/lib/check/`, `web/lib/dashboard/` | Money check and the dashboard that combines every tool |
 | `web/lib/household/` | Shared budget (households, members, invites) |
 | `web/lib/statement/` | CSV, OFX and QFX statement parsing and category sorting, in the browser |
@@ -125,6 +125,20 @@ sources and when each set was last checked.
   the Northern Ontario energy credit are worked out for families too. The B.C. family
   benefit is worked out in full; the Alberta child and family benefit shows its maximum. Saskatchewan and the four
   Atlantic provinces come from the CRA's page for each province.
+- **Parental leave pay planner** (`lib/family/leave.ts`, page `/family/leave`,
+  linked from the family stack): from the profile's salary, province and pay
+  schedule, a start date, the plan (EI standard or extended outside Québec,
+  QPIP basic or special in Québec), birth or other parent, parental weeks and
+  an optional employer top-up, it shows each month's take-home before and
+  during the leave, the drop, and the gap spread over the paydays before the
+  start. Benefit income is taxed with the tax engine as other income (no
+  CPP/QPP, EI or QPIP), as if each week's pay ran a year. "Add the gap to my
+  budget" saves it as a planned cost (id `parentalleave`), so the living
+  budget sets a share aside each payday and lists it in Coming up. EI figures
+  from Service Canada (modified 2026-12-16; maximums for 2026 claims only) and
+  the ESDC digest (waiting week); QPIP weeks, rates and maximum insurable
+  earnings ($103,000 in 2026, $106,000 in 2027) from Québec.ca (updated
+  2026-10-22 and 2026-12-17). Partner sharing is shown as a note, not planned.
 - **Rate change cost** (`lib/rates/`): the extra yearly interest from the
   latest Bank of Canada change on debt that follows prime; updated after
   each announcement.
@@ -255,6 +269,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.20 | Parental leave pay planner (`lib/family/leave.ts`, `/family/leave`): EI and QPIP weeks and rates from the official pages, month-by-month take-home and the gap, added to the budget as a planned cost. |
 | Dec 21, 2026 | 3.19 | Release test (`docs/RESILIENCE.md`, Dimitri Dec 21): cases 12 to 14, six-area test with P0, P1 and P2 severity; tester step; backlog item 27. |
 | Dec 21, 2026 | 3.18 | Security gaps closed: insert rate-limit triggers on `feedback` and `check_counts`, sign-in honeypot, backup and alert plan, and payment rules P1 to P13 for later (`docs/SECURITY-LAUNCH.md`). |
 | Dec 21, 2026 | 3.17 | Security launch list (`docs/SECURITY-LAUNCH.md`, Dimitri Dec 21): 20 items with today's status; backlog item 26 for the gaps. |

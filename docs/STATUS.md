@@ -110,6 +110,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-21 (parental leave pay planner, Dimitri's yes)
+- **Done, by role:** Builder added the parental leave pay planner to the family stack (`/family/leave`): EI standard or extended outside Québec, QPIP basic or special in Québec, month-by-month take-home, the gap, what to set aside each payday, and "Add the gap to my budget". Figures read Dec 21 from Service Canada, the ESDC digest and Québec.ca, each with its date. Partner sharing shown as a note only.
+- **Next:** tester checks the page in both languages once CI is green; re-check the EI maximum when Service Canada publishes 2027 claims.
+
 ### 2026-12-21 (release test)
 - **Done, by role:** Scout (Reels & Repos) turned Dimitri's release-test reel into team rules: three new resilience cases (permissions changed, huge input, app closed mid-action), a six-area release test with P0, P1 and P2 severity, and the tester's "try to break it" step. `docs/RESILIENCE.md`; backlog item 27.
 

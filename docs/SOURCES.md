@@ -13,6 +13,8 @@ figure with no official source is a defect.
 | Québec rates, basic personal amount, solidarity credit, work premium | Revenu Québec, TP-1 guide for the matching year |
 | CPP and EI maximums | CRA, CPP contribution rates and maximums; EI premium rates and maximums |
 | QPP and QPIP maximums | Retraite Québec; Conseil de gestion de l'assurance parentale |
+| EI maternity and parental benefits (rates, weekly maximums, weeks, waiting week) | Service Canada, "How much you could receive": https://www.canada.ca/en/services/benefits/ei/ei-maternity-adoption-parental/benefit-amount.html; ESDC Digest chapter 12.2.6 |
+| QPIP benefits (plans, rates, weeks, maximum insurable earnings) | Québec.ca, QPIP "Choice of Plan" and "How Is the Benefit Amount Determined" pages |
 
 Credit cards: only the issuer's own product page for that card (fees, income requirement, earn rates and caps, welcome offer and its end date, perks, foreign transaction fee), never comparison or affiliate sites. Reward program values are Anna's documented estimates.
 
@@ -26,6 +28,7 @@ Also official for non-tax figures: Finance Canada and provincial budgets, the Ba
 | Provincial brackets and basic personal amounts (2025) | Dec 14, 2026 | Each provincial budget; each January |
 | CPP/QPP, EI, QPIP maximums and rates (2025) | Dec 14, 2026 | Each November, when CRA and Revenu Québec publish next year's figures |
 | Federal credits (employment amount, medical threshold, dues) (2025) | Dec 14, 2026 | Federal budget; each January |
+| EI and QPIP parental benefits (2026; QPIP earnings cap 2027 too) | Dec 21, 2026 | Each November or December, when Service Canada and Québec publish next year's figures |
 | Credit card data | Weekly, by the data steward | Every Monday; also whenever an issuer announces a change |
 | Donation rates, refundable credits | Not yet (original calculator's values) | Next audit |
 
