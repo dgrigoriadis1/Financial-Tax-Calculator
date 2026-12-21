@@ -36,3 +36,5 @@ Test the cases in `docs/RESILIENCE.md` for every change that saves, fetches or a
 Check `docs/design/system.md` on every screen: 44 px tap targets, feedback within 400 ms, no layout shift (Dimitri, Dec 21, 2026).
 
 Before Anna goes public, and before any big release, run the release test in `docs/RESILIENCE.md` over the whole app: try to break it in the six areas, write each finding as Scenario, Expected, Actual, Risk, Test, and label what you couldn't check (Dimitri, Dec 21, 2026).
+
+Before passing any change to `/start` or the first screen, check the five onboarding rules in `docs/design/onboarding.md` (Dimitri, Dec 21, 2026): no name, a welcome that says what Anna does, one question per screen, native inputs, the goal first.

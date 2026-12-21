@@ -1,6 +1,19 @@
 # First run (onboarding)
 
-From Dimitri, Dec 21, 2026, on a reel about app onboarding: "Great point about on-boarding this will be crucial, and also mock up what it's going to look like for our platform in our design". Mockup: https://claude.ai/artifact/TJFVgJhVQQx5UMJ4aW7vCL (five phone screens: Stack Liquid first screen, Stack Glass after).
+## Five rules (Dimitri, Dec 21, 2026: "Very important rules for on-boarding very good and should be noted")
+
+From a reel on how to tell an onboarding is badly made. Every first-run screen follows these; the tester checks them before passing any change to `/start` or the first screen.
+
+| # | Rule | What it means for Anna | Today at `/start` (Dec 21) |
+| --- | --- | --- | --- |
+| 1 | Never ask their name | No name field anywhere in the first run; Anna addresses no one by name until they add it in Profile, if ever | Met |
+| 2 | The welcome screen says what the app does, not just sign-in buttons | First screen: what Anna does in a line or three, then one Start button; "I already use Anna" is a quiet link | Check the home page's first screen too |
+| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Not met: the taste screen asks province and pay together; a goal asks four things at once |
+| 4 | Inputs that feel native | Big tappable rows for a short list (provinces), not a dropdown; money in a text field with the number keypad (`inputMode="numeric"`) and formatting as they type, not a `type="number"` spinner; email with `type="email"` and `autocomplete="email"` | Not met: province is a dropdown, pay is a number spinner |
+| 5 | Ask their goal, not a feature tour | The first question is what they want help with; no slides about features | Met |
+
+
+From Dimitri, Dec 21, 2026, on a reel about app onboarding: "Great point about on-boarding this will be crucial, and also mock up what it's going to look like for our platform in our design". Mockup: https://claude.ai/artifact/TJFVgJhVQQx5UMJ4aW7vCL (six phone screens since Dec 21 evening: Stack Liquid first screen, Stack Glass after).
 
 The reel's three points and Anna's version (Anna is free, so its paywall step becomes "save with an email"):
 
