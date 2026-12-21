@@ -105,7 +105,7 @@ test("net worth: what you own less what you owe, with the fee check", async ({ p
   await page.getByLabel(t.next.balance).fill("10000");
   await expect(page.getByText("$40,000", { exact: true })).toBeVisible();
   await expect(page.getByText(w.feesLine.replace("{amount}", "$1,000"))).toBeVisible();
-  await page.getByLabel(w.pastMonth).fill("2026-06");
+  await page.getByLabel(w.pastMonth, { exact: true }).fill("2026-06");
   await page.getByLabel(w.pastNet).fill("20000");
   await page.getByRole("button", { name: w.pastAdd }).click();
   await expect(page.getByText(/\+\$20,000 since/)).toBeVisible();
@@ -546,5 +546,19 @@ test("currency cost: brokerages are listed cheapest first with your own rate", a
   await page.getByRole("spinbutton", { name: f.own }).fill("0.2");
   const firstRow = page.locator("table").filter({ hasText: f.colWhere }).locator("tbody tr").first();
   await expect(firstRow).toContainText(f.yourRate);
+  await expectNoAxeProblems(page);
+});
+
+test("card timing: a card with a limit shows the share in use and when to pay", async ({ page }) => {
+  const n = t.next;
+  const c = t.credit;
+  await page.goto("/tools/next-1000");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByRole("spinbutton", { name: n.balance }).fill("300");
+  await page.getByRole("spinbutton", { name: c.limit }).fill("1000");
+  await expect(page.getByText(c.used.replace("{n}", "1").replace("{pct}", "30"))).toBeVisible();
+  await expect(page.getByText(c.addDay)).toBeVisible();
+  await page.getByRole("spinbutton", { name: c.statementDay }).fill("15");
+  await expect(page.getByText(c.addDay)).toHaveCount(0);
   await expectNoAxeProblems(page);
 });

@@ -103,6 +103,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-21 (card payment timing, Dimitri's "Both")
+- Cards and lines take a credit limit, cards a statement day. Anna shows the share of each limit in use, the overall share, and the next statement date to pay before (Equifax Canada on credit utilization, June 19, 2025). No target percentage, because Equifax gives none. Adding the date to Coming up is a later step.
+
 ### 2026-12-21 (rate watcher first step and dental care plan, Dimitri's "Both")
 - Money check: regular savings rates posted by EQ Bank, RBC, CIBC, Tangerine, Scotiabank and BMO, from each bank's page, read Dec 21. Watching them for changes needs a scheduled check (main chat).
 - Benefits check: Canadian Dental Care Plan, with a tick box for private dental coverage (Canada.ca, modified 2026-12-17).

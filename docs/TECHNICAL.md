@@ -54,6 +54,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/room/` | RRSP, TFSA and FHSA room, limits and deadlines |
 | `web/lib/benefits/` | Benefits and credits check |
 | `web/lib/rates/` | Bank of Canada and prime rate figures for the rate change cost |
+| `web/lib/credit/` | Card payment timing: share of the limit in use and the next statement date |
 | `web/lib/cash/rates.ts` | Regular savings rates each bank posts, with source and date |
 | `web/lib/fx/` | Currency conversion cost by brokerage, from each brokerage's published rate tiers |
 | `web/lib/pensions/` | When to start CPP and OAS: start-age factors, OAS residence share and recovery tax, totals by age, break-even |

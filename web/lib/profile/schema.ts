@@ -100,6 +100,10 @@ export interface Debt {
   balance: number;
   /** Yearly interest rate, in percent (20.99 for 20.99%). */
   rate: number;
+  /** Credit limit, for cards and lines (0 when not given). */
+  limit?: number;
+  /** Day of the month the card's statement is made (1 to 31; 0 when not given). */
+  statementDay?: number;
 }
 
 export const MAX_DEBTS = 5;
@@ -285,6 +289,8 @@ const profileSchema = z.object({
         kind: z.enum(DEBT_KINDS).catch("card"),
         balance: amount,
         rate: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_DEBT_RATE) : 0)),
+        limit: amount,
+        statementDay: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n >= 1 && n <= 31 ? Math.floor(n) : 0)),
       }),
     )
     .catch([])

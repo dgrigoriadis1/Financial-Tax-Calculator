@@ -5,6 +5,7 @@ import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { DEBT_KINDS, MAX_DEBTS, type Debt, type DebtKind } from "@/lib/profile/schema";
+import { nextStatementDate, overallUtilization, utilization, UTILIZATION_SOURCE } from "@/lib/credit/engine";
 
 const num = (raw: string) => {
   const v = Number(raw);
@@ -12,7 +13,7 @@ const num = (raw: string) => {
 };
 
 /** The profile's cards and loans, shared by Next $1,000 and the net worth page. */
-export function DebtsEditor({ t }: { t: Dictionary }) {
+export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en" | "fr" }) {
   const n = t.next;
   const { profile, update } = useProfile();
   const { debts } = profile;
@@ -25,6 +26,12 @@ export function DebtsEditor({ t }: { t: Dictionary }) {
     update({ debts: debts.filter((_, j) => j !== i) });
     offer({ name: n.kinds[item.kind], undo: () => update({ debts: reinsert(debtsRef.current, item, i) }) });
   };
+  const c = t.credit;
+  const fmt = locale === "fr" ? "fr-CA" : "en-CA";
+  const today = new Date().toISOString().slice(0, 10);
+  const dateName = (iso: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const cards = debts.filter((d) => d.kind === "card" && (d.limit ?? 0) > 0);
+  const overall = overallUtilization(debts.filter((d) => d.kind === "card" || d.kind === "line"));
   return (
     <>
       {debts.map((d, i) => (
@@ -45,9 +52,37 @@ export function DebtsEditor({ t }: { t: Dictionary }) {
             {n.rate}
             <input type="number" inputMode="decimal" min={0} max={60} step={0.01} value={d.rate || ""} onChange={(e) => setDebt(i, { rate: num(e.target.value) })} />
           </label>
+          {(d.kind === "card" || d.kind === "line") && (
+            <label>
+              {c.limit}
+              <input type="number" inputMode="decimal" min={0} step={500} value={d.limit || ""} onChange={(e) => setDebt(i, { limit: num(e.target.value) })} />
+            </label>
+          )}
+          {d.kind === "card" && (
+            <label>
+              {c.statementDay}
+              <input type="number" inputMode="numeric" min={1} max={31} step={1} value={d.statementDay || ""} onChange={(e) => setDebt(i, { statementDay: Math.min(31, Math.floor(num(e.target.value))) })} />
+            </label>
+          )}
           <button type="button" className="btn secondary" onClick={() => remove(i)} aria-label={`${n.removeDebt}: ${n.kinds[d.kind]}`}>{n.removeDebt}</button>
         </div>
       ))}
+      {cards.length > 0 && (
+        <div aria-live="polite">
+          <h3>{c.heading}</h3>
+          <ul>
+            {debts.map((d, i) => {
+              const used = d.kind === "card" ? utilization(d.balance, d.limit) : null;
+              if (used === null) return null;
+              const next = nextStatementDate(today, d.statementDay);
+              const line = c.used.replace("{n}", String(i + 1)).replace("{pct}", String(used));
+              return <li key={i}>{line} {next ? c.payBefore.replace("{date}", dateName(next)) : c.addDay}</li>;
+            })}
+          </ul>
+          {overall !== null && <p>{c.overall.replace("{pct}", String(overall))}</p>}
+          <p className="muted">{c.why} <a href={UTILIZATION_SOURCE} target="_blank" rel="noopener noreferrer">{c.source}</a></p>
+        </div>
+      )}
       {debts.length < MAX_DEBTS && (
         <button type="button" className="btn" onClick={() => update({ debts: [...debts, { kind: "card", balance: 0, rate: 0 }] })}>{n.addDebt}</button>
       )}
