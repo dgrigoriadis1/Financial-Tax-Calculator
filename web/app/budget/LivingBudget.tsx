@@ -20,6 +20,7 @@ import { addMonths, buildPlan, checkInQuestions, dayOf, hasPay, isoOf, PAYDAYS_P
 import { statementDates, UTILIZATION_SOURCE } from "@/lib/credit/engine";
 import { INSTALMENT_SOURCE, unevenIncome } from "@/lib/budget/uneven";
 import { CheckIns } from "./CheckIns";
+import { Goals } from "./Goals";
 import { takeHome } from "@/lib/budget/takehome";
 import { splitPaycheque } from "@/lib/budget/split";
 import { PAYCHEQUE_PERKS, paychequePerks, type PerkId } from "@/lib/cash/engine";
@@ -48,13 +49,13 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const b = t.budget;
   const { profile, ready, update } = useProfile();
-  const { province, income, spend, budget, tfsaRoom, rrspRoom, fhsaRoom, debts } = profile;
+  const { province, income, spend, budget, tfsaRoom, rrspRoom, fhsaRoom, debts, goals } = profile;
   const debtTotal = useMemo(() => debts.reduce((s, d) => s + d.balance, 0), [debts]);
   const { mine: shared } = useMyShared();
   // Plans include the person's share of a shared budget; the lists below edit only their own items.
   const planBudget = useMemo(() => withShared(budget, shared), [budget, shared]);
   const today = useMemo(() => todayIso(), []);
-  const plan = useMemo(() => buildPlan({ province, income, spend, budget: planBudget }, today), [province, income, spend, planBudget, today]);
+  const plan = useMemo(() => buildPlan({ province, income, spend, budget: planBudget, goals }, today), [province, income, spend, planBudget, goals, today]);
   // Card statement dates in the same 60 days as the list of what's due (idea 20).
   const statements = useMemo(() => statementDates(debts, today, isoOf(dayOf(today) + 60)), [debts, today]);
   const soon = useMemo(
@@ -95,6 +96,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   // Undo after a removal: put the item back where it was in the list as it is now.
   const budgetRef = useRef(budget);
   budgetRef.current = budget;
+  const goalsRef = useRef(goals);
+  goalsRef.current = goals;
   const [removed, setRemoved] = useState<{ name: string; undo: () => void } | null>(null);
   const clearRemoved = useCallback(() => setRemoved(null), []);
   const removeFrom = <K extends "bills" | "planned" | "changes">(key: K, id: string, name: string) => {
@@ -115,7 +118,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
 
   const freqLabel: Record<PayFrequency, string> = { weekly: b.freqWeekly, biweekly: b.freqBiweekly, semimonthly: b.freqSemimonthly, monthly: b.freqMonthly };
   const everyLabel: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
-  const lineLabel: Record<string, string> = { bills: b.splitBills, comingUp: b.splitComingUp, everyday: b.splitEveryday };
+  const lineLabel: Record<string, string> = { bills: b.splitBills, comingUp: b.splitComingUp, goals: b.splitGoals, everyday: b.splitEveryday };
   const restLabel: Record<SplitTarget, string> = { chequing: b.splitRestChequing, tfsa: b.splitRestTfsa, rrsp: b.splitRestRrsp, fhsa: b.splitRestFhsa, debt: b.splitRestDebt };
   const splitTargetLabel: Record<SplitTarget, string> = { chequing: b.splitToChequing, tfsa: t.room.tfsaTitle, rrsp: t.room.rrspTitle, fhsa: t.room.fhsaTitle, debt: b.splitToDebt };
   const kindLabel: Record<PlannedKind, string> = { gift: b.kindGift, birthday: b.kindBirthday, trip: b.kindTrip, outing: b.kindOuting, other: b.kindOther };
@@ -176,6 +179,29 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           setBudget={(next) => update({ budget: next })}
           money={money}
           dateName={dateName}
+        />
+      )}
+
+      {ready && (
+        <Goals
+          t={t}
+          locale={locale}
+          today={today}
+          plan={plan}
+          paid={paid}
+          goals={goals}
+          setGoals={(next) => update({ goals: next })}
+          onRemove={(goal) => {
+            const index = goals.findIndex((x) => x.id === goal.id);
+            setRemoved({
+              name: goal.name,
+              undo: () => {
+                const now = goalsRef.current;
+                if (now.some((x) => x.id === goal.id)) return;
+                update({ goals: [...now.slice(0, index), goal, ...now.slice(index)] });
+              },
+            });
+          }}
         />
       )}
 
@@ -552,6 +578,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <th scope="col">{b.colRegular}</th>
                   <th scope="col">{b.colEveryday}</th>
                   <th scope="col">{b.colSetAside}</th>
+                  {goals.length > 0 && <th scope="col">{b.colGoals}</th>}
                   <th scope="col">{b.colLeft}</th>
                 </tr>
               </thead>
@@ -570,6 +597,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                     <td>{money(m.regular)}</td>
                     <td>{money(m.everyday)}</td>
                     <td>{money(m.setAside)}</td>
+                    {goals.length > 0 && <td>{money(m.goals)}</td>}
                     <td className={m.leftOver < 0 ? "error" : undefined}>{signed(m.leftOver)}</td>
                   </tr>
                 ))}

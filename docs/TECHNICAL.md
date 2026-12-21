@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.23 (living document)**
+**Version 3.25 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -44,7 +44,7 @@ sending is off, so no email service is connected yet.
 
 | Path | What lives there |
 | --- | --- |
-| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/tools/next-1000`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
+| `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/start` (first run), `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/tools/next-1000`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
 | `web/app/api/calendar/[token]` | Private calendar feed (iCalendar) for "Coming up" and savings deadlines |
 | `web/app/layout.tsx` | The one navigation bar (folds into a Menu button on phones; sticky on wider screens), footer ("not financial advice", feedback and questions links) and "back to top"; print styles leave out navigation and buttons |
 | `web/app/globals.css` | Design tokens: every colour, font, spacing and radius. The token block at the top holds the design system's scales (`docs/design/system.md`): the colour roles every look sets (`--page`, `--card`, `--ink`, `--muted`, `--accent`, `--accent-soft`, `--owed`, `--good`, `--num`, `--label-ink`, `--header-*`, `--layer-1` to `--layer-5`); `--space-1` to `--space-16` (the design team's 4, 8, 12, 16, 24, 32, 48, 64 px; each name is its size in fours) with `--gap-section`, `--gap-card`, `--gap-field`, `--gap-button`, `--pad-card`; `--text-xs` to `--text-display-xl` (the design team's 12, 13, 15, 17, 20, 28, 40, 56, 72, in rem) and `--weight-*`; `--radius-xs` to `--radius-lg` (each look sets `--radius` for cards); `--dur-press`, `--dur-move`, `--dur-sheet`; sizes such as `--tap` (44 px). Rules below `@end-tokens` use only these; `web/tests/design-tokens.test.ts` fails on a raw px value (1 px hairlines and breakpoints aside), colour, font, type size, weight, radius or duration there or in an inline style |
@@ -112,6 +112,24 @@ sources and when each set was last checked.
   later months; a 12-month view; a paycheque split (instructions only, no
   money moves); uneven-income mode with a tax set-aside for the
   self-employed.
+- **Goals** (`lib/goals/`, Dimitri Dec 21, 2026): goals up to 10 years out
+  in the shared profile (`goals`: name, kind, cost, saved so far, month,
+  pace). Each becomes a monthly set-aside in the living budget (`goals`
+  column, `goalsPerPayday`, a "Set aside for goals" line in the paycheque
+  split) until it lands. Push hard: what's left divided by the months to
+  the date. Land close: the same over up to a quarter more months (at least
+  one, at most twelve). `checkGoals` compares what's left after pay,
+  regular costs, planned set-asides and everyday spending with what the
+  goals need, says whether spending is above or under and by how much, the
+  everyday limit that keeps every goal on pace, and when each goal lands at
+  today's spending. Spending is typed or applied from a statement; live
+  bank sync is not built. Edited on `/budget` and in the first run.
+- **First run** (`/start`, `app/start/FirstRun.tsx`): what you want help
+  with (up to three, mapped to stacks by `stacksFor`), goals, pace, your
+  plan (stacks it starts), a first look at take-home and what's left after
+  goals, then save with an email link or keep going. Every screen can be
+  skipped; answers go into the shared profile in this browser. Linked from
+  the home page for people with an empty profile.
 - **Card engine** (`lib/cards/`): yearly value of a card from monthly
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
@@ -277,6 +295,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.25 | Goals and first run (Dimitri Dec 21, "Add it now"): `lib/goals/` (schema, set-asides at Push hard or Land close, goals against spending), goals in the profile, budget months, paycheque split, dashboard plan and savings room leftover; `/start` first run; `components/GoalsEditor.tsx`; `tests/goals.test.ts` and a browser flow. Team rule: ideas flow to every team and every job starts from the latest idea log, STATUS and design hand-off. |
 | Dec 21, 2026 | 3.24 | Design team's fix list (hand-off step 2): type and spacing on the design team's scales (`--text-xs` to `--text-display-xl`, 12 to 72 px; `--space-1` to `--space-16`, 4 to 64 px); colour roles replace `--cream`, `--forest`, `--gold` (old names in saved colour-wheel looks renamed before paint); `components/Figure.tsx` with a source line from `lib/profile/source.ts` (`linked` on accounts and debts written by `connectionChange`); one money format in `lib/ui/money.ts`; `tests/figure-source.test.ts`. |
 | Dec 21, 2026 | 3.22 | One living financial profile (backlog 28): tax calculator slip figures, pension timing, year turned 18, currency cost and the leave plan moved into the shared profile; `docs/PROFILE-MAP.md`; `connectionChange`; `tests/one-profile.test.ts`. |
 | Dec 21, 2026 | 3.23 | Design tokens (backlog item 24, Dimitri Dec 21): spacing, type, weight, radius, line, motion and size scales in `globals.css`; every rule and inline style on them; figures in the number font; `tests/design-tokens.test.ts`. |

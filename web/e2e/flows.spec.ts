@@ -603,3 +603,57 @@ test("parental leave: salary from the profile gives a month-by-month plan, and t
   await expectNoAxeProblems(page);
   expect(errors).toEqual([]);
 });
+
+test("first run: pick what you want help with, add a goal and a pace, and it shows in the budget against your spending", async ({ page }) => {
+  const errors = watchErrors(page);
+  const s = t.start;
+  const g = t.goals;
+  await page.goto("/");
+  // Linked from the home page for people with nothing saved yet; never forced.
+  await page.locator("main").getByRole("link", { name: s.title, exact: true }).click();
+  await expect(page.getByRole("heading", { name: s.helpHeading })).toBeVisible();
+  await page.getByLabel(s.help.save).check();
+  await page.getByLabel(s.help.budget).check();
+  await expectNoAxeProblems(page);
+  await page.getByRole("button", { name: s.next }).click();
+
+  await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeFocused();
+  await page.getByRole("button", { name: g.add }).click();
+  await page.getByLabel(g.kind, { exact: true }).selectOption("trip");
+  await page.getByLabel(g.target, { exact: true }).fill("6000");
+  await expect(page.getByText(/^Set aside /)).toBeVisible();
+  await expectNoAxeProblems(page);
+  await page.getByRole("button", { name: s.next }).click();
+
+  await expect(page.getByRole("heading", { name: s.paceHeading })).toBeVisible();
+  const pushHard = page.getByRole("radio").first();
+  await pushHard.check();
+  await expect(pushHard).toBeChecked();
+  await expectNoAxeProblems(page);
+  await page.getByRole("button", { name: s.next }).click();
+
+  await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: plain(t.stacks.names.room) })).toBeChecked();
+  await expect(page.getByText(/^A trip: /)).toBeVisible();
+  await page.getByRole("button", { name: s.next }).click();
+
+  await expect(page.getByRole("heading", { name: s.tasteHeading })).toBeVisible();
+  await page.getByLabel(t.budget.salary).fill("70000");
+  await expect(page.getByText(/lands each month after tax/)).toBeVisible();
+  await expectNoAxeProblems(page);
+  await page.getByRole("button", { name: s.next }).click();
+
+  await expect(page.getByRole("heading", { name: s.saveHeading })).toBeVisible();
+  await expectNoAxeProblems(page);
+  await page.getByRole("link", { name: s.saveSkip }).click();
+
+  await expect(page).toHaveURL(/\/budget$/);
+  await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();
+  await expect(page.getByLabel(g.target, { exact: true })).toHaveValue("6000");
+  await expect(page.getByLabel(g.pace, { exact: true })).toHaveValue("aggressive");
+  await expect(page.getByRole("heading", { name: g.checkHeading, exact: true })).toBeVisible();
+  await expect(page.getByText(/^Your spending (leaves|is) /)).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
+  await expectNoAxeProblems(page);
+  expect(errors).toEqual([]);
+});

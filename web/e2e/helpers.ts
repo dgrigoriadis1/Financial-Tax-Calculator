@@ -7,6 +7,7 @@ export const DICT: Record<Locale, Dictionary> = { en, fr };
 export const PAGES = [
   "/",
   "/dashboard",
+  "/start",
   "/check",
   "/budget",
   "/budget/statement",

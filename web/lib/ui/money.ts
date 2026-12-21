@@ -15,3 +15,7 @@ export const formatDay = (at: string, locale: Locale) => {
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat(numberLocale(locale), { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(d);
 };
+
+/** A month like "December 2027" or "décembre 2027", from YYYY-MM. */
+export const formatMonth = (month: string, locale: Locale) =>
+  new Intl.DateTimeFormat(numberLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));

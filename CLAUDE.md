@@ -104,6 +104,7 @@ Anna has three official documents that must always match the work: `docs/TECHNIC
 - Any pull request that adds or changes a page, table, engine, service or team rule updates `docs/TECHNICAL.md` in the same pull request: the matching section, "Last updated", and a change log line.
 - Never put business plan or strategy content (pricing, projections, competitors, legal or employer matters) in this public repo.
 - The daily check of all three documents, and Dimitri's decisions log, are the lead's (see `lead.md`).
+- **Ideas reach every team (Dimitri, Dec 21, 2026):** "when ideas are added to the strategy task, please make sure they flow through the rest of the teams ... and update all documents needed so that everybody is on the same page and next time there's a task that goes out or a new update merger or pull that is needed, we're all working off the same most up-to-date data. That includes if I want an update to the application markup, it's always pulling off the most up-to-date ideas data and builds that we've done, unless told otherwise." In practice: before starting a job, read the latest idea log entries, `docs/STATUS.md` and the design hand-off; every pull request updates STATUS and TECHNICAL.
 
 ## Official, current sources for every number (from Dimitri, Dec 14, 2026)
 
