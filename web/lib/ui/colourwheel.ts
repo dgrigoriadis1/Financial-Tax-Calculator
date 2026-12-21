@@ -7,6 +7,7 @@
  * HSL, a tinted background, white cards in light, and an accent darkened (or,
  * in dark, lightened) until its label passes.
  */
+import { logoInkFor } from "./brand";
 import { contrast, lookPairs, type LookTokens } from "./looks";
 
 export const CUSTOM_LOOK = "custom";
@@ -37,8 +38,13 @@ function fit(h: number, s: number, l: number, against: string[], min: number, da
   return darker ? "#000000" : "#FFFFFF";
 }
 
+/** The five stack layers: hues from 40 degrees below to 40 above the picked one (design board "Pick a colour, get a whole look"). */
+const LAYER_STEPS = [-40, -20, 0, 20, 40];
+
 export function generateLook(hue: number, dark: boolean): LookTokens {
   const h = ((Math.round(hue) % 360) + 360) % 360;
+  const layers = LAYER_STEPS.map((d) => (dark ? hsl(h + d, 40, 24) : hsl(h + d, 55, 85)));
+  const layerEdges = LAYER_STEPS.map((d) => (dark ? hsl(h + d, 55, 48) : hsl(h + d, 45, 68)));
   if (!dark) {
     const base = hsl(h, 30, 94);
     const card = "#FFFFFF";
@@ -47,7 +53,7 @@ export function generateLook(hue: number, dark: boolean): LookTokens {
     const headerBg = card;
     return {
       dark: false, base, card,
-      ink: fit(h, 35, 12, [base, card, hsl(h, 25, 86)], 4.5, true),
+      ink: fit(h, 35, 12, [base, card, hsl(h, 25, 86), ...layers], 4.5, true),
       muted: fit(h, 15, 32, [base, card], 4.5, true),
       accent, accentSoft,
       line: hsl(h, 25, 86),
@@ -59,6 +65,7 @@ export function generateLook(hue: number, dark: boolean): LookTokens {
       warn: fit(10, 55, 40, [base, card], 4.5, true),
       gold: fit(42, 60, 32, [base, card], 4.5, true),
       noticeBg: hsl(42, 70, 95), noticeLine: hsl(42, 45, 80),
+      layers, layerEdges,
     };
   }
   const base = hsl(h, 30, 7);
@@ -66,7 +73,7 @@ export function generateLook(hue: number, dark: boolean): LookTokens {
   const accent = fit(h, 80, 65, [base, card], 4.5, false);
   return {
     dark: true, base, card,
-    ink: fit(h, 40, 96, [base, card, hsl(h, 20, 24)], 4.5, false),
+    ink: fit(h, 40, 96, [base, card, hsl(h, 20, 24), ...layers], 4.5, false),
     muted: fit(h, 25, 80, [base, card], 4.5, false),
     accent, accentSoft: fit(h, 70, 75, [base], 4.5, false),
     line: hsl(h, 20, 24),
@@ -78,6 +85,7 @@ export function generateLook(hue: number, dark: boolean): LookTokens {
     warn: fit(10, 100, 77, [base, card], 4.5, false),
     gold: fit(42, 100, 72, [base, card], 4.5, false),
     noticeBg: hsl(42, 30, 14), noticeLine: hsl(42, 30, 30),
+    layers, layerEdges,
   };
 }
 
@@ -87,12 +95,15 @@ export function lookVars(l: LookTokens): string {
     "--cream": l.base, "--page-bg": l.base, "--card": l.card, "--ink": l.ink, "--muted": l.muted, "--forest": l.accent,
     "--forest-soft": l.accentSoft, "--focus": l.accent, "--line": l.line, "--field-bg": l.fieldBg, "--field-border": l.fieldBorder,
     "--header-bg": l.headerBg, "--header-ink": l.headerInk, "--anna-red": l.logo, "--gold": l.headerHover, "--anna-red-text": l.warn,
-    "--gold-text": l.gold, "--notice-bg": l.noticeBg, "--notice-line": l.noticeLine, "color-scheme": l.dark ? "dark" : "light",
+    "--gold-text": l.gold, "--notice-bg": l.noticeBg, "--notice-line": l.noticeLine, "--logo-top": logoInkFor(contrast, l.headerBg),
+    "color-scheme": l.dark ? "dark" : "light",
   };
+  l.layers.forEach((c, i) => { v[`--layer-${i + 1}`] = c; });
+  l.layerEdges.forEach((c, i) => { v[`--layer-${i + 1}-edge`] = c; });
   return Object.entries(v).map(([k, x]) => `${k}:${x}`).join(";");
 }
 
-/** Only colours and the two colour schemes: anything else in stored text is refused. */
-export const SAFE_VARS = /^(?:(?:--[a-z-]+:#[0-9A-Fa-f]{6}|color-scheme:(?:light|dark));?)+$/;
+/** Only colours and the two colour schemes: anything else in stored text is refused. Names may hold digits (--layer-1). */
+export const SAFE_VARS = /^(?:(?:--[a-z][a-z0-9-]*:#[0-9A-Fa-f]{6}|color-scheme:(?:light|dark));?)+$/;
 
 export const failingPairs = (l: LookTokens) => lookPairs(l).filter(([, f, b, min]) => contrast(f, b) < min).map(([n]) => n);

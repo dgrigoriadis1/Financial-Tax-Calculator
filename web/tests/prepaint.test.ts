@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { generateLook, lookVars } from "../lib/ui/colourwheel";
-import { FUN_LOOK_IDS, MAIN_LOOK_IDS, LOOK_PARTNER, LOOKS, type LookId } from "../lib/ui/looks";
+import { FIRST_SCREEN_LOOK, FUN_LOOK_IDS, MAIN_LOOK_IDS, LOOK_PARTNER, LOOKS, type LookId } from "../lib/ui/looks";
 import { prePaintScript } from "../lib/ui/prepaint";
 
 /** Runs the real script against a stand-in page and returns what it set. */
-function run(store: Record<string, string>, prefersDark: boolean) {
+function run(store: Record<string, string>, prefersDark: boolean, pathname = "/profile") {
   const attrs: Record<string, string> = {};
   const listeners: (() => void)[] = [];
   const media = { matches: prefersDark, addEventListener: (_: string, f: () => void) => listeners.push(f) };
-  const win: Record<string, unknown> = { matchMedia: () => media };
+  const win: Record<string, unknown> = { matchMedia: () => media, location: { pathname } };
   const doc = {
     documentElement: {
       setAttribute: (k: string, v: string) => { attrs[k] = v; },
@@ -71,6 +71,39 @@ describe("look before paint", () => {
     const r = run({ "anna-look": "custom", "anna-look-custom": bad }, false);
     expect(r.attrs["data-look"]).toBe("glass");
     expect(r.attrs.style).toBeUndefined();
+  });
+});
+
+describe("first screen", () => {
+  it("the home page shows Stack Liquid until a look is picked (design hand-off, Dec 21)", () => {
+    expect(FIRST_SCREEN_LOOK).toBe("liquid");
+    expect(run({}, false, "/").attrs["data-look"]).toBe("liquid");
+    expect(run({}, true, "/").attrs["data-look"]).toBe("liquid");
+  });
+
+  it("every other page starts on Stack Glass", () => {
+    expect(run({}, false, "/dashboard").attrs["data-look"]).toBe("glass");
+    expect(run({}, false, "/tools/benefits").attrs["data-look"]).toBe("glass");
+  });
+
+  it("a picked look wins on the home page too", () => {
+    expect(run({ "anna-look": "glass" }, false, "/").attrs["data-look"]).toBe("glass");
+    expect(run({ "anna-look": "ember" }, false, "/").attrs["data-look"]).toBe("ember");
+    const vars = lookVars(generateLook(200, false));
+    const r = run({ "anna-look": "custom", "anna-look-custom": JSON.stringify({ dark: false, vars }) }, false, "/");
+    expect(r.attrs["data-look"]).toBe("custom");
+  });
+
+  it("Match my device wins on the home page", () => {
+    expect(run({ "anna-look-device": "1" }, false, "/").attrs["data-look"]).toBe("glass");
+    expect(run({ "anna-look-device": "1" }, true, "/").attrs["data-look"]).toBe("night");
+  });
+
+  it("still works where the page's address can't be read", () => {
+    const attrs: Record<string, string> = {};
+    const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; }, removeAttribute: () => {} } };
+    new Function("window", "document", "localStorage", prePaintScript())({}, doc, { getItem: () => null });
+    expect(attrs["data-look"]).toBe("glass");
   });
 });
 

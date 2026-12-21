@@ -30,4 +30,20 @@ describe("colour wheel", () => {
     expect(SAFE_VARS.test("--ink:#000000;background:url(x)")).toBe(false);
     expect(SAFE_VARS.test("--ink:red")).toBe(false);
   });
+
+  it("builds five different stack layers, 40 degrees either side of the pick, and the logo's top bar", () => {
+    for (const dark of [false, true]) {
+      const l = generateLook(150, dark);
+      expect(l.layers).toHaveLength(5);
+      expect(new Set(l.layers).size).toBe(5);
+      expect(l.layerEdges).toHaveLength(5);
+      const v = lookVars(l);
+      expect(v).toContain(`--layer-1:${l.layers[0]}`);
+      expect(v).toContain(`--layer-5-edge:${l.layerEdges[4]}`);
+      expect(v).toContain(`--logo-top:${dark ? "#FFFFFF" : "#17171A"}`);
+      expect(SAFE_VARS.test(v)).toBe(true);
+    }
+    expect(SAFE_VARS.test("--layer-1:#000000;--x:url(y)")).toBe(false);
+    expect(SAFE_VARS.test("--1x:#000000")).toBe(false);
+  });
 });
