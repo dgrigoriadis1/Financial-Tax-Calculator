@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
-**Version 3.11 (living document)**
-**Last updated:** December 19, 2026
+**Version 3.12 (living document)**
+**Last updated:** December 20, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -173,6 +173,7 @@ Dec 14, 2026).
 - The browser only ever gets the Supabase publishable key. No service role key in the app.
 - Row-level security on every table, checked in CI.
 - Security headers in `web/next.config.ts`: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, camera/microphone/location turned off. Loosening the CSP needs the security role's sign-off.
+- Anyone signed in can delete their account and all its data from My account; scheduled deletions run nightly under the retention rules (`docs/RETENTION.md`), both approved by Dimitri on Dec 20. The data page keeps a place for the person in charge of personal information (Law 25), left blank for now.
 - No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
 - The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
 - Québec Law 25 and PIPEDA are the privacy baseline. The controls in place, the gaps in order, and how they map to SOC 2 and ISO 27001 are in `docs/COMPLIANCE.md`; the incident runbook is `docs/INCIDENTS.md` and the retention rules `docs/RETENTION.md`, run daily by `public.run_retention()`. The data page carries the privacy notice sections; a lawyer reviews them before launch.
@@ -196,7 +197,7 @@ living budget, savings room and dashboard. Next steps are in the backlog in
   (may cost money; Dimitri's call).
 - Calendar links work only once the site is public, because calendar apps
   can't sign in to Vercel.
-- The final look, decided with Dimitri.
+- The look: Stack Glass is the default on every page (Dec 20), with Stack Ice, Classic, opt-in dark looks, Stack Bold, fun themes, a colour wheel and "Match my device" in the Look setting; pages are tested in every look. Further polish and a logo come in a later redesign with Dimitri.
 
 **Tool standard (adapted from the v1 spec's seven-component anatomy).** A
 new tool is an Anna tool only if it: has a pure engine in `web/lib/<tool>/`
@@ -242,6 +243,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 20, 2026 | 3.12 | Daily docs update for pull requests #123 to #146: the looks (Stack Glass default, look setting, colour wheel, Stack Bold, themes, tested in every look), stack interactions, delete my account and nightly scheduled deletions, privacy officer placeholder, what buying US dollars costs in net worth; version line matches the change log (the body was updated in #139). |
 | Dec 19, 2026 | 3.11 | Daily docs update: section 3 to 5 now describe the tools merged Dec 19 (#99 to #115): Next $1,000, net worth, capital gains, the smaller checks, advisor summary, data page and Excel download, dashboard stacks, home screen app; `household_members.shared_worth`. |
 | Dec 19, 2026 | 3.10 | No AI slop built into the code: `web/tests/no-slop.test.ts` checks English and French copy and the app's styles for the slop signs a test can catch; one copy fix ("real paydays" to "actual paydays"). Brand rule: the design team sets page backgrounds within the looks until the logo redesign (Dimitri, Dec 19). |
 | Dec 19, 2026 | 3.9 | Design checklist: twenty quick signs of AI slop (`.claude/skills/unslop/references/signs-20.md`, Dimitri's Dec 19 reel), run by the builder and design prep on every screen. |
