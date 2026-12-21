@@ -150,10 +150,14 @@ describe("goals in the shared profile", () => {
 });
 
 describe("first run: answers to stacks", () => {
-  it("starts the stacks each answer maps to, once each, in answer order", () => {
-    expect(stacksFor(["debt", "tax"])).toEqual(["next", "worth", "pay", "room"]);
-    expect(stacksFor(["save", "budget"])).toEqual(["room", "pay"]);
+  it("always starts the four (money check, take-home, budget, profile), then what the answers point to, once each", () => {
     expect(stacksFor([])).toEqual(DEFAULT_STACKS);
+    expect(stacksFor(["debt", "tax"])).toEqual([...DEFAULT_STACKS, "next", "worth", "room"]);
+    expect(stacksFor(["save", "budget"])).toEqual([...DEFAULT_STACKS, "room"]);
+    // Budget, benefits and cards are already in the four (the money check holds cards and benefits).
+    expect(stacksFor(["budget", "benefits", "cards"])).toEqual(DEFAULT_STACKS);
+    // A goal turns on Goals.
+    expect(stacksFor(["budget"], true)).toEqual([...DEFAULT_STACKS, "goals"]);
   });
 
   it("saves the stacks left on as the person's own choice", () => {

@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.28 (living document)**
+**Version 3.29 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -124,12 +124,23 @@ sources and when each set was last checked.
   everyday limit that keeps every goal on pace, and when each goal lands at
   today's spending. Spending is typed or applied from a statement; live
   bank sync is not built. Edited on `/budget` and in the first run.
-- **First run** (`/start`, `app/start/FirstRun.tsx`): what you want help
-  with (up to three, mapped to stacks by `stacksFor`), goals, pace, your
-  plan (stacks it starts), a first look at take-home and what's left after
-  goals, then save with an email link or keep going. Every screen can be
-  skipped; answers go into the shared profile in this browser. Linked from
-  the home page for people with an empty profile.
+- **First run** (`/start`, `app/start/FirstRun.tsx`): one question a
+  screen, following the five onboarding rules in `docs/design/onboarding.md`:
+  what you want help with (up to three); a goal one detail at a time (kind,
+  cost, saved so far, date, pace, nothing pre-picked) and whether to add
+  another; province as rows to tap; yearly salary in a money field
+  (`components/MoneyInput.tsx`: a text field with the number keypad,
+  grouped as typed by `typedMoney` in `lib/ui/money.ts`); how often you're
+  paid; your RRSP only if you asked about tax; your plan; then the last look,
+  which leads with the money check (`runMoneyCheck`, "Anna found $X a year"
+  with its top finds, each with its source and date) and shows take-home a
+  payday second, or "Nothing missed so far" with take-home first. Its main
+  link opens the money check; "Go to my home" and saving by email are
+  quiet. Skip and Back on every screen, "Step n of N" counts only the
+  screens ahead, focus moves to each heading, no name is asked. Every answer
+  goes straight into the shared profile. The plan starts the four stacks
+  that are always on plus what the answers point to (`stacksFor`). Linked
+  from the home page for people with an empty profile.
 - **Card engine** (`lib/cards/`): yearly value of a card from monthly
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
@@ -188,7 +199,15 @@ sources and when each set was last checked.
   (`/data`) with an Excel download. All run on what the person types.
 - **Dashboard stacks:** each tool is a stack on the dashboard that can be turned
   on, off and reordered; the app can be added to a phone's home screen and shows
-  an offline page instead of an error.
+  an offline page instead of an error. Four are on from the start (design
+  decision, Dec 21, 2026): What Anna found, Take-home, Budget (this month) and
+  Profile; Goals and Savings room are suggested once the profile has a goal or
+  room, like the others (`relevantStacks`).
+- **Figure source line** (`components/Figure.tsx`, `lib/profile/source.ts`):
+  one plain sentence under each headline figure, no separator: "Entered by you
+  in your profile", "Linked from TD chequing, updated today", or "Worked out
+  from your profile" for figures Anna works out (take-home, the money check,
+  the budget, the tax calculator).
 - **Card payment timing** (`lib/credit/`): share of each card's limit in use,
   the overall share, and each card's statement dates, which the budget's next
   60 days, dashboard Coming up, the reminder preview and the calendar feed show
@@ -307,6 +326,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.29 | First run follows the five onboarding rules and the design team's setup decisions (backlog item 31, `step3-setup.md`): one question a screen, a goal one detail at a time, province rows, money fields with the number keypad (`components/MoneyInput.tsx`, `typedMoney`), pay schedule, RRSP when tax was picked, and a last look that leads with the money check's result and its sources, take-home second. Stacks: Take-home, Budget, Profile and Goals stacks; four always on (`DEFAULT_STACKS`); Goals and Savings room suggested. Figure source line as one plain sentence ("Entered by you in your profile", "Linked from <account>, updated today", "Worked out from your profile", `DERIVED`). `tests/first-run.test.ts`; browser flows walk every screen in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.28 | Tester pass: browser flows for the first run in English and French (goal with amount, date and pace, plan, first look, keep going, the budget's set-aside and goal-vs-spending line), the budget's goals card (pace and Undo), the five tools that keep figures in the profile (reload keeps values and results), a 320 px check of every first-run step (`e2e/goals-profile.spec.ts`). PR 156 leftovers: one table style, a save-failed message with Retry (`lib/profile/sync.ts`), short live regions, roomier check-in rows, "Use a different email" on sign-in. |
 | Dec 21, 2026 | 3.27 | Five onboarding rules (`docs/design/onboarding.md`, Dimitri Dec 21); backlog item 31. |
 | Dec 21, 2026 | 3.26 | Eight text-only design skills from Meng To's MIT repo (`docs/SKILLS.md`, Dimitri Dec 21). |

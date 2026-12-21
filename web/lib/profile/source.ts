@@ -4,7 +4,8 @@
  * A figure the person typed has no mark. A figure a connection wrote into the profile
  * (lib/connections/engine.ts, connectionChange) carries `linked`: the account it came
  * from and when the provider's data was read. Typing over it makes it the person's own
- * again, so the mark is dropped. Shown under headline figures by components/Figure.tsx.
+ * again, so the mark is dropped. A figure Anna works out from the profile is `derived`.
+ * Shown under headline figures by components/Figure.tsx.
  */
 import { z } from "zod";
 import type { Dictionary, Locale } from "../i18n/dictionaries";
@@ -42,9 +43,12 @@ export type FigureSource =
   | { kind: "typed" }
   | { kind: "linked"; from: string; at: string }
   | { kind: "linkedMany"; count: number; at: string }
-  | { kind: "mixed"; at: string };
+  | { kind: "mixed"; at: string }
+  | { kind: "derived" };
 
 export const TYPED: FigureSource = { kind: "typed" };
+/** A figure Anna works out from the profile (take-home, the money check), not one anybody typed. */
+export const DERIVED: FigureSource = { kind: "derived" };
 
 /**
  * The source line for a figure built from these profile entries (with a value): typed
@@ -71,16 +75,23 @@ export const debtsSource = (debts: ReadonlyArray<{ balance: number; linked?: Lin
 const fillIn = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-/** The words of the source line, in the page's language. */
-export function sourceText(labels: Dictionary["figure"], source: FigureSource, locale: Locale): string {
+/**
+ * The words of the source line, in the page's language: one plain sentence with no separator
+ * character (design decision, Dec 21, 2026: "Linked from TD chequing, updated today"). A read on
+ * `today` (YYYY-MM-DD) says "today"; any other day is written out.
+ */
+export function sourceText(labels: Dictionary["figure"], source: FigureSource, locale: Locale, today?: string): string {
+  const when = (at: string) => (today && at.slice(0, 10) === today ? labels.today : fillIn(labels.on, { date: formatDay(at, locale) }));
   switch (source.kind) {
     case "typed":
       return labels.typed;
+    case "derived":
+      return labels.derived;
     case "linked":
-      return fillIn(labels.linked, { account: source.from, when: formatDay(source.at, locale) });
+      return fillIn(labels.linked, { account: source.from, when: when(source.at) });
     case "linkedMany":
-      return fillIn(labels.linkedMany, { n: String(source.count), when: formatDay(source.at, locale) });
+      return fillIn(labels.linkedMany, { n: String(source.count), when: when(source.at) });
     case "mixed":
-      return fillIn(labels.mixed, { when: formatDay(source.at, locale) });
+      return fillIn(labels.mixed, { when: when(source.at) });
   }
 }

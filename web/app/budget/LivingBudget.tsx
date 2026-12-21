@@ -8,7 +8,7 @@ import { UndoToast } from "@/components/UndoToast";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
-import { TYPED } from "@/lib/profile/source";
+import { DERIVED } from "@/lib/profile/source";
 import { formatMoney } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
@@ -76,7 +76,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => formatMoney(n, locale));
   // The summary tiles' figures, each with where it came from (components/Figure.tsx).
-  const fig = { locale, labels: t.figure, source: TYPED, size: "tile" as const };
+  const fig = { locale, labels: t.figure, source: DERIVED, size: "tile" as const };
   const signed = useMasked((n: number) => formatMoney(n, locale, { signed: true }));
   const monthName = (m: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));

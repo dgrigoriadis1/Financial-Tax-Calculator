@@ -1,10 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { goalPlan } from "../lib/goals/engine";
 import type { Goal, GoalPace } from "../lib/goals/schema";
-import { formatMoney, formatMonth } from "../lib/ui/money";
+import { takeHome } from "../lib/budget/takehome";
+import { rrspPart } from "../lib/check/engine";
+import { PROVINCES } from "../lib/tax/provinces";
+import { CURRENT_TAX_YEAR } from "../lib/tax/years";
+import { formatMoney, formatMonth, moneyText } from "../lib/ui/money";
 import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors, type Locale } from "./helpers";
 
 // Tester pass, Dec 21, 2026: click through the first run (/start), the goals card on /budget,
+// (the first run rebuilt for the five onboarding rules and the design team's setup decisions, backlog item 31)
 // and the five tools whose figures moved into the shared profile (PR 170, docs/PROFILE-MAP.md),
 // in a real browser, as a person would. Expected figures come from the same engines the app uses.
 
@@ -53,68 +58,147 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await useLocale(context, locale, baseURL!);
     });
 
-    test("first run: help, a goal with an amount, a date and a pace, the plan, a first look, then keep going to the budget", async ({ page }) => {
+    test("first run: one question a screen, a goal one detail at a time, the plan, then the money check first and take-home second", async ({ page }) => {
       const errors = watchErrors(page);
       const year = new Date().getFullYear() + 2;
       const date = `${year}-06`;
-      const push = goalPlan(goal(6000, 0, date, "aggressive"), today());
-      const close = goalPlan(goal(6000, 0, date, "around"), today());
+      const push = goalPlan(goal(6000, 500, date, "aggressive"), today());
+      const close = goalPlan(goal(6000, 500, date, "around"), today());
+      const rrsp = rrspPart({ province: "ON", income: 70000, rrsp: 5000, spend: {}, currentCard: "none" });
+      const payday = takeHome("ON", 70000).net / 26;
+      const next = () => page.getByRole("button", { name: s.next, exact: true }).click();
+      const stepIs = (n: number, total: number) => expect(page.locator("section[aria-labelledby='first-run-step'] > .eyebrow")).toHaveText(s.step.replace("{n}", String(n)).replace("{total}", String(total)));
+      const field = (name: string) => page.getByRole("textbox", { name, exact: true });
 
       await page.goto("/start");
       await expect(page.getByRole("heading", { name: s.helpHeading })).toBeVisible();
+      await expect(page.getByRole("button", { name: s.back, exact: true })).toHaveCount(0);
       await page.getByLabel(s.help.save).check();
-      await page.getByLabel(s.help.budget).check();
+      await page.getByLabel(s.help.tax).check();
       await expectNoAxeProblems(page);
-      await page.getByRole("button", { name: s.next, exact: true }).click();
+      await next();
+
+      // One goal, one detail a screen. The count grows once a goal is started.
+      await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
+      await stepIs(2, 8);
+      await expect(page.locator("main").getByRole("combobox")).toHaveCount(0);
+      await page.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
+      await stepIs(2, 13);
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.goalCostHeading })).toBeFocused();
+      const cost = field(`${g.target}: ${g.kinds.trip}`);
+      await expect(cost).toHaveAttribute("inputmode", "decimal");
+      await cost.fill("6000");
+      await expect(cost).toHaveValue(moneyText(6000, locale));
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.goalSavedHeading })).toBeFocused();
+      await field(`${g.saved}: ${g.kinds.trip}`).fill("500");
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.goalDateHeading })).toBeFocused();
+      await page.getByLabel(g.dateMonth).selectOption("6");
+      await page.getByLabel(g.dateYear).selectOption(String(year));
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.paceHeading })).toBeFocused();
+      const hard = page.getByRole("radio", { name: lineRe(s.paceAggressive, { amount: money(push.monthly) }) });
+      const around = page.getByRole("radio", { name: lineRe(s.paceAround, { amount: money(close.monthly) }) });
+      // Nothing picked for the person.
+      await expect(hard).not.toBeChecked();
+      await expect(around).not.toBeChecked();
+      await hard.check();
+      await expectNoAxeProblems(page);
+      await next();
 
       await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeFocused();
-      await page.getByRole("button", { name: g.add }).click();
-      await page.getByLabel(g.kind).selectOption("trip");
-      await page.getByLabel(g.target).fill("6000");
-      await page.getByLabel(`${g.date}: ${g.dateMonth}`).selectOption("6");
-      await page.getByLabel(g.dateYear).selectOption(String(year));
-      // A new goal lands close to its date until the pace is chosen.
-      await expect(page.getByText(lineRe(g.lineAround, { monthly: money(close.monthly), date: formatMonth(date, locale), late: formatMonth(close.lands, locale) }))).toBeVisible();
-      await expectNoAxeProblems(page);
-      await page.getByRole("button", { name: s.next, exact: true }).click();
-
-      await expect(page.getByRole("heading", { name: s.paceHeading })).toBeVisible();
-      const hard = page.getByRole("radio", { name: lineRe(s.paceAggressive, { amount: money(push.monthly) }) });
-      await expect(page.getByRole("radio", { name: lineRe(s.paceAround, { amount: money(close.monthly) }) })).toBeVisible();
-      await hard.check();
-      await expect(hard).toBeChecked();
-      await expectNoAxeProblems(page);
-      await page.getByRole("button", { name: s.next, exact: true }).click();
-
-      await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
       await expect(page.getByText(lineRe(s.planGoalLine, { name: g.kinds.trip, target: money(6000), date: formatMonth(date, locale), monthly: money(push.monthly) }))).toBeVisible();
+      // Back keeps every answer.
+      await page.getByRole("button", { name: s.back, exact: true }).click();
+      await expect(hard).toBeChecked();
+      await page.getByRole("button", { name: s.back, exact: true }).click();
+      await page.getByRole("button", { name: s.back, exact: true }).click();
+      await expect(field(`${g.saved}: ${g.kinds.trip}`)).toHaveValue(moneyText(500, locale));
+      for (let i = 0; i < 3; i++) await next();
+      await expectNoAxeProblems(page);
+      await next();
+
+      // Province as rows to tap, then pay on its own screen.
+      await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
+      await stepIs(8, 13);
+      await expect(page.locator("main").getByRole("combobox")).toHaveCount(0);
+      await page.getByRole("radio", { name: PROVINCES.ON.name, exact: true }).check();
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.payHeading })).toBeFocused();
+      const pay = field(s.payLabel);
+      await expect(pay).toHaveAttribute("inputmode", "decimal");
+      await expect(page.locator("main").getByRole("spinbutton")).toHaveCount(0);
+      await pay.fill("70000");
+      await expect(pay).toHaveValue(moneyText(70000, locale));
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.freqHeading })).toBeFocused();
+      await page.getByRole("radio", { name: t.budget.freqBiweekly, exact: true }).check();
+      await page.getByRole("button", { name: s.back, exact: true }).click();
+      await expect(pay).toHaveValue(moneyText(70000, locale));
+      await next();
+      await expect(page.getByRole("radio", { name: t.budget.freqBiweekly, exact: true })).toBeChecked();
+      await next();
+
+      // Asked only because "Pay less tax" was picked.
+      await expect(page.getByRole("heading", { name: s.rrspHeading })).toBeFocused();
+      await field(s.rrspLabel).fill("5000");
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.planHeading })).toBeFocused();
+      for (const id of ["found", "pay", "budget", "profile", "room", "goals"] as const) {
+        await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
+      }
       await expect(page.getByText(lineRe(s.planTotal, { amount: money(push.monthly) }))).toBeVisible();
       await expectNoAxeProblems(page);
-      await page.getByRole("button", { name: s.next, exact: true }).click();
+      await next();
 
-      await expect(page.getByRole("heading", { name: s.tasteHeading })).toBeVisible();
-      await page.getByLabel(t.budget.salary).fill("70000");
-      await expect(page.getByText(lineRe(s.tastePay, {}))).toBeVisible();
-      await expect(page.getByText(lineRe(s.tasteLeft, {}))).toBeVisible();
+      // The last look: the money check's result first, with its source and date, take-home second.
+      await expect(page.getByRole("heading", { name: s.resultHeading })).toBeFocused();
+      await stepIs(13, 13);
+      const found = page.getByText(lineRe(t.check.found, { amount: money(rrsp.amount) }));
+      await expect(found).toBeVisible();
+      await expect(page.getByText(t.figure.derived).first()).toBeVisible();
+      const finds = page.getByRole("list", { name: plain(s.resultFindsLabel) });
+      await expect(finds.getByText(lineRe(t.check.rrspLine, { contribution: money(5000), amount: money(rrsp.amount) }))).toBeVisible();
+      await expect(finds.getByText(lineRe(s.resultRrspSource, { year: String(CURRENT_TAX_YEAR) }))).toBeVisible();
+      const paydayLine = page.getByText(lineRe(s.resultPay, { amount: money(payday) }));
+      await expect(paydayLine).toBeVisible();
+      const [foundY, payY] = await Promise.all([found.boundingBox(), paydayLine.boundingBox()]);
+      expect(foundY!.y).toBeLessThan(payY!.y);
+      await expect(page.getByRole("link", { name: s.resultOpen })).toHaveAttribute("href", "/check");
+      await expect(page.getByRole("link", { name: s.resultHome })).toHaveAttribute("href", "/");
       await expectNoAxeProblems(page);
-      await page.getByRole("button", { name: s.next, exact: true }).click();
 
-      await expect(page.getByRole("heading", { name: s.saveHeading })).toBeVisible();
-      await expectNoAxeProblems(page);
-      await page.getByRole("link", { name: s.saveSkip }).click();
-
-      await expect(page).toHaveURL(/\/budget$/);
+      // Everything went into the one profile: the budget and the dashboard read it.
+      await page.goto("/budget");
       await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();
       await expect(page.getByLabel(g.target)).toHaveValue("6000");
       await expect(page.getByLabel(new RegExp(`^${esc(g.pace)}`))).toHaveValue("aggressive");
-      // The goal's set-aside: its line, and the Goals column of this month in the 12-month table.
       await expect(page.getByText(lineRe(g.lineAggressive, { monthly: money(push.monthly), date: formatMonth(date, locale) }))).toBeVisible();
       await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
       const firstMonth = page.locator("table.months").first().locator("tbody tr").first();
       await expect(firstMonth.locator("td").nth(4)).toHaveText(money(push.monthly));
-      // The goal-vs-spending headline.
       await expect(page.getByRole("heading", { name: g.checkHeading, exact: true })).toBeVisible();
-      await expect(page.getByText(new RegExp(`${lineRe(g.checkUnder, {}).source}|${lineRe(g.checkOver, {}).source}`))).toBeVisible();
+      await expectNoAxeProblems(page);
+      await page.goto("/dashboard");
+      const stacks = page.getByRole("region", { name: t.stacks.label });
+      for (const name of [plain(t.dash.foundTitle), t.dash.payTitle, t.dash.monthTitle, t.dash.profileTitle, t.dash.goalsTitle, t.dash.roomTitle]) {
+        await expect(stacks.getByRole("heading", { name, exact: true })).toBeVisible();
+      }
       await expectNoAxeProblems(page);
       expect(errors).toEqual([]);
     });
@@ -125,14 +209,14 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expectFitsWidth(page, 320);
       await page.getByLabel(s.help.save).check();
       await page.getByRole("button", { name: s.next, exact: true }).click();
-      await page.getByRole("button", { name: g.add }).click();
-      await page.getByLabel(g.target).fill("123456");
-      await page.getByLabel(g.saved).fill("1000");
       await expectFitsWidth(page, 320);
-      for (const heading of [s.paceHeading, s.planHeading, s.tasteHeading, s.saveHeading]) {
+      await page.getByRole("radio", { name: g.kinds.home, exact: true }).check();
+      const screens = [s.goalCostHeading, s.goalSavedHeading, s.goalDateHeading, s.paceHeading, s.goalsHeading, s.provinceHeading, s.payHeading, s.freqHeading, s.planHeading, s.resultHeading];
+      for (const heading of screens) {
         await page.getByRole("button", { name: s.next, exact: true }).click();
-        await expect(page.getByRole("heading", { name: heading })).toBeVisible();
-        if (heading === s.tasteHeading) await page.getByLabel(t.budget.salary).fill("85000");
+        await expect(page.getByRole("heading", { name: heading })).toBeFocused();
+        if (heading === s.goalCostHeading) await page.getByRole("textbox", { name: `${g.target}: ${g.kinds.home}`, exact: true }).fill("123456789");
+        if (heading === s.payHeading) await page.getByRole("textbox", { name: s.payLabel, exact: true }).fill("85000");
         await expectFitsWidth(page, 320);
       }
       await expectNoAxeProblems(page);
