@@ -23,7 +23,7 @@ describe("looks", () => {
   it("Stack Glass matches the design hand-off (tokens.css, Dec 21)", () => {
     expect(LOOKS.glass).toMatchObject({
       base: "#ECEBF0", ink: "#141414", muted: "#4A4A47", line: "#D2CFC8", accent: "#141414", onAccent: "#FFFFFF",
-      good: "#2E6B3C", num: "#A8380A", surface: "rgba(255,255,255,0.62)", sheet: "#F6F5F9", radius: 18,
+      good: "#2E6B3C", surface: "rgba(255,255,255,0.62)", sheet: "#F6F5F9", radius: 18,
       cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
       barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)",
     });
@@ -32,12 +32,13 @@ describe("looks", () => {
     // Layer 1 is rgba(170,150,255,0.55) laid over #ECEBF0.
     expect(LOOKS.glass.layers[0]).toBe(over("rgba(170,150,255,0.55)", "#ECEBF0"));
     const v = lookExtraVars(LOOKS.glass);
-    expect(v).toMatchObject({ "--radius": "18px", "--num": "#A8380A", "--on-accent": "#FFFFFF", "--logo-top": "#17171A" });
+    expect(v).toMatchObject({ "--radius": "18px", "--num": "#141414", "--on-accent": "#FFFFFF", "--logo-top": "#17171A" });
   });
 
   it("Stack Liquid, the first screen, takes the hand-off's glass cards", () => {
-    expect(LOOKS.liquid).toMatchObject({ surface: "rgba(255,255,255,0.13)", radius: 30, num: "#FFD27A", sheet: "#1D1838" });
+    expect(LOOKS.liquid).toMatchObject({ surface: "rgba(255,255,255,0.13)", radius: 30, sheet: "#1D1838" });
     expect(lookExtraVars(LOOKS.liquid)["--logo-top"]).toBe("#FFFFFF");
+    expect(lookExtraVars(LOOKS.liquid)["--num"]).toBe("#FFFFFF");
   });
 
   for (const id of LOOK_IDS) {

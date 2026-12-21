@@ -79,7 +79,7 @@ export interface LookTokens {
   layerEdges: string[];
   /** Text on buttons. Defaults to the page colour. */
   onAccent?: string;
-  /** Amounts and other numbers. Defaults to the accent. */
+  /** Amounts and other numbers. Defaults to the text colour: red is kept for money owed (design check of PR 158, Dec 21, 2026). */
   num?: string;
   /** Good news (money in, on track). Defaults to the accent. */
   good?: string;
@@ -171,7 +171,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     dark: false, base: "#ECEBF0", card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
     accent: "#141414", accentSoft: "#38363F", line: "#D2CFC8", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
     logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
-    onAccent: "#FFFFFF", num: "#A8380A", good: "#2E6B3C",
+    onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: "rgba(255,255,255,0.62)", cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
     barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)", sheet: "#F6F5F9", headerGlass: "rgba(255,255,255,0.88)", radius: 18,
     ...handoffLayers(
@@ -194,7 +194,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     headerBg: "#2A2148", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFBE3C", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2A3A", noticeLine: "#6A5070",
     // The first screen (design hand-off, Dec 21, 2026: first_screen_StackLiquid). The page keeps the softer glows above:
     // the hand-off's stronger glows take secondary text under 4.5:1 near the bottom of the page.
-    num: "#FFD27A", surface: "rgba(255,255,255,0.13)", cardBorder: "1px solid rgba(255,255,255,0.40)",
+    surface: "rgba(255,255,255,0.13)", cardBorder: "1px solid rgba(255,255,255,0.40)",
     cardShadow: "inset 0 1px 0 rgba(255,255,255,0.55), 0 14px 34px rgba(0,0,0,0.30)",
     barShadow: "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.10), 0 24px 60px rgba(0,0,0,0.30)",
     sheet: "#1D1838", headerGlass: "rgba(26,18,56,0.80)", radius: 30,
@@ -273,7 +273,7 @@ export function lookExtraVars(l: LookTokens): Record<string, string> {
     "--sheet": l.sheet ?? l.card,
     "--header-glass": l.headerGlass ?? l.headerBg,
     "--radius": `${l.radius ?? 14}px`,
-    "--num": l.num ?? l.accent,
+    "--num": l.num ?? l.ink,
     "--good": l.good ?? l.accent,
     "--on-accent": l.onAccent ?? l.base,
     "--logo-top": logoInkFor(contrast, l.headerBg),
@@ -296,7 +296,7 @@ export function looksCss(): string {
 /** Every text and edge pair a look has to pass: [name, foreground, background, minimum]. */
 export function lookPairs(l: LookTokens): [string, string, string, number][] {
   const onAccent = l.onAccent ?? l.base;
-  const num = l.num ?? l.accent;
+  const num = l.num ?? l.ink;
   const logoTop = logoInkFor(contrast, l.headerBg);
   const pairs: [string, string, string, number][] = [
     ["text on page", l.ink, l.base, 4.5], ["text on card", l.ink, l.card, 4.5],
