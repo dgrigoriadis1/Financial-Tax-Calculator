@@ -101,7 +101,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
             </label>
             <label>
               {g.childAge}
-              <input type="number" inputMode="numeric" min={0} max={40} value={c.age || ""} onChange={(e) => setChild(i, { age: Math.floor(num(e.target.value)) })} />
+              <input type="number" inputMode="numeric" min={0} max={40} step={1} value={c.age || ""} onChange={(e) => setChild(i, { age: Math.floor(num(e.target.value)) })} />
             </label>
             {field(g.lifetimeIn, c.lifetimeIn, (v) => setChild(i, { lifetimeIn: v }))}
             {field(g.yearIn, c.yearIn, (v) => setChild(i, { yearIn: v }))}

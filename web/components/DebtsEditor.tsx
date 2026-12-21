@@ -69,7 +69,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
       ))}
       {cards.length > 0 && (
         <div aria-live="polite">
-          <h3>{c.heading}</h3>
+          <h2 className="minor">{c.heading}</h2>
           <ul>
             {debts.map((d, i) => {
               const used = d.kind === "card" ? utilization(d.balance, d.limit) : null;

@@ -7,6 +7,7 @@ import { computeGains, GAINS_CHECKED_ON, GAINS_SOURCES, parseTrades, TEMPLATE_CS
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { MAX_FILE_BYTES } from "@/lib/statement/parse";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { TableScroll } from "@/components/TableScroll";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -27,7 +28,13 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
     setParsed(null);
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) return setError(g.tooBig);
-    const p = parseTrades(await file.text());
+    let p: TradeParse;
+    try {
+      p = parseTrades(await file.text());
+    } catch {
+      // The browser couldn't read the file (moved, locked or not text).
+      return setError(g.noHeader);
+    }
     if (p.noHeader) return setError(g.noHeader);
     if (p.trades.length === 0 && p.foreign === 0) return setError(g.noTrades);
     setParsed(p);
@@ -71,6 +78,7 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
           {result && result.years.length > 0 && (
             <>
               <h2>{g.yearsHeading}</h2>
+              <TableScroll label={g.yearsHeading}>
               <table>
                 <thead>
                   <tr>
@@ -93,6 +101,7 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                   ))}
                 </tbody>
               </table>
+              </TableScroll>
               {result.years.some((y) => y.net < 0) && <p className="muted">{g.netLossNote}</p>}
               {superficial > 0 && <p className="muted">{fill(g.superficialNote, { count: String(superficial) })}</p>}
               <p className="muted">{g.toCalculator} <Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link>.</p>
@@ -102,6 +111,7 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
           {result && result.sales.length > 0 && (
             <details>
               <summary>{g.salesHeading}</summary>
+              <TableScroll label={g.salesHeading}>
               <table>
                 <thead>
                   <tr>
@@ -130,12 +140,14 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                   ))}
                 </tbody>
               </table>
+              </TableScroll>
             </details>
           )}
 
           {result && result.holdings.length > 0 && (
             <details>
               <summary>{g.holdingsHeading}</summary>
+              <TableScroll label={g.holdingsHeading}>
               <table>
                 <thead>
                   <tr>
@@ -156,6 +168,7 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                   ))}
                 </tbody>
               </table>
+              </TableScroll>
             </details>
           )}
 

@@ -562,3 +562,23 @@ test("card timing: a card with a limit shows the share in use and when to pay", 
   await expect(page.getByText(c.addDay)).toHaveCount(0);
   await expectNoAxeProblems(page);
 });
+
+test("a broken link lands on a page that says so in both languages and offers a way back", async ({ page }) => {
+  const errors = watchErrors(page);
+  const res = await page.goto("/this-page-does-not-exist");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found / Page introuvable" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Home / Accueil" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Dashboard / Tableau de bord" })).toBeVisible();
+  await expectNoAxeProblems(page);
+  expect(errors).toEqual([]);
+});
+
+test("pension timing: a wide table scrolls in its own box on a 320 px phone, never the page", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/tools/pension-timing");
+  const box = page.getByRole("region", { name: t.pensions.tableCaption.replace("{until}", "90") });
+  await expect(box).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await expectNoAxeProblems(page);
+});

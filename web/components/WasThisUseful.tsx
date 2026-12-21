@@ -33,14 +33,15 @@ export function WasThisUseful({ t, tool, shown }: { t: Dictionary; tool: Counted
 
   // Count a result once per session, only with consent.
   useEffect(() => {
-    if (shown && profile.countChecks && !alreadyCounted(tool)) void addCount({ tool, event: "result" });
+    if (shown && profile.countChecks && !alreadyCounted(tool)) addCount({ tool, event: "result" }).catch(() => {});
   }, [shown, profile.countChecks, tool]);
 
   if (!shown) return null;
 
   const reply = (value: "useful" | "not_useful") => {
     setAnswer(value);
-    void addCount({ tool, event: value });
+    // Counting never gets in the way: a failed count is dropped.
+    addCount({ tool, event: value }).catch(() => {});
   };
 
   return (

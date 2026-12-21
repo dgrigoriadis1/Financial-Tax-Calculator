@@ -12,10 +12,10 @@ export function SignInForm({ t }: { t: Dictionary }) {
     <form action={action} style={{ maxWidth: 420, display: "grid", gap: 14 }}>
       <label>
         {t.auth.email}
-        <input type="email" name="email" required autoComplete="email" maxLength={254} />
+        <input type="email" name="email" required autoComplete="email" maxLength={254} defaultValue={state.email ?? ""} />
       </label>
       <button className="btn" type="submit" disabled={pending}>{t.auth.send}</button>
-      {state.status === "error" && <p className="error">{t.auth.error}</p>}
+      {state.status === "error" && <p className="error" role="alert">{t.auth.error}</p>}
     </form>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { shareMyWorth } from "@/app/budget/shared/actions";
+import { settle } from "@/lib/ui/safe";
 import type { SharedWorth } from "@/lib/household/schema";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { netWorth } from "@/lib/networth/engine";
@@ -46,7 +47,7 @@ export function HouseholdWorth({ t, locale, members }: { t: Dictionary; locale: 
   const total = shared.reduce((s, m) => s + (m.worth?.net ?? 0), 0);
   const send = (value: SharedWorth | null) =>
     start(async () => {
-      const ok = await shareMyWorth(value);
+      const ok = await settle(() => shareMyWorth(value), false);
       setFailed(!ok);
       if (ok) router.refresh();
     });

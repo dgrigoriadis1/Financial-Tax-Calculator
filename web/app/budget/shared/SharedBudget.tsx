@@ -9,7 +9,8 @@ import { addMonths, todayIso } from "@/lib/budget/engine";
 import { BILL_EVERY, MAX_ITEMS, PLANNED_KINDS, newId, type Bill, type BillEvery, type Planned, type PlannedKind } from "@/lib/budget/schema";
 import { MAX_MEMBERS, customSplitAddsUp, myShared, type SharedData } from "@/lib/household/schema";
 import { useMyShared } from "@/lib/household/SharedProvider";
-import { createHousehold, leaveHousehold, makeInvite, saveShared, setMemberCanEdit, setNickname, type Household } from "./actions";
+import { settle } from "@/lib/ui/safe";
+import { createHousehold, leaveHousehold, makeInvite, saveShared, setMemberCanEdit, setNickname, type Household, type SaveResult } from "./actions";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -55,7 +56,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
     if (!leaving) return;
     const id = window.setTimeout(() => {
       setLeaving(false);
-      start(async () => done(await leaveHousehold()));
+      start(async () => done(await settle(leaveHousehold, false)));
     }, 6000);
     return () => window.clearTimeout(id);
     // Only the Leave press starts the wait; done and start don't change what it does.
@@ -74,11 +75,11 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
           </label>
         </div>
         <div className="btn-row">
-          <button className="btn" type="button" disabled={pending} onClick={() => start(async () => done(await createHousehold(nick)))}>
+          <button className="btn" type="button" disabled={pending} onClick={() => start(async () => done(await settle(() => createHousehold(nick), false)))}>
             {s.start}
           </button>
         </div>
-        {status === "error" && <p className="error">{s.error}</p>}
+        {status === "error" && <p className="error" role="alert">{s.error}</p>}
       </section>
     );
   }
@@ -97,7 +98,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const keepers = household.members.filter((m) => m.canEdit).map((m) => m.nickname || s.noNickname);
   const switchAccess = (memberId: string, allowed: boolean) =>
     start(async () => {
-      const r = await setMemberCanEdit(memberId, allowed);
+      const r = await settle(() => setMemberCanEdit(memberId, allowed), "error" as const);
       if (r === "lastEditor") return setStatus("lastEditor");
       done(r === "ok");
     });
@@ -134,7 +135,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
             <input type="text" maxLength={40} value={nick} onChange={(e) => setNick(e.target.value)} />
           </label>
           <div style={{ alignSelf: "end" }}>
-            <button className="btn secondary" type="button" disabled={pending} onClick={() => start(async () => done(await setNickname(nick)))}>
+            <button className="btn secondary" type="button" disabled={pending} onClick={() => start(async () => done(await settle(() => setNickname(nick), false)))}>
               {s.saveNickname}
             </button>
           </div>
@@ -152,7 +153,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await makeInvite();
+                  const r = await settle(makeInvite, null);
                   setCopied(false);
                   if (!r) return setStatus("error");
                   setInvite({ link: `${window.location.origin}/budget/shared/join?token=${r.token}`, expires: r.expires });
@@ -244,7 +245,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
             {bill.every !== "week" && bill.every !== "2weeks" && (
               <label>
                 {b.day}
-                <input type="number" min={1} max={31} step={1} value={bill.day} onChange={(e) => setBill(bill.id, { day: num(e.target.value) || 1 })} />
+                <input type="number" min={1} max={31} step={1} value={bill.day} onChange={(e) => setBill(bill.id, { day: Math.min(31, Math.floor(num(e.target.value)) || 1) })} />
               </label>
             )}
             <div style={{ alignSelf: "end" }}>
@@ -323,7 +324,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await saveShared(data, seen);
+                  const r = await settle<SaveResult>(() => saveShared(data, seen), { ok: false, reason: "error" });
                   if (r.ok) {
                     setSeen(r.updatedAt);
                     return done(true);
