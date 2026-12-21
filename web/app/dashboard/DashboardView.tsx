@@ -2,9 +2,12 @@
 
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { formatMoney } from "@/lib/ui/money";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { Figure } from "@/components/Figure";
+import { debtsSource, TYPED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
 import { todayIso } from "@/lib/budget/engine";
@@ -75,7 +78,9 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   }, [profile]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
-  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+  const money = useMasked((n: number) => formatMoney(n, locale));
+  // Headline figures, each with where it came from (components/Figure.tsx).
+  const fig = { locale, labels: t.figure };
   const dateName = (s: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
 
   if (!ready) return null;
@@ -114,7 +119,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           {dash.check.total > 0 && <p className="badge">{st.tags.analysis}</p>}
           {dash.check.total > 0 ? (
             <>
-              <p className="stat-value">{fill(d.foundLine, { amount: money(dash.check.total) })}</p>
+              <Figure {...fig} source={TYPED} amount={dash.check.total} line={d.foundLine} />
               <p className="muted">{fill(d.foundParts, { cards: money(cardsPart.amount), rrsp: money(rrspPart.amount) })}</p>
             </>
           ) : (
@@ -129,7 +134,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           <h3>{d.payTitle}</h3>
           {dash.plan?.nextPayday && <p className="badge">{st.tags.coming}</p>}
           {dash.plan ? (
-            <p className="stat-value">{fill(d.payLine, { amount: money(dash.plan.payPerPayday) })}</p>
+            <Figure {...fig} source={TYPED} amount={dash.plan.payPerPayday} line={d.payLine} />
           ) : profile.income > 0 || profile.budget.selfEmployedNet > 0 ? (
             <p className="muted"><RichText text={d.budgetNone} /></p>
           ) : (
@@ -138,9 +143,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           {thisMonth && (
             <>
               <h3>{d.monthTitle}</h3>
-              <p className={thisMonth.leftOver < 0 ? "error" : undefined}>
-                {thisMonth.leftOver < 0 ? fill(d.shortLine, { amount: money(-thisMonth.leftOver) }) : fill(d.leftLine, { amount: money(thisMonth.leftOver) })}
-              </p>
+              <Figure {...fig} source={TYPED} size="tile" amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? d.shortLine : d.leftLine} owed={thisMonth.leftOver < 0} />
               {dash.plan && dash.plan.setAsidePerPayday > 0 && dash.plan.nextPayday && (
                 <p>{fill(d.setAsideLine, { amount: money(dash.plan.setAsidePerPayday), date: dateName(dash.plan.nextPayday) })}</p>
               )}
@@ -173,7 +176,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           <h3>{t.worth.dashTitle}</h3>
           {worth.own + worth.owe > 0 && <p className="badge">{st.tags.analysis}</p>}
           {worth.own + worth.owe > 0 ? (
-            <p className="stat-value">{money(worth.net)}</p>
+            <Figure {...fig} source={worthSource(profile.assets, profile.debts)} amount={worth.net} owed={worth.net < 0} />
           ) : (
             <p className="muted">{t.worth.dashNone}</p>
           )}
@@ -187,7 +190,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           {next.top && <p className="badge">{st.tags.analysis}</p>}
           {next.top ? (
             <>
-              <p className="stat-value">{fill(t.next.dashLine, { option: optionLabel(next.top, profile.debts, t.next, pct), amount: money(next.top.total) })}</p>
+              <Figure {...fig} source={debtsSource(profile.debts)} amount={next.top.total} line={t.next.dashLine} vars={{ option: optionLabel(next.top, profile.debts, t.next, pct) }} />
               {next.top.withReturn + next.top.benefitsLater > 0 && (
                 <p className="muted">{fill(t.next.dashBenefits, { amount: money(next.top.withReturn + next.top.benefitsLater) })}</p>
               )}

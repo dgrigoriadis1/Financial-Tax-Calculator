@@ -5,9 +5,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DebtsEditor } from "@/components/DebtsEditor";
 import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import { RichText } from "@/components/RichText";
+import { Figure } from "@/components/Figure";
+import { TYPED, worthSource } from "@/lib/profile/source";
+import { formatMoney } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { ASSET_KINDS, INVESTMENT_KINDS, MAX_ASSETS, feeCheck, netWorth, type Asset, type AssetKind } from "@/lib/networth/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { withLinked } from "@/lib/profile/source";
 import { addPoint, recordMonth, worthChange } from "@/lib/networth/history";
 import { TAXABLE_INCOME_KINDS, incomeAfterTax, incomeTotals } from "@/lib/networth/income";
 import { todayIso } from "@/lib/budget/engine";
@@ -57,10 +61,13 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
     if (next !== worthHistory) update({ worthHistory: next });
   }, [ready, hasWorth, worth.net, worthHistory, thisMonth, update]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+  const money = useMasked((n: number) => formatMoney(n, locale));
+  // Headline figures, each with where it came from (components/Figure.tsx).
+  const fig = { locale, labels: t.figure };
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const monthName = (m: string) => new Intl.DateTimeFormat(fmt, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
-  const setAsset = (i: number, patch: Partial<Asset>) => update({ assets: assets.map((a, j) => (j === i ? { ...a, ...patch } : a)) });
+  // Typing over a value a connection wrote makes it the person's own again (withLinked drops the emptied mark).
+  const setAsset = (i: number, patch: Partial<Asset>) => update({ assets: assets.map((a, j) => (j === i ? withLinked({ ...a, ...patch }) : a)) });
 
   if (!ready) return null;
 
@@ -85,7 +92,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
             </label>
             <label>
               {w.value}
-              <input type="number" inputMode="decimal" min={0} step={100} value={a.value || ""} onChange={(e) => setAsset(i, { value: num(e.target.value) })} />
+              <input type="number" inputMode="decimal" min={0} step={100} value={a.value || ""} onChange={(e) => setAsset(i, { value: num(e.target.value), linked: undefined })} />
             </label>
             {INVESTMENT_KINDS.includes(a.kind) && (
               <>
@@ -145,7 +152,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
         ) : (
           <div className="cards">
             <div className="card">
-              <p className="stat-value">{money(worth.net)}</p>
+              <Figure {...fig} source={worthSource(assets, profile.debts)} amount={worth.net} owed={worth.net < 0} />
               <p>{fill(w.ownLine, { amount: money(worth.own) })}</p>
               <p>{fill(w.oweLine, { amount: money(worth.owe) })}</p>
               {worth.byKind.length > 0 && (
@@ -163,7 +170,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               <h3>{w.feesTitle}</h3>
               {fees ? (
                 <>
-                  <p className="stat-value">{fill(w.feesLine, { amount: money(fees.yearly) })}</p>
+                  <Figure {...fig} source={TYPED} amount={fees.yearly} line={w.feesLine} />
                   {fees.averagePct > 0 && <p>{fill(w.feesAverage, { pct: pct(fees.averagePct) })}</p>}
                   <p className="muted">{fill(w.feesOver, { amount: money(fees.over25) })}</p>
                 </>
@@ -248,7 +255,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
       <section>
         <h2>{w.historyTitle}</h2>
         <p className="muted"><RichText text={w.historyIntro} /></p>
-        {change && <p className="stat-value">{fill(w.historyChange, { amount: `${change.since >= 0 ? "+" : ""}${money(change.since)}`, month: monthName(change.first.month) })}</p>}
+        {change && <Figure {...fig} source={TYPED} amount={change.since} sign={change.since >= 0 ? "+" : ""} line={w.historyChange} vars={{ month: monthName(change.first.month) }} />}
         {worthHistory.length >= 2 ? (
           <>
             <WorthChart points={worthHistory} money={money} monthName={monthName} label={w.historyLabel} />

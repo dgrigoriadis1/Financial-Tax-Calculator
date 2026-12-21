@@ -4,6 +4,8 @@
  * Nothing connects to a bank. The investment fee check works out what the
  * yearly fees on those accounts cost in dollars.
  */
+import type { Linked } from "../profile/source";
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const pos = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 
@@ -34,6 +36,8 @@ export interface Asset {
   nonEligDiv: number;
   /** Share in stocks, in percent, for the rebalance helper (investment accounts; the rest counts as bonds). */
   stocksPct: number;
+  /** Set when a connection wrote the value (lib/profile/source.ts); absent when the person typed it. */
+  linked?: Linked;
 }
 
 export interface NetWorth {

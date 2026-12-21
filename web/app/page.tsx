@@ -8,7 +8,7 @@ export default async function HomePage() {
   return (
     <>
       <p className="eyebrow">{t.home.eyebrow}</p>
-      <h1>{t.home.heading}</h1>
+      <h1 className="display">{t.home.heading}</h1>
       <p className="lead"><RichText text={t.home.lead} /></p>
       <div className="btn-row">
         <Link className="btn" href="/check">{t.home.ctaCheck}</Link>

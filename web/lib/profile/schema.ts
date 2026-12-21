@@ -17,6 +17,7 @@ import { EMPTY_INPUTS, type TaxInputs } from "../tax/engine";
 import { CURRENT_TAX_YEAR, TAX_YEARS, type TaxYear } from "../tax/years";
 import { CPP } from "../pensions/engine";
 import { LEAVE_PLANS, type LeavePlan } from "../family/leave";
+import { linkedSchema, withLinked, type Linked } from "./source";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -166,6 +167,8 @@ export interface Debt {
   limit?: number;
   /** Day of the month the card's statement is made (1 to 31; 0 when not given). */
   statementDay?: number;
+  /** Set when a connection wrote the balance (lib/profile/source.ts); absent when the person typed it. */
+  linked?: Linked;
 }
 
 export const MAX_DEBTS = 5;
@@ -356,10 +359,11 @@ const profileSchema = z.object({
         eligDiv: amount,
         nonEligDiv: amount,
         stocksPct: z.unknown().transform(percent),
+        linked: linkedSchema,
       }),
     )
     .catch([])
-    .transform((a) => a.slice(0, MAX_ASSETS)),
+    .transform((a) => a.slice(0, MAX_ASSETS).map(withLinked)),
   targetMix: z
     .object({ stocks: z.unknown().transform(percent), bonds: z.unknown().transform(percent), cash: z.unknown().transform(percent) })
     .catch(EMPTY_MIX),
@@ -386,10 +390,11 @@ const profileSchema = z.object({
         rate: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_DEBT_RATE) : 0)),
         limit: amount,
         statementDay: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n >= 1 && n <= 31 ? Math.floor(n) : 0)),
+        linked: linkedSchema,
       }),
     )
     .catch([])
-    .transform((d) => d.slice(0, MAX_DEBTS)),
+    .transform((d) => d.slice(0, MAX_DEBTS).map(withLinked)),
   guard: z
     .object({
       tfsaIn: amount,

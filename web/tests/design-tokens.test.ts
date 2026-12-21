@@ -52,18 +52,34 @@ const decl = (t: string, prop: string) => new RegExp(`^${prop}\\s*:`).test(t);
 const valueOf = (t: string) => t.slice(t.indexOf(":") + 1).trim();
 
 describe("app CSS uses the design tokens", () => {
-  it("has the token block, with every scale in docs/design/system.md", () => {
+  it("has the token block, with the design team's scales (hand-off tokens.css, Dec 21, 2026)", () => {
     const tokens = readFileSync(join(root, "app/globals.css"), "utf8").split(END)[0];
     expect(tokens).not.toBe(readFileSync(join(root, "app/globals.css"), "utf8"));
     for (const [name, value] of [
-      ["space-1", "4px"], ["space-2", "8px"], ["space-3", "12px"], ["space-4", "16px"], ["space-5", "20px"],
-      ["space-6", "24px"], ["space-8", "32px"], ["space-10", "40px"], ["space-12", "48px"],
-      ["text-large-title", "2.125rem"], ["text-title", "1.75rem"], ["text-title-2", "1.375rem"], ["text-title-3", "1.25rem"],
-      ["text-body", "1.0625rem"], ["text-secondary", "0.9375rem"], ["text-footnote", "0.8125rem"], ["text-caption", "0.75rem"],
+      // Spacing: 4, 8, 12, 16, 24, 32, 48, 64.
+      ["space-1", "4px"], ["space-2", "8px"], ["space-3", "12px"], ["space-4", "16px"],
+      ["space-6", "24px"], ["space-8", "32px"], ["space-12", "48px"], ["space-16", "64px"],
+      // Type: 12, 13, 15, 17, 20, 28, 40, 56, 72 px, in rem.
+      ["text-xs", "0.75rem"], ["text-sm", "0.8125rem"], ["text-md", "0.9375rem"], ["text-lg", "1.0625rem"],
+      ["text-h3", "1.25rem"], ["text-h2", "1.75rem"], ["text-h1", "2.5rem"], ["text-display", "3.5rem"], ["text-display-xl", "4.5rem"],
       ["radius-sm", "8px"], ["radius-md", "14px"], ["radius-lg", "22px"],
       ["dur-press", "120ms"], ["dur-move", "200ms"], ["dur-sheet", "250ms"], ["tap", "44px"],
     ]) expect(tokens, `--${name}`).toMatch(new RegExp(`--${name}:\\s*${value.replace(".", "\\.")};`));
     for (const w of ["regular", "medium", "semibold", "bold", "heavy"]) expect(tokens).toMatch(new RegExp(`--weight-${w}:`));
+  });
+
+  it("only the design team's steps: no spacing or type size off the scale", () => {
+    const tokens = readFileSync(join(root, "app/globals.css"), "utf8").split(END)[0];
+    const px = (rem: string) => Math.round(parseFloat(rem) * 16);
+    const sizes = [...tokens.matchAll(/--text-[a-z0-9-]+:\s*([\d.]+)rem;/g)].map((m) => px(m[1]));
+    expect(sizes.sort((a, b) => a - b)).toEqual([12, 13, 15, 17, 20, 28, 40, 56, 72]);
+    const spaces = [...tokens.matchAll(/--space-\d+:\s*(\d+)px;/g)].map((m) => Number(m[1]));
+    expect(spaces.sort((a, b) => a - b)).toEqual([4, 8, 12, 16, 24, 32, 48, 64]);
+  });
+
+  it("type sizes are never set with a viewport unit, so every size stays on the scale", () => {
+    const bad = css.filter((r) => decl(r.text, "font-size") && /clamp\(|vw|vh/.test(valueOf(r.text)));
+    expect(bad.map((r) => `${r.where}  ${r.text}`)).toEqual([]);
   });
 
   it("no raw px sizes outside the tokens (1px hairlines and breakpoints aside)", () => {

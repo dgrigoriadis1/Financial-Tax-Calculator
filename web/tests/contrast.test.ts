@@ -20,14 +20,15 @@ const ratio = (a: string, b: string) => {
 };
 
 describe("colour contrast", () => {
-  const backgrounds = ["cream", "card"].map(token);
-  it.each(["ink", "muted", "forest", "anna-red-text", "gold-text"])("%s text is readable on cream and cards", (name) => {
+  // The fallback colour roles at the top of globals.css; every look's own colours are checked in tests/looks.test.ts.
+  const backgrounds = ["page", "card"].map(token);
+  it.each(["ink", "muted", "accent", "anna-red-text", "label-ink"])("%s text is readable on the page and on cards", (name) => {
     for (const bg of backgrounds) expect(ratio(token(name), bg)).toBeGreaterThanOrEqual(4.5);
   });
-  it("header text and the logo are readable on forest", () => {
-    expect(ratio(token("cream"), token("forest"))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(token("gold"), token("forest"))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(token("anna-red"), token("forest"))).toBeGreaterThanOrEqual(3);
+  it("header text, its hover colour and the logo are readable on the top bar", () => {
+    expect(ratio(token("header-ink"), token("header-bg"))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token("header-hover"), token("header-bg"))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token("anna-red"), token("header-bg"))).toBeGreaterThanOrEqual(3);
   });
   it("form fields and focus outlines stand out", () => {
     expect(ratio(token("field-border"), "#ffffff")).toBeGreaterThanOrEqual(3);
@@ -35,7 +36,11 @@ describe("colour contrast", () => {
   });
   it("small text never uses the lighter brand shades", () => {
     expect(css).toMatch(/\.anna \{ color: var\(--anna-red-text\)/);
-    expect(css).toMatch(/\.error \{ color: var\(--anna-red-text\)/);
-    expect(css).not.toMatch(/\.eyebrow[^}]*var\(--gold\)/);
+    expect(css).toMatch(/\.error \{ color: var\(--owed\)/);
+    expect(css).toMatch(/--owed: var\(--anna-red-text\);/);
+    expect(css).not.toMatch(/\.eyebrow[^}]*var\(--header-hover\)/);
+  });
+  it("the old colour names are gone (Dec 21 hand-off: role names only)", () => {
+    expect(css).not.toMatch(/--(cream|forest|forest-soft|gold|gold-text)\b/);
   });
 });
