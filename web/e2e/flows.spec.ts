@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { STACK_IDS } from "../lib/dashboard/stacks";
+import { DEFAULT_STACKS, STACK_IDS } from "../lib/dashboard/stacks";
 import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors } from "./helpers";
 
 const t = DICT.en;
@@ -503,9 +503,10 @@ test("on a phone, the layer for the stack in view lights up as you move through 
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
   const pos = page.locator(".stacks-pos");
-  await expect(pos).toHaveText(st.position.replace("{n}", "1").replace("{total}", "3"));
+  const total = String(DEFAULT_STACKS.length);
+  await expect(pos).toHaveText(st.position.replace("{n}", "1").replace("{total}", total));
   await page.getByRole("button", { name: st.next }).click();
-  await expect(pos).toHaveText(st.position.replace("{n}", "2").replace("{total}", "3"));
+  await expect(pos).toHaveText(st.position.replace("{n}", "2").replace("{total}", total));
   await expect(page.locator(".stacks-layers span.on")).toHaveCount(1);
   await expectNoAxeProblems(page);
 });
@@ -640,11 +641,14 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await expect(page.getByText(/^A trip: /)).toBeVisible();
   await next();
 
-  // Province, pay and pay schedule are skipped here; the plan still starts the four.
-  for (const heading of [s.provinceHeading, s.payHeading, s.freqHeading]) {
-    await expect(page.getByRole("heading", { name: heading })).toBeFocused();
-    await page.getByRole("button", { name: s.skip, exact: true }).click();
-  }
+  // Province and pay schedule are skipped here; the salary goes in as typed.
+  await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
+  await page.getByRole("button", { name: s.skip, exact: true }).click();
+  await expect(page.getByRole("heading", { name: s.payHeading })).toBeFocused();
+  await page.getByRole("textbox", { name: s.payLabel, exact: true }).fill("70000");
+  await next();
+  await expect(page.getByRole("heading", { name: s.freqHeading })).toBeFocused();
+  await page.getByRole("button", { name: s.skip, exact: true }).click();
   await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
   for (const id of ["found", "pay", "budget", "profile", "goals"] as const) {
     await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
@@ -653,6 +657,8 @@ test("first run: one question a screen, a goal one detail at a time, and it show
 
   await expect(page.getByRole("heading", { name: s.resultHeading })).toBeFocused();
   await expect(page.getByText(s.resultNothing, { exact: true })).toBeVisible();
+  // Nothing found yet (no card spending or RRSP), so take-home is the headline.
+  await expect(page.getByText(/^\$[\d,]+ lands each payday$/)).toBeVisible();
   await expect(page.getByRole("link", { name: s.resultOpen })).toHaveAttribute("href", "/check");
   await expectNoAxeProblems(page);
   await page.goto("/budget");
