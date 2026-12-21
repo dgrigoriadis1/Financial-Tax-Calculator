@@ -56,6 +56,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 
 22. **French pages on their own addresses, for search** (from the `seo-hreflang` skill, Dec 17). Today the language comes from a cookie on the same address, so a search engine sees only one language. Before Anna goes public: give French pages their own addresses (for example `/fr/...`), add `hreflang` links for `en-CA` and `fr-CA` plus `x-default`, and keep the language switch. Not urgent while the site is private. Depends on: Dimitri's yes to go public. Size: M.
 23. **Resilience pass** (Dimitri, Dec 19, 2026: "Security and crashing fixes, should be accounted for in back end always"). Goal: no lost work, crash or blank screen when the network, a service or a sign-in fails. Done when: every case in `docs/RESILIENCE.md` that applies today (1 to 10) is handled on the budget, profile, shared budget, money check and card optimizer, each with its test in CI (unit or browser), and the security role has signed it off. Size: L, so the lead splits it into S and M parts first.
+24. **Design system tokens** (Dimitri, Dec 21, 2026: a design system "starting from design systems that already work so it feels like a sleep and expensive Apple app"). Goal: every page uses one spacing, type, radius and motion scale. Done when: the scales in `docs/design/system.md` are tokens in `web/app/globals.css` alongside each look's colours, today's one-off px values in the app's CSS are moved onto them, a test fails on new raw px values outside the token file, and every tap shows feedback at once (press state, optimistic save with Undo). Size: L, so the lead splits it first. Works with the design thread's Stack looks.
 
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
@@ -105,6 +106,11 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-21 (design system rule, from Dimitri's reel on premium apps)
+- **Done, by role:** Scout (Reels & Repos) wrote `docs/design/system.md` from Dimitri's three points (one token system from Apple's guidelines, fast and in the background, familiar layout), added it to CLAUDE.md, the builder, design prep and tester files and the moment map, and added backlog item 24 to build the token scales.
+- **On deck:** Lead: split item 24 and start it with the design thread's looks.
+- **Needs from Dimitri:** nothing.
 
 ### 2026-12-21 (three builders side by side, Dimitri's "Start them")
 - More cards: ten widely held cards read from each issuer's page and loaded after the security review, 42 in all (PR 155, `web/tests/card-data.test.ts` checks the data file).

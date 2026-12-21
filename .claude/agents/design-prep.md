@@ -40,3 +40,5 @@ Hands off to: Builder (approved changes), Fixer (usability defects), Tester (acc
 For fresh ideas, browse the inspiration galleries listed in `docs/design/skills.md` (Dec 19, 2026). Look, don't copy: rebuild any idea in Anna's tokens.
 
 Review every screen against the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026).
+
+Review every screen against `docs/design/system.md` (Dimitri, Dec 21, 2026): tokens only, fast feedback, familiar layout basics.

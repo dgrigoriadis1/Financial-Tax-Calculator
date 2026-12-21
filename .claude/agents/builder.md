@@ -29,3 +29,5 @@ Before building any screen, check it against the ten UX laws in `docs/design/ux-
 Build every save, fetch and page to `docs/RESILIENCE.md` (Dimitri, Dec 19, 2026): offline and slow networks, timeouts, double taps, expired sign-in, failed images and server errors never lose work or show a blank screen.
 
 Before a screen goes to review, run the twenty quick slop signs in `.claude/skills/unslop/references/signs-20.md` (Dimitri, Dec 19, 2026); three or more hits on one screen go back.
+
+Build every screen from the tokens and rules in `docs/design/system.md` (Dimitri, Dec 21, 2026): no one-off sizes, instant feedback, background saves, familiar layout.
