@@ -1,8 +1,8 @@
 # Card universe: what Anna covers and what's missing
 
-**Last checked:** December 18, 2026, by the data steward, reading each issuer's own page with Firecrawl. Updated after every card batch.
+**Last checked:** December 21, 2026 (ten-card batch), and December 18, 2026 for the rest, reading each issuer's own page with Firecrawl. Updated after every card batch.
 
-The universe is the 12 cards verified before Dec 18 plus the 28 cards of the original optimizer (`/mnt/project-files/anna-source`, overlapping on 5). 27 are verified and loaded. Point values and their research: `docs/POINT-VALUES.md`.
+The universe is the 12 cards verified before Dec 18 plus the 28 cards of the original optimizer (`/mnt/project-files/anna-source`, overlapping on 5), plus ten widely held cards read Dec 21. 32 are loaded; the ten Dec 21 cards are in `supabase/data/2026-12-21-more-cards.sql`, checked in a rolled-back transaction and waiting for the security review before they run. Point values and their research: `docs/POINT-VALUES.md`.
 
 ## Status of every card
 
@@ -26,6 +26,10 @@ The universe is the 12 cards verified before Dec 18 plus the 28 cards of the ori
 | Neo World Elite | Read, held | Rates depend on partner stores; base rate to confirm |
 | Scotia Value Visa | Not added | Low-interest card with no rewards; belongs in a future "lowest interest" view, not the rewards optimizer |
 | HSBC World Elite | Retired | HSBC Canada's clients moved to RBC in 2024 (RBC's migrated clients page) |
+| CIBC Dividend Visa, CIBC Aeroplan Visa Infinite, CIBC Aeroplan Visa | Read Dec 21, ready to load | Aeroplan VI fee goes from $139 to $159 on Jan 12, 2027 (on CIBC's page): update that day. Aeroplan bonus caps ($80,000 and $40,000) counted on groceries and gas together, as for TD's Aeroplan cards |
+| BMO CashBack World Elite | Read Dec 21, ready to load | Per-statement limits $500 groceries, $300 transit, $300 gas, $500 bills (bills counted as utilities only). Welcome offer not counted (spend tiers not on the page) |
+| TD Cash Back Visa, Scotia Momentum No-Fee Visa, Scotiabank Scene+ Visa, RBC ION Visa | Read Dec 21, ready to load | TD: $5,000 a year per 1% category. Momentum No-Fee: one shared $15,000 limit; welcome counted as the $80 bonus part only. Scene+ store-specific 2x not counted |
+| MBNA Rewards Platinum Plus, Rogers Red Mastercard | Read Dec 21, ready to load | MBNA: new program row at 0.5 cents (cash, 200 points = $1), 1 cent for travel. Rogers: 1% without a Rogers service, as for Red World Elite |
 
 ## Foreign transaction fees (checked Dec 18 and 19)
 
@@ -42,7 +46,7 @@ Every figure below is already what Anna uses; nothing changed in the data.
 | Desjardins Odyssey WE, Odyssey Gold, Odyssey VIP | 2.5% | [Odyssey WE information form](https://www.desjardins.com/content/dam/pdf/en/personal/credit-cards/EI-Form-OWE_A.pdf); Gold and VIP from [Desjardins' travel FAQ](https://www.desjardins.com/en/credit-cards/faq/travel.html), which gives 2.5% for its cards generally. Read Dec 19 |
 | RBC ION+ | 2.5% | [RBC ION+ co-applicant form](https://www.rbcroyalbank.com/credit-cards/travel/ion-plus/co-app-ion-plus-en.pdf): 2.5% over RBC's benchmark rate, read Dec 19 |
 | Rogers Red WE | 2.5% | [Rogers Bank card page](https://www.rogersbank.com/en/rogers_red_worldelite_mastercard_details) (0% only for Red World Legend, not loaded), read Dec 19 |
-| Still to confirm (2.5% used) | | RBC Cash Back, Cash Back Preferred WE (no fee sheet found on rbcroyalbank.com, Dec 19); MBNA Rewards WE (only the Amazon.ca card's sheet found, 2.5%); TD Aeroplan Platinum (its cardholder agreement is a long PDF, next to read) |
+| Still to confirm (2.5% used) | | RBC Cash Back, Cash Back Preferred WE (no fee sheet found on rbcroyalbank.com, Dec 19); MBNA Rewards WE (only the Amazon.ca card's sheet found, 2.5%); TD Aeroplan Platinum (its cardholder agreement is a long PDF, next to read). Dec 21 batch: TD Cash Back Visa, Scotia Momentum No-Fee, Scene+ Visa, RBC ION Visa, MBNA Rewards Platinum Plus (pages don't state it). Rogers Red Mastercard's 2.5% is stated on its page; CIBC and BMO cards follow their fee sheets above |
 
 ## Gaps, ranked (what to add first)
 
