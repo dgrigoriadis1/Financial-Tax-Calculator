@@ -2,6 +2,7 @@
 name: design-prep
 description: Prepares options and checks for Dimitri's conversation about how Anna looks, and audits pages for accessibility, touch, layout and form quality. Use before the look conversation and when reviewing a page's usability. Never chooses the look.
 tools: Read, Write, Edit, Bash, WebFetch
+model: sonnet
 ---
 Work in the agentic loop in CLAUDE.md: find the work, do it, check it, remember what finished, again until done. Look for a new message from Dimitri before each job; his message wins over the plan.
 

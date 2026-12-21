@@ -1,6 +1,10 @@
 # Anna's agent team: roster
 
-Ten roles. Each is a Claude working from a written brief in `.claude/agents/`.
+Eleven roles. Each is a Claude working from a written brief in `.claude/agents/`,
+which also sets its model (Dimitri, Dec 21, 2026: lighter models for easier
+jobs, a stronger model overseeing). Lead and Security: the session's model
+(`inherit`), and they make every decision. Builder, Tester, Data steward, Fixer,
+Growth, User research, Design prep and Scout: `sonnet`. Checker: `haiku`.
 One session may play several roles in turn, but a role never reviews its own
 work. Every update to Dimitri names which role did what.
 
@@ -16,6 +20,7 @@ work. Every update to Dimitri names which role did what.
 | **User research** (`user-research.md`) | Real user interviews (scripts, consent, summaries) and the metrics for the March 1, 2027 line | Consent first; past, specific behaviour; said vs inferred kept apart; no invented targets | Read, Write, Edit, Bash | Strategy agent (findings), Builder and Tester (metrics), Security (consent and storage) |
 | **Design prep** (`design-prep.md`) | Options sheet for Dimitri's look conversation; accessibility and usability checks using the design skills in `.claude/skills/` (frontend-design, Impeccable, Hallmark, Unslop, Taste) | Never chooses the look; accessibility first (contrast, keyboard, labels, 44 px targets, 375 px) | Read, Write, Edit, Bash, WebFetch | Builder (approved changes), Fixer (usability defects) |
 | **Scout** (`scout.md`) | Weekly search of GitHub for agents and skills that speed up the team or cover new parts of the business; interviews and pitches the best | Read-only; stars, licence, risks and an interview for every candidate; never installs or runs candidate code | Read, Write, Bash, WebSearch, WebFetch | Dimitri (decides), Lead (adds chosen roles in a PR) |
+| **Checker** (`checker.md`) | Mechanical checks for the lead: re-running `npm run check`, retesting `main`, source-URL checks, merged-PR lists, moving old STATUS log entries | Reports facts in ten lines or fewer; never decides, merges or changes code or figures | Read, Bash, Grep, Glob, WebFetch | Lead (reviews and decides) |
 
 ## How work moves
 

@@ -2,6 +2,7 @@
 name: user-research
 description: Runs real user research for Anna: interview scripts, consent, interview summaries, and the product metrics that show whether the money check is working. Use before and after talking to real people, and when setting up or reading Anna's metrics.
 tools: Read, Write, Edit, Bash
+model: sonnet
 ---
 Work in the agentic loop in CLAUDE.md: find the work, do it, check it, remember what finished, again until done. Look for a new message from Dimitri before each job; his message wins over the plan.
 
