@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.15 (living document)**
+**Version 3.16 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -255,6 +255,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.16 | Design system: the 18 not-AI-made checks with today's status (`docs/design/system.md`); backlog item 25. |
 | Dec 21, 2026 | 3.15 | Team rule: design system (`docs/design/system.md`, Dimitri Dec 21): Apple-based token scales, fast feedback and background saves, familiar layout; backlog item 24 builds the tokens. |
 | Dec 21, 2026 | 3.14 | Design step 1: the look, fonts and logo on the shared parts (top bar, navigation, cards, buttons, stack layers, icons, loading). Stack Glass tokens from the design hand-off, Stack Liquid as the home page's first look until one is picked, every look given five stack layer colours checked for contrast. The 3.13 line below moved here from the Stack table. |
 | Dec 21, 2026 | 3.13 | Pull requests #147 to #156: CDCP and savings rates (#149), card payment timing (#150), statement dates in Coming up and the calendar feed (#154), ten more cards, 42 in all (#155), ready-for-testers pass with page resilience and tables that fit the screen (#156). |

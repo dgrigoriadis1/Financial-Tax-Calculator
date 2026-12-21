@@ -37,3 +37,29 @@ Keep the patterns people already know (Jakob's law): bottom tab bar on phones, b
 ## How it's checked
 
 The builder builds to it, design prep reviews against it, and the tester checks tap targets, feedback times and layout shift in the browser tests. Backlog item 24 puts the token scales into `globals.css` and moves today's one-off values onto them.
+
+## 18 checks so Anna doesn't look AI-made (from Dimitri's Dec 21, 2026 reel)
+
+Dimitri: "Design hacks that should be used let me know which ones we have and which ones we should add". Status as checked in the code on Dec 21, 2026. Every screen meets all 18; the ones marked "add" are in backlog item 25.
+
+| # | Check | Status Dec 21 | Rule at Anna |
+| --- | --- | --- | --- |
+| 1 | Left-align text | Have (one centred rule in the CSS) | Body text and lists left-aligned; centre only short empty states |
+| 2 | One icon set | Add | Pick one line icon set with the look; no mixing styles or emoji |
+| 3 | Real names and pictures | Partly | Real card and bank names already; card pictures wait on issuer permission, placeholders keep the card's shape |
+| 4 | Colour comes last | Add | Build each screen in greys first, then apply the look's colours |
+| 5 | One-line titles | Add | Page and card titles fit one line at phone width |
+| 6 | Short labels | Add | Buttons and tabs: one to three words |
+| 7 | Equal spacing | Add (item 24) | Spacing only from the token scale |
+| 8 | Fewer lines | Add | Remove dividers and borders that spacing already does |
+| 9 | Names wrap | Partly | Long names wrap or truncate cleanly, never overflow (no horizontal scroll) |
+| 10 | No gradients | Have (none in the CSS) | Keep it that way unless the chosen look calls for one |
+| 11 | One card style | Partly (several card classes) | One card component with size variants |
+| 12 | Same crop | Partly (card slots share a shape) | Every image in a set uses the same ratio and crop |
+| 13 | Status bar | Partly (manifest colour only) | Status bar and browser bar colour follow the active look |
+| 14 | Keyboard-safe | Partly (number keyboards set) | Inputs stay visible above the keyboard; the main button isn't hidden by it |
+| 15 | Group settings | Add | Profile, account, connections and display settings in one grouped Settings area |
+| 16 | Human dates | Partly | "Today", "Tomorrow", "Dec 21"; never 2026-12-21 on screen |
+| 17 | Pressed states | Have (press styles exist) | Every control has a pressed state (120 ms) |
+| 18 | Real app icon | Have (the stacked-layers mark, not a letter) | Keep the mark; final icon comes with the logo redesign |
+
