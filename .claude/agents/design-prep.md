@@ -42,3 +42,5 @@ For fresh ideas, browse the inspiration galleries listed in `docs/design/skills.
 Review every screen against the ten UX laws in `docs/design/ux-laws.md` (Dimitri, Dec 19, 2026).
 
 Review every screen against `docs/design/system.md` (Dimitri, Dec 21, 2026): tokens only, fast feedback, familiar layout basics.
+
+Small transitions (Dimitri, Dec 21, 2026): `docs/design/transitions.md` says which of the 20 to use, where, and which to skip. Set how each looks per colourway; builder builds them (backlog item 28).
