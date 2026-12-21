@@ -27,6 +27,8 @@ const labels = {
   rrspDeadline: "RRSP",
   fhsaDeadline: "FHSA",
   tfsaIncrease: "TFSA",
+  statement: "Card {n} statement",
+  statementNote: "pay part before it",
   footer: "End.",
 };
 
@@ -50,6 +52,15 @@ describe("weekly reminder content", () => {
     expect(lines).toContain("2026-12-17: Hydro, $90");
     const empty = digestLines(buildDigest(EMPTY_PROFILE, "2026-12-14"), labels, String, (d) => d);
     expect(empty).toEqual(["From 2026-12-14 to 2026-12-20.", "Nothing.", "End."]);
+  });
+
+  it("lists a card's statement date with the note and no amount", () => {
+    const withCard: Profile = { ...profile, debts: [{ kind: "loan", balance: 5000, rate: 6 }, { kind: "card", balance: 800, rate: 20.99, limit: 2000, statementDay: 19 }] };
+    const d = buildDigest(withCard, "2026-12-14");
+    expect(d.items.find((a) => a.kind === "statement")).toMatchObject({ date: "2026-12-19", card: 2, amount: 0 });
+    expect(d.headsUps.some((a) => a.kind === "statement")).toBe(false);
+    const lines = digestLines(d, labels, (n) => `$${Math.round(n)}`, (x) => x);
+    expect(lines).toContain("2026-12-19: Card 2 statement (pay part before it)");
   });
 
   it("keeps only the allowed heads-up choices", () => {

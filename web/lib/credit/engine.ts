@@ -42,3 +42,33 @@ export function nextStatementDate(today: string, day: number | undefined): strin
   if (date.getUTCDate() < dd) date = m === 12 ? pick(y + 1, 1) : pick(y, m + 1);
   return date.toISOString().slice(0, 10);
 }
+
+export interface StatementDue {
+  /** The card's place in the profile's debts list, from 1, as the debts editor numbers it. */
+  card: number;
+  date: string;
+}
+
+const dayAfter = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * Every card's statement dates from today to `until` (YYYY-MM-DD, inclusive),
+ * by date, then card. Only cards with a statement day; nothing else from the
+ * profile is used, so no amount comes with them.
+ */
+export function statementDates(debts: { kind: string; statementDay?: number }[], today: string, until: string): StatementDue[] {
+  const out: StatementDue[] = [];
+  debts.forEach((d, i) => {
+    if (d.kind !== "card") return;
+    let next = nextStatementDate(today, d.statementDay);
+    while (next && next <= until) {
+      out.push({ card: i + 1, date: next });
+      next = nextStatementDate(dayAfter(next), d.statementDay);
+    }
+  });
+  return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.card - b.card));
+}

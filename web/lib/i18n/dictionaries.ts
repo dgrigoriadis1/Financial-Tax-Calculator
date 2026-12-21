@@ -465,6 +465,8 @@ export const en = {
     soonHeading: "In the next 60 days",
     soonNone: "Nothing due in the next 60 days.",
     soonShort: "There's no payday before it, so set it aside now.",
+    soonStatement: "Card {n} statement",
+    soonStatementNote: "Paying part of a card's balance before its statement date lowers what the card reports to the credit bureaus.",
     monthsHeading: "Your next 12 months",
     colMonth: "Month",
     colPay: "Pay after tax",
@@ -519,6 +521,8 @@ export const en = {
     rrspDeadline: "RRSP deadline",
     fhsaDeadline: "Last day for this year's FHSA contributions",
     tfsaIncrease: "TFSA room grows",
+    statement: "Card {n} statement",
+    statementNote: "Paying part of the balance before this date lowers what the card reports to the credit bureaus.",
     openIn: "Open in {anna}:",
   },
   benefits: {
@@ -614,6 +618,8 @@ export const en = {
     rrspDeadline: "RRSP deadline",
     fhsaDeadline: "Last day for this year's FHSA contributions",
     tfsaIncrease: "Your TFSA room grows",
+    statement: "Card {n} statement",
+    statementNote: "paying part of the balance before it lowers what gets reported",
     footer: "You can change or stop these reminders on your budget page.",
   },
   rate: {
@@ -1743,6 +1749,8 @@ export const fr: Dictionary = {
     soonHeading: "Dans les 60 prochains jours",
     soonNone: "Rien à payer dans les 60 prochains jours.",
     soonShort: "Il n'y a pas de paie avant, alors mettez-le de côté maintenant.",
+    soonStatement: "Relevé de la carte {n}",
+    soonStatementNote: "Payer une partie du solde d'une carte avant la date de son relevé réduit ce que la carte déclare aux agences d'évaluation du crédit.",
     monthsHeading: "Vos 12 prochains mois",
     colMonth: "Mois",
     colPay: "Paie après impôt",
@@ -1797,6 +1805,8 @@ export const fr: Dictionary = {
     rrspDeadline: "Date limite REER",
     fhsaDeadline: "Dernier jour pour les cotisations au CELIAPP de l'année",
     tfsaIncrease: "Vos droits CELI augmentent",
+    statement: "Relevé de la carte {n}",
+    statementNote: "Payer une partie du solde avant cette date réduit ce que la carte déclare aux agences d'évaluation du crédit.",
     openIn: "Ouvrir dans {anna} :",
   },
   benefits: {
@@ -1892,6 +1902,8 @@ export const fr: Dictionary = {
     rrspDeadline: "Date limite REER",
     fhsaDeadline: "Dernier jour pour cotiser au CELIAPP cette année",
     tfsaIncrease: "Vos droits CELI augmentent",
+    statement: "Relevé de la carte {n}",
+    statementNote: "payer une partie du solde avant cette date réduit ce qui est déclaré",
     footer: "Vous pouvez modifier ou arrêter ces rappels dans votre budget.",
   },
   rate: {

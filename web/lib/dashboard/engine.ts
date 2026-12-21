@@ -6,14 +6,15 @@
  */
 import type { Card } from "../cards/engine";
 import { runMoneyCheck, type CheckResult } from "../check/engine";
-import { buildPlan, dayOf, hasPay, type Plan } from "../budget/engine";
+import { buildPlan, dayOf, hasPay, isoOf, type Plan } from "../budget/engine";
+import { statementDates } from "../credit/engine";
 import { hasBudget } from "../budget/schema";
 import type { Profile } from "../profile/schema";
 import { runRoom, type RoomResult } from "../room/engine";
 import { expectedSlips, type ExpectedSlip, type SlipId } from "../slips/engine";
 import { CURRENT_TAX_YEAR } from "../tax/years";
 
-export type AgendaKind = "bill" | "planned" | "rrspDeadline" | "fhsaDeadline" | "tfsaIncrease" | "slips";
+export type AgendaKind = "bill" | "planned" | "rrspDeadline" | "fhsaDeadline" | "tfsaIncrease" | "slips" | "statement";
 
 export interface AgendaItem {
   date: string;
@@ -24,6 +25,8 @@ export interface AgendaItem {
   href: string;
   /** For "slips": which slips are due that day. */
   slips?: SlipId[];
+  /** For "statement": the card's number in the profile's debts list. */
+  card?: number;
 }
 
 export interface Dashboard {
@@ -74,6 +77,10 @@ export function buildDashboard(profile: Profile, cards: Card[], today: string): 
   for (const s of slips) if (s.dueOn) byDate.set(s.dueOn, [...(byDate.get(s.dueOn) ?? []), s.id]);
   for (const [date, ids] of byDate) {
     if (within(date, DEADLINE_DAYS)) agenda.push({ date, kind: "slips", name: "", amount: 0, href: "/dashboard#slips", slips: ids });
+  }
+  // Card statement dates (idea 20): paying part before one lowers what the card reports.
+  for (const s of statementDates(profile.debts, today, isoOf(t + AGENDA_DAYS))) {
+    agenda.push({ date: s.date, kind: "statement", name: "", amount: 0, href: "/net-worth", card: s.card });
   }
   agenda.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 

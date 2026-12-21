@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextStatementDate, overallUtilization, utilization } from "../lib/credit/engine";
+import { nextStatementDate, overallUtilization, statementDates, utilization } from "../lib/credit/engine";
 
 describe("card payment timing", () => {
   it("works out the share of the limit in use", () => {
@@ -14,5 +14,23 @@ describe("card payment timing", () => {
     expect(nextStatementDate("2027-01-31", 31)).toBe("2027-01-31");
     expect(nextStatementDate("2027-02-01", 31)).toBe("2027-02-28");
     expect(nextStatementDate("2026-12-21", 0)).toBeNull();
+  });
+  it("lists each card's monthly statement dates, numbered in profile order", () => {
+    const debts = [
+      { kind: "card", statementDay: 31 },
+      { kind: "loan", statementDay: 5 },
+      { kind: "card", statementDay: 0 },
+      { kind: "card", statementDay: 5 },
+      { kind: "card" },
+    ];
+    expect(statementDates(debts, "2027-01-20", "2027-03-31")).toEqual([
+      { card: 1, date: "2027-01-31" },
+      { card: 4, date: "2027-02-05" },
+      { card: 1, date: "2027-02-28" },
+      { card: 4, date: "2027-03-05" },
+      { card: 1, date: "2027-03-31" },
+    ]);
+    expect(statementDates(debts, "2027-01-20", "2027-01-30")).toEqual([]);
+    expect(statementDates([], "2027-01-20", "2027-12-31")).toEqual([]);
   });
 });

@@ -1,7 +1,8 @@
 /**
  * The private calendar feed for Coming up (backlog 8c, Dimitri: "Add both").
  * Turns the shared profile into an iCalendar (RFC 5545) feed: bills and
- * planned expenses for the next 12 months, plus RRSP, FHSA and TFSA dates.
+ * planned expenses for the next 12 months, plus RRSP, FHSA and TFSA dates,
+ * and each credit card's statement dates when the person gave a statement day.
  * All-day events only; amounts are in the title so they show on a phone.
  * Nothing here is calculated anew: the dates come from the budget and the
  * savings room engines, so the feed matches the pages.
@@ -10,12 +11,19 @@ import { buildPlan, type Occurrence, hasPay } from "../budget/engine";
 import { hasBudget } from "../budget/schema";
 import type { Profile } from "../profile/schema";
 import { runRoom } from "../room/engine";
+import { statementDates } from "../credit/engine";
+
+/** How far ahead card statement dates go: a year, like bills. */
+const YEAR_DAYS = 365;
 
 export type FeedLabels = {
   calendarName: string;
   rrspDeadline: string;
   fhsaDeadline: string;
   tfsaIncrease: string;
+  /** "Card {n} statement", and the line on why its date matters. */
+  statement: string;
+  statementNote: string;
   /** Shown in each event's notes, with the page to open. */
   openIn: string;
 };
@@ -89,6 +97,17 @@ export function feedEvents(profile: Profile, today: string, labels: FeedLabels, 
       date: room.tfsa.nextDate,
       title: `${labels.tfsaIncrease}: ${money(room.tfsa.nextIncrease)}`,
       description: `${labels.openIn} ${base}/tools/savings-room`,
+    });
+  }
+  // Card statement dates (idea 20): the card's number and the date, no amounts.
+  const until = new Date(`${today}T00:00:00Z`);
+  until.setUTCDate(until.getUTCDate() + YEAR_DAYS - 1);
+  for (const s of statementDates(profile.debts, today, until.toISOString().slice(0, 10))) {
+    events.push({
+      uid: `statement-${s.card}-${s.date}`,
+      date: s.date,
+      title: labels.statement.replace("{n}", String(s.card)),
+      description: `${labels.statementNote} ${labels.openIn} ${base}/net-worth`,
     });
   }
   return events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));

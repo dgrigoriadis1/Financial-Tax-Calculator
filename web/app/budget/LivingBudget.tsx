@@ -13,7 +13,8 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { withShared } from "@/lib/household/schema";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
-import { addMonths, buildPlan, checkInQuestions, hasPay, PAYDAYS_PER_YEAR, todayIso } from "@/lib/budget/engine";
+import { addMonths, buildPlan, checkInQuestions, dayOf, hasPay, isoOf, PAYDAYS_PER_YEAR, todayIso } from "@/lib/budget/engine";
+import { statementDates, UTILIZATION_SOURCE } from "@/lib/credit/engine";
 import { INSTALMENT_SOURCE, unevenIncome } from "@/lib/budget/uneven";
 import { CheckIns } from "./CheckIns";
 import { takeHome } from "@/lib/budget/takehome";
@@ -51,6 +52,15 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const planBudget = useMemo(() => withShared(budget, shared), [budget, shared]);
   const today = useMemo(() => todayIso(), []);
   const plan = useMemo(() => buildPlan({ province, income, spend, budget: planBudget }, today), [province, income, spend, planBudget, today]);
+  // Card statement dates in the same 60 days as the list of what's due (idea 20).
+  const statements = useMemo(() => statementDates(debts, today, isoOf(dayOf(today) + 60)), [debts, today]);
+  const soon = useMemo(
+    () =>
+      [...plan.comingUp.map((o) => ({ date: o.date, o, card: 0 })), ...statements.map((st) => ({ date: st.date, o: null, card: st.card }))].sort((x, y) =>
+        x.date < y.date ? -1 : x.date > y.date ? 1 : 0,
+      ),
+    [plan.comingUp, statements],
+  );
   const pay = useMemo(() => takeHome(province, income), [province, income]);
   const questions = useMemo(() => checkInQuestions(budget, today), [budget, today]);
   const paid = hasPay(income, budget);
@@ -449,20 +459,32 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
         )}
 
         <h2 className="minor">{b.soonHeading}</h2>
-        {plan.comingUp.length === 0 ? (
+        {soon.length === 0 ? (
           <p className="muted">{b.soonNone}</p>
         ) : (
           <ul className="list">
-            {plan.comingUp.map((o) => (
-              <li key={`${o.source}-${o.id}-${o.date}`}>
-                <span>
-                  {dateName(o.date)}: {o.name}
-                  {o.short && <span className="muted"> ({b.soonShort})</span>}
-                </span>
-                <strong>{money(o.amount)}</strong>
-              </li>
-            ))}
+            {soon.map(({ o, card, date }) =>
+              o ? (
+                <li key={`${o.source}-${o.id}-${o.date}`}>
+                  <span>
+                    {dateName(o.date)}: {o.name}
+                    {o.short && <span className="muted"> ({b.soonShort})</span>}
+                  </span>
+                  <strong>{money(o.amount)}</strong>
+                </li>
+              ) : (
+                <li key={`statement-${card}-${date}`}>
+                  <span>{dateName(date)}: {fill(b.soonStatement, { n: String(card) })}</span>
+                </li>
+              ),
+            )}
           </ul>
+        )}
+        {statements.length > 0 && (
+          <p className="muted">
+            {b.soonStatementNote}{" "}
+            <a href={UTILIZATION_SOURCE} target="_blank" rel="noopener noreferrer">{t.credit.source}</a>
+          </p>
         )}
       </fieldset>
 
