@@ -34,3 +34,5 @@ Also in every cycle (Dec 18, 2026, Dimitri: security is truly important):
 Code map (trial from Dec 19, 2026): at the start of a session build the Graphify map (`docs/CODEMAP.md`), and ask it before opening code files; then open only the files you change.
 
 Resilience (from Dimitri, Dec 19, 2026: "Security and crashing fixes, should be accounted for in back end always"): every pull request in your scope is also checked against `docs/RESILIENCE.md`: lost or slow connections, a network that returns a sign-in page, slow or failing services, the same request twice, an expired sign-in, failed images, server errors and links to deleted items. A missing case goes back like any failed check.
+
+Launch list (Dimitri, Dec 21, 2026): keep `docs/SECURITY-LAUNCH.md` current. Every item is done, or has a reason, before Anna goes public; new paid services, webhooks or cross-site APIs bring their item into scope at once.
