@@ -221,7 +221,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
     test("parental leave: the plan stays after a reload on /family/leave, with the same estimate", async ({ page }) => {
       const l = t.leave;
       await page.goto("/check");
-      await page.getByLabel(t.check.province).selectOption("ON");
+      await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
       await page.getByLabel(t.check.income).fill("72000");
       await page.goto("/family/leave");
       const start = `${new Date().getFullYear() + 1}-05-03`;
