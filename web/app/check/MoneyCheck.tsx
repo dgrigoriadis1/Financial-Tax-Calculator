@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
-import { TYPED } from "@/lib/profile/source";
+import { DERIVED } from "@/lib/profile/source";
 import { formatMoney } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { SpendCategory } from "@/lib/cards/engine";
@@ -153,7 +153,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
         ) : (
           <>
             {result.total > 0 ? (
-              <Figure as="h2" locale={locale} labels={t.figure} source={TYPED} amount={result.total} line={t.check.found} live />
+              <Figure as="h2" locale={locale} labels={t.figure} source={DERIVED} amount={result.total} line={t.check.found} live />
             ) : (
               <h2><RichText text={t.check.nothingFound} /></h2>
             )}

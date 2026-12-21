@@ -7,7 +7,7 @@ import type { Plan } from "@/lib/budget/engine";
 import { checkGoals } from "@/lib/goals/engine";
 import type { Goal } from "@/lib/goals/schema";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
-import { TYPED } from "@/lib/profile/source";
+import { DERIVED } from "@/lib/profile/source";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { formatMoney, formatMonth } from "@/lib/ui/money";
 
@@ -59,7 +59,7 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
               <Figure
                 locale={locale}
                 labels={t.figure}
-                source={TYPED}
+                source={DERIVED}
                 amount={Math.abs(check.gap)}
                 line={check.status === "over" ? g.checkOver : g.checkUnder}
                 owed={check.status === "over"}

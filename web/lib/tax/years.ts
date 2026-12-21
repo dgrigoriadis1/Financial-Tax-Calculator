@@ -95,6 +95,8 @@ export type TaxYear = (typeof TAX_YEARS)[number];
 export const DEFAULT_TAX_YEAR: TaxYear = 2025;
 /** The year the tools plan for: RRSP contributions until Mar 1, 2027 and the next return are for 2026. */
 export const CURRENT_TAX_YEAR: TaxYear = 2026;
+/** When the CURRENT_TAX_YEAR figures were last read at their official sources (the 2026 list at the top of this file). */
+export const CURRENT_TAX_YEAR_READ_ON = "2026-12-14";
 
 export const isTaxYear = (n: unknown): n is TaxYear => (TAX_YEARS as readonly unknown[]).includes(n);
 

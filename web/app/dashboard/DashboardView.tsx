@@ -2,12 +2,14 @@
 
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { formatMoney } from "@/lib/ui/money";
+import { formatMoney, formatMonth } from "@/lib/ui/money";
+import { goalsMonthly } from "@/lib/goals/engine";
+import { PROVINCES } from "@/lib/tax/provinces";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
-import { debtsSource, TYPED, worthSource } from "@/lib/profile/source";
+import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
 import { todayIso } from "@/lib/budget/engine";
@@ -119,7 +121,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           {dash.check.total > 0 && <p className="badge">{st.tags.analysis}</p>}
           {dash.check.total > 0 ? (
             <>
-              <Figure {...fig} source={TYPED} amount={dash.check.total} line={d.foundLine} />
+              <Figure {...fig} source={DERIVED} amount={dash.check.total} line={d.foundLine} />
               <p className="muted">{fill(d.foundParts, { cards: money(cardsPart.amount), rrsp: money(rrspPart.amount) })}</p>
             </>
           ) : (
@@ -134,24 +136,66 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           <h3>{d.payTitle}</h3>
           {dash.plan?.nextPayday && <p className="badge">{st.tags.coming}</p>}
           {dash.plan ? (
-            <Figure {...fig} source={TYPED} amount={dash.plan.payPerPayday} line={d.payLine} />
+            <Figure {...fig} source={DERIVED} amount={dash.plan.payPerPayday} line={d.payLine} />
           ) : profile.income > 0 || profile.budget.selfEmployedNet > 0 ? (
             <p className="muted"><RichText text={d.budgetNone} /></p>
           ) : (
             <p className="muted">{d.payNone}</p>
           )}
-          {thisMonth && (
+          <Link href="/tools/tax-calculator">{d.payOpen}</Link>
+        </>
+        );
+      case "budget":
+        return (
+          <>
+          <h3>{d.monthTitle}</h3>
+          {thisMonth ? (
             <>
-              <h3>{d.monthTitle}</h3>
-              <Figure {...fig} source={TYPED} size="tile" amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? d.shortLine : d.leftLine} owed={thisMonth.leftOver < 0} />
+              <Figure {...fig} source={DERIVED} amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? d.shortLine : d.leftLine} owed={thisMonth.leftOver < 0} />
               {dash.plan && dash.plan.setAsidePerPayday > 0 && dash.plan.nextPayday && (
                 <p>{fill(d.setAsideLine, { amount: money(dash.plan.setAsidePerPayday), date: dateName(dash.plan.nextPayday) })}</p>
               )}
             </>
+          ) : (
+            <p className="muted"><RichText text={d.budgetNone} /></p>
           )}
           <Link href="/budget">{d.budgetOpen}</Link>
         </>
         );
+      case "profile":
+        return (
+          <>
+          <h3>{d.profileTitle}</h3>
+          <ul className="list">
+            <li>{fill(d.profileProvince, { province: PROVINCES[profile.province].name })}</li>
+            <li>{profile.income > 0 ? fill(d.profileIncome, { amount: money(profile.income) }) : d.profileNoIncome}</li>
+            <li>{fill(d.profileGoals, { n: String(profile.goals.length) })}</li>
+          </ul>
+          <p className="figure-source">{t.figure.typed}</p>
+          <Link href="/profile">{d.profileOpen}</Link>
+        </>
+        );
+      case "goals": {
+        const goalsTotal = goalsMonthly(profile.goals, today);
+        return (
+          <>
+          <h3>{d.goalsTitle}</h3>
+          {profile.goals.length > 0 ? (
+            <>
+              <Figure {...fig} source={DERIVED} amount={goalsTotal} line={d.goalsLine} vars={{ n: String(profile.goals.length) }} />
+              <ul className="list">
+                {profile.goals.slice(0, 3).map((g) => (
+                  <li key={g.id}>{fill(d.goalsItem, { name: g.name, date: formatMonth(g.date, locale) })}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="muted">{d.goalsNone}</p>
+          )}
+          <Link href="/budget#goals">{d.goalsOpen}</Link>
+        </>
+        );
+      }
       case "room":
         return (
           <>

@@ -7,12 +7,16 @@
  */
 import type { Profile } from "../profile/schema";
 
-export const STACK_IDS = ["found", "pay", "room", "guard", "worth", "next", "rate", "loan", "gains", "family"] as const;
+export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
-/** Shown to everyone until they change it. */
-/** New people start with three stacks (design direction, Dec 19); more are suggested from what they add, never added on their own. */
-export const DEFAULT_STACKS: StackId[] = ["found", "pay", "room"];
+/**
+ * Always on from the start (design decision for setup, Dec 21, 2026): the money check, take-home,
+ * the budget and the profile, money check first ("Lead with the check", Dec 13). Everything else
+ * turns on only when a setup answer points to it, or is suggested once the profile has something
+ * for it, never added on its own.
+ */
+export const DEFAULT_STACKS: StackId[] = ["found", "pay", "budget", "profile"];
 
 export interface StackPrefs {
   /** Stacks turned on, in the order shown. */
@@ -29,7 +33,7 @@ export interface StackPrefs {
 export const SNOOZE_DAYS = 30;
 
 export const PRESETS = {
-  budgeting: ["found", "pay", "room"],
+  budgeting: ["pay", "budget", "goals"],
   everything: [...STACK_IDS],
 } as const satisfies Record<string, readonly StackId[]>;
 
@@ -57,6 +61,8 @@ export function parseStacks(raw: unknown): StackPrefs {
 /** Which stacks would have something real to show for this person. */
 export function relevantStacks(p: Profile): StackId[] {
   const out: StackId[] = [];
+  if (p.goals.length > 0) out.push("goals");
+  if (p.rrspRoom + p.tfsaRoom + p.fhsaRoom + p.rrsp > 0) out.push("room");
   if (p.assets.length > 0 || p.debts.length > 0) out.push("worth");
   if (p.debts.length > 0) out.push("next");
   if (p.variableDebt > 0) out.push("rate");
@@ -123,25 +129,28 @@ export function resetStacks(): StackPrefs {
 
 /**
  * First run, screen 1 (docs/design/onboarding.md): "What do you want help with?", up to three.
- * Each answer starts the stacks below; nothing is picked for the person.
+ * Answers shape the stacks below; nothing is picked for the person.
  */
 export const HELP_ANSWERS = ["tax", "budget", "benefits", "cards", "debt", "save"] as const;
 export type HelpAnswer = (typeof HELP_ANSWERS)[number];
 export const MAX_HELP_ANSWERS = 3;
 
 const HELP_STACKS: Record<HelpAnswer, StackId[]> = {
-  tax: ["pay", "room"],
-  budget: ["pay"],
-  benefits: ["found"],
-  cards: ["found"],
+  tax: ["room"],
+  budget: [],
+  benefits: [],
+  cards: [],
   debt: ["next", "worth"],
-  save: ["room", "pay"],
+  save: ["room"],
 };
 
-/** The stacks a first run starts from its answers, in answer order, each once; the usual three when nothing was picked. */
-export function stacksFor(answers: readonly HelpAnswer[]): StackId[] {
-  if (answers.length === 0) return [...DEFAULT_STACKS];
-  return [...new Set(answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]))];
+/**
+ * The stacks a first run starts (design decision, Dec 21, 2026): the four always on, then what
+ * the answers point to, in answer order, each once. A goal turns on Goals. Budget, benefits and
+ * cards are already covered by the four (the money check holds cards and benefits).
+ */
+export function stacksFor(answers: readonly HelpAnswer[], hasGoals = false): StackId[] {
+  return [...new Set([...DEFAULT_STACKS, ...answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]), ...(hasGoals ? (["goals"] as const) : [])])];
 }
 
 /** Stack choices from the first run's plan screen: the ones left on, in order. */

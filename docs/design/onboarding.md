@@ -4,12 +4,12 @@
 
 From a reel on how to tell an onboarding is badly made. Every first-run screen follows these; the tester checks them before passing any change to `/start` or the first screen.
 
-| # | Rule | What it means for Anna | Today at `/start` (Dec 21) |
+| # | Rule | What it means for Anna | At `/start` (Dec 21, after the setup-step3 PR) |
 | --- | --- | --- | --- |
 | 1 | Never ask their name | No name field anywhere in the first run; Anna addresses no one by name until they add it in Profile, if ever | Met |
-| 2 | The welcome screen says what the app does, not just sign-in buttons | First screen: what Anna does in a line or three, then one Start button; "I already use Anna" is a quiet link | Check the home page's first screen too |
-| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Not met: the taste screen asks province and pay together; a goal asks four things at once |
-| 4 | Inputs that feel native | Big tappable rows for a short list (provinces), not a dropdown; money in a text field with the number keypad (`inputMode="numeric"`) and formatting as they type, not a `type="number"` spinner; email with `type="email"` and `autocomplete="email"` | Not met: province is a dropdown, pay is a number spinner |
+| 2 | The welcome screen says what the app does, not just sign-in buttons | First screen: what Anna does in a line or three, then one Start button; "I already use Anna" is a quiet link | `/start` meets it; the home page's first screen still to check |
+| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Met: help with, then a goal as kind, cost, saved, date and pace, then "Add another goal?", province, salary, pay schedule, RRSP (only if tax was picked), plan, last look. Skip and Back on each, "Step n of N", focus on each heading |
+| 4 | Inputs that feel native | Big tappable rows for a short list (provinces), not a dropdown; money in a text field with the number keypad (`inputMode="numeric"`) and formatting as they type, not a `type="number"` spinner; email with `type="email"` and `autocomplete="email"` | Met: province, goal kind, pace and pay schedule are rows to tap; money is a text field with `inputMode="decimal"`, grouped as typed (`components/MoneyInput.tsx`) |
 | 5 | Ask their goal, not a feature tour | The first question is what they want help with; no slides about features | Met |
 
 
@@ -37,6 +37,12 @@ Answers to stacks (starting set; the design team can change it):
 
 Rules: answers are saved only in the browser until the person saves; nothing is sent to anyone; the answers can be changed later in Your stacks; every screen fits the phone width with no sideways scroll; motion follows `docs/design/system.md` and `docs/design/transitions.md`.
 
+## Setup decisions (design team, Dec 21, 2026, `anna-design/handoff/step3-setup.md`)
+
+- **The last look leads with the money check** ("Lead with the check", Dec 13): "Anna found $X a year" from the money check engine, its top three finds each with a source and date, then take-home as one line ("$2,227 lands each payday"). Nothing found yet: "Nothing missed so far", with take-home as the headline. The main link opens the money check ("See the full money check": the design's "See what Anna found" would put the red Anna on the green button); "Go to my home" and saving by email are quiet.
+- **Stacks:** What Anna found, Take-home, Budget and Profile are always on. Pay less tax and Save for a goal start Savings room, Pay off debt starts Your next $1,000 and Net worth, a goal starts Goals. The rest are suggested on the dashboard once the profile has something for them. Not built yet: Cards, Pension and Shared costs stacks, and setup questions for card use, family and pension.
+- **Source line:** one plain sentence, no separator: "Entered by you in your profile", "Linked from TD chequing, updated today", "Worked out from your profile".
+
 ## Goals (Dimitri, Dec 21, 2026: "Add it now")
 
 Dimitri: "part of the onboarding should talk about goals, what goals they want to set 5-10 years from now, how do they want achieve them, and do they wanna meet those goals aggressively or kind of land somewhat around those goals". Canvas: "Goals and planning" (four onboarding screens, budget on phone and desktop).
@@ -45,10 +51,10 @@ Built at `/start` (backlog item 30), after "What do you want help with?":
 
 | Screen | What it does |
 | --- | --- |
-| What are you working toward? | Add goals: kind (trip, emergency fund, first home, car, pay off debt, retire early, something else), what it costs, saved so far, month and year to reach it (up to 10 years). Skip is always there |
-| How hard do you want to push? | Shown only when a goal needs money. Two choices with this month's total for each: Push hard (every goal lands on its date) or Land close (each lands up to a quarter of the time later, never more than a year; less each month). Nothing pre-picked; each goal's pace can be changed later |
+| What are you working toward? | One goal at a time, one detail a screen: kind (trip, emergency fund, first home, car, pay off debt, retire early, something else), then what it costs, saved so far, month and year (up to 10 years). Skip is always there |
+| How hard do you want to push? | For that goal, two rows with its monthly amount for each: Push hard (lands on its date) or Land close (up to a quarter of the time later, never more than a year; less each month). Nothing pre-picked; the pace can be changed later. Then "Add another goal?" |
 | Your plan | The stacks the answers start, each switchable, and each goal with its monthly amount and the total |
-| A first look at your month | Salary and province give take-home a month (tax calculator figures) and what's left after the goals |
-| Save your plan | Email sign-in link, or keep going without saving (to the budget) |
+| Province, salary, pay schedule | One screen each (rows, a money field, rows); RRSP next if they asked for help with tax |
+| Your first look | The money check first, take-home a payday second (see Setup decisions); saving by email is a quiet option there |
 
 In the budget, Your goals edits the same goals and checks them against spending: above or under what the goals need, by how much, the everyday limit that keeps every goal on pace, and when each goal lands at today's spending. Spending is typed or applied from a statement; the canvas's live bank lines wait for Dimitri's yes on bank sync.

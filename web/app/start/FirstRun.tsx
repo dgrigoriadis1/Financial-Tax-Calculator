@@ -1,50 +1,74 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SignInForm } from "@/app/sign-in/SignInForm";
 import { Figure } from "@/components/Figure";
-import { GoalsEditor } from "@/components/GoalsEditor";
+import { newGoal } from "@/components/GoalsEditor";
+import { MoneyInput } from "@/components/MoneyInput";
 import { RichText } from "@/components/RichText";
+import { checkBenefits } from "@/lib/benefits/engine";
 import { PAYDAYS_PER_YEAR, todayIso } from "@/lib/budget/engine";
+import { PAY_FREQUENCIES } from "@/lib/budget/schema";
 import { takeHome } from "@/lib/budget/takehome";
+import type { LoadedCard } from "@/lib/cards/load";
+import { runMoneyCheck } from "@/lib/check/engine";
 import { HELP_ANSWERS, MAX_HELP_ANSWERS, firstRunStacks, stacksFor, type HelpAnswer, type StackId } from "@/lib/dashboard/stacks";
-import { goalsMonthly } from "@/lib/goals/engine";
-import type { GoalPace } from "@/lib/goals/schema";
+import { MAX_GOAL_MONTHS, goalPlan, goalsMonthly } from "@/lib/goals/engine";
+import { GOAL_KINDS, MAX_GOALS, type Goal, type GoalKind, type GoalPace } from "@/lib/goals/schema";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { TYPED } from "@/lib/profile/source";
-import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
-import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
+import { DERIVED } from "@/lib/profile/source";
+import { PROVINCES, PROVINCE_CODES } from "@/lib/tax/provinces";
+import { CURRENT_TAX_YEAR, CURRENT_TAX_YEAR_READ_ON } from "@/lib/tax/years";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { formatMoney, formatMonth } from "@/lib/ui/money";
+import { formatDay, formatMoney, formatMonth, numberLocale } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-type Step = "help" | "goals" | "pace" | "plan" | "taste" | "save";
+type Step = "help" | "goalKind" | "goalCost" | "goalSaved" | "goalDate" | "goalPace" | "goals" | "province" | "pay" | "freq" | "rrsp" | "plan" | "result";
+const GOAL_DETAILS: Step[] = ["goalCost", "goalSaved", "goalDate", "goalPace"];
+const FREQ_LABEL = { weekly: "freqWeekly", biweekly: "freqBiweekly", semimonthly: "freqSemimonthly", monthly: "freqMonthly" } as const;
 
 /**
- * The first run (docs/design/onboarding.md, Dimitri's goals idea of Dec 21, 2026): what you want
- * help with, your goals and how hard to push, your plan, a first look at your month, then save
- * with an email link or keep going without saving. Every answer goes into the shared profile in
- * this browser as it's given; nothing is sent anywhere until the person signs in. Every screen
- * can be skipped, and nothing is picked for the person.
+ * The first run (docs/design/onboarding.md; backlog item 31, Dimitri's five onboarding rules, and
+ * the design team's setup decisions of Dec 21, 2026). One question per screen: what you want help
+ * with; a goal one detail at a time (kind, cost, saved, date, pace) and whether to add another;
+ * province; salary; how often you're paid; your RRSP if you asked about tax; your plan; then the
+ * last look, which leads with the money check's result and shows take-home second. Every answer
+ * goes into the shared profile as it's given; nothing is sent anywhere until the person signs in.
+ * Skip and Back are on every screen, nothing is picked for the person, and focus moves to each
+ * screen's heading.
  */
-export function FirstRun({ t, locale, signedIn, canSave }: { t: Dictionary; locale: Locale; signedIn: boolean; canSave: boolean }) {
+export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionary; locale: Locale; signedIn: boolean; canSave: boolean; cards: LoadedCard[] }) {
   const s = t.start;
+  const g = t.goals;
   const { profile, ready, update } = useProfile();
   const today = useMemo(() => todayIso(), []);
   const money = useMasked((n: number) => formatMoney(n, locale));
   const [answers, setAnswers] = useState<HelpAnswer[]>([]);
   const [stacksOn, setStacksOn] = useState<StackId[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [paceChosen, setPaceChosen] = useState<string[]>([]);
   const [step, setStep] = useState<Step>("help");
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
   const goals = profile.goals;
-  const withAmounts = goals.filter((g) => g.target > g.saved);
-  const steps: Step[] = ["help", "goals", ...(withAmounts.length > 0 ? (["pace"] as const) : []), "plan", "taste", "save"];
+  const goal = goals.find((x) => x.id === editing) ?? null;
+  const steps: Step[] = [
+    "help",
+    "goalKind",
+    ...(goal ? GOAL_DETAILS : []),
+    ...(goals.length > 0 ? (["goals"] as const) : []),
+    "province",
+    "pay",
+    "freq",
+    ...(answers.includes("tax") ? (["rrsp"] as const) : []),
+    "plan",
+    "result",
+  ];
   const at = Math.max(0, steps.indexOf(step));
 
   useEffect(() => {
@@ -54,38 +78,93 @@ export function FirstRun({ t, locale, signedIn, canSave }: { t: Dictionary; loca
 
   const go = (next: Step) => {
     moved.current = true;
-    if (next === "plan" && step !== "plan") setStacksOn(stacksFor(answers));
+    if (next === "plan" && step !== "plan") setStacksOn(stacksFor(answers, goals.length > 0));
     setStep(next);
   };
   const forward = () => go(steps[Math.min(at + 1, steps.length - 1)]);
   const back = () => go(steps[Math.max(at - 1, 0)]);
+
+  const setGoal = (id: string, change: Partial<Goal>) => update({ goals: goals.map((x) => (x.id === id ? { ...x, ...change } : x)) });
+  const pickKind = (kind: GoalKind) => {
+    if (goal) {
+      // A name still at a kind's default follows the new kind.
+      const defaults = [g.newName, ...GOAL_KINDS.map((k) => g.kinds[k])];
+      setGoal(goal.id, { kind, ...(defaults.includes(goal.name) ? { name: kind === "other" ? g.newName : g.kinds[kind] } : {}) });
+      return;
+    }
+    if (goals.length >= MAX_GOALS) return;
+    const fresh = newGoal(t, today, kind);
+    update({ goals: [...goals, fresh] });
+    setEditing(fresh.id);
+  };
+  // Skip on "What are you working toward?" leaves out a goal that has nothing in it yet.
+  const skipKind = () => {
+    const empty = goal !== null && goal.target === 0 && goal.saved === 0;
+    const left = empty ? goals.filter((x) => x.id !== goal.id) : goals;
+    if (empty) update({ goals: left });
+    setEditing(null);
+    go(left.length > 0 ? "goals" : "province");
+  };
+  const removeGoal = (id: string) => {
+    const left = goals.filter((x) => x.id !== id);
+    update({ goals: left });
+    if (id === editing) setEditing(null);
+    if (left.length === 0) go("goalKind");
+  };
+  const addAnother = () => {
+    setEditing(null);
+    go("goalKind");
+  };
+  const choosePace = (pace: GoalPace) => {
+    if (!goal) return;
+    setGoal(goal.id, { pace });
+    setPaceChosen((list) => (list.includes(goal.id) ? list : [...list, goal.id]));
+  };
   const finishPlan = () => {
     update({ stacks: firstRunStacks(profile.stacks, stacksOn) });
     forward();
   };
-  const choosePace = (pace: GoalPace) => update({ goals: goals.map((g) => ({ ...g, pace })) });
 
-  const pushHard = goalsMonthly(goals, today, "aggressive");
-  const landClose = goalsMonthly(goals, today, "around");
   const goalsTotal = goalsMonthly(goals, today);
-  const payMonthly = useMemo(() => (profile.income > 0 ? takeHome(profile.province, profile.income).net / 12 : 0), [profile.province, profile.income]);
-  const left = payMonthly - goalsTotal;
-  const allPace = goals.length > 0 && goals.every((g) => g.pace === goals[0].pace) ? goals[0].pace : null;
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  const check = useMemo(
+    () => runMoneyCheck({ province: profile.province, income: profile.income, rrsp: profile.rrsp, spend: profile.spend, currentCard: profile.currentCard, travel: profile.travel }, cards),
+    [profile.province, profile.income, profile.rrsp, profile.spend, profile.currentCard, profile.travel, cards],
+  );
+  const benefits = useMemo(
+    () => (profile.income > 0 ? checkBenefits({ province: profile.province, income: profile.income, workIncome: profile.income, household: profile.household }).filter((b) => b.status === "likely" || b.status === "reduced").length : 0),
+    [profile.province, profile.income, profile.household],
+  );
+  const perPayday = useMemo(
+    () => (profile.income > 0 ? takeHome(profile.province, profile.income).net / PAYDAYS_PER_YEAR[profile.budget.payFrequency] : 0),
+    [profile.province, profile.income, profile.budget.payFrequency],
+  );
 
-  const nav = (main: { label: string; onClick: () => void; disabled?: boolean }, skip = true) => (
+  const thisYear = Number(today.slice(0, 4));
+  const years = Array.from({ length: Math.floor(MAX_GOAL_MONTHS / 12) + 1 }, (_, i) => thisYear + i);
+  const monthNames = Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat(numberLocale(locale), { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, i, 1))),
+  );
+
+  const nav = (main: { label: string; onClick: () => void }, skip: () => void = forward) => (
     <div className="btn-row">
       {at > 0 && (
         <button type="button" className="btn secondary" onClick={back}>{s.back}</button>
       )}
-      {skip && (
-        <button type="button" className="btn secondary" onClick={forward}>{s.skip}</button>
-      )}
-      <button type="button" className="btn" onClick={main.onClick} disabled={main.disabled}>{main.label}</button>
+      <button type="button" className="btn secondary" onClick={skip}>{s.skip}</button>
+      <button type="button" className="btn" onClick={main.onClick}>{main.label}</button>
     </div>
+  );
+  const title = (text: string, hintId?: string, hint?: ReactNode) => (
+    <>
+      <h2 id="first-run-step" ref={heading} tabIndex={-1}>{text}</h2>
+      {hint && <p className="muted" id={hintId}>{hint}</p>}
+    </>
+  );
+  const row = (key: string, input: ReactNode, label: ReactNode) => (
+    <label key={key} className="choice">
+      {input}
+      <span>{label}</span>
+    </label>
   );
 
   if (!ready) return null;
@@ -96,24 +175,107 @@ export function FirstRun({ t, locale, signedIn, canSave }: { t: Dictionary; loca
 
       {step === "help" && (
         <>
-          <h2 id="first-run-step" ref={heading} tabIndex={-1}>{s.helpHeading}</h2>
+          {title(s.helpHeading)}
           <fieldset>
             <legend className="muted">{s.helpHint}</legend>
-            {HELP_ANSWERS.map((a) => {
-              const on = answers.includes(a);
-              return (
-                <label key={a} className="checkbox">
+            <div className="choice-list">
+              {HELP_ANSWERS.map((a) => {
+                const on = answers.includes(a);
+                return row(
+                  a,
                   <input
                     type="checkbox"
                     checked={on}
                     disabled={!on && answers.length >= MAX_HELP_ANSWERS}
                     onChange={(e) => setAnswers(e.target.checked ? [...answers, a] : answers.filter((x) => x !== a))}
-                  />
-                  {s.help[a]}
-                </label>
-              );
-            })}
+                  />,
+                  s.help[a],
+                );
+              })}
+            </div>
             <p className="muted" role="status">{answers.length >= MAX_HELP_ANSWERS ? s.helpMax : ""}</p>
+          </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "goalKind" && (
+        <>
+          {title(s.goalKindHeading)}
+          <fieldset>
+            <legend className="muted"><RichText text={s.goalKindHint} /></legend>
+            <div className="choice-list">
+              {GOAL_KINDS.map((k) => row(k, <input type="radio" name="goal-kind" checked={goal?.kind === k} onChange={() => pickKind(k)} />, g.kinds[k]))}
+            </div>
+          </fieldset>
+          {nav({ label: s.next, onClick: () => (goal ? go("goalCost") : skipKind()) }, skipKind)}
+        </>
+      )}
+
+      {step === "goalCost" && goal && (
+        <>
+          {title(s.goalCostHeading, "goal-cost-hint", <RichText text={fill(s.goalCostHint, { goal: goal.name })} />)}
+          <label htmlFor="goal-cost">{`${g.target}: ${goal.name}`}</label>
+          <MoneyInput id="goal-cost" locale={locale} value={goal.target} onChange={(n) => setGoal(goal.id, { target: n })} describedBy="goal-cost-hint" />
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "goalSaved" && goal && (
+        <>
+          {title(s.goalSavedHeading, "goal-saved-hint", <RichText text={s.goalSavedHint} />)}
+          <label htmlFor="goal-saved">{`${g.saved}: ${goal.name}`}</label>
+          <MoneyInput id="goal-saved" locale={locale} value={goal.saved} onChange={(n) => setGoal(goal.id, { saved: n })} describedBy="goal-saved-hint" />
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "goalDate" && goal && (() => {
+        const [y, m] = goal.date.split("-").map(Number);
+        return (
+          <>
+            {title(s.goalDateHeading, undefined, <RichText text={s.goalDateHint} />)}
+            <div className="form-grid">
+              <label>
+                {g.dateMonth}
+                <select value={m} onChange={(e) => setGoal(goal.id, { date: `${y}-${String(Number(e.target.value)).padStart(2, "0")}` })}>
+                  {monthNames.map((name, i) => (
+                    <option key={name} value={i + 1}>{name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {g.dateYear}
+                <select value={y} onChange={(e) => setGoal(goal.id, { date: `${e.target.value}-${String(m).padStart(2, "0")}` })}>
+                  {(years.includes(y) ? years : [y, ...years]).map((yr) => (
+                    <option key={yr} value={yr}>{yr}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {nav({ label: s.next, onClick: forward })}
+          </>
+        );
+      })()}
+
+      {step === "goalPace" && goal && (
+        <>
+          {title(s.paceHeading)}
+          <fieldset>
+            <legend className="muted"><RichText text={fill(s.paceHint, { goal: goal.name })} /></legend>
+            <div className="choice-list">
+              {(["aggressive", "around"] as const).map((pace) =>
+                row(
+                  pace,
+                  <input type="radio" name="pace" checked={paceChosen.includes(goal.id) && goal.pace === pace} onChange={() => choosePace(pace)} />,
+                  <>
+                    <strong>{fill(pace === "aggressive" ? s.paceAggressive : s.paceAround, { amount: money(goalPlan(goal, today, pace).monthly) })}</strong>
+                    <br />
+                    <span className="muted">{pace === "aggressive" ? s.paceAggressiveHelp : s.paceAroundHelp}</span>
+                  </>,
+                ),
+              )}
+            </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}
         </>
@@ -121,77 +283,98 @@ export function FirstRun({ t, locale, signedIn, canSave }: { t: Dictionary; loca
 
       {step === "goals" && (
         <>
-          <h2 id="first-run-step" ref={heading} tabIndex={-1}>{s.goalsHeading}</h2>
-          <p className="muted">{s.goalsHint}</p>
-          <GoalsEditor
-            t={t}
-            locale={locale}
-            today={today}
-            goals={goals}
-            onChange={(next) => update({ goals: next })}
-            paydaysPerYear={PAYDAYS_PER_YEAR[profile.budget.payFrequency]}
-            showPace={false}
-          />
+          {title(s.goalsHeading, undefined, <RichText text={s.goalsHint} />)}
+          <ul className="list">
+            {goals.map((x) => (
+              <li key={x.id} className="member-row">
+                <span>
+                  {fill(s.planGoalLine, { name: x.name, target: money(x.target), date: formatMonth(x.date, locale), monthly: money(goalsMonthly([x], today)) })}
+                </span>
+                <button type="button" className="btn secondary btn-small" onClick={() => removeGoal(x.id)} aria-label={`${g.remove}: ${x.name}`}>{g.remove}</button>
+              </li>
+            ))}
+          </ul>
+          {goals.length < MAX_GOALS && (
+            <p><button type="button" className="btn secondary" onClick={addAnother}>{s.addAnother}</button></p>
+          )}
           {nav({ label: s.next, onClick: forward })}
         </>
       )}
 
-      {step === "pace" && (
+      {step === "province" && (
         <>
-          <h2 id="first-run-step" ref={heading} tabIndex={-1}>{s.paceHeading}</h2>
+          {title(s.provinceHeading)}
           <fieldset>
-            <legend className="muted"><RichText text={s.paceHint} /></legend>
-            <label className="checkbox">
-              <input type="radio" name="pace" checked={allPace === "aggressive"} onChange={() => choosePace("aggressive")} />
-              <span>
-                <strong>{fill(s.paceAggressive, { amount: money(pushHard) })}</strong>
-                <br />
-                <span className="muted">{s.paceAggressiveHelp}</span>
-              </span>
-            </label>
-            <label className="checkbox">
-              <input type="radio" name="pace" checked={allPace === "around"} onChange={() => choosePace("around")} />
-              <span>
-                <strong>{fill(s.paceAround, { amount: money(landClose) })}</strong>
-                <br />
-                <span className="muted">{s.paceAroundHelp}</span>
-              </span>
-            </label>
+            <legend className="muted">{s.provinceHint}</legend>
+            <div className="choice-list">
+              {PROVINCE_CODES.map((code) => row(code, <input type="radio" name="province" checked={profile.province === code} onChange={() => update({ province: code })} />, PROVINCES[code].name))}
+            </div>
           </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "pay" && (
+        <>
+          {title(s.payHeading, "pay-hint", <RichText text={s.payHint} />)}
+          <label htmlFor="pay">{s.payLabel}</label>
+          <MoneyInput id="pay" locale={locale} value={profile.income} onChange={(n) => update({ income: n })} describedBy="pay-hint" />
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "freq" && (
+        <>
+          {title(s.freqHeading)}
+          <fieldset>
+            <legend className="visually-hidden">{s.freqHeading}</legend>
+            <div className="choice-list">
+              {PAY_FREQUENCIES.map((f) =>
+                row(f, <input type="radio" name="freq" checked={profile.budget.payFrequency === f} onChange={() => update({ budget: { ...profile.budget, payFrequency: f } })} />, t.budget[FREQ_LABEL[f]]),
+              )}
+            </div>
+          </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "rrsp" && (
+        <>
+          {title(s.rrspHeading, "rrsp-hint", <RichText text={s.rrspHint} />)}
+          <label htmlFor="rrsp">{s.rrspLabel}</label>
+          <MoneyInput id="rrsp" locale={locale} value={profile.rrsp} onChange={(n) => update({ rrsp: n })} describedBy="rrsp-hint" />
           {nav({ label: s.next, onClick: forward })}
         </>
       )}
 
       {step === "plan" && (
         <>
-          <h2 id="first-run-step" ref={heading} tabIndex={-1}>{s.planHeading}</h2>
+          {title(s.planHeading)}
           <fieldset>
             <legend className="muted">{s.planHint}</legend>
-            {stacksFor(answers).map((id) => (
-              <label key={id} className="checkbox">
-                <input
-                  type="checkbox"
-                  checked={stacksOn.includes(id)}
-                  onChange={(e) => setStacksOn(e.target.checked ? stacksFor(answers).filter((x) => x === id || stacksOn.includes(x)) : stacksOn.filter((x) => x !== id))}
-                />
-                <RichText text={t.stacks.names[id]} />
-              </label>
-            ))}
+            <div className="choice-list">
+              {stacksFor(answers, goals.length > 0).map((id) =>
+                row(
+                  id,
+                  <input
+                    type="checkbox"
+                    checked={stacksOn.includes(id)}
+                    onChange={(e) => setStacksOn(e.target.checked ? stacksFor(answers, goals.length > 0).filter((x) => x === id || stacksOn.includes(x)) : stacksOn.filter((x) => x !== id))}
+                  />,
+                  <RichText text={t.stacks.names[id]} />,
+                ),
+              )}
+            </div>
           </fieldset>
           <h3>{s.planGoals}</h3>
-          {withAmounts.length === 0 ? (
+          {goals.length === 0 ? (
             <p className="muted">{s.planNoGoals}</p>
           ) : (
             <>
               <ul>
-                {withAmounts.map((g) => (
-                  <li key={g.id}>
-                    {fill(s.planGoalLine, {
-                      name: g.name,
-                      target: money(g.target),
-                      date: formatMonth(g.date, locale),
-                      monthly: money(goalsMonthly([g], today)),
-                    })}
+                {goals.map((x) => (
+                  <li key={x.id}>
+                    {fill(s.planGoalLine, { name: x.name, target: money(x.target), date: formatMonth(x.date, locale), monthly: money(goalsMonthly([x], today)) })}
                   </li>
                 ))}
               </ul>
@@ -202,61 +385,67 @@ export function FirstRun({ t, locale, signedIn, canSave }: { t: Dictionary; loca
         </>
       )}
 
-      {step === "taste" && (
-        <>
-          <h2 id="first-run-step" ref={heading} tabIndex={-1}>{s.tasteHeading}</h2>
-          <p className="muted">{s.tasteHint}</p>
-          <div className="form-grid">
-            <label>
-              {t.budget.province}
-              <select value={profile.province} onChange={(e) => isProvinceCode(e.target.value) && update({ province: e.target.value })}>
-                {PROVINCE_CODES.map((code) => (
-                  <option key={code} value={code}>{PROVINCES[code].name}</option>
+      {step === "result" && (() => {
+        const [cardsPart, rrspPart] = check.parts;
+        const finds = [
+          cardsPart.counted && cardsPart.amount > 0 && cardsPart.best && {
+            key: "cards",
+            line: fill(t.check.cardsLine, { best: `${cardsPart.best.issuer} ${cardsPart.best.name}`, amount: money(cardsPart.amount) }),
+            source: fill(s.resultCardsSource, { date: formatDay(cardsPart.best.checkedOn, locale) }),
+          },
+          rrspPart.counted && rrspPart.amount > 0 && {
+            key: "rrsp",
+            line: fill(t.check.rrspLine, { contribution: money(rrspPart.contribution), amount: money(rrspPart.amount) }),
+            source: fill(s.resultRrspSource, { year: String(CURRENT_TAX_YEAR), date: formatDay(CURRENT_TAX_YEAR_READ_ON, locale) }),
+          },
+          benefits > 0 && { key: "benefits", line: fill(t.check.benefitsLine, { count: String(benefits) }), source: s.resultBenefitsSource },
+        ].filter(Boolean).slice(0, 3) as { key: string; line: string; source: string }[];
+        const found = check.total > 0;
+        const pay = perPayday > 0 ? <Figure locale={locale} labels={t.figure} source={DERIVED} amount={perPayday} line={s.resultPay} size={found ? "tile" : "headline"} /> : <p className="muted">{s.resultNoPay}</p>;
+        return (
+          <>
+            {title(s.resultHeading)}
+            {found ? (
+              <Figure locale={locale} labels={t.figure} source={DERIVED} amount={check.total} line={t.check.found} />
+            ) : (
+              <>
+                <p className="stat-value">{s.resultNothing}</p>
+                <p className="muted"><RichText text={s.resultNothingHint} /></p>
+                {pay}
+              </>
+            )}
+            {finds.length > 0 && (
+              <>
+              <h3 id="finds-heading" className="visually-hidden"><RichText text={s.resultFindsLabel} /></h3>
+              <ul className="finds" aria-labelledby="finds-heading">
+                {finds.map((f) => (
+                  <li key={f.key} className="card">
+                    <p className="flush-top"><RichText text={f.line} /></p>
+                    <p className="figure-source">{f.source}</p>
+                  </li>
                 ))}
-              </select>
-            </label>
-            <label>
-              {t.budget.salary}
-              <input type="number" inputMode="decimal" min={0} step={1000} value={profile.income || ""} onChange={(e) => update({ income: num(e.target.value) })} />
-            </label>
-          </div>
-          {payMonthly > 0 && (
-            <div className="results">
-              <div className="stat">
-                <Figure locale={locale} labels={t.figure} source={TYPED} amount={payMonthly} line={s.tastePay} size="tile" live />
-              </div>
-              {goalsTotal > 0 && (
-                <div className="stat">
-                  <Figure locale={locale} labels={t.figure} source={TYPED} amount={Math.abs(left)} line={left < 0 ? s.tasteShort : s.tasteLeft} owed={left < 0} size="tile" />
-                </div>
-              )}
+              </ul>
+              </>
+            )}
+            {found && pay}
+            <p className="muted">{s.resultNfa}</p>
+            {signedIn ? (
+              <p>{s.saveSignedIn}</p>
+            ) : canSave ? (
+              <details>
+                <summary>{s.saveHeading}</summary>
+                <p className="muted">{s.saveHint}</p>
+                <SignInForm t={t} />
+              </details>
+            ) : null}
+            <div className="btn-row align-end">
+              <button type="button" className="btn secondary" onClick={back}>{s.back}</button>
+              <Link href="/">{s.resultHome}</Link>
+              <Link className="btn" href="/check">{s.resultOpen}</Link>
             </div>
-          )}
-          {payMonthly > 0 && <p className="muted"><RichText text={fill(s.tasteSource, { year: String(CURRENT_TAX_YEAR) })} /></p>}
-          <p><Link href="/check">{s.tasteMore}</Link></p>
-          {nav({ label: s.next, onClick: forward })}
-        </>
-      )}
-
-      {step === "save" && (
-        <>
-          <h2 id="first-run-step" ref={heading} tabIndex={-1}>{s.saveHeading}</h2>
-          {signedIn ? (
-            <p>{s.saveSignedIn}</p>
-          ) : canSave ? (
-            <>
-              <p className="muted">{s.saveHint}</p>
-              <SignInForm t={t} />
-            </>
-          ) : (
-            <p className="notice">{t.auth.notConfigured}</p>
-          )}
-          <div className="btn-row">
-            <button type="button" className="btn secondary" onClick={back}>{s.back}</button>
-            <Link className={signedIn ? "btn" : "btn secondary"} href="/budget">{signedIn ? s.openBudget : s.saveSkip}</Link>
-          </div>
-        </>
-      )}
+          </>
+        );
+      })()}
     </section>
   );
 }

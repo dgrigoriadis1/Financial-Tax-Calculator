@@ -4,7 +4,7 @@ import { WasThisUseful } from "@/components/WasThisUseful";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
-import { TYPED } from "@/lib/profile/source";
+import { DERIVED } from "@/lib/profile/source";
 import { useMemo, useState, useTransition } from "react";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
@@ -37,7 +37,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   const province = PROVINCES[inputs.province];
 
   // The result tiles' figures, each with where it came from (components/Figure.tsx).
-  const fig = { locale, labels: t.figure, source: TYPED, size: "tile" as const };
+  const fig = { locale, labels: t.figure, source: DERIVED, size: "tile" as const };
   const balanceTile = (n: number, live = false) => <Figure {...fig} amount={Math.abs(n)} line={`${n > 0 ? t.tax.youOwe : t.tax.refund}: {amount}`} owed={n > 0} live={live} />;
   const pct = (n: number) => (locale === "fr" ? `${n.toFixed(1).replace(".", ",")} %` : `${n.toFixed(1)}%`);
 

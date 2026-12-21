@@ -226,6 +226,17 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 .btn-small { min-height: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-md); }
 .useful { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .checkbox { display: flex; flex-direction: row; gap: var(--space-2); align-items: center; font-weight: var(--weight-regular); }
+/* First run (docs/design/onboarding.md, rule 4): a short list as big rows you tap, a native radio or checkbox inside each one. */
+.choice-list { display: grid; gap: var(--space-2); }
+.choice { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: 1px solid var(--field-border); border-radius: var(--radius-sm); background: var(--field-bg); color: var(--ink); font-size: var(--text-lg); cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--accent); }
+.choice input { margin: 0; flex: none; }
+.choice .muted { font-size: var(--text-md); }
+/* A money field: a text field with the dollar sign beside it, before the amount in English and after it in French. */
+.money-field { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; color: var(--ink); font-size: var(--text-lg); }
+.money-field.after { flex-direction: row-reverse; }
+.money-field input { min-width: 0; width: 100%; font-size: var(--text-lg); }
+.finds { display: grid; gap: var(--space-3); margin: var(--space-4) 0; padding: 0; list-style: none; }
 .member-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-1) 0; }
 fieldset:disabled input, fieldset:disabled select { background: var(--card); }
 .btn-row { display: flex; gap: var(--gap-button); flex-wrap: wrap; margin: var(--space-6) 0; }

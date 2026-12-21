@@ -4,15 +4,17 @@ import { Fragment, type ReactNode } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { sourceText, type FigureSource } from "@/lib/profile/source";
+import { todayIso } from "@/lib/budget/engine";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { formatMoney } from "@/lib/ui/money";
 
 /**
  * A headline figure and where it came from (design hand-off, Dec 21, 2026; Dimitri: one living
  * financial profile behind every figure). The amount is in JetBrains Mono in the ink colour, red
- * only for money owed, with one small line beneath: "From your profile, entered by you" for typed
- * figures, or "From <account>, linked, updated <when>" for figures a connection wrote. Used for
- * headline figures and stat tiles, not for every table cell.
+ * only for money owed, with one small line beneath, a plain sentence with no separator (design
+ * decision, Dec 21, 2026): "Entered by you in your profile" for typed figures, "Linked from
+ * <account>, updated today" for figures a connection wrote, "Worked out from your profile" for
+ * figures Anna works out. Used for headline figures and stat tiles, not for every table cell.
  */
 
 const fill = (text: string, vars: Record<string, string>) =>
@@ -59,7 +61,7 @@ export function Figure({ locale, labels, source, amount, text, line, vars = {}, 
   return (
     <div className={size === "tile" ? "figure figure-tile" : "figure"}>
       <Tag className={cls} {...(live ? { "aria-live": "polite" as const, "aria-atomic": true } : {})}>{content}</Tag>
-      <p className="figure-source">{sourceText(labels, source, locale)}</p>
+      <p className="figure-source">{sourceText(labels, source, locale, source.kind === "typed" || source.kind === "derived" ? undefined : todayIso())}</p>
     </div>
   );
 }

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { connectionChange, mapAccounts, sampleProvider } from "../lib/connections/engine";
 import { en, fr } from "../lib/i18n/dictionaries";
 import { EMPTY_PROFILE, parseProfile } from "../lib/profile/schema";
-import { debtsSource, linkedSchema, sourceOf, sourceText, TYPED, worthSource } from "../lib/profile/source";
-import { formatDay, formatMoney } from "../lib/ui/money";
+import { debtsSource, DERIVED, linkedSchema, sourceOf, sourceText, TYPED, worthSource } from "../lib/profile/source";
+import { formatDay, formatMoney, moneyText, typedMoney } from "../lib/ui/money";
 
 // Dimitri, Dec 21, 2026: "everything is interconnected to one central source of truth, meaning numbers that are
 // automatically pulled by API or by manual entry, all pulled back to one living financial profile". Each headline
@@ -22,12 +22,20 @@ describe("where a figure came from", () => {
     expect(sourceOf([one, {}])).toEqual({ kind: "mixed", at: "2026-12-20T10:00:00Z" });
   });
 
-  it("writes the line in English and French, with no dots between words", () => {
-    expect(sourceText(en.figure, TYPED, "en")).toBe("From your profile, entered by you");
-    expect(sourceText(fr.figure, TYPED, "fr")).toBe("Tiré de votre profil, saisi par vous");
-    const linked = { kind: "linked", from: "RBC chequing", at: "2026-12-20" } as const;
-    expect(sourceText(en.figure, linked, "en")).toBe("From RBC chequing, linked, updated Dec 20, 2026");
-    expect(sourceText(fr.figure, linked, "fr")).toMatch(/^Tiré de RBC chequing, compte lié, mis à jour le 20 déc\.? 2026$/);
+  it("writes the line as one plain sentence in English and French, with no separator (design, Dec 21)", () => {
+    expect(sourceText(en.figure, TYPED, "en")).toBe("Entered by you in your profile");
+    expect(sourceText(fr.figure, TYPED, "fr")).toBe("Saisi par vous dans votre profil");
+    expect(sourceText(en.figure, DERIVED, "en")).toBe("Worked out from your profile");
+    expect(sourceText(fr.figure, DERIVED, "fr")).toBe("Calculé à partir de votre profil");
+    const linked = { kind: "linked", from: "TD chequing", at: "2026-12-20" } as const;
+    expect(sourceText(en.figure, linked, "en", "2026-12-20")).toBe("Linked from TD chequing, updated today");
+    expect(sourceText(fr.figure, linked, "fr", "2026-12-20")).toBe("Lié depuis TD chequing, mis à jour aujourd'hui");
+    expect(sourceText(en.figure, linked, "en", "2026-12-21")).toBe("Linked from TD chequing, updated Dec 20, 2026");
+    expect(sourceText(fr.figure, linked, "fr")).toMatch(/^Lié depuis TD chequing, mis à jour le 20 déc\.? 2026$/);
+    expect(sourceText(en.figure, { kind: "linkedMany", count: 2, at: "2026-12-20T10:00:00Z" }, "en", "2026-12-20")).toBe("Linked from 2 accounts, updated today");
+    expect(sourceText(en.figure, { kind: "mixed", at: "2026-12-19" }, "en", "2026-12-20")).toBe("Entered by you and linked from your accounts, updated Dec 19, 2026");
+    // No separator character between parts of the line, in either language.
+    for (const line of [...Object.values(en.figure), ...Object.values(fr.figure)]) expect(line).not.toMatch(/[·•|/–—]/u);
     expect(formatDay("not a day", "en")).toBe("");
   });
 
@@ -35,6 +43,24 @@ describe("where a figure came from", () => {
     const linked = { linked: { from: "Bank", at: "2026-12-20" } };
     expect(worthSource([{ value: 0, ...linked }, { value: 5 }], [])).toEqual(TYPED);
     expect(debtsSource([{ balance: 0 }, { balance: 9, ...linked }]).kind).toBe("linked");
+  });
+
+  it("money fields group the amount as it's typed, the page's way (onboarding rule 4)", () => {
+    const nb = (x: string) => x.replace(/\s/g, " ");
+    expect(typedMoney("70000", "en")).toEqual({ text: "70,000", value: 70000 });
+    expect(typedMoney("$70,000.5", "en")).toEqual({ text: "70,000.5", value: 70000.5 });
+    expect(typedMoney("1200.", "en")).toEqual({ text: "1,200.", value: 1200 });
+    expect(typedMoney("12.345", "en").text).toBe("12.34");
+    expect(typedMoney("abc", "en")).toEqual({ text: "", value: 0 });
+    expect(typedMoney("007", "en").text).toBe("7");
+    expect(nb(typedMoney("70000,5", "fr").text)).toBe("70 000,5");
+    expect(typedMoney("70000,5", "fr").value).toBe(70000.5);
+    expect(typedMoney("70 000.25", "fr").value).toBe(70000.25);
+    expect(moneyText(85000, "en")).toBe("85,000");
+    expect(nb(moneyText(85000, "fr"))).toBe("85 000");
+    expect(moneyText(0, "en")).toBe("");
+    // What a field shows reads back as the same amount.
+    expect(typedMoney(moneyText(1234.5, "fr"), "fr").value).toBe(1234.5);
   });
 
   it("one money format: whole Canadian dollars in the page's language", () => {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { DEFAULT_STACKS, STACK_IDS } from "../lib/dashboard/stacks";
 import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors } from "./helpers";
 
 const t = DICT.en;
@@ -311,7 +312,7 @@ test("student loan check: a single person under the threshold could pay $0", asy
   await expectNoAxeProblems(page);
 });
 
-test("dashboard stacks: three to start, a suggestion is added only with a tap, and choices are remembered", async ({ page }) => {
+test("dashboard stacks: the four to start, a suggestion is added only with a tap, and choices are remembered", async ({ page }) => {
   const st = t.stacks;
   await page.goto("/tools/benefits");
   await page.getByLabel(t.benefits.income).fill("60000");
@@ -323,17 +324,17 @@ test("dashboard stacks: three to start, a suggestion is added only with a tap, a
   await page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) }).click();
   await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeVisible();
   await page.locator("summary", { hasText: st.arrange }).click();
-  await page.getByRole("checkbox", { name: plain(st.names.room) }).uncheck();
+  await page.getByRole("checkbox", { name: plain(st.names.budget) }).uncheck();
   await page.getByRole("button", { name: `${st.up}: ${st.names.loan}` }).click();
   await expectNoAxeProblems(page);
   await page.reload();
   await page.locator("summary", { hasText: st.arrange }).click();
-  await expect(page.getByRole("checkbox", { name: plain(st.names.room) })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: plain(st.names.budget) })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: st.names.loan })).toBeChecked();
   await page.getByRole("checkbox", { name: st.names.loan }).uncheck();
   await expect(page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) })).toBeHidden();
   await page.getByRole("button", { name: st.reset }).click();
-  await expect(page.getByRole("checkbox", { name: plain(st.names.room) })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: plain(st.names.budget) })).toBeChecked();
 });
 
 test("home screen app: the offline page loads, passes axe, and the service worker is served", async ({ page, request }) => {
@@ -435,7 +436,7 @@ test("first screen: one layer per stack, and the shape grows when a stack is add
   await page.locator("summary", { hasText: t.stacks.arrange }).click();
   await page.getByRole("button", { name: t.stacks.presetEverything }).click();
   await page.goto("/");
-  await expect(layers).toHaveCount(10);
+  await expect(layers).toHaveCount(STACK_IDS.length);
 });
 
 test("fun themes: each one passes axe and follows the page", async ({ page }) => {
@@ -502,9 +503,10 @@ test("on a phone, the layer for the stack in view lights up as you move through 
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
   const pos = page.locator(".stacks-pos");
-  await expect(pos).toHaveText(st.position.replace("{n}", "1").replace("{total}", "3"));
+  const total = String(DEFAULT_STACKS.length);
+  await expect(pos).toHaveText(st.position.replace("{n}", "1").replace("{total}", total));
   await page.getByRole("button", { name: st.next }).click();
-  await expect(pos).toHaveText(st.position.replace("{n}", "2").replace("{total}", "3"));
+  await expect(pos).toHaveText(st.position.replace("{n}", "2").replace("{total}", total));
   await expect(page.locator(".stacks-layers span.on")).toHaveCount(1);
   await expectNoAxeProblems(page);
 });
@@ -605,10 +607,11 @@ test("parental leave: salary from the profile gives a month-by-month plan, and t
   expect(errors).toEqual([]);
 });
 
-test("first run: pick what you want help with, add a goal and a pace, and it shows in the budget against your spending", async ({ page }) => {
+test("first run: one question a screen, a goal one detail at a time, and it shows in the budget against your spending", async ({ page }) => {
   const errors = watchErrors(page);
   const s = t.start;
   const g = t.goals;
+  const next = () => page.getByRole("button", { name: s.next, exact: true }).click();
   await page.goto("/");
   // Linked from the home page for people with nothing saved yet; never forced.
   await page.locator("main").getByRole("link", { name: s.title, exact: true }).click();
@@ -616,45 +619,52 @@ test("first run: pick what you want help with, add a goal and a pace, and it sho
   await page.getByLabel(s.help.save).check();
   await page.getByLabel(s.help.budget).check();
   await expectNoAxeProblems(page);
-  await page.getByRole("button", { name: s.next }).click();
+  await next();
 
-  await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeFocused();
-  await page.getByRole("button", { name: g.add }).click();
-  // A select's name includes its chosen option ("Kind Something else"), so labels match from the start.
-  await page.getByLabel(g.kind).selectOption("trip");
-  await page.getByLabel(g.target).fill("6000");
-  await expect(page.getByText(/^Set aside /)).toBeVisible();
-  await expectNoAxeProblems(page);
-  await page.getByRole("button", { name: s.next }).click();
-
+  await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
+  await page.getByRole("radio", { name: g.kinds.trip }).check();
+  await next();
+  await expect(page.getByRole("heading", { name: s.goalCostHeading })).toBeFocused();
+  await page.getByLabel(`${g.target}: ${g.kinds.trip}`).fill("6000");
+  await expect(page.getByLabel(`${g.target}: ${g.kinds.trip}`)).toHaveValue("6,000");
+  await next();
+  await page.getByRole("button", { name: s.skip, exact: true }).click();
+  await expect(page.getByRole("heading", { name: s.goalDateHeading })).toBeVisible();
+  await next();
   await expect(page.getByRole("heading", { name: s.paceHeading })).toBeVisible();
   const pushHard = page.getByRole("radio").first();
+  await expect(pushHard).not.toBeChecked();
   await pushHard.check();
-  await expect(pushHard).toBeChecked();
   await expectNoAxeProblems(page);
-  await page.getByRole("button", { name: s.next }).click();
-
-  await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: plain(t.stacks.names.room) })).toBeChecked();
+  await next();
+  await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeVisible();
   await expect(page.getByText(/^A trip: /)).toBeVisible();
-  await page.getByRole("button", { name: s.next }).click();
+  await next();
 
-  await expect(page.getByRole("heading", { name: s.tasteHeading })).toBeVisible();
-  await page.getByLabel(t.budget.salary).fill("70000");
-  await expect(page.getByText(/^About .* lands each month after tax$/)).toBeVisible();
+  // Province and pay schedule are skipped here; the salary goes in as typed.
+  await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
+  await page.getByRole("button", { name: s.skip, exact: true }).click();
+  await expect(page.getByRole("heading", { name: s.payHeading })).toBeFocused();
+  await page.getByRole("textbox", { name: s.payLabel, exact: true }).fill("70000");
+  await next();
+  await expect(page.getByRole("heading", { name: s.freqHeading })).toBeFocused();
+  await page.getByRole("button", { name: s.skip, exact: true }).click();
+  await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
+  for (const id of ["found", "pay", "budget", "profile", "goals"] as const) {
+    await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
+  }
+  await next();
+
+  await expect(page.getByRole("heading", { name: s.resultHeading })).toBeFocused();
+  await expect(page.getByText(s.resultNothing, { exact: true })).toBeVisible();
+  // Nothing found yet (no card spending or RRSP), so take-home is the headline.
+  await expect(page.getByText(/^\$[\d,]+ lands each payday$/)).toBeVisible();
+  await expect(page.getByRole("link", { name: s.resultOpen })).toHaveAttribute("href", "/check");
   await expectNoAxeProblems(page);
-  await page.getByRole("button", { name: s.next }).click();
-
-  await expect(page.getByRole("heading", { name: s.saveHeading })).toBeVisible();
-  await expectNoAxeProblems(page);
-  await page.getByRole("link", { name: s.saveSkip }).click();
-
-  await expect(page).toHaveURL(/\/budget$/);
+  await page.goto("/budget");
   await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();
   await expect(page.getByLabel(g.target)).toHaveValue("6000");
   await expect(page.getByLabel(new RegExp(`^${g.pace}`))).toHaveValue("aggressive");
-  await expect(page.getByRole("heading", { name: g.checkHeading, exact: true })).toBeVisible();
-  await expect(page.getByText(/^Your spending (leaves|is) /)).toBeVisible();
   await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
   await expectNoAxeProblems(page);
   expect(errors).toEqual([]);
