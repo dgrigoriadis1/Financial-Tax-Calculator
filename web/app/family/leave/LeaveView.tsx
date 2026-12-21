@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
 import { TableScroll } from "@/components/TableScroll";
 import { addMonths, todayIso } from "@/lib/budget/engine";
@@ -36,12 +36,17 @@ export function LeaveView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const today = useMemo(() => todayIso(), []);
   const saved = budget.planned.find((p) => p.id === LEAVE_PLANNED_ID);
 
-  const [start, setStart] = useState(() => (saved && saved.date > today ? saved.date : `${addMonths(today.slice(0, 7), 4)}-01`));
-  const [chosen, setChosen] = useState<LeavePlan | null>(null);
-  const [birthParent, setBirthParent] = useState(true);
-  const [weeks, setWeeks] = useState<number | null>(null);
-  const [topUpPct, setTopUpPct] = useState(0);
-  const [topUpWeeks, setTopUpWeeks] = useState(0);
+  // The leave plan lives in the shared profile, so it's there next time and the budget reads the same dates.
+  const leave = profile.leave;
+  const setLeave = (change: Partial<typeof leave>) => update({ leave: { ...leave, ...change } });
+  const start = leave.start || (saved && saved.date > today ? saved.date : `${addMonths(today.slice(0, 7), 4)}-01`);
+  const chosen: LeavePlan | null = leave.plan || null;
+  const { birthParent, weeks, topUpPct, topUpWeeks } = leave;
+  const setStart = (v: string) => setLeave({ start: v });
+  const setBirthParent = (v: boolean) => setLeave({ birthParent: v });
+  const setWeeks = (v: number) => setLeave({ weeks: v });
+  const setTopUpPct = (v: number) => setLeave({ topUpPct: v });
+  const setTopUpWeeks = (v: number) => setLeave({ topUpWeeks: v });
 
   const options = plansFor(province);
   const plan = chosen && options.includes(chosen) ? chosen : options[0];
@@ -113,8 +118,7 @@ export function LeaveView({ t, locale }: { t: Dictionary; locale: Locale }) {
               value={plan}
               onChange={(e) => {
                 const next = e.target.value as LeavePlan;
-                setChosen(next);
-                setWeeks(maxParentalWeeks(next));
+                setLeave({ plan: next, weeks: maxParentalWeeks(next) });
               }}
             >
               {options.map((p) => (

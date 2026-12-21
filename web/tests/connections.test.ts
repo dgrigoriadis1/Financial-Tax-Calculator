@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mapAccounts, sampleProvider, spendingFrom } from "../lib/connections/engine";
+import { connectionChange, mapAccounts, sampleProvider, spendingFrom } from "../lib/connections/engine";
+import { EMPTY_PROFILE, parseProfile } from "../lib/profile/schema";
 import { summarize } from "../lib/statement/parse";
 
 describe("connections layer", () => {
@@ -33,5 +34,30 @@ describe("connections layer", () => {
 
   it("the sample is never live", () => {
     expect(sampleProvider.live).toBe(false);
+  });
+
+  it("writes what a connection pulls into the one profile, updating what's already there", async () => {
+    const data = await sampleProvider.fetch();
+    const before = parseProfile({
+      assets: [{ kind: "tfsa", name: "sample tfsa", value: 100, feePct: 0.25, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0, stocksPct: 0 }],
+      debts: [{ kind: "card", balance: 300, rate: 20.99, limit: 5000 }],
+    });
+    const change = connectionChange(before, mapAccounts(data.accounts));
+    expect(change.assets).toHaveLength(2);
+    // Same account: new balance, the fee the person typed stays.
+    expect(change.assets[0]).toMatchObject({ name: "sample tfsa", value: 18500, feePct: 0.25 });
+    expect(change.assets[1]).toMatchObject({ name: "Sample chequing", value: 3200 });
+    expect(change.debts).toEqual([{ kind: "card", balance: 1240.5, rate: 20.99, limit: 5000, statementDay: 0 }]);
+    // The result is a valid profile change.
+    expect(parseProfile({ ...EMPTY_PROFILE, ...change }).assets).toHaveLength(2);
+  });
+
+  it("adds two pulled debts of the same kind and rate as two debts", () => {
+    const change = connectionChange(EMPTY_PROFILE, {
+      assets: [],
+      debts: [{ kind: "card", balance: 100, rate: 19.99 }, { kind: "card", balance: 200, rate: 19.99 }],
+      skipped: [],
+    });
+    expect(change.debts.map((d) => d.balance)).toEqual([100, 200]);
   });
 });
