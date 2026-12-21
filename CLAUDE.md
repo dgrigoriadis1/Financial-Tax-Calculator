@@ -82,7 +82,7 @@ The strategy agent runs the same loop on its own work; its version lives with th
 
 Anna must feel like one cohesive product, not separate websites mixed together. The dashboard is the hub that brings the tools together.
 
-- One shared profile: every tool reads it, and no tool asks for something the profile already has.
+- One shared profile: every tool reads it, and no tool asks for something the profile already has. Dimitri, Dec 21, 2026: "everything is interconnected to one central source of truth, meaning numbers that are automatically pulled by API or by manual entry, all pulled back to one living financial profile". Every figure a person enters or a connection pulls is written back to that profile, and every tool reads it from there; no tool keeps its own copy.
 - Shared components and tokens for forms, results, "show the math" panels and sources; a new tool reuses them rather than adding its own styles. Navigation and footer live once, in `web/app/layout.tsx` (see the brand rules).
 - Every result links to the tools it draws on, and the dashboard links to every tool.
 - The final look is still Dimitri's call, in a later conversation.
@@ -156,7 +156,7 @@ Every screen follows the ten laws in `docs/design/ux-laws.md` (Hick, Fitts, Jako
 
 ## Design system: consistent, fast, familiar (from Dimitri, Dec 21, 2026)
 
-Every screen follows `docs/design/system.md`: one set of spacing, type, radius and motion tokens taken from Apple's Human Interface Guidelines ("starting from design systems that already work so it feels like a sleep and expensive Apple app"); every tap answers at once and saves in the background ("every touch click loading bar has a quick response and works in the background"); and the layout basics stay familiar ("Don't overly innovate the layout basics").
+Every screen follows `docs/design/system.md`: one set of spacing, type, radius and motion tokens taken from Apple's Human Interface Guidelines ("starting from design systems that already work so it feels like a sleep and expensive Apple app"); every tap answers at once and saves in the background ("every touch click loading bar has a quick response and works in the background"); and the layout basics stay familiar ("Don't overly innovate the layout basics"). Dimitri, Dec 21, 2026: "consistent fonting, spacing colouring based on the design bases and an overall professional look that gives the aura of expensive and easy to use, like a premium fintech app".
 
 ## The look is Dimitri's call (from Dimitri, Dec 14, 2026)
 
