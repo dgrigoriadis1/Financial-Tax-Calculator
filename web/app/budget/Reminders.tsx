@@ -67,7 +67,7 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
       <p className="muted">{r.notSending}</p>
       {reminders.weekly && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>{r.previewHeading}: {r.subject}</h3>
+          <h3 className="flush-top">{r.previewHeading}: {r.subject}</h3>
           {lines.map((line, i) => (
             <p key={i}>{line}</p>
           ))}
@@ -75,7 +75,7 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
       )}
       {reminders.headsUpDays > 0 && digest.headsUps.length > 0 && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>{r.headsUpPreview}</h3>
+          <h3 className="flush-top">{r.headsUpPreview}</h3>
           <ul className="list">
             {digest.headsUps.map((a, i) => (
               <li key={i}>

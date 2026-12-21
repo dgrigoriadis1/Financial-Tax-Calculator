@@ -71,7 +71,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
       {Object.keys(remembered).length > 0 && (
         <p className="muted">
           <RichText text={fill(s.rememberedCount, { count: String(Object.keys(remembered).length) })} />{" "}
-          <button type="button" className="link-button" style={{ color: "var(--forest)", textDecoration: "underline" }} onClick={() => update({ merchantCategories: {} })}>
+          <button type="button" className="link-button in-page underline" onClick={() => update({ merchantCategories: {} })}>
             {s.forget}
           </button>
         </p>

@@ -9,7 +9,7 @@ export function SignInForm({ t }: { t: Dictionary }) {
   if (state.status === "sent") return <p className="notice">{t.auth.sent}</p>;
   if (state.status === "off") return <p className="notice">{t.auth.notConfigured}</p>;
   return (
-    <form action={action} style={{ maxWidth: 420, display: "grid", gap: 14 }}>
+    <form action={action} className="form-narrow">
       <label>
         {t.auth.email}
         <input type="email" name="email" required autoComplete="email" maxLength={254} defaultValue={state.email ?? ""} />

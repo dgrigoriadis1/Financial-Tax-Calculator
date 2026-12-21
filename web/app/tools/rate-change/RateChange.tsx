@@ -24,8 +24,8 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
   return (
     <div>
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
-      <section className="card" style={{ marginBottom: 18 }}>
-        <h2 style={{ marginTop: 0 }}>{r.latestHeading}</h2>
+      <section className="card space-below">
+        <h2 className="flush-top">{r.latestHeading}</h2>
         <p>
           {fill(rose ? r.latestUp : r.latestDown, {
             date: dateName(RATE_CHANGE.decidedOn),

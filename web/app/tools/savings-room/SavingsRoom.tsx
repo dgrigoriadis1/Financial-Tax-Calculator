@@ -102,7 +102,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
               <input type="number" inputMode="numeric" min={1900} max={2100} step={1} value={turned18 || ""} onChange={(e) => update({ turned18: num(e.target.value) })} />
             </label>
             {neverRoom > 0 && (
-              <div style={{ alignSelf: "end" }}>
+              <div className="self-end">
                 <button type="button" className="btn secondary" onClick={() => update({ tfsaRoom: neverRoom })}>{fill(r.useThis, { amount: money(neverRoom) })}</button>
               </div>
             )}

@@ -9,7 +9,7 @@ export default async function HomePage() {
     <>
       <p className="eyebrow">{t.home.eyebrow}</p>
       <h1>{t.home.heading}</h1>
-      <p style={{ maxWidth: 640, fontSize: "1.1rem" }}><RichText text={t.home.lead} /></p>
+      <p className="lead"><RichText text={t.home.lead} /></p>
       <div className="btn-row">
         <Link className="btn" href="/check">{t.home.ctaCheck}</Link>
         <Link className="btn secondary" href="/dashboard">{t.nav.dashboard}</Link>

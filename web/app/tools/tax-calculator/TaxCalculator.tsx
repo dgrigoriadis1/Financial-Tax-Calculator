@@ -155,12 +155,12 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
           <div className="stat"><div className="label">{t.tax.effectiveRate}</div><div className="value">{pct(result.effectiveRate)}</div></div>
           <div className="stat"><div className="label">{t.tax.marginalRate}</div><div className="value">{pct(marginal.combined * 100)}</div></div>
         </div>
-        <p className="notice" style={{ marginTop: 16 }}>{t.tax.disclaimer}</p>
+        <p className="notice space-above">{t.tax.disclaimer}</p>
         <p className="notice">{t.tax.benefitsNote}</p>
 
         {signedIn ? (
-          <div className="btn-row" style={{ alignItems: "flex-end" }}>
-            <label style={{ minWidth: 240 }}>
+          <div className="btn-row align-end">
+            <label className="field-wide">
               {t.tax.scenarioName}
               <input type="text" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
