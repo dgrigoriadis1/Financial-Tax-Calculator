@@ -1,9 +1,10 @@
 "use client";
 
 import { WasThisUseful } from "@/components/WasThisUseful";
-import { useMasked } from "@/lib/ui/HideAmounts";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { Figure } from "@/components/Figure";
+import { TYPED } from "@/lib/profile/source";
 import { useMemo, useState, useTransition } from "react";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
@@ -35,10 +36,10 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   const marginal = useMemo(() => marginalRates(result.totalIncome, inputs.province, inputs.year), [result.totalIncome, inputs.province, inputs.year]);
   const province = PROVINCES[inputs.province];
 
-  const money = useMasked((n: number) =>
-    new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+  // The result tiles' figures, each with where it came from (components/Figure.tsx).
+  const fig = { locale, labels: t.figure, source: TYPED, size: "tile" as const };
+  const balanceTile = (n: number) => <Figure {...fig} amount={Math.abs(n)} line={`${n > 0 ? t.tax.youOwe : t.tax.refund}: {amount}`} owed={n > 0} />;
   const pct = (n: number) => (locale === "fr" ? `${n.toFixed(1).replace(".", ",")} %` : `${n.toFixed(1)}%`);
-  const balance = (n: number) => `${n > 0 ? t.tax.youOwe : t.tax.refund}: ${money(Math.abs(n))}`;
 
   // Amounts are never below zero: a minus sign typed by mistake counts as nothing, like an empty box.
   const amount = (raw: string) => {
@@ -147,13 +148,13 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
       <section aria-live="polite">
         <h2>{t.tax.results}</h2>
         <div className="results">
-          <div className="stat"><div className="label">{t.tax.totalTax}</div><div className="value">{money(result.totalTax)}</div></div>
-          <div className="stat"><div className="label">{t.tax.federalBalance}</div><div className={`value ${result.federal.balance > 0 ? "owe" : ""}`}>{balance(result.federal.balance)}</div></div>
-          <div className="stat"><div className="label">{t.tax.provincialBalance}</div><div className={`value ${result.provincial.balance > 0 ? "owe" : ""}`}>{balance(result.provincial.balance)}</div></div>
-          <div className="stat"><div className="label">{t.tax.combinedBalance}</div><div className={`value ${result.combinedBalance > 0 ? "owe" : ""}`}>{balance(result.combinedBalance)}</div></div>
-          <div className="stat"><div className="label">{t.tax.taxableIncome}</div><div className="value">{money(result.taxableIncome)}</div></div>
-          <div className="stat"><div className="label">{t.tax.effectiveRate}</div><div className="value">{pct(result.effectiveRate)}</div></div>
-          <div className="stat"><div className="label">{t.tax.marginalRate}</div><div className="value">{pct(marginal.combined * 100)}</div></div>
+          <div className="stat"><div className="label">{t.tax.totalTax}</div><Figure {...fig} amount={result.totalTax} /></div>
+          <div className="stat"><div className="label">{t.tax.federalBalance}</div>{balanceTile(result.federal.balance)}</div>
+          <div className="stat"><div className="label">{t.tax.provincialBalance}</div>{balanceTile(result.provincial.balance)}</div>
+          <div className="stat"><div className="label">{t.tax.combinedBalance}</div>{balanceTile(result.combinedBalance)}</div>
+          <div className="stat"><div className="label">{t.tax.taxableIncome}</div><Figure {...fig} amount={result.taxableIncome} /></div>
+          <div className="stat"><div className="label">{t.tax.effectiveRate}</div><Figure {...fig} text={pct(result.effectiveRate)} /></div>
+          <div className="stat"><div className="label">{t.tax.marginalRate}</div><Figure {...fig} text={pct(marginal.combined * 100)} /></div>
         </div>
         <p className="notice space-above">{t.tax.disclaimer}</p>
         <p className="notice">{t.tax.benefitsNote}</p>

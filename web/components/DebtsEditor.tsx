@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { withLinked } from "@/lib/profile/source";
 import { DEBT_KINDS, MAX_DEBTS, type Debt, type DebtKind } from "@/lib/profile/schema";
 import { nextStatementDate, overallUtilization, utilization, UTILIZATION_SOURCE } from "@/lib/credit/engine";
 
@@ -17,7 +18,8 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
   const n = t.next;
   const { profile, update } = useProfile();
   const { debts } = profile;
-  const setDebt = (i: number, patch: Partial<Debt>) => update({ debts: debts.map((d, j) => (j === i ? { ...d, ...patch } : d)) });
+  // Typing over a balance a connection wrote makes it the person's own again (withLinked drops the emptied mark).
+  const setDebt = (i: number, patch: Partial<Debt>) => update({ debts: debts.map((d, j) => (j === i ? withLinked({ ...d, ...patch }) : d)) });
   const debtsRef = useRef(debts);
   debtsRef.current = debts;
   const { removed, offer, done } = useUndo();
@@ -46,7 +48,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
           </label>
           <label>
             {n.balance}
-            <input type="number" inputMode="decimal" min={0} step={100} value={d.balance || ""} onChange={(e) => setDebt(i, { balance: num(e.target.value) })} />
+            <input type="number" inputMode="decimal" min={0} step={100} value={d.balance || ""} onChange={(e) => setDebt(i, { balance: num(e.target.value), linked: undefined })} />
           </label>
           <label>
             {n.rate}

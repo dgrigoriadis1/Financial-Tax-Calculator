@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateLook, lookVars } from "../lib/ui/colourwheel";
+import { generateLook, lookVars, renameOldVars } from "../lib/ui/colourwheel";
 import { FIRST_SCREEN_LOOK, FUN_LOOK_IDS, MAIN_LOOK_IDS, LOOK_PARTNER, LOOKS, type LookId } from "../lib/ui/looks";
 import { prePaintScript } from "../lib/ui/prepaint";
 
@@ -64,6 +64,19 @@ describe("look before paint", () => {
     r.listeners.forEach((f) => f());
     expect(r.attrs.style).toBe(vars);
     expect(typeof r.win.annaApplyLook).toBe("function");
+  });
+
+  it("still loads a colour-wheel look saved with the old colour names (before Dec 21, 2026)", () => {
+    // How lookVars wrote it before the colour roles were renamed.
+    const oldVars = "--cream:#F0F4F1;--page-bg:#F0F4F1;--card:#FFFFFF;--ink:#0F2A1A;--forest:#2B6B45;--forest-soft:#235A39;--gold:#2B6B45;--anna-red-text:#A33A2A;--gold-text:#6B5210;color-scheme:light";
+    const r = run({ "anna-look": "custom", "anna-look-custom": JSON.stringify({ hue: 140, dark: false, vars: oldVars }) }, false);
+    expect(r.attrs["data-look"]).toBe("custom");
+    expect(r.attrs.style).toBe("--page:#F0F4F1;--page-bg:#F0F4F1;--card:#FFFFFF;--ink:#0F2A1A;--accent:#2B6B45;--accent-soft:#235A39;--header-hover:#2B6B45;--anna-red-text:#A33A2A;--label-ink:#6B5210;color-scheme:light");
+    expect(renameOldVars(oldVars)).toBe(r.attrs.style);
+    // A look saved with the new names is left as it is.
+    const vars = lookVars(generateLook(140, false));
+    expect(renameOldVars(vars)).toBe(vars);
+    expect(vars).not.toMatch(/--(cream|forest|gold)/);
   });
 
   it("ignores a saved colour look that isn't plain colour values", () => {

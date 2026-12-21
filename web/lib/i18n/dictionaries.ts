@@ -304,6 +304,12 @@ export const en = {
       other: "Everything else",
     },
   },
+  figure: {
+    typed: "From your profile, entered by you",
+    linked: "From {account}, linked, updated {when}",
+    linkedMany: "From {n} linked accounts, updated {when}",
+    mixed: "From your profile, partly from linked accounts, updated {when}",
+  },
   check: {
     title: "Your free money check",
     intro: "Answer a few questions and {anna} adds up what it finds, in dollars a year. Only you can see your answers, and {anna} earns nothing from any card or bank.",
@@ -1652,6 +1658,12 @@ export const fr: Dictionary = {
       entertainment: "Divertissement",
       other: "Tout le reste",
     },
+  },
+  figure: {
+    typed: "Tiré de votre profil, saisi par vous",
+    linked: "Tiré de {account}, compte lié, mis à jour le {when}",
+    linkedMany: "Tiré de {n} comptes liés, mis à jour le {when}",
+    mixed: "Tiré de votre profil, en partie de comptes liés, mis à jour le {when}",
   },
   check: {
     title: "Votre bilan d'argent gratuit",

@@ -29,9 +29,9 @@ export function WorthChart({ points, money, monthName, label }: { points: WorthP
     <figure className="chart">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={label} onPointerMove={onMove} onPointerLeave={() => setHover(null)} style={{ touchAction: "pan-y" }}>
         <line x1={PAD.left} x2={W - PAD.right} y1={y(0)} y2={y(0)} stroke="currentColor" strokeOpacity={0.2} strokeWidth={1} />
-        <path d={path} fill="none" stroke="var(--forest)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => (
-          <circle key={p.month} cx={x(i)} cy={y(p.net)} r={p.note ? 5 : 4} fill="var(--forest)" stroke="var(--cream)" strokeWidth={2} />
+          <circle key={p.month} cx={x(i)} cy={y(p.net)} r={p.note ? 5 : 4} fill="var(--accent)" stroke="var(--page)" strokeWidth={2} />
         ))}
         <text x={PAD.left} y={H - 8} fontSize={12} fill="currentColor" opacity={0.7}>{monthName(points[0].month)}</text>
         <text x={W - PAD.right} y={H - 8} fontSize={12} fill="currentColor" opacity={0.7} textAnchor="end">{monthName(points[points.length - 1].month)}</text>

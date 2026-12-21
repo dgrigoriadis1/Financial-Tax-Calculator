@@ -1,0 +1,63 @@
+"use client";
+
+import { Fragment, type ReactNode } from "react";
+import { RichText } from "@/components/RichText";
+import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { sourceText, type FigureSource } from "@/lib/profile/source";
+import { useMasked } from "@/lib/ui/HideAmounts";
+import { formatMoney } from "@/lib/ui/money";
+
+/**
+ * A headline figure and where it came from (design hand-off, Dec 21, 2026; Dimitri: one living
+ * financial profile behind every figure). The amount is in JetBrains Mono in the ink colour, red
+ * only for money owed, with one small line beneath: "From your profile, entered by you" for typed
+ * figures, or "From <account>, linked, updated <when>" for figures a connection wrote. Used for
+ * headline figures and stat tiles, not for every table cell.
+ */
+
+const fill = (text: string, vars: Record<string, string>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
+
+interface Props {
+  locale: Locale;
+  labels: Dictionary["figure"];
+  source: FigureSource;
+  /** The amount, in dollars, shown in the one money format (lib/ui/money.ts). */
+  amount?: number;
+  /** In place of an amount: a figure that isn't dollars, already formatted (a rate, say). */
+  text?: string;
+  /** A sentence around the figure, with {amount} where it goes; other {names} come from `vars`. {anna} turns into the name. */
+  line?: string;
+  vars?: Record<string, string>;
+  /** Shown just before the amount, like "+" for a rise. */
+  sign?: string;
+  /** Money owed: the only time a figure is red. */
+  owed?: boolean;
+  /** "tile" inside a stat tile (smaller); "headline" on its own. */
+  size?: "headline" | "tile";
+  /** The heading level when the figure is the page's result heading. */
+  as?: "p" | "h2";
+}
+
+export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p" }: Props) {
+  const money = useMasked((n: number) => formatMoney(n, locale));
+  const figure = <span className="figure-num">{text ?? `${sign}${money(amount ?? 0)}`}</span>;
+  let content: ReactNode = figure;
+  if (line) {
+    const parts = fill(line, vars).split("{amount}");
+    content = parts.map((part, i) => (
+      <Fragment key={i}>
+        {i > 0 && figure}
+        <RichText text={part} />
+      </Fragment>
+    ));
+  }
+  const Tag = as;
+  const cls = ["figure-value", line ? "" : "alone", owed ? "owe" : ""].filter(Boolean).join(" ");
+  return (
+    <div className={size === "tile" ? "figure figure-tile" : "figure"}>
+      <Tag className={cls}>{content}</Tag>
+      <p className="figure-source">{sourceText(labels, source, locale)}</p>
+    </div>
+  );
+}

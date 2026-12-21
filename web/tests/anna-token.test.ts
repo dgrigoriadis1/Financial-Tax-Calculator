@@ -39,8 +39,9 @@ describe("the {anna} token", () => {
       const src = readFileSync(file, "utf8");
       const aliases = [...src.matchAll(/const (\w+) = t\.(\w+);/g)].map((m) => [m[1], m[2]] as const);
       src.split("\n").forEach((line, i) => {
-        // RichText renders the token; setError stores text that the error line renders through RichText.
-        if (/RichText|text=|setError\(/.test(line)) return;
+        // RichText renders the token; setError stores text that the error line renders through RichText;
+        // <Figure line=...> renders its sentence through RichText (components/Figure.tsx).
+        if (/RichText|text=|setError\(|<Figure /.test(line)) return;
         for (const [section, key] of withToken) {
           const names = [`t\\.${section}`, ...aliases.filter(([, s]) => s === section).map(([a]) => a)];
           if (names.some((n) => new RegExp(`\\b${n}\\.${key}\\b`).test(line))) {

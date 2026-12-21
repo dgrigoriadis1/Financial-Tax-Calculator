@@ -92,10 +92,10 @@ export function generateLook(hue: number, dark: boolean): LookTokens {
 /** The CSS variables for a generated look, set on <html> as an inline style. */
 export function lookVars(l: LookTokens): string {
   const v: Record<string, string> = {
-    "--cream": l.base, "--page-bg": l.base, "--card": l.card, "--ink": l.ink, "--muted": l.muted, "--forest": l.accent,
-    "--forest-soft": l.accentSoft, "--focus": l.accent, "--line": l.line, "--field-bg": l.fieldBg, "--field-border": l.fieldBorder,
-    "--header-bg": l.headerBg, "--header-ink": l.headerInk, "--anna-red": l.logo, "--gold": l.headerHover, "--anna-red-text": l.warn,
-    "--gold-text": l.gold, "--notice-bg": l.noticeBg, "--notice-line": l.noticeLine, "--logo-top": logoInkFor(contrast, l.headerBg), "--name-on-layer": nameOnLayers(l),
+    "--page": l.base, "--page-bg": l.base, "--card": l.card, "--ink": l.ink, "--muted": l.muted, "--accent": l.accent,
+    "--accent-soft": l.accentSoft, "--focus": l.accent, "--line": l.line, "--field-bg": l.fieldBg, "--field-border": l.fieldBorder,
+    "--header-bg": l.headerBg, "--header-ink": l.headerInk, "--anna-red": l.logo, "--header-hover": l.headerHover, "--anna-red-text": l.warn,
+    "--owed": l.warn, "--label-ink": l.gold, "--notice-bg": l.noticeBg, "--notice-line": l.noticeLine, "--logo-top": logoInkFor(contrast, l.headerBg), "--name-on-layer": nameOnLayers(l),
     "color-scheme": l.dark ? "dark" : "light",
   };
   l.layers.forEach((c, i) => { v[`--layer-${i + 1}`] = c; });
@@ -105,5 +105,15 @@ export function lookVars(l: LookTokens): string {
 
 /** Only colours and the two colour schemes: anything else in stored text is refused. Names may hold digits (--layer-1). */
 export const SAFE_VARS = /^(?:(?:--[a-z][a-z0-9-]*:#[0-9A-Fa-f]{6}|color-scheme:(?:light|dark));?)+$/;
+
+/**
+ * Colour-wheel looks saved before the colour roles were renamed (Dec 21, 2026) still use the old names. These
+ * map each old name to its role so a saved look keeps loading; the script that runs before paint applies them.
+ */
+export const OLD_VAR_NAMES: Record<string, string> = {
+  cream: "page", forest: "accent", "forest-soft": "accent-soft", gold: "header-hover", "gold-text": "label-ink",
+};
+export const OLD_VAR_RE = /(^|;)--(cream|forest-soft|forest|gold-text|gold):/g;
+export const renameOldVars = (vars: string): string => vars.replace(OLD_VAR_RE, (_, pre: string, name: string) => `${pre}--${OLD_VAR_NAMES[name]}:`);
 
 export const failingPairs = (l: LookTokens) => lookPairs(l).filter(([, f, b, min]) => contrast(f, b) < min).map(([n]) => n);

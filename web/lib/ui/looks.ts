@@ -284,12 +284,12 @@ export function lookExtraVars(l: LookTokens): Record<string, string> {
   return v;
 }
 
-/** CSS for every look, as variables under [data-look]. */
+/** CSS for every look, as the colour role variables (page, card, ink, accent, owed...) under [data-look]. */
 export function looksCss(): string {
   return LOOK_IDS.map((id) => {
     const l = LOOKS[id];
     const extra = Object.entries(lookExtraVars(l)).map(([k, x]) => `${k}:${x}`).join(";");
-    return `[data-look="${id}"]{color-scheme:${l.dark ? "dark" : "light"};--cream:${l.base};--page-bg:${l.pageBg ?? l.base};--card:${l.card};--ink:${l.ink};--muted:${l.muted};--forest:${l.accent};--forest-soft:${l.accentSoft};--focus:${l.accent};--line:${l.line};--field-bg:${l.fieldBg};--field-border:${l.fieldBorder};--header-bg:${l.headerBg};--header-ink:${l.headerInk};--anna-red:${l.logo};--gold:${l.headerHover};--anna-red-text:${l.warn};--gold-text:${l.gold};--notice-bg:${l.noticeBg};--notice-line:${l.noticeLine};${extra}}`;
+    return `[data-look="${id}"]{color-scheme:${l.dark ? "dark" : "light"};--page:${l.base};--page-bg:${l.pageBg ?? l.base};--card:${l.card};--ink:${l.ink};--muted:${l.muted};--accent:${l.accent};--accent-soft:${l.accentSoft};--focus:${l.accent};--line:${l.line};--field-bg:${l.fieldBg};--field-border:${l.fieldBorder};--header-bg:${l.headerBg};--header-ink:${l.headerInk};--anna-red:${l.logo};--header-hover:${l.headerHover};--anna-red-text:${l.warn};--owed:${l.warn};--label-ink:${l.gold};--notice-bg:${l.noticeBg};--notice-line:${l.noticeLine};${extra}}`;
   }).join("\n");
 }
 

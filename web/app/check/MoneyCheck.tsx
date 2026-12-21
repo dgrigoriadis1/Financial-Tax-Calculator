@@ -5,6 +5,9 @@ import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { Figure } from "@/components/Figure";
+import { TYPED } from "@/lib/profile/source";
+import { formatMoney } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { SpendCategory } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
@@ -45,7 +48,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
   const ready = income > 0 && (rrsp > 0 || CHECK_CATEGORIES.some((c) => (spend[c] ?? 0) > 0));
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+  const money = useMasked((n: number) => formatMoney(n, locale));
   const pctRate = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 100);
   const dateLong = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
@@ -149,9 +152,11 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
           <p className="muted">{t.check.enterSomething}</p>
         ) : (
           <>
-            <h2>
-              {result.total > 0 ? <RichText text={fill(t.check.found, { amount: money(result.total) })} /> : <RichText text={t.check.nothingFound} />}
-            </h2>
+            {result.total > 0 ? (
+              <Figure as="h2" locale={locale} labels={t.figure} source={TYPED} amount={result.total} line={t.check.found} />
+            ) : (
+              <h2><RichText text={t.check.nothingFound} /></h2>
+            )}
 
             <div className="cards">
               <div className="card">

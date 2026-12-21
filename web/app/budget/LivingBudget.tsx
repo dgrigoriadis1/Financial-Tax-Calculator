@@ -7,6 +7,9 @@ import { TableScroll } from "@/components/TableScroll";
 import { UndoToast } from "@/components/UndoToast";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { Figure } from "@/components/Figure";
+import { TYPED } from "@/lib/profile/source";
+import { formatMoney } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -70,8 +73,10 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const split = useMemo(() => splitPaycheque(plan, planBudget, spend, { tfsa: tfsaRoom, rrsp: rrspRoom, fhsa: fhsaRoom, debt: debtTotal }), [plan, planBudget, spend, tfsaRoom, rrspRoom, fhsaRoom, debtTotal]);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
-  const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
-  const signed = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(n));
+  const money = useMasked((n: number) => formatMoney(n, locale));
+  // The summary tiles' figures, each with where it came from (components/Figure.tsx).
+  const fig = { locale, labels: t.figure, source: TYPED, size: "tile" as const };
+  const signed = useMasked((n: number) => formatMoney(n, locale, { signed: true }));
   const monthName = (m: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
   const dateName = (d: string) =>
@@ -144,23 +149,19 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           <>
             <div className="stat">
               <div className="label">{fill(b.summaryPayMonth, { amount: money(thisMonth.pay) })}</div>
-              <div className="value small">{fill(b.summaryPay, { amount: money(plan.payPerPayday) })}</div>
+              <Figure {...fig} amount={plan.payPerPayday} line={b.summaryPay} />
             </div>
             <div className="stat">
               <div className="label">{b.plannedHeading}</div>
-              <div className="value small">
-                {plan.setAsidePerPayday > 0 && plan.nextPayday
-                  ? fill(b.summarySetAside, { amount: money(plan.setAsidePerPayday), date: dateName(plan.nextPayday) })
-                  : b.summarySetAsideNone}
-              </div>
+              {plan.setAsidePerPayday > 0 && plan.nextPayday ? (
+                <Figure {...fig} amount={plan.setAsidePerPayday} line={b.summarySetAside} vars={{ date: dateName(plan.nextPayday) }} />
+              ) : (
+                <div className="value small">{b.summarySetAsideNone}</div>
+              )}
             </div>
             <div className="stat">
               <div className="label">{monthName(thisMonth.month)}</div>
-              <div className={thisMonth.leftOver < 0 ? "value small owe" : "value small"}>
-                {thisMonth.leftOver < 0
-                  ? fill(b.summaryShort, { amount: money(-thisMonth.leftOver) })
-                  : fill(b.summaryLeft, { amount: money(thisMonth.leftOver) })}
-              </div>
+              <Figure {...fig} amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? b.summaryShort : b.summaryLeft} owed={thisMonth.leftOver < 0} />
             </div>
           </>
         )}
@@ -197,7 +198,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               label={b.splitCopy}
               doneLabel={b.splitCopied}
               text={split.lines
-                .map((l) => `${l.id === "rest" ? restLabel[split.restTo] : lineLabel[l.id]}: ${new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(Math.max(0, l.amount))}`)
+                .map((l) => `${l.id === "rest" ? restLabel[split.restTo] : lineLabel[l.id]}: ${formatMoney(Math.max(0, l.amount), locale)}`)
                 .join("\n")}
             />
           </p>
