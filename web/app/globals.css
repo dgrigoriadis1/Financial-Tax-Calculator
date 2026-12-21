@@ -116,8 +116,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 /* A long name someone typed wraps inside its row instead of pushing the amount off a phone screen. */
 .list li > :first-child { min-width: 0; }
 
-/* Tables wider than a phone scroll inside their own box (components/TableScroll.tsx), never the page. */
-.table-scroll { max-width: 100%; overflow-x: auto; margin-bottom: 12px; }
+/* Tables fit their box and wrap long cells (components/TableScroll.tsx): no sideways scrolling, even inside the box. */
+.table-fit { max-width: 100%; margin-bottom: 12px; }
+.table-fit table { width: 100%; table-layout: fixed; }
+.table-fit th, .table-fit td { overflow-wrap: anywhere; word-break: break-word; }
 
 /* A section heading that sits under a fieldset: an h2 for the page outline, at the size of the h3 it replaced. */
 h2.minor { font-size: 1.17em; }

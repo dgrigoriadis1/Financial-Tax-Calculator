@@ -574,11 +574,12 @@ test("a broken link lands on a page that says so in both languages and offers a 
   expect(errors).toEqual([]);
 });
 
-test("pension timing: a wide table scrolls in its own box on a 320 px phone, never the page", async ({ page }) => {
+test("pension timing: the table fits a 320 px phone with no sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/tools/pension-timing");
   const box = page.getByRole("region", { name: t.pensions.tableCaption.replace("{until}", "90") });
   await expect(box).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expectNoAxeProblems(page);
 });
