@@ -140,7 +140,7 @@ test("statement: a changed category is remembered for the next statement", async
   const select = () => page.getByLabel(s.categoryFor.replace("{merchant}", "CAFE OLIMPICO"));
 
   await page.goto("/budget/statement");
-  await page.getByLabel(s.fileLabel).setInputFiles(file);
+  await page.locator("#main").getByLabel(s.fileLabel).setInputFiles(file);
   await page.getByText(s.merchantsHeading).click();
   await select().selectOption("other");
   await page.getByRole("button", { name: s.apply }).click();
@@ -148,7 +148,7 @@ test("statement: a changed category is remembered for the next statement", async
 
   await page.reload();
   await expect(page.getByText(plain(s.rememberedCount.replace("{count}", "1")))).toBeVisible();
-  await page.getByLabel(s.fileLabel).setInputFiles(file);
+  await page.locator("#main").getByLabel(s.fileLabel).setInputFiles(file);
   await page.getByText(s.merchantsHeading).click();
   await expect(select()).toHaveValue("other");
   await expectNoAxeProblems(page);
@@ -170,7 +170,7 @@ test("statement: a QFX file from online banking is read like a CSV", async ({ pa
   ].join("\n");
   const s = t.statement;
   await page.goto("/budget/statement");
-  await page.getByLabel(s.fileLabel).setInputFiles({ name: "card.qfx", mimeType: "application/x-qfx", buffer: Buffer.from(qfx) });
+  await page.locator("#main").getByLabel(s.fileLabel).setInputFiles({ name: "card.qfx", mimeType: "application/x-qfx", buffer: Buffer.from(qfx) });
   await expect(page.getByRole("heading", { name: plain(s.resultHeading) })).toBeVisible();
   await page.getByText(s.merchantsHeading).click();
   await expect(page.getByLabel(s.categoryFor.replace("{merchant}", "CAFE OLIMPICO"))).toHaveValue("dining");
@@ -232,7 +232,9 @@ test("on a phone, the menu opens and closes and the page has a way back to the t
 test("questions and answers open one at a time", async ({ page }) => {
   await page.goto("/faq");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t.faq.title);
-  await page.getByText(plain(t.faq.items.freeQ)).click();
+  // Scope to #main: while the page streams in, a hidden copy can sit outside it
+  // for a moment, and an unscoped locator then matches two elements (CI, Dec 21).
+  await page.locator("#main").getByText(plain(t.faq.items.freeQ)).click();
   await expect(page.getByText(plain(t.faq.items.freeA))).toBeVisible();
   await expectNoAxeProblems(page);
 });
