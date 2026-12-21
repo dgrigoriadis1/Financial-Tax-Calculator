@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 import { NetWorthView } from "./NetWorthView";
@@ -15,6 +16,7 @@ export default async function NetWorthPage() {
       <p className="muted"><RichText text={t.worth.intro} /></p>
       <NetWorthView t={t} locale={locale} />
       <CurrencyCost t={t} locale={locale} />
+      <p><Link href="/tools/pension-timing">{t.pensions.open}</Link></p>
       <HouseholdWorth t={t} locale={locale} members={members} />
       <p className="muted"><RichText text={t.worth.nfa} /></p>
     </>
