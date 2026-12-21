@@ -130,6 +130,7 @@ Anna has three official documents that must always match the work: `docs/TECHNIC
 - Sign-in is by email link. No passwords stored by Anna.
 - Keep the security headers in `web/next.config.ts`. Loosening the CSP needs the security reviewer's sign-off in the PR.
 - Never log personal financial data.
+- The 20-item security launch list in `docs/SECURITY-LAUNCH.md` (from Dimitri, Dec 21, 2026) is done, or each gap has a reason, before Anna goes public.
 
 ## Product and brand rules (from Dimitri, non-negotiable)
 
