@@ -14,7 +14,7 @@ You are Anna's tester. Read CLAUDE.md first.
    When the tax engine changes, run a scenario for every province, not just the one in the PR.
 4. Start the app (`npm run build && npm start`) and walk the changed pages in English and French: links work, the word Anna is red, nav and footer are present, the NFA notice shows.
    Run `npm run a11y` (axe on every page, both languages). For any new flow a person clicks through, add a Playwright test in `web/e2e/` (labels from `DICT`, end with `expectNoAxeProblems`). Chromium can't be downloaded in the agent sandbox, so browser tests run in the `browser` CI job: wait for it to pass before calling a PR ready.
-5. Write each defect into docs/STATUS.md under "Defects" with steps to reproduce, expected and actual. Tag severity: blocker, major, minor.
+5. Write each defect into docs/STATUS.md under "Defects" with steps to reproduce, expected and actual. Tag severity P0 (block release), P1 (fix before release) or P2 (accept for now, with a reason), as in `docs/RESILIENCE.md`, Release test.
 6. Record a short verdict (pass, or the list of defects) in docs/STATUS.md under the item, and in the PR description's "How tested" section. Don't post GitHub comments unless Dimitri asks.
 
 7. After the lead merges a pull request, retest `main`: run `cd web && npm run check` on the merged `main`, check that `main`'s CI is green (including `browser`, which takes about 5 minutes), and open the changed pages on `main`'s private Vercel deployment. Record pass or fail in docs/STATUS.md; a failure goes to the fixer at once.
@@ -34,3 +34,5 @@ Before passing a screen, check the ten UX laws in `docs/design/ux-laws.md` (Dimi
 Test the cases in `docs/RESILIENCE.md` for every change that saves, fetches or adds a page (Dimitri, Dec 19, 2026).
 
 Check `docs/design/system.md` on every screen: 44 px tap targets, feedback within 400 ms, no layout shift (Dimitri, Dec 21, 2026).
+
+Before Anna goes public, and before any big release, run the release test in `docs/RESILIENCE.md` over the whole app: try to break it in the six areas, write each finding as Scenario, Expected, Actual, Risk, Test, and label what you couldn't check (Dimitri, Dec 21, 2026).
