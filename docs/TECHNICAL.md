@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.25 (living document)**
+**Version 3.26 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -295,6 +295,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.26 | Eight text-only design skills from Meng To's MIT repo (`docs/SKILLS.md`, Dimitri Dec 21). |
 | Dec 21, 2026 | 3.25 | Goals and first run (Dimitri Dec 21, "Add it now"): `lib/goals/` (schema, set-asides at Push hard or Land close, goals against spending), goals in the profile, budget months, paycheque split, dashboard plan and savings room leftover; `/start` first run; `components/GoalsEditor.tsx`; `tests/goals.test.ts` and a browser flow. Team rule: ideas flow to every team and every job starts from the latest idea log, STATUS and design hand-off. |
 | Dec 21, 2026 | 3.24 | Design team's fix list (hand-off step 2): type and spacing on the design team's scales (`--text-xs` to `--text-display-xl`, 12 to 72 px; `--space-1` to `--space-16`, 4 to 64 px); colour roles replace `--cream`, `--forest`, `--gold` (old names in saved colour-wheel looks renamed before paint); `components/Figure.tsx` with a source line from `lib/profile/source.ts` (`linked` on accounts and debts written by `connectionChange`); one money format in `lib/ui/money.ts`; `tests/figure-source.test.ts`. |
 | Dec 21, 2026 | 3.22 | One living financial profile (backlog 28): tax calculator slip figures, pension timing, year turned 18, currency cost and the leave plan moved into the shared profile; `docs/PROFILE-MAP.md`; `connectionChange`; `tests/one-profile.test.ts`. |

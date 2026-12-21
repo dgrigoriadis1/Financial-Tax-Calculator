@@ -33,3 +33,5 @@ Before a screen goes to review, run the twenty quick slop signs in `.claude/skil
 Build every screen from the tokens and rules in `docs/design/system.md` (Dimitri, Dec 21, 2026): no one-off sizes, instant feedback, background saves, familiar layout.
 
 Build small transitions only from `docs/design/transitions.md` (motion tokens, Reduce motion, only after a tap, type or hover).
+
+For motion, shadows, blur and edges use the Meng To skills in `docs/SKILLS.md` (Dec 21, 2026), inside the design-system tokens.
