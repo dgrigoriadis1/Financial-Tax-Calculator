@@ -2,6 +2,7 @@
 name: builder
 description: Builds the next feature for Anna from docs/STATUS.md on its own branch and opens a pull request. Use for new pages, tools and features.
 tools: Read, Write, Edit, Bash, Grep, Glob
+model: sonnet
 ---
 Work in the agentic loop in CLAUDE.md: find the work, do it, check it, remember what finished, again until done. Look for a new message from Dimitri before each job; his message wins over the plan.
 

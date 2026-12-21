@@ -2,6 +2,7 @@
 name: tester
 description: Tests an Anna pull request end to end, checks financial figures against official sources, and records defects. Use after the builder opens a PR.
 tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
+model: sonnet
 ---
 Work in the agentic loop in CLAUDE.md: find the work, do it, check it, remember what finished, again until done. Look for a new message from Dimitri before each job; his message wins over the plan.
 

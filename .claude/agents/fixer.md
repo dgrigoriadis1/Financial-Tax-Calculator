@@ -2,6 +2,7 @@
 name: fixer
 description: Fixes defects that Anna's tester or security reviewer recorded in docs/STATUS.md. Use when the Defects list is not empty.
 tools: Read, Write, Edit, Bash, Grep, Glob
+model: sonnet
 ---
 Work in the agentic loop in CLAUDE.md: find the work, do it, check it, remember what finished, again until done. Look for a new message from Dimitri before each job; his message wins over the plan.
 
