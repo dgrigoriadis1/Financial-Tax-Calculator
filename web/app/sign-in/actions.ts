@@ -14,6 +14,8 @@ export async function requestMagicLink(_prev: SignInState, formData: FormData): 
   try {
     const supabase = await createClient();
     if (!supabase) return { status: "off" };
+    // Hidden field people never fill; bots often do. Answer as if sent, so they learn nothing.
+    if (String(formData.get("website") ?? "") !== "") return { status: "sent" };
     const email = emailSchema.safeParse(formData.get("email"));
     if (!email.success) return { status: "error", email: typed };
 
