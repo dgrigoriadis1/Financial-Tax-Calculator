@@ -2,7 +2,7 @@
 
 Source: https://github.com/coreyhaines31/marketingskills (`skills/onboarding`), MIT License (see LICENSE). From the reel Dimitri sent on Dec 17, 2026 ("10 GitHub repos that make Claude better").
 
-**Used by:** Growth, User research and Builder, for the first visit: money check, then profile, then dashboard.
+**Used by:** Growth, User research and Builder, for the first visit. The flow is in `docs/design/onboarding.md` (Dec 21, 2026): ask their problem, plan, money check result, then save.
 
 ## How Anna uses it
 - The 'aha moment' for Anna is the money check result. Measure it with the opt-in counts only (`check_counts`), never with third-party analytics.
