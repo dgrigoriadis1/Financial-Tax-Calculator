@@ -115,6 +115,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-21 (Meng To skills)
+- **Done, by role:** Scout (Reels & Repos) checked Meng To's skills repo from Dimitri's reel (MIT, about 120 web design skills) and copied the eight that fit Anna as text-only skills: motion, shadows, progressive blur, border edges, dark glass, landing page, product proof and score-to-target. The rest were left out with reasons in `docs/SKILLS.md`.
+
 ### 2026-12-21 (goals in the first run and the budget, Dimitri's "Add it now")
 - **Done, by role:** Builder added goals to the shared profile (`lib/goals/`), a first run at `/start` (what you want help with, goals, Push hard or Land close, your plan, a first look at your month, save or keep going) and a Your goals section on `/budget`: each goal's monthly and per-payday set-aside, a Goals column and split line, and "your spending is $X a month above/under what your goals need" with the everyday limit, when each goal lands at today's spending, and the math. Read the design team's "Goals and planning" canvas pages. Team rule in CLAUDE.md: ideas flow to every team; every job starts from the latest idea log, STATUS and design hand-off. Backlog item 30.
 - **Next:** tester checks `/start` and `/budget` in every look at 320 px and in French; design prep reviews against the canvas.

@@ -27,6 +27,9 @@ Every session follows this map. Skills are in `.claude/skills/`; read the skill'
 | Handing a pull request to review | Builder, Fixer | `requesting-code-review` | Who reviews: Tester, plus Security for data, sign-in, dependencies or headers |
 | Answering review, CodeQL or Dependabot findings | Fixer, Builder | `receiving-code-review` | Each finding: fixed, or why not |
 | Before saying done, fixed, merged or passing (to anyone, Dimitri included) | Everyone | `verification-before-completion` | `npm run check` output, CI green including `browser`, the tester's retest of `main` after a merge |
+| Motion, elevation, blur and edges on any screen (inside the chosen look) | Builder, Design prep | `animation-systems`, `beautiful-shadows`, `progressive-blur`, `css-border-gradient`, `glass-dark-ui` (dark looks only) | Which one, and the token or value used |
+| Anna's public home page or a campaign page (once Dimitri says yes to going public) | Growth, Design prep | `landing-page`, `product-proof-saas` | One primary action; every number and sample sourced |
+| Dimitri names a quality bar ("get it to 8"), or before a design review | Design prep, Tester | `workflow-score-to-target` | Scorecard in `docs/design/scorecards/` with before and after |
 | Weekly scouting | Scout | `docs/SKILLS.md` first, then the listed catalogues | No re-pitch of a repo already here |
 
 Every skill in `.claude/skills/` is a text copy of an open-source skill, with its license and an `ANNA-NOTES.md` saying what was left out and how Anna uses it. Nothing in them runs: no scripts, hooks, installers or paid services. Running or installing any original tool needs Dimitri's yes. Anna's `CLAUDE.md` wins wherever a skill disagrees.
@@ -64,3 +67,9 @@ Dimitri sent a reel listing ten repos ranked by GitHub stars and asked the team 
 | User research | `onboarding` |
 | Design prep | design skills (see `docs/design/skills.md`), `wcag-audit-patterns`, `screen-reader-testing` |
 | Scout | reads `docs/SKILLS.md` first so it never re-pitches what's here |
+
+## From Meng To's DesignCode skills (Dimitri, Dec 21, 2026)
+
+Dimitri sent a reel on Meng To's open skills (https://github.com/MengTo/skills, MIT License) with "This design code skills are a must". The repo has about 120 web design skills plus 3D, game and film ones. Eight fit Anna and were copied as text on Dec 21, 2026, each with an `ANNA-NOTES.md`: `animation-systems`, `beautiful-shadows`, `progressive-blur`, `css-border-gradient`, `glass-dark-ui`, `landing-page`, `product-proof-saas` and `workflow-score-to-target`.
+
+Left out on purpose: the 3D, game, illustration and film skills (not Anna's product); scroll reveals and parallax (slop sign 19); `number-details` (01, 02, 03 markers, slop sign 9); `thinking-orbs` (an AI look, and Anna has no AI feature); the dither skills (slop sign 20); `tailwindcss` (Anna doesn't use Tailwind); skills that need an image generator, WebGL library or paid service. `painted-product-showcase` (product demos over painted landscapes) is noted for the design team's paintings work, not copied; it needs its own pictures and scripts, so it waits for that decision.

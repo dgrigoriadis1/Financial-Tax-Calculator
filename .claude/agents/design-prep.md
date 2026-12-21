@@ -46,3 +46,5 @@ Review every screen against `docs/design/system.md` (Dimitri, Dec 21, 2026): tok
 Small transitions (Dimitri, Dec 21, 2026): `docs/design/transitions.md` says which of the 20 to use, where, and which to skip. Set how each looks per colourway; builder builds them (backlog item 28).
 
 First run (Dimitri, Dec 21, 2026): `docs/design/onboarding.md` and its mockup are the starting point for the onboarding screens (backlog item 29).
+
+Meng To skills (Dimitri, Dec 21, 2026): `animation-systems`, `beautiful-shadows`, `progressive-blur`, `css-border-gradient`, `glass-dark-ui` (dark looks), `landing-page`, `product-proof-saas` and `workflow-score-to-target`, as `docs/SKILLS.md` says. Score a screen out of 10 with `workflow-score-to-target` when Dimitri names a bar.

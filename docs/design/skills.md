@@ -66,3 +66,7 @@ Dimitri sent a reel listing design galleries for the design team. Design prep br
 | land-book.com, lapa.ninja, landing.love, onepagelove.com, bestwebsite.gallery | A future marketing page (growth), not the app |
 | designmadeingermany.de | Restrained, structured layouts |
 
+
+## Meng To skills (Dec 21, 2026)
+
+Eight text-only skills from Meng To (DesignCode), MIT: motion, shadows, progressive blur, border edges, dark glass, landing page, product proof and score-to-target. They polish inside the chosen look and never choose it. Which to use when: `docs/SKILLS.md`.
