@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.17 (living document)**
+**Version 3.18 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -255,6 +255,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.18 | Security gaps closed: insert rate-limit triggers on `feedback` and `check_counts`, sign-in honeypot, backup and alert plan, and payment rules P1 to P13 for later (`docs/SECURITY-LAUNCH.md`). |
 | Dec 21, 2026 | 3.17 | Security launch list (`docs/SECURITY-LAUNCH.md`, Dimitri Dec 21): 20 items with today's status; backlog item 26 for the gaps. |
 | Dec 21, 2026 | 3.16 | Design system: the 18 not-AI-made checks with today's status (`docs/design/system.md`); backlog item 25. |
 | Dec 21, 2026 | 3.15 | Team rule: design system (`docs/design/system.md`, Dimitri Dec 21): Apple-based token scales, fast feedback and background saves, familiar layout; backlog item 24 builds the tokens. |
