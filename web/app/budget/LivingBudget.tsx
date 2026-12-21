@@ -137,18 +137,18 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
     <div>
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
 
-      <section aria-live="polite" className="results" style={{ marginBottom: 18 }}>
+      <section aria-live="polite" className="results space-below">
         {!ready ? null : !paid ? (
           <p className="notice"><RichText text={b.needSalary} /></p>
         ) : (
           <>
             <div className="stat">
               <div className="label">{fill(b.summaryPayMonth, { amount: money(thisMonth.pay) })}</div>
-              <div className="value" style={{ fontSize: "1.15rem" }}>{fill(b.summaryPay, { amount: money(plan.payPerPayday) })}</div>
+              <div className="value small">{fill(b.summaryPay, { amount: money(plan.payPerPayday) })}</div>
             </div>
             <div className="stat">
               <div className="label">{b.plannedHeading}</div>
-              <div className="value" style={{ fontSize: "1.15rem" }}>
+              <div className="value small">
                 {plan.setAsidePerPayday > 0 && plan.nextPayday
                   ? fill(b.summarySetAside, { amount: money(plan.setAsidePerPayday), date: dateName(plan.nextPayday) })
                   : b.summarySetAsideNone}
@@ -156,7 +156,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
             <div className="stat">
               <div className="label">{monthName(thisMonth.month)}</div>
-              <div className={thisMonth.leftOver < 0 ? "value owe" : "value"} style={{ fontSize: "1.15rem" }}>
+              <div className={thisMonth.leftOver < 0 ? "value small owe" : "value small"}>
                 {thisMonth.leftOver < 0
                   ? fill(b.summaryShort, { amount: money(-thisMonth.leftOver) })
                   : fill(b.summaryLeft, { amount: money(thisMonth.leftOver) })}
@@ -179,8 +179,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
       )}
 
       {ready && paid && (
-        <section className="card" style={{ marginBottom: 18 }}>
-          <h2 style={{ marginTop: 0 }}>{b.splitHeading}</h2>
+        <section className="card space-below">
+          <h2 className="flush-top">{b.splitHeading}</h2>
           <p className="muted"><RichText text={fill(b.splitIntro, { pay: money(split.pay) })} /></p>
           <ul className="list">
             {split.lines.map((l) => (
@@ -201,7 +201,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                 .join("\n")}
             />
           </p>
-          <label style={{ maxWidth: 280 }}>
+          <label className="field-short">
             {b.splitTo}
             <select value={budget.splitTo} onChange={(e) => setBudget({ splitTo: e.target.value as SplitTarget })}>
               {SPLIT_TARGETS.map((x) => (
@@ -330,7 +330,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
         <p className="muted">{b.regularHint}</p>
         {budget.bills.length === 0 && <p className="empty-state">{b.billsEmpty}</p>}
         {budget.bills.map((bill) => (
-          <div key={bill.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
+          <div key={bill.id} className="form-grid row-divider">
             <label>
               {b.name}
               <input type="text" maxLength={60} value={bill.name} onChange={(e) => setBill(bill.id, { name: e.target.value })} />
@@ -363,7 +363,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <input type="number" min={1} max={31} step={1} value={bill.day} onChange={(e) => setBill(bill.id, { day: num(e.target.value) || 1 })} />
               </label>
             )}
-            <div style={{ alignSelf: "end" }}>
+            <div className="self-end">
               <button type="button" className="btn secondary" onClick={() => removeFrom("bills", bill.id, bill.name)} aria-label={`${b.remove}: ${bill.name}`}>
                 {b.remove}
               </button>
@@ -416,7 +416,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
         <p className="muted"><RichText text={b.plannedHint} /></p>
         {budget.planned.length === 0 && <p className="empty-state"><RichText text={b.plannedEmpty} /></p>}
         {budget.planned.map((p) => (
-          <div key={p.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
+          <div key={p.id} className="form-grid row-divider">
             <label>
               {b.name}
               <input type="text" maxLength={60} value={p.name} onChange={(e) => setPlanned(p.id, { name: e.target.value })} />
@@ -437,11 +437,11 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                 ))}
               </select>
             </label>
-            <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <label className="checkbox">
               <input type="checkbox" checked={p.yearly} onChange={(e) => setPlanned(p.id, { yearly: e.target.checked })} />
               {b.yearly}
             </label>
-            <div style={{ alignSelf: "end" }}>
+            <div className="self-end">
               <button type="button" className="btn secondary" onClick={() => removeFrom("planned", p.id, p.name)} aria-label={`${b.remove}: ${p.name}`}>
                 {b.remove}
               </button>
@@ -513,7 +513,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               ))}
             </select>
           </label>
-          <div style={{ alignSelf: "end" }}>
+          <div className="self-end">
             <button type="button" className="btn" onClick={addChange} disabled={!num(changeAmount)}>{b.addChange}</button>
           </div>
         </div>
@@ -529,7 +529,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                       ? fill(b.changeLineSalary, { month: monthName(c.from), before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })
                       : fill(b.changeLineCost, { month: monthName(c.from), name: c.name, before: money(c.before), after: money(c.after), effect: signed(c.monthlyEffect) })}
                   </span>
-                  <button type="button" className="link-button" style={{ color: "var(--forest)" }} onClick={() => removeFrom("changes", c.id, c.target === "salary" ? b.changeSalary : c.name)} aria-label={`${b.remove}: ${c.target === "salary" ? b.changeSalary : c.name}, ${monthName(c.from)}`}>
+                  <button type="button" className="link-button in-page" onClick={() => removeFrom("changes", c.id, c.target === "salary" ? b.changeSalary : c.name)} aria-label={`${b.remove}: ${c.target === "salary" ? b.changeSalary : c.name}, ${monthName(c.from)}`}>
                     {b.remove}
                   </button>
                 </li>
@@ -560,7 +560,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                     <th scope="row">
                       {monthName(m.month)}
                       {m.due.length > 0 && (
-                        <div className="muted" style={{ fontWeight: 400, fontSize: "0.85rem" }}>
+                        <div className="muted footnote">
                           {fill(b.dueThisMonth, { items: m.due.map((o) => `${o.name} ${money(o.amount)}`).join(", ") })}
                         </div>
                       )}

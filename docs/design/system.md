@@ -36,7 +36,7 @@ Keep the patterns people already know (Jakob's law): bottom tab bar on phones, b
 
 ## How it's checked
 
-The builder builds to it, design prep reviews against it, and the tester checks tap targets, feedback times and layout shift in the browser tests. Backlog item 24 puts the token scales into `globals.css` and moves today's one-off values onto them.
+The builder builds to it, design prep reviews against it, and the tester checks tap targets, feedback times and layout shift in the browser tests. The token scales are in the token block at the top of `web/app/globals.css` (Dec 21, backlog item 24), and `web/tests/design-tokens.test.ts` fails on a raw size, colour, font, type size, radius or duration anywhere else in the CSS or in an inline style.
 
 ## 18 checks so Anna doesn't look AI-made (from Dimitri's Dec 21, 2026 reel)
 
@@ -50,7 +50,7 @@ Dimitri: "Design hacks that should be used let me know which ones we have and wh
 | 4 | Colour comes last | Add | Build each screen in greys first, then apply the look's colours |
 | 5 | One-line titles | Add | Page and card titles fit one line at phone width |
 | 6 | Short labels | Add | Buttons and tabs: one to three words |
-| 7 | Equal spacing | Add (item 24) | Spacing only from the token scale |
+| 7 | Equal spacing | Have (tokens, Dec 21) | Spacing only from the token scale |
 | 8 | Fewer lines | Add | Remove dividers and borders that spacing already does |
 | 9 | Names wrap | Partly | Long names wrap or truncate cleanly, never overflow (no horizontal scroll) |
 | 10 | No gradients | Have (none in the CSS) | Keep it that way unless the chosen look calls for one |

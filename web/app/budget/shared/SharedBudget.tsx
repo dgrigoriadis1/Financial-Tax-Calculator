@@ -134,7 +134,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
             {s.nickname}
             <input type="text" maxLength={40} value={nick} onChange={(e) => setNick(e.target.value)} />
           </label>
-          <div style={{ alignSelf: "end" }}>
+          <div className="self-end">
             <button className="btn secondary" type="button" disabled={pending} onClick={() => start(async () => done(await settle(() => setNickname(nick), false)))}>
               {s.saveNickname}
             </button>
@@ -163,9 +163,9 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               {s.makeInvite}
             </button>
             {invite && (
-              <div className="notice" style={{ marginTop: 12 }}>
+              <div className="notice space-above">
                 <p>{fill(s.inviteReady, { date: dateName(invite.expires) })}</p>
-                <p style={{ wordBreak: "break-all" }}><code>{invite.link}</code></p>
+                <p className="break-all"><code>{invite.link}</code></p>
                 <button
                   className="btn btn-small"
                   type="button"
@@ -215,7 +215,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         <legend>{s.billsHeading}</legend>
         <p className="muted">{s.billsHint}</p>
         {data.bills.map((bill) => (
-          <div key={bill.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
+          <div key={bill.id} className="form-grid row-divider">
             <label>
               {b.name}
               <input type="text" maxLength={60} value={bill.name} onChange={(e) => setBill(bill.id, { name: e.target.value })} />
@@ -248,7 +248,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
                 <input type="number" min={1} max={31} step={1} value={bill.day} onChange={(e) => setBill(bill.id, { day: Math.min(31, Math.floor(num(e.target.value)) || 1) })} />
               </label>
             )}
-            <div style={{ alignSelf: "end" }}>
+            <div className="self-end">
               <button type="button" className="btn secondary" onClick={() => change({ bills: data.bills.filter((x) => x.id !== bill.id) })} aria-label={`${b.remove}: ${bill.name}`}>
                 {b.remove}
               </button>
@@ -270,7 +270,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         <legend>{s.plannedHeading}</legend>
         <p className="muted">{s.plannedHint}</p>
         {data.planned.map((p) => (
-          <div key={p.id} className="form-grid" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 }}>
+          <div key={p.id} className="form-grid row-divider">
             <label>
               {b.name}
               <input type="text" maxLength={60} value={p.name} onChange={(e) => setPlanned(p.id, { name: e.target.value })} />
@@ -295,7 +295,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               <input type="checkbox" checked={p.yearly} onChange={(e) => setPlanned(p.id, { yearly: e.target.checked })} />
               {b.yearly}
             </label>
-            <div style={{ alignSelf: "end" }}>
+            <div className="self-end">
               <button type="button" className="btn secondary" onClick={() => change({ planned: data.planned.filter((x) => x.id !== p.id) })} aria-label={`${b.remove}: ${p.name}`}>
                 {b.remove}
               </button>

@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.21 (living document)**
+**Version 3.22 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -47,7 +47,7 @@ sending is off, so no email service is connected yet.
 | `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/tools/next-1000`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
 | `web/app/api/calendar/[token]` | Private calendar feed (iCalendar) for "Coming up" and savings deadlines |
 | `web/app/layout.tsx` | The one navigation bar (folds into a Menu button on phones; sticky on wider screens), footer ("not financial advice", feedback and questions links) and "back to top"; print styles leave out navigation and buttons |
-| `web/app/globals.css` | Design tokens: every colour, font, spacing and radius |
+| `web/app/globals.css` | Design tokens: every colour, font, spacing and radius. The token block at the top holds the design system's scales (`docs/design/system.md`): `--space-1` to `--space-12` (4 to 48 px) with `--gap-section`, `--gap-card`, `--gap-field`, `--gap-button`, `--pad-card`; `--text-large-title` to `--text-caption` (34 to 12, in rem) and `--weight-*`; `--radius-xs` to `--radius-lg` (each look sets `--radius` for cards); `--dur-press`, `--dur-move`, `--dur-sheet`; sizes such as `--tap` (44 px). Rules below `@end-tokens` use only these; `web/tests/design-tokens.test.ts` fails on a raw px value (1 px hairlines and breakpoints aside), colour, font, type size, weight, radius or duration there or in an inline style |
 | `web/lib/profile/` | The shared profile: schema and the provider every tool reads from and writes to |
 | `web/lib/tax/` | Tax engine, province tables with sources, tax years (`years.ts`: 2025, 2026, and 2027 figures for budget months) |
 | `web/lib/budget/` | Living budget engine, take-home pay per payday, paycheque split, uneven-income mode |
@@ -269,6 +269,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.22 | Design tokens (backlog item 24, Dimitri Dec 21): spacing, type, weight, radius, line, motion and size scales in `globals.css`; every rule and inline style on them; figures in the number font; `tests/design-tokens.test.ts`. |
 | Dec 21, 2026 | 3.21 | First run (`docs/design/onboarding.md`, Dimitri Dec 21): five screens with a mockup; backlog item 29. |
 | Dec 21, 2026 | 3.20 | Parental leave pay planner (`lib/family/leave.ts`, `/family/leave`): EI and QPIP weeks and rates from the official pages, month-by-month take-home and the gap, added to the budget as a planned cost. |
 | Dec 21, 2026 | 3.19 | Release test (`docs/RESILIENCE.md`, Dimitri Dec 21): cases 12 to 14, six-area test with P0, P1 and P2 severity; tester step; backlog item 27. |

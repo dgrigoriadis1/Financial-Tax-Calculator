@@ -44,8 +44,8 @@ export function CheckIns({
   };
 
   return (
-    <section className="card" style={{ marginBottom: 18 }} aria-live="polite">
-      <h2 style={{ marginTop: 0 }}>{b.checkInHeading}</h2>
+    <section className="card space-below" aria-live="polite">
+      <h2 className="flush-top">{b.checkInHeading}</h2>
       <p className="muted"><RichText text={b.checkInIntro} /></p>
       <ul className="list">
         {questions.map((q) => (

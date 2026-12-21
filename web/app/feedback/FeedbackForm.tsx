@@ -9,7 +9,7 @@ export function FeedbackForm({ t, page }: { t: Dictionary; page: string }) {
   if (state.status === "sent") return <p className="notice">{t.feedback.sent}</p>;
   if (state.status === "off") return <p className="notice">{t.feedback.off}</p>;
   return (
-    <form action={action} style={{ maxWidth: 560, display: "grid", gap: 14 }}>
+    <form action={action} className="form-mid">
       <input type="hidden" name="page" value={page} />
       <label>
         {t.feedback.message}

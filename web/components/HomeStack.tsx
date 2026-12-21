@@ -29,7 +29,7 @@ export function HomeStack({ t }: { t: Dictionary }) {
             key={id}
             style={{
               width: `${n > 1 ? 64 + (36 * i) / (n - 1) : 100}%`,
-              animationDelay: `${i * 70}ms`,
+              animationDelay: `calc(var(--stagger) * ${i})`,
             }}
           >
             <RichText text={t.stacks.names[id]} />
