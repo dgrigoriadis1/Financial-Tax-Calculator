@@ -68,7 +68,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
       <fieldset>
         <legend>{n.debtsHeading}</legend>
         <p className="muted">{n.debtsHint}</p>
-        <DebtsEditor t={t} />
+        <DebtsEditor t={t} locale={locale} />
       </fieldset>
 
       <section aria-live="polite">

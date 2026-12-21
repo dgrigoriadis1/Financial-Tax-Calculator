@@ -548,3 +548,17 @@ test("currency cost: brokerages are listed cheapest first with your own rate", a
   await expect(firstRow).toContainText(f.yourRate);
   await expectNoAxeProblems(page);
 });
+
+test("card timing: a card with a limit shows the share in use and when to pay", async ({ page }) => {
+  const n = t.next;
+  const c = t.credit;
+  await page.goto("/tools/next-1000");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByRole("spinbutton", { name: n.balance }).fill("300");
+  await page.getByRole("spinbutton", { name: c.limit }).fill("1000");
+  await expect(page.getByText(c.used.replace("{n}", "1").replace("{pct}", "30"))).toBeVisible();
+  await expect(page.getByText(c.addDay)).toBeVisible();
+  await page.getByRole("spinbutton", { name: c.statementDay }).fill("15");
+  await expect(page.getByText(c.addDay)).toHaveCount(0);
+  await expectNoAxeProblems(page);
+});

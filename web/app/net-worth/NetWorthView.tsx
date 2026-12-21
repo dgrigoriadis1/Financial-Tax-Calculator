@@ -134,7 +134,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
       <fieldset>
         <legend>{w.oweHeading}</legend>
         <p className="muted">{w.oweHint}</p>
-        <DebtsEditor t={t} />
+        <DebtsEditor t={t} locale={locale} />
       </fieldset>
 
       <section aria-live="polite">
