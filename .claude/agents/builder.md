@@ -35,3 +35,5 @@ Build every screen from the tokens and rules in `docs/design/system.md` (Dimitri
 Build small transitions only from `docs/design/transitions.md` (motion tokens, Reduce motion, only after a tap, type or hover).
 
 For motion, shadows, blur and edges use the Meng To skills in `docs/SKILLS.md` (Dec 21, 2026), inside the design-system tokens.
+
+First-run screens follow the five onboarding rules in `docs/design/onboarding.md` (Dec 21, 2026).
