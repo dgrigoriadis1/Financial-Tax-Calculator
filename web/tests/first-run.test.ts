@@ -16,7 +16,7 @@ describe("first run follows the five onboarding rules", () => {
   });
 
   it("one question per screen: each screen has one heading, and province and pay are apart (rule 3)", () => {
-    for (const step of ["help", "goalKind", "goalCost", "goalSaved", "goalDate", "goalPace", "goals", "province", "pay", "freq", "rrsp", "plan", "result"]) {
+    for (const step of ["help", "goalKind", "goalCost", "goalSaved", "goalDate", "goalPace", "goals", "province", "pay", "freq", "rrsp", "cards", "family", "invest", "shares", "plan", "result"]) {
       expect(src, step).toContain(`step === "${step}"`);
     }
     expect(src).not.toContain("tasteHeading");
@@ -29,6 +29,12 @@ describe("first run follows the five onboarding rules", () => {
     expect(src).toMatch(/PROVINCE_CODES\.map\(\(code\) => row\(/);
     expect(money).toMatch(/inputMode="decimal"/);
     expect(money).toMatch(/type="text"/);
+  });
+
+  it("setup questions are rows to tap, each saving into the shared profile (rule 4; one living profile)", () => {
+    for (const list of ["SETUP_CARDS", "SETUP_FAMILY", "SETUP_INVEST", "SETUP_SHARES"]) expect(src).toMatch(new RegExp(`${list}\\.map\\(\\(v\\) =>\\s*row\\(`));
+    expect(src).toMatch(/update\(\{ setup: /);
+    expect(src).toMatch(/setupQuestions\(ctx\)/);
   });
 
   it("Skip and Back on every question screen", () => {

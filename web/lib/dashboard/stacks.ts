@@ -6,8 +6,9 @@
  * show and in what order.
  */
 import type { Profile } from "../profile/schema";
+import { EMPTY_SETUP, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
 
-export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family"] as const;
+export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
 /**
@@ -61,6 +62,9 @@ export function parseStacks(raw: unknown): StackPrefs {
 /** Which stacks would have something real to show for this person. */
 export function relevantStacks(p: Profile): StackId[] {
   const out: StackId[] = [];
+  const setup = p.setup ?? EMPTY_SETUP;
+  const h = p.household;
+  const household = h.partner || h.childrenUnder6 + h.children6to17 > 0;
   if (p.goals.length > 0) out.push("goals");
   if (p.rrspRoom + p.tfsaRoom + p.fhsaRoom + p.rrsp > 0) out.push("room");
   if (p.assets.length > 0 || p.debts.length > 0) out.push("worth");
@@ -69,8 +73,14 @@ export function relevantStacks(p: Profile): StackId[] {
   const g = p.guard;
   if (g.tfsaIn + g.tfsaOut + g.rrspIn + g.fhsaIn > 0 || g.resp.length > 0) out.push("guard");
   if (p.studentLoanPayment > 0) out.push("loan");
-  if (p.assets.some((a) => a.kind === "nonRegistered" && a.value > 0)) out.push("gains");
-  if (p.guard.resp.length > 0) out.push("family");
+  if (p.assets.some((a) => a.kind === "nonRegistered" && a.value > 0) || hasInvestments(setup)) out.push("gains");
+  if (p.guard.resp.length > 0 || hasFamily(setup)) out.push("family");
+  // Setup answers (design, Dec 21, step3-setup.md section 2): each one that points to a stack makes it relevant,
+  // so a stack switched off on the plan screen stays a suggestion on Home.
+  if (setup.cards === "yes" || p.currentCard !== "none") out.push("cards");
+  if (household || hasFamily(setup)) out.push("benefits");
+  if (plansRetirement(setup)) out.push("pension");
+  if (setup.shares === "yes") out.push("shared");
   return out;
 }
 
@@ -137,23 +147,76 @@ export const MAX_HELP_ANSWERS = 3;
 
 const HELP_STACKS: Record<HelpAnswer, StackId[]> = {
   tax: ["room"],
-  budget: [],
-  benefits: [],
-  cards: [],
+  budget: ["budget"],
+  benefits: ["benefits"],
+  cards: ["cards"],
   debt: ["next", "worth"],
   save: ["room"],
 };
 
+/** The stacks each setup answer turns on (design, Dec 21, 2026, step3-setup.md section 2). */
+export function setupStacks(setup: SetupAnswers): StackId[] {
+  return [
+    ...(setup.cards === "yes" ? (["cards"] as const) : []),
+    ...(hasFamily(setup) ? (["family", "benefits"] as const) : []),
+    ...(hasInvestments(setup) ? (["gains"] as const) : []),
+    ...(plansRetirement(setup) ? (["pension"] as const) : []),
+    ...(setup.shares === "yes" ? (["shared"] as const) : []),
+  ];
+}
+
 /**
  * The stacks a first run starts (design decision, Dec 21, 2026): the four always on, then what
- * the answers point to, in answer order, each once. A goal turns on Goals. Budget, benefits and
- * cards are already covered by the four (the money check holds cards and benefits).
+ * the help answers point to, in answer order, then what the setup answers point to, each once.
+ * A goal turns on Goals. "Know where my money goes" points to Budget, which is already on.
  */
-export function stacksFor(answers: readonly HelpAnswer[], hasGoals = false): StackId[] {
-  return [...new Set([...DEFAULT_STACKS, ...answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]), ...(hasGoals ? (["goals"] as const) : [])])];
+export function stacksFor(answers: readonly HelpAnswer[], hasGoals = false, setup: SetupAnswers = EMPTY_SETUP): StackId[] {
+  return [
+    ...new Set([
+      ...DEFAULT_STACKS,
+      ...answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]),
+      ...setupStacks(setup),
+      ...(hasGoals ? (["goals"] as const) : []),
+    ]),
+  ];
 }
 
 /** Stack choices from the first run's plan screen: the ones left on, in order. */
 export function firstRunStacks(prefs: StackPrefs, on: StackId[]): StackPrefs {
   return { ...prefs, order: [...new Set(on)], hidden: prefs.hidden.filter((h) => !on.includes(h)), custom: true };
+}
+
+/** The setup questions the first run can ask, in order, one screen each. */
+export const SETUP_QUESTIONS = ["cards", "family", "invest", "shares"] as const;
+export type SetupQuestion = (typeof SETUP_QUESTIONS)[number];
+
+export interface SetupContext {
+  answers: readonly HelpAnswer[];
+  /** The card Anna already has for the person ("none" when there's none). */
+  currentCard: string;
+  /** True when the profile already says there's a partner or children. */
+  household: { partner: boolean; childrenUnder6: number; children6to17: number };
+  /** True when the person is already in a shared budget. */
+  inSharedBudget: boolean;
+}
+
+/**
+ * What the profile or the help answers already say, so the question isn't asked: picking "Pick
+ * a better credit card" or having a card says yes to cards, a household in the profile answers
+ * the family question, and being in a shared budget says yes to sharing costs.
+ */
+export function impliedSetup(ctx: SetupContext): Partial<SetupAnswers> {
+  const h = ctx.household;
+  const kids = h.childrenUnder6 + h.children6to17 > 0;
+  return {
+    ...(ctx.answers.includes("cards") || ctx.currentCard !== "none" ? { cards: "yes" as const } : {}),
+    ...(h.partner || kids ? { family: h.partner && kids ? ("both" as const) : h.partner ? ("partner" as const) : ("kids" as const) } : {}),
+    ...(ctx.inSharedBudget ? { shares: "yes" as const } : {}),
+  };
+}
+
+/** The setup questions to ask: each one only when the profile and help answers don't already answer it. */
+export function setupQuestions(ctx: SetupContext): SetupQuestion[] {
+  const known = impliedSetup(ctx);
+  return SETUP_QUESTIONS.filter((q) => known[q] === undefined);
 }

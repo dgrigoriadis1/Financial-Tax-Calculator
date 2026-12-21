@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.29 (living document)**
+**Version 3.30 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -131,7 +131,12 @@ sources and when each set was last checked.
   another; province as rows to tap; yearly salary in a money field
   (`components/MoneyInput.tsx`: a text field with the number keypad,
   grouped as typed by `typedMoney` in `lib/ui/money.ts`); how often you're
-  paid; your RRSP only if you asked about tax; your plan; then the last look,
+  paid; your RRSP only if you asked about tax; four setup questions, each a
+  screen of rows to tap and each asked only when the profile and help answers
+  don't already answer it (`setupQuestions`): do you pay with a credit card,
+  who lives with you, investments or a pension through work, do you share
+  costs with someone (kept in the profile's `setup`, `lib/profile/setup.ts`;
+  the household answer also sets `household.partner`); your plan; then the last look,
   which leads with the money check (`runMoneyCheck`, "Anna found $X a year"
   with its top finds, each with its source and date) and shows take-home a
   payday second, or "Nothing missed so far" with take-home first. Its main
@@ -139,7 +144,12 @@ sources and when each set was last checked.
   quiet. Skip and Back on every screen, "Step n of N" counts only the
   screens ahead, focus moves to each heading, no name is asked. Every answer
   goes straight into the shared profile. The plan starts the four stacks
-  that are always on plus what the answers point to (`stacksFor`). Linked
+  that are always on plus what the help and setup answers point to
+  (`stacksFor`, `setupStacks`): Pick a better credit card or paying with a
+  card starts Cards, Find benefits starts Benefits, a partner or children
+  start Family and Benefits, investments start Capital gains and Pension, a
+  work pension starts Pension, sharing costs starts Shared costs; Know where
+  my money goes points to Budget, already on. Linked
   from the home page for people with an empty profile.
 - **Card engine** (`lib/cards/`): yearly value of a card from monthly
   spending by category, after the annual fee, with earn caps, shared yearly
@@ -202,7 +212,15 @@ sources and when each set was last checked.
   an offline page instead of an error. Four are on from the start (design
   decision, Dec 21, 2026): What Anna found, Take-home, Budget (this month) and
   Profile; Goals and Savings room are suggested once the profile has a goal or
-  room, like the others (`relevantStacks`).
+  room, like the others (`relevantStacks`). Four more stacks (Dec 21, 2026,
+  step 3 part 2): Cards (best card for each spend, `bestByCategory` in
+  `lib/cards/engine.ts`, top three by spending, with the issuer pages' check
+  date), Benefits (how many benefits you may qualify for from
+  `checkBenefits`, and a nudge to add children's ages), Pension (the CPP and
+  OAS start age that pays the most from `timingTable`, a note in Québec) and
+  Shared costs (your part of the shared budget a month). A setup answer that
+  points to a stack makes it relevant, so a stack switched off on the plan
+  screen stays a suggestion on Home.
 - **Figure source line** (`components/Figure.tsx`, `lib/profile/source.ts`):
   one plain sentence under each headline figure, no separator: "Entered by you
   in your profile", "Linked from TD chequing, updated today", or "Worked out
@@ -326,6 +344,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.30 | First run, step 3 part 2 (`step3-setup.md` section 2): four setup questions (credit card, household, investments or work pension, shared costs), one screen each, asked only when not already known, saved in the profile's new `setup` field; Pick a better credit card and Find benefits start their stacks. New stacks: Cards (`bestByCategory`), Benefits, Pension, Shared costs; setup answers make stacks relevant so switched-off ones stay suggestions. `tests/setup-stacks.test.ts`; browser flows walk the new screens in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.29 | First run follows the five onboarding rules and the design team's setup decisions (backlog item 31, `step3-setup.md`): one question a screen, a goal one detail at a time, province rows, money fields with the number keypad (`components/MoneyInput.tsx`, `typedMoney`), pay schedule, RRSP when tax was picked, and a last look that leads with the money check's result and its sources, take-home second. Stacks: Take-home, Budget, Profile and Goals stacks; four always on (`DEFAULT_STACKS`); Goals and Savings room suggested. Figure source line as one plain sentence ("Entered by you in your profile", "Linked from <account>, updated today", "Worked out from your profile", `DERIVED`). `tests/first-run.test.ts`; browser flows walk every screen in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.28 | Tester pass: browser flows for the first run in English and French (goal with amount, date and pace, plan, first look, keep going, the budget's set-aside and goal-vs-spending line), the budget's goals card (pace and Undo), the five tools that keep figures in the profile (reload keeps values and results), a 320 px check of every first-run step (`e2e/goals-profile.spec.ts`). PR 156 leftovers: one table style, a save-failed message with Retry (`lib/profile/sync.ts`), short live regions, roomier check-in rows, "Use a different email" on sign-in. |
 | Dec 21, 2026 | 3.27 | Five onboarding rules (`docs/design/onboarding.md`, Dimitri Dec 21); backlog item 31. |

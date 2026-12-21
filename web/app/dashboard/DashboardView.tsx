@@ -2,7 +2,10 @@
 
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { formatMoney, formatMonth } from "@/lib/ui/money";
+import { formatDay, formatMoney, formatMonth } from "@/lib/ui/money";
+import { bestByCategory } from "@/lib/cards/engine";
+import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
+import { CPP, PENSIONS_CHECKED_ON, timingTable } from "@/lib/pensions/engine";
 import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
 import { useMemo, useRef, useState } from "react";
@@ -78,6 +81,13 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     const h = profile.household;
     return loanCheck({ province: profile.province, familyIncome: profile.income + h.partnerIncome, familySize: 1 + (h.partner ? 1 : 0) + h.childrenUnder6 + h.children6to17, payment: profile.studentLoanPayment });
   }, [profile]);
+  // Cards: the card that earns the most on each kind of spending, biggest spending first (lib/cards/engine.ts).
+  const perSpend = useMemo(() => bestByCategory(cards, profile.spend, { income: profile.income, travel: profile.travel }).slice(0, 3), [cards, profile.spend, profile.income, profile.travel]);
+  const benefitCount = useMemo(() => {
+    if (profile.income <= 0) return 0;
+    return checkBenefits({ province: profile.province, income: profile.income, workIncome: profile.income, household: profile.household }).filter((b) => b.status === "likely" || b.status === "reduced").length;
+  }, [profile.province, profile.income, profile.household]);
+  const pensionBest = useMemo(() => timingTable(profile.pensions), [profile.pensions]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => formatMoney(n, locale));
@@ -308,6 +318,78 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           </>
         );
       }
+      case "cards":
+        return (
+          <>
+            <h3>{st.names.cards}</h3>
+            {perSpend.length > 0 ? (
+              <>
+                <p className="badge">{st.tags.analysis}</p>
+                <ul className="list">
+                  {perSpend.map((b) => (
+                    <li key={b.category}>{fill(st.cardsBest, { category: t.cards.categories[b.category], card: `${b.card.issuer} ${b.card.name}`, amount: money(b.annualValue) })}</li>
+                  ))}
+                </ul>
+                <p className="figure-source">{fill(st.cardsSource, { date: formatDay(perSpend.map((b) => b.card.checkedOn).sort()[0], locale) })}</p>
+              </>
+            ) : (
+              <p className="muted">{st.cardsNone}</p>
+            )}
+            <Link href="/tools/credit-cards">{st.cardsOpen}</Link>
+          </>
+        );
+      case "benefits": {
+        const kidsMissing = (profile.setup.family === "kids" || profile.setup.family === "both") && profile.household.childrenUnder6 + profile.household.children6to17 === 0;
+        return (
+          <>
+            <h3>{st.names.benefits}</h3>
+            {profile.income > 0 ? (
+              <>
+                <p className="stat-value">{fill(st.benefitsLine, { n: String(benefitCount) })}</p>
+                <p className="figure-source">{fill(st.benefitsSource, { date: formatDay(BENEFITS_CHECKED_ON, locale) })}</p>
+              </>
+            ) : (
+              <p className="muted">{st.benefitsNone}</p>
+            )}
+            {kidsMissing && (
+              <>
+                <p className="badge">{st.tags.todo}</p>
+                <p>{st.benefitsKids}</p>
+              </>
+            )}
+            <Link href="/tools/benefits">{st.benefitsOpen}</Link>
+          </>
+        );
+      }
+      case "pension":
+        return (
+          <>
+            <h3>{st.names.pension}</h3>
+            {profile.province === "QC" ? (
+              <p className="muted">{st.pensionQuebec}</p>
+            ) : (
+              <>
+                <p className="badge">{st.tags.analysis}</p>
+                <Figure {...fig} source={DERIVED} text={String(pensionBest.best)} line={st.pensionLine} vars={{ until: String(Math.min(105, Math.max(71, Math.floor(profile.pensions.untilAge) || 90))) }} size="tile" />
+                {profile.pensions.cppAt65 === CPP.average65 && <p className="muted">{st.pensionAverage}</p>}
+                <p className="figure-source">{fill(st.pensionSource, { date: formatDay(PENSIONS_CHECKED_ON, locale) })}</p>
+              </>
+            )}
+            <Link href="/tools/pension-timing">{st.pensionOpen}</Link>
+          </>
+        );
+      case "shared":
+        return (
+          <>
+            <h3>{st.names.shared}</h3>
+            {shared && shared.monthly > 0 ? (
+              <Figure {...fig} source={DERIVED} amount={shared.monthly} line={st.sharedLine} size="tile" />
+            ) : (
+              <p className="muted">{st.sharedNone}</p>
+            )}
+            <Link href="/budget/shared">{st.sharedOpen}</Link>
+          </>
+        );
       case "gains":
         return (
           <>

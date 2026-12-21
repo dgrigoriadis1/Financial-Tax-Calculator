@@ -17,6 +17,7 @@ import { EMPTY_INPUTS, type TaxInputs } from "../tax/engine";
 import { CURRENT_TAX_YEAR, TAX_YEARS, type TaxYear } from "../tax/years";
 import { CPP } from "../pensions/engine";
 import { LEAVE_PLANS, type LeavePlan } from "../family/leave";
+import { EMPTY_SETUP, parseSetup, type SetupAnswers } from "./setup";
 import { linkedSchema, withLinked, type Linked } from "./source";
 import { parseGoals, type Goal } from "../goals/schema";
 
@@ -81,6 +82,8 @@ export interface Profile {
   leave: LeavePrefs;
   /** Goals up to 10 years out, each a monthly set-aside in the living budget (lib/goals/). */
   goals: Goal[];
+  /** The first run's setup answers (cards, household, investments or pension, shared costs); each turns on its stacks. */
+  setup: SetupAnswers;
 }
 
 /** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
@@ -249,6 +252,7 @@ export const EMPTY_PROFILE: Profile = {
   fx: EMPTY_FX,
   leave: EMPTY_LEAVE,
   goals: [],
+  setup: EMPTY_SETUP,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -464,6 +468,7 @@ const profileSchema = z.object({
     })
     .catch(EMPTY_LEAVE),
   goals: z.unknown().transform(parseGoals),
+  setup: z.unknown().transform(parseSetup),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */

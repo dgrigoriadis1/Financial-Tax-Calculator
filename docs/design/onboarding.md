@@ -8,7 +8,7 @@ From a reel on how to tell an onboarding is badly made. Every first-run screen f
 | --- | --- | --- | --- |
 | 1 | Never ask their name | No name field anywhere in the first run; Anna addresses no one by name until they add it in Profile, if ever | Met |
 | 2 | The welcome screen says what the app does, not just sign-in buttons | First screen: what Anna does in a line or three, then one Start button; "I already use Anna" is a quiet link | `/start` meets it; the home page's first screen still to check |
-| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Met: help with, then a goal as kind, cost, saved, date and pace, then "Add another goal?", province, salary, pay schedule, RRSP (only if tax was picked), plan, last look. Skip and Back on each, "Step n of N", focus on each heading |
+| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Met: help with, then a goal as kind, cost, saved, date and pace, then "Add another goal?", province, salary, pay schedule, RRSP (only if tax was picked), the setup questions (credit card, household, investments or work pension, shared costs; each only when not already known), plan, last look. Skip and Back on each, "Step n of N", focus on each heading |
 | 4 | Inputs that feel native | Big tappable rows for a short list (provinces), not a dropdown; money in a text field with the number keypad (`inputMode="numeric"`) and formatting as they type, not a `type="number"` spinner; email with `type="email"` and `autocomplete="email"` | Met: province, goal kind, pace and pay schedule are rows to tap; money is a text field with `inputMode="decimal"`, grouped as typed (`components/MoneyInput.tsx`) |
 | 5 | Ask their goal, not a feature tour | The first question is what they want help with; no slides about features | Met |
 
@@ -30,8 +30,8 @@ Answers to stacks (starting set; the design team can change it):
 | --- | --- |
 | Pay less tax | Take-home and tax |
 | Know where my money goes | Budget |
-| Find benefits I'm missing | Benefits check |
-| Pick a better credit card | Cards |
+| Find benefits I'm missing | Benefits |
+| Pick a better credit card | Cards (and the card question is skipped) |
 | Pay off debt | Budget, with debts |
 | Save for a home or a goal | Savings room, goals |
 
@@ -40,7 +40,17 @@ Rules: answers are saved only in the browser until the person saves; nothing is 
 ## Setup decisions (design team, Dec 21, 2026, `anna-design/handoff/step3-setup.md`)
 
 - **The last look leads with the money check** ("Lead with the check", Dec 13): "Anna found $X a year" from the money check engine, its top three finds each with a source and date, then take-home as one line ("$2,227 lands each payday"). Nothing found yet: "Nothing missed so far", with take-home as the headline. The main link opens the money check ("See the full money check": the design's "See what Anna found" would put the red Anna on the green button); "Go to my home" and saving by email are quiet.
-- **Stacks:** What Anna found, Take-home, Budget and Profile are always on. Pay less tax and Save for a goal start Savings room, Pay off debt starts Your next $1,000 and Net worth, a goal starts Goals. The rest are suggested on the dashboard once the profile has something for them. Not built yet: Cards, Pension and Shared costs stacks, and setup questions for card use, family and pension.
+- **Stacks:** What Anna found, Take-home, Budget and Profile are always on. Pay less tax and Save for a goal start Savings room, Pay off debt starts Your next $1,000 and Net worth, a goal starts Goals, Pick a better credit card starts Cards, Find benefits starts Benefits; Know where my money goes points to Budget, already on. The rest are suggested on the dashboard once the profile has something for them.
+- **Setup questions (step 3 part 2, Dec 21):** after salary, pay schedule and RRSP, four screens, one question each, rows to tap, Skip and Back, nothing pre-picked. Each is asked only when the profile or help answers don't already answer it.
+
+| Question | Rows | Turns on | Skipped when |
+| --- | --- | --- | --- |
+| Do you pay with a credit card? | Yes, No | Cards (best card for each spend) | "Pick a better credit card" was picked, or a card is already in the profile |
+| Who lives with you? | Just me, A partner, Children, A partner and children | Family and Benefits (partner or children); a partner is also saved to the household | The profile already has a partner or children |
+| Do you have investments or a pension through work? | Investments, A pension through work, Both, Neither | Investments: Capital gains and Pension. A work pension: Pension | Never |
+| Do you share costs with someone? | Yes, No | Shared costs | Already in a shared budget |
+
+  Answers are kept in the profile (`setup`). A stack switched off on the plan screen stays a suggestion on Home. Children without ages: the Benefits stack asks for them.
 - **Source line:** one plain sentence, no separator: "Entered by you in your profile", "Linked from TD chequing, updated today", "Worked out from your profile".
 
 ## Goals (Dimitri, Dec 21, 2026: "Add it now")

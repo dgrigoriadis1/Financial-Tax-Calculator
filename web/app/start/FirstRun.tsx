@@ -13,11 +13,13 @@ import { PAY_FREQUENCIES } from "@/lib/budget/schema";
 import { takeHome } from "@/lib/budget/takehome";
 import type { LoadedCard } from "@/lib/cards/load";
 import { runMoneyCheck } from "@/lib/check/engine";
-import { HELP_ANSWERS, MAX_HELP_ANSWERS, firstRunStacks, stacksFor, type HelpAnswer, type StackId } from "@/lib/dashboard/stacks";
+import { HELP_ANSWERS, MAX_HELP_ANSWERS, firstRunStacks, impliedSetup, setupQuestions, stacksFor, type HelpAnswer, type SetupContext, type SetupQuestion, type StackId } from "@/lib/dashboard/stacks";
 import { MAX_GOAL_MONTHS, goalPlan, goalsMonthly } from "@/lib/goals/engine";
 import { GOAL_KINDS, MAX_GOALS, type Goal, type GoalKind, type GoalPace } from "@/lib/goals/schema";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
+import { useMyShared } from "@/lib/household/SharedProvider";
 import { useProfile } from "@/lib/profile/ProfileProvider";
+import { SETUP_CARDS, SETUP_FAMILY, SETUP_INVEST, SETUP_SHARES, type SetupAnswers } from "@/lib/profile/setup";
 import { DERIVED } from "@/lib/profile/source";
 import { PROVINCES, PROVINCE_CODES } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, CURRENT_TAX_YEAR_READ_ON } from "@/lib/tax/years";
@@ -27,7 +29,7 @@ import { formatDay, formatMoney, formatMonth, numberLocale } from "@/lib/ui/mone
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-type Step = "help" | "goalKind" | "goalCost" | "goalSaved" | "goalDate" | "goalPace" | "goals" | "province" | "pay" | "freq" | "rrsp" | "plan" | "result";
+type Step = "help" | "goalKind" | "goalCost" | "goalSaved" | "goalDate" | "goalPace" | "goals" | "province" | "pay" | "freq" | "rrsp" | SetupQuestion | "plan" | "result";
 const GOAL_DETAILS: Step[] = ["goalCost", "goalSaved", "goalDate", "goalPace"];
 const FREQ_LABEL = { weekly: "freqWeekly", biweekly: "freqBiweekly", semimonthly: "freqSemimonthly", monthly: "freqMonthly" } as const;
 
@@ -35,7 +37,9 @@ const FREQ_LABEL = { weekly: "freqWeekly", biweekly: "freqBiweekly", semimonthly
  * The first run (docs/design/onboarding.md; backlog item 31, Dimitri's five onboarding rules, and
  * the design team's setup decisions of Dec 21, 2026). One question per screen: what you want help
  * with; a goal one detail at a time (kind, cost, saved, date, pace) and whether to add another;
- * province; salary; how often you're paid; your RRSP if you asked about tax; your plan; then the
+ * province; salary; how often you're paid; your RRSP if you asked about tax; then the setup
+ * questions that turn on stacks (credit card, household, investments or a work pension, shared
+ * costs), each asked only when the profile and help answers don't already answer it; your plan; then the
  * last look, which leads with the money check's result and shows take-home second. Every answer
  * goes into the shared profile as it's given; nothing is sent anywhere until the person signs in.
  * Skip and Back are on every screen, nothing is picked for the person, and focus moves to each
@@ -45,6 +49,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
   const s = t.start;
   const g = t.goals;
   const { profile, ready, update } = useProfile();
+  const { mine: shared } = useMyShared();
   const today = useMemo(() => todayIso(), []);
   const money = useMasked((n: number) => formatMoney(n, locale));
   const [answers, setAnswers] = useState<HelpAnswer[]>([]);
@@ -57,6 +62,18 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
 
   const goals = profile.goals;
   const goal = goals.find((x) => x.id === editing) ?? null;
+  // What the profile held when the first run opened, so answering the household question here
+  // (which writes a partner into the profile) doesn't take its own screen away.
+  const [startedWith, setStartedWith] = useState<Pick<SetupContext, "currentCard" | "household"> | null>(null);
+  useEffect(() => {
+    if (ready && !startedWith) setStartedWith({ currentCard: profile.currentCard, household: profile.household });
+  }, [ready, startedWith, profile.currentCard, profile.household]);
+  const ctx: SetupContext = { answers, currentCard: startedWith?.currentCard ?? profile.currentCard, household: startedWith?.household ?? profile.household, inSharedBudget: shared !== null };
+  const asked = setupQuestions(ctx);
+  // A question stays while it's on screen, even if a late answer (a shared budget loading) settles it.
+  const questions = (["cards", "family", "invest", "shares"] as const).filter((q) => asked.includes(q) || q === step);
+  const setup: SetupAnswers = { ...profile.setup, ...impliedSetup(ctx) };
+  const answer = (change: Partial<SetupAnswers>) => update({ setup: { ...profile.setup, ...change } });
   const steps: Step[] = [
     "help",
     "goalKind",
@@ -66,6 +83,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
     "pay",
     "freq",
     ...(answers.includes("tax") ? (["rrsp"] as const) : []),
+    ...questions,
     "plan",
     "result",
   ];
@@ -78,7 +96,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
 
   const go = (next: Step) => {
     moved.current = true;
-    if (next === "plan" && step !== "plan") setStacksOn(stacksFor(answers, goals.length > 0));
+    if (next === "plan" && step !== "plan") setStacksOn(stacksFor(answers, goals.length > 0, setup));
     setStep(next);
   };
   const forward = () => go(steps[Math.min(at + 1, steps.length - 1)]);
@@ -347,19 +365,82 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
         </>
       )}
 
+      {step === "cards" && (
+        <>
+          {title(s.cardsHeading)}
+          <fieldset>
+            <legend className="muted"><RichText text={s.cardsHint} /></legend>
+            <div className="choice-list">
+              {SETUP_CARDS.map((v) => row(v, <input type="radio" name="setup-cards" checked={profile.setup.cards === v} onChange={() => answer({ cards: v })} />, s[v]))}
+            </div>
+          </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "family" && (
+        <>
+          {title(s.familyHeading)}
+          <fieldset>
+            <legend className="muted">{s.familyHint}</legend>
+            <div className="choice-list">
+              {SETUP_FAMILY.map((v) =>
+                row(
+                  v,
+                  <input
+                    type="radio"
+                    name="setup-family"
+                    checked={profile.setup.family === v}
+                    onChange={() => update({ setup: { ...profile.setup, family: v }, household: { ...profile.household, partner: v === "partner" || v === "both" } })}
+                  />,
+                  s.family[v],
+                ),
+              )}
+            </div>
+          </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "invest" && (
+        <>
+          {title(s.investHeading)}
+          <fieldset>
+            <legend className="muted"><RichText text={s.investHint} /></legend>
+            <div className="choice-list">
+              {SETUP_INVEST.map((v) => row(v, <input type="radio" name="setup-invest" checked={profile.setup.invest === v} onChange={() => answer({ invest: v })} />, s.invest[v]))}
+            </div>
+          </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
+      {step === "shares" && (
+        <>
+          {title(s.sharesHeading)}
+          <fieldset>
+            <legend className="muted">{s.sharesHint}</legend>
+            <div className="choice-list">
+              {SETUP_SHARES.map((v) => row(v, <input type="radio" name="setup-shares" checked={profile.setup.shares === v} onChange={() => answer({ shares: v })} />, s[v]))}
+            </div>
+          </fieldset>
+          {nav({ label: s.next, onClick: forward })}
+        </>
+      )}
+
       {step === "plan" && (
         <>
           {title(s.planHeading)}
           <fieldset>
             <legend className="muted">{s.planHint}</legend>
             <div className="choice-list">
-              {stacksFor(answers, goals.length > 0).map((id) =>
+              {stacksFor(answers, goals.length > 0, setup).map((id) =>
                 row(
                   id,
                   <input
                     type="checkbox"
                     checked={stacksOn.includes(id)}
-                    onChange={(e) => setStacksOn(e.target.checked ? stacksFor(answers, goals.length > 0).filter((x) => x === id || stacksOn.includes(x)) : stacksOn.filter((x) => x !== id))}
+                    onChange={(e) => setStacksOn(e.target.checked ? stacksFor(answers, goals.length > 0, setup).filter((x) => x === id || stacksOn.includes(x)) : stacksOn.filter((x) => x !== id))}
                   />,
                   <RichText text={t.stacks.names[id]} />,
                 ),

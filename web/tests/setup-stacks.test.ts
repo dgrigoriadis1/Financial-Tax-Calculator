@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { bestByCategory, type Card } from "../lib/cards/engine";
+import { DEFAULT_STACKS, EMPTY_STACKS, impliedSetup, relevantStacks, setupQuestions, setupStacks, stacksFor, suggestedStacks, firstRunStacks, type SetupContext } from "../lib/dashboard/stacks";
+import { en, fr } from "../lib/i18n/dictionaries";
+import { EMPTY_HOUSEHOLD, EMPTY_PROFILE, parseProfile } from "../lib/profile/schema";
+import { EMPTY_SETUP, parseSetup } from "../lib/profile/setup";
+
+// Design team's setup decisions, Dec 21, 2026 (anna-design/handoff/step3-setup.md section 2):
+// which setup answers turn on which stacks. Uses credit cards: Cards. Kids or a partner: Family
+// and Benefits. Investments or a work pension: Gains and Pension. Shares costs: Shared costs.
+// Everything else stays off, offered as a suggestion on Home.
+
+const ctx = (over: Partial<SetupContext> = {}): SetupContext => ({ answers: [], currentCard: "none", household: EMPTY_HOUSEHOLD, inSharedBudget: false, ...over });
+
+describe("setup answers to stacks", () => {
+  it("each answer turns on the stacks the table names, and nothing else", () => {
+    expect(setupStacks(EMPTY_SETUP)).toEqual([]);
+    expect(setupStacks({ ...EMPTY_SETUP, cards: "yes" })).toEqual(["cards"]);
+    expect(setupStacks({ ...EMPTY_SETUP, cards: "no" })).toEqual([]);
+    expect(setupStacks({ ...EMPTY_SETUP, family: "kids" })).toEqual(["family", "benefits"]);
+    expect(setupStacks({ ...EMPTY_SETUP, family: "partner" })).toEqual(["family", "benefits"]);
+    expect(setupStacks({ ...EMPTY_SETUP, family: "alone" })).toEqual([]);
+    expect(setupStacks({ ...EMPTY_SETUP, invest: "investments" })).toEqual(["gains", "pension"]);
+    // A pension through work points to Pension; capital gains only follow investments.
+    expect(setupStacks({ ...EMPTY_SETUP, invest: "pension" })).toEqual(["pension"]);
+    expect(setupStacks({ ...EMPTY_SETUP, invest: "both" })).toEqual(["gains", "pension"]);
+    expect(setupStacks({ ...EMPTY_SETUP, invest: "neither" })).toEqual([]);
+    expect(setupStacks({ ...EMPTY_SETUP, shares: "yes" })).toEqual(["shared"]);
+  });
+
+  it("the plan adds them after the four and the help answers, once each", () => {
+    const setup = { cards: "yes", family: "both", invest: "pension", shares: "yes" } as const;
+    expect(stacksFor(["cards", "tax"], true, setup)).toEqual([...DEFAULT_STACKS, "cards", "room", "family", "benefits", "pension", "shared", "goals"]);
+    expect(stacksFor(["benefits"], false, { ...EMPTY_SETUP, family: "kids" })).toEqual([...DEFAULT_STACKS, "benefits", "family"]);
+  });
+
+  it("asks each question only when the profile and help answers don't already answer it", () => {
+    expect(setupQuestions(ctx())).toEqual(["cards", "family", "invest", "shares"]);
+    expect(setupQuestions(ctx({ answers: ["cards"] }))).toEqual(["family", "invest", "shares"]);
+    expect(setupQuestions(ctx({ currentCard: "test-card" }))).toEqual(["family", "invest", "shares"]);
+    expect(setupQuestions(ctx({ household: { ...EMPTY_HOUSEHOLD, children6to17: 2 } }))).toEqual(["cards", "invest", "shares"]);
+    expect(setupQuestions(ctx({ inSharedBudget: true }))).toEqual(["cards", "family", "invest"]);
+    expect(impliedSetup(ctx({ answers: ["cards"], household: { ...EMPTY_HOUSEHOLD, partner: true, childrenUnder6: 1 }, inSharedBudget: true }))).toEqual({ cards: "yes", family: "both", shares: "yes" });
+    expect(impliedSetup(ctx({ household: { ...EMPTY_HOUSEHOLD, partner: true } }))).toEqual({ family: "partner" });
+  });
+
+  it("a stack switched off on the plan screen stays a suggestion on Home", () => {
+    const p = { ...EMPTY_PROFILE, setup: { cards: "yes", family: "kids", invest: "investments", shares: "yes" } as const };
+    expect(relevantStacks(p)).toEqual(["gains", "family", "cards", "benefits", "pension", "shared"]);
+    const prefs = firstRunStacks(EMPTY_STACKS, [...DEFAULT_STACKS, "cards"]);
+    expect(suggestedStacks(prefs, p)).toEqual(["gains", "family", "benefits", "pension", "shared"]);
+    // Answers that point nowhere suggest nothing.
+    expect(relevantStacks({ ...EMPTY_PROFILE, setup: { cards: "no", family: "alone", invest: "neither", shares: "no" } })).toEqual([]);
+  });
+
+  it("answers save in the one profile and read back safely", () => {
+    expect(parseProfile({ province: "ON" }).setup).toEqual(EMPTY_SETUP);
+    expect(parseProfile({ setup: { cards: "yes", family: "kids", invest: "both", shares: "no" } }).setup).toEqual({ cards: "yes", family: "kids", invest: "both", shares: "no" });
+    expect(parseSetup({ cards: "maybe", family: 3, invest: "<b>", shares: "yes" })).toEqual({ ...EMPTY_SETUP, shares: "yes" });
+    expect(parseSetup("nope")).toEqual(EMPTY_SETUP);
+  });
+
+  it("every new string is in English and French", () => {
+    for (const k of ["cards", "benefits", "pension", "shared"] as const) {
+      expect(en.stacks.names[k]).toBeTruthy();
+      expect(fr.stacks.names[k]).toBeTruthy();
+    }
+    expect(Object.keys(fr.stacks).sort()).toEqual(Object.keys(en.stacks).sort());
+    expect(Object.keys(fr.start.family).sort()).toEqual(Object.keys(en.start.family).sort());
+    expect(Object.keys(fr.start.invest).sort()).toEqual(Object.keys(en.start.invest).sort());
+  });
+});
+
+// Test cards only: made-up figures, not real products.
+const base = { kind: "cashback" as const, annualFee: 0, fxFeePct: 2.5, perks: [], sourceUrl: "https://example.test/", checkedOn: "2026-12-14" };
+const grocer: Card = { ...base, id: "a", issuer: "Test Bank", name: "Grocer", earn: { grocery: { rate: 4 }, other: { rate: 1 } } };
+const diner: Card = { ...base, id: "b", issuer: "Test Bank", name: "Diner", earn: { dining: { rate: 3 }, other: { rate: 1 } }, checkedOn: "2026-12-10" };
+const traveller: Card = { ...base, id: "c", issuer: "Test Bank", name: "Traveller", fxFeePct: 0, earn: { other: { rate: 1 } }, incomePersonal: 80000 };
+const stale: Card = { ...base, id: "d", issuer: "Test Bank", name: "Old", earn: { grocery: { rate: 10 } }, stale: true };
+
+describe("best card for each spend (Cards stack)", () => {
+  it("picks the card that earns most on each kind of spending, biggest spending first", () => {
+    const best = bestByCategory([grocer, diner, stale], { grocery: 500, dining: 300, other: 100 });
+    expect(best.map((b) => [b.category, b.card.id, Math.round(b.annualValue)])).toEqual([
+      ["grocery", "a", 240],
+      ["dining", "b", 108],
+      ["other", "a", 12],
+    ]);
+  });
+
+  it("counts a card's foreign fee against foreign spending, and leaves out cards above the income", () => {
+    expect(bestByCategory([grocer, traveller], { foreign: 100 }).map((b) => b.card.id)).toEqual(["c"]);
+    expect(bestByCategory([grocer, traveller], { foreign: 100 }, { income: 50000 })).toEqual([]);
+    expect(bestByCategory([grocer], {})).toEqual([]);
+  });
+});
