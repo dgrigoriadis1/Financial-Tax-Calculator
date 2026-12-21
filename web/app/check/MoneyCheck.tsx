@@ -13,6 +13,7 @@ import { checkBenefits } from "@/lib/benefits/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { compareForProfile, optionLabel } from "@/lib/next1000/engine";
 import { idleCashCost } from "@/lib/cash/engine";
+import { RATES_CHECKED_ON, ratesByRegular } from "@/lib/cash/rates";
 import { feeCheck } from "@/lib/networth/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 
@@ -44,6 +45,8 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
+  const pctRate = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 100);
+  const dateLong = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
   const num = (raw: string) => {
     const v = Number(raw);
@@ -115,6 +118,27 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
             <input type="number" inputMode="decimal" min={0} max={30} step={0.05} value={profile.idleCash.savingsRate || ""} onChange={(e) => setCash({ savingsRate: num(e.target.value) })} />
           </label>
         </div>
+        <details>
+          <summary>{fill(t.cash.postedTitle, { date: dateLong(RATES_CHECKED_ON) })}</summary>
+          <table>
+            <caption className="visually-hidden">{t.cash.postedTitle.replace(" {date}", "")}</caption>
+            <thead>
+              <tr><th scope="col">{t.cash.colAccount}</th><th scope="col">{t.cash.colRegular}</th></tr>
+            </thead>
+            <tbody>
+              {ratesByRegular().map((r) => (
+                <tr key={r.bank}>
+                  <th scope="row"><a href={r.source} target="_blank" rel="noopener noreferrer">{r.bank} {r.account}</a></th>
+                  <td>
+                    {r.regular[0] === r.regular[1] ? pctRate(r.regular[0]) : fill(t.cash.range, { low: pctRate(r.regular[0]), high: pctRate(r.regular[1]) })}
+                    {r.promo && <> <span className="muted">{t.cash.promo}</span></>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted"><RichText text={t.cash.postedNote} /></p>
+        </details>
       </fieldset>
 
       <section aria-live="polite">

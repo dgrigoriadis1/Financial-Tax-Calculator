@@ -85,7 +85,7 @@ describe("benefit effect and room checks", () => {
   });
 
   it("counts the Ontario energy and property tax credit when rent is in the profile", () => {
-    const home = { rentPaid: 18000, propertyTax: 0, senior: false, northernOntario: false };
+    const home = { rentPaid: 18000, propertyTax: 0, senior: false, northernOntario: false, dentalCoverage: false };
     const r = compareNext({ ...base, province: "ON", income: 40000, home });
     const rrsp = opt(r, "rrsp");
     // OEPTC: 20% of rent is $3,600; $290 energy + $73 + $360 property = $723, less 2% above $29,047

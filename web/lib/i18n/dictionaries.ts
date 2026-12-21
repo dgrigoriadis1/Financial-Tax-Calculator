@@ -521,6 +521,7 @@ export const en = {
     openIn: "Open in {anna}:",
   },
   benefits: {
+    dental: "I have dental coverage through work, a pension, a family member's plan or one I pay for",
     title: "Benefits you may qualify for",
     intro: "{anna} checks your details against government benefits and credits. Each one links to its official page, where you can confirm and apply. This isn't advice.",
     income: "Your yearly income before tax",
@@ -567,6 +568,7 @@ export const en = {
       nlIncome: "Newfoundland and Labrador income supplement",
       peChild: "Prince Edward Island child benefit",
       peEssentials: "Prince Edward Island essentials benefit",
+      cdcp: "Canadian Dental Care Plan",
     },
     notes: {
       ccb: "Paid monthly from July 2026 to June 2027, based on your family's 2025 returns. Both partners need to file to keep it coming. You apply once, usually when a child is born.",
@@ -589,6 +591,7 @@ export const en = {
       nlIncome: "Paid every three months with the Canada Groceries and Essentials Benefit. The CRA page gives the most it pays but not the income limits, so check the official page.",
       peChild: "Paid monthly with the Canada child benefit from July 2026 to June 2027: $34.16 a child each month under $45,000 of family income, $24.16 up to $80,000.",
       peEssentials: "Replaces the Prince Edward Island sales tax credit from November 2026, paid every three months with the Canada Groceries and Essentials Benefit. Everyone who qualifies gets at least $175.",
+      cdcp: "Pays part of the cost of dental care for people with no private dental coverage, adjusted family net income under $90,000, a filed 2025 return (both partners) and Canadian residence. Coverage through work, a pension, a family member's plan or a health spending account rules it out, even if you never use it. Box 45 of your T4 shows what your employer reported. You apply on Canada.ca.",
     },
     nfa: "Estimates to help you look, not advice. Each benefit depends on your whole situation, and the official page has the final word.",
   },
@@ -907,6 +910,12 @@ export const en = {
     nfa: "Your own figures, added up. Not financial advice.",
   },
   cash: {
+    postedTitle: "Regular savings rates banks post, checked {date}",
+    colAccount: "Account",
+    colRegular: "Regular rate",
+    range: "{low} to {high}",
+    promo: "(higher promo rate for new clients at first)",
+    postedNote: "The rate that applies after any promo, from each bank's own page. Larger balances can earn more at some banks, and rates change often, so check the page before you move money. {anna} earns nothing from any bank.",
     heading: "Cash in your chequing account (optional)",
     hint: "What usually sits there, and the rates on your chequing and on a savings account you already have. {anna} uses only the rates you enter.",
     balance: "Usual balance",
@@ -1789,6 +1798,7 @@ export const fr: Dictionary = {
     openIn: "Ouvrir dans {anna} :",
   },
   benefits: {
+    dental: "J'ai une assurance dentaire par mon travail, un régime de retraite, le régime d'un membre de ma famille ou une assurance que je paie",
     title: "Prestations auxquelles vous pourriez avoir droit",
     intro: "{anna} compare vos renseignements aux prestations et crédits gouvernementaux. Chacun renvoie à sa page officielle, où vous pouvez vérifier et faire une demande. Ce n'est pas un conseil.",
     income: "Votre revenu annuel avant impôt",
@@ -1835,6 +1845,7 @@ export const fr: Dictionary = {
       nlIncome: "Supplément au revenu de Terre-Neuve-et-Labrador",
       peChild: "Prestation pour enfants de l'Île-du-Prince-Édouard",
       peEssentials: "Prestation pour les biens essentiels de l'Île-du-Prince-Édouard",
+      cdcp: "Régime canadien de soins dentaires",
     },
     notes: {
       ccb: "Versée chaque mois de juillet 2026 à juin 2027, selon les déclarations de 2025 de votre famille. Les deux conjoints doivent produire leur déclaration pour continuer à la recevoir. Vous en faites la demande une fois, souvent à la naissance d'un enfant.",
@@ -1857,6 +1868,7 @@ export const fr: Dictionary = {
       nlIncome: "Versé tous les trois mois avec la Prestation canadienne pour l'épicerie et les produits essentiels. La page de l'ARC donne le montant maximal, mais pas les seuils de revenu; consultez la page officielle.",
       peChild: "Versée chaque mois avec l'Allocation canadienne pour enfants de juillet 2026 à juin 2027 : 34,16 $ par enfant par mois sous 45 000 $ de revenu familial, 24,16 $ jusqu'à 80 000 $.",
       peEssentials: "Remplace le crédit de taxe de vente de l'Île-du-Prince-Édouard depuis novembre 2026, versée tous les trois mois avec la Prestation canadienne pour l'épicerie et les produits essentiels. Toute personne admissible reçoit au moins 175 $.",
+      cdcp: "Paie une partie des soins dentaires des personnes sans assurance dentaire privée, dont le revenu familial net rajusté est inférieur à 90 000 $, qui ont produit leur déclaration de 2025 (les deux conjoints) et qui résident au Canada. Une couverture par l'employeur, un régime de retraite, le régime d'un membre de la famille ou un compte de dépenses de santé l'exclut, même si vous ne l'utilisez jamais. La case 45 de votre T4 indique ce que votre employeur a déclaré. Vous faites la demande sur Canada.ca.",
     },
     nfa: "Des estimations pour vous orienter, pas des conseils. Chaque prestation dépend de l'ensemble de votre situation, et la page officielle a le dernier mot.",
   },
@@ -2175,6 +2187,12 @@ export const fr: Dictionary = {
     nfa: "Vos propres chiffres, additionnés. Pas des conseils financiers.",
   },
   cash: {
+    postedTitle: "Taux d'épargne réguliers affichés par les banques, vérifiés le {date}",
+    colAccount: "Compte",
+    colRegular: "Taux régulier",
+    range: "{low} à {high}",
+    promo: "(taux promotionnel plus élevé au début pour les nouveaux clients)",
+    postedNote: "Le taux qui s'applique après toute promotion, tiré de la page de chaque banque. Certains comptes paient plus sur les soldes élevés et les taux changent souvent; vérifiez la page avant de déplacer de l'argent. {anna} ne reçoit rien d'aucune banque.",
     heading: "Argent dans votre compte chèques (facultatif)",
     hint: "Ce qui y reste habituellement, et les taux de votre compte chèques et d'un compte épargne que vous avez déjà. {anna} utilise seulement les taux que vous entrez.",
     balance: "Solde habituel",

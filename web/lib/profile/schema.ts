@@ -117,6 +117,8 @@ export interface HomeCosts {
   senior: boolean;
   /** Lived in Northern Ontario on December 31 of the last tax year. */
   northernOntario: boolean;
+  /** Has access to private dental coverage (work, pension, a family member's plan or one they bought). */
+  dentalCoverage: boolean;
 }
 
 export interface RespChild {
@@ -144,7 +146,7 @@ export interface GuardLog {
 export const MAX_RESP_CHILDREN = 6;
 export const EMPTY_GUARD: GuardLog = { tfsaIn: 0, tfsaOut: 0, rrspIn: 0, fhsaIn: 0, resp: [] };
 
-export const EMPTY_HOME: HomeCosts = { rentPaid: 0, propertyTax: 0, senior: false, northernOntario: false };
+export const EMPTY_HOME: HomeCosts = { rentPaid: 0, propertyTax: 0, senior: false, northernOntario: false, dentalCoverage: false };
 /** Rates above this are taken as a typo. */
 export const MAX_DEBT_RATE = 60;
 
@@ -279,7 +281,7 @@ const profileSchema = z.object({
     .object({ balance: amount, chequingRate: z.unknown().transform(rate), savingsRate: z.unknown().transform(rate) })
     .catch(EMPTY_IDLE_CASH),
   home: z
-    .object({ rentPaid: amount, propertyTax: amount, senior: z.boolean().catch(false), northernOntario: z.boolean().catch(false) })
+    .object({ rentPaid: amount, propertyTax: amount, senior: z.boolean().catch(false), northernOntario: z.boolean().catch(false), dentalCoverage: z.boolean().catch(false) })
     .catch(EMPTY_HOME),
   debts: z
     .array(
