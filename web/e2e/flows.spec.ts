@@ -105,7 +105,7 @@ test("net worth: what you own less what you owe, with the fee check", async ({ p
   await page.getByLabel(t.next.balance).fill("10000");
   await expect(page.getByText("$40,000", { exact: true })).toBeVisible();
   await expect(page.getByText(w.feesLine.replace("{amount}", "$1,000"))).toBeVisible();
-  await page.getByLabel(w.pastMonth).fill("2026-06");
+  await page.getByLabel(w.pastMonth, { exact: true }).fill("2026-06");
   await page.getByLabel(w.pastNet).fill("20000");
   await page.getByRole("button", { name: w.pastAdd }).click();
   await expect(page.getByText(/\+\$20,000 since/)).toBeVisible();
