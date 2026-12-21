@@ -62,6 +62,36 @@ function parseTuple(src: string): Value[] {
   return out;
 }
 
+/** Top-level "( ... )" groups of a VALUES list, read character by character (quotes with '' escapes kept whole). */
+function tuplesOf(src: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = -1;
+  let inQuote = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQuote) {
+      if (ch === "'") {
+        if (src[i + 1] === "'") i++;
+        else inQuote = false;
+      }
+      continue;
+    }
+    if (ch === "'") inQuote = true;
+    else if (ch === "(") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === ")") {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        out.push(src.slice(start, i + 1));
+        start = -1;
+      }
+    }
+  }
+  return out;
+}
+
 /** Rows of every "insert into public.<table> (cols) values (...), (...);" in the SQL. */
 function rowsOf(sql: string, table: string): Row[] {
   const rows: Row[] = [];
@@ -73,7 +103,7 @@ function rowsOf(sql: string, table: string): Row[] {
   for (const m of body.matchAll(re)) {
     const cols = m[1].split(",").map((c) => c.trim());
     // Each tuple starts on its own line with " (" and ends with ")" or "),".
-    const tuples = m[2].match(/\((?:'(?:[^']|'')*'|[^()'])*\)/g) ?? [];
+    const tuples = tuplesOf(m[2]);
     for (const t of tuples) {
       const vals = parseTuple(t.slice(1, -1));
       rows.push(Object.fromEntries(cols.map((c, k) => [c, vals[k] ?? null])));
