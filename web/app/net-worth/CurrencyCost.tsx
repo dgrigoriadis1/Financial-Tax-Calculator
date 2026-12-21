@@ -58,14 +58,14 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
         <table>
           <caption className="visually-hidden">{fill(f.caption, { amount: money(yearly) })}</caption>
           <thead>
-            <tr><th scope="col">{f.colWhere}</th><th scope="col">{f.colRate}</th><th scope="col">{f.colCost}</th></tr>
+            <tr><th scope="col">{f.colWhere}</th><th scope="col" className="num">{f.colRate}</th><th scope="col" className="num">{f.colCost}</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
                 <th scope="row">{r.id === "own" ? f.yourRate : <a href={r.source} target="_blank" rel="noopener noreferrer">{r.name}</a>}</th>
-                <td>{pct(r.pct)}</td>
-                <td>{money(r.cost)}</td>
+                <td className="num">{pct(r.pct)}</td>
+                <td className="num">{money(r.cost)}</td>
               </tr>
             ))}
           </tbody>

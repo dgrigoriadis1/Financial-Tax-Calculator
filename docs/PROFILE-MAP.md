@@ -54,6 +54,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | --- | --- | --- |
 | Browser key `anna-look`, `anna-look-device`, `anna-style`, `anna-look-custom` | look and colours | Appearance, not money; read before the page paints |
 | Browser key `anna-hide-amounts` | hide-amounts switch | A screen setting for this device |
+| Browser key `anna_profile_unsaved` | the signed-in account's id, while this device holds profile changes that account hasn't saved yet | A flag, not a figure: the next visit sends those changes up instead of taking the older account copy (`lib/profile/sync.ts`) |
 | Session key `anna-counted` | tools already counted this visit | Stops double counting; no amounts |
 | Cookies | language, sign-in session, shared-budget invite while signing in | Not figures |
 | `audit_events` table | account security log | Security record |

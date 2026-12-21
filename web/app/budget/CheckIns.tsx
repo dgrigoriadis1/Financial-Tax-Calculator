@@ -34,25 +34,28 @@ export function CheckIns({
   const b = t.budget;
   const [editing, setEditing] = useState<string | null>(null);
   const [actual, setActual] = useState("");
-  if (questions.length === 0) return null;
+  // One short line for screen readers once a question is answered, not the whole list again.
+  const [done, setDone] = useState("");
+  if (questions.length === 0) return done ? <p className="visually-hidden" role="status">{done}</p> : null;
 
   const key = (q: CheckInQuestion) => `${q.bill}:${q.date}`;
   const answer = (q: CheckInQuestion, value: number | null) => {
     setBudget(answerCheckIn(budget, q, value, newId(), today));
     setEditing(null);
     setActual("");
+    setDone(fill(b.checkInDone, { name: q.name }));
   };
 
   return (
-    <section className="card space-below" aria-live="polite">
-      <h2 className="flush-top">{b.checkInHeading}</h2>
+    <section className="card space-below" aria-labelledby="check-ins">
+      <h2 id="check-ins" className="flush-top">{b.checkInHeading}</h2>
       <p className="muted"><RichText text={b.checkInIntro} /></p>
-      <ul className="list">
+      <ul className="list checkin-list">
         {questions.map((q) => (
           <li key={key(q)}>
             <span>{fill(b.checkInQuestion, { name: q.name, amount: money(q.amount), date: dateName(q.date) })}</span>
             {editing === key(q) ? (
-              <span className="btn-row">
+              <span className="checkin-actions">
                 <label>
                   {b.checkInActual}
                   <input type="number" inputMode="decimal" min={0} step={1} value={actual} onChange={(e) => setActual(e.target.value)} />
@@ -62,7 +65,7 @@ export function CheckIns({
                 </button>
               </span>
             ) : (
-              <span className="btn-row">
+              <span className="checkin-actions">
                 <button type="button" className="btn" onClick={() => answer(q, null)}>{b.checkInYes}</button>
                 <button type="button" className="btn secondary" onClick={() => { setEditing(key(q)); setActual(String(q.amount)); }}>
                   {b.checkInDifferent}
@@ -73,6 +76,7 @@ export function CheckIns({
         ))}
       </ul>
       <p className="muted">{b.checkInNote}</p>
+      <p className="visually-hidden" role="status">{done}</p>
     </section>
   );
 }

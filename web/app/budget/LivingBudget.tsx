@@ -145,7 +145,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
     <div>
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
 
-      <section aria-live="polite" className="results space-below">
+      <section className="results space-below">
         {!ready ? null : !paid ? (
           <p className="notice"><RichText text={b.needSalary} /></p>
         ) : (
@@ -164,7 +164,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
             <div className="stat">
               <div className="label">{monthName(thisMonth.month)}</div>
-              <Figure {...fig} amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? b.summaryShort : b.summaryLeft} owed={thisMonth.leftOver < 0} />
+              <Figure {...fig} amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? b.summaryShort : b.summaryLeft} owed={thisMonth.leftOver < 0} live />
             </div>
           </>
         )}
@@ -593,12 +593,12 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
                         </div>
                       )}
                     </th>
-                    <td>{money(m.pay)}</td>
-                    <td>{money(m.regular)}</td>
-                    <td>{money(m.everyday)}</td>
-                    <td>{money(m.setAside)}</td>
-                    {goals.length > 0 && <td>{money(m.goals)}</td>}
-                    <td className={m.leftOver < 0 ? "error" : undefined}>{signed(m.leftOver)}</td>
+                    <td className="num">{money(m.pay)}</td>
+                    <td className="num">{money(m.regular)}</td>
+                    <td className="num">{money(m.everyday)}</td>
+                    <td className="num">{money(m.setAside)}</td>
+                    {goals.length > 0 && <td className="num">{money(m.goals)}</td>}
+                    <td className={m.leftOver < 0 ? "num error" : "num"}>{signed(m.leftOver)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -313,8 +313,8 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         )}
       </fieldset>
 
-      <section aria-live="polite">
-        {mine && <p><strong>{fill(s.yourShareLine, { amount: money(mine.monthly), share: pct(mine.fraction), count: String(mine.bills.length + mine.planned.length) })}</strong></p>}
+      <section>
+        {mine && <p aria-live="polite" aria-atomic="true"><strong>{fill(s.yourShareLine, { amount: money(mine.monthly), share: pct(mine.fraction), count: String(mine.bills.length + mine.planned.length) })}</strong></p>}
         <p className="muted">{canEdit ? s.countedNote : s.countedNoteLookOnly}</p>
         {canEdit && (
           <div className="btn-row">

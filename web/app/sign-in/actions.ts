@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-/** `email` hands the address back after a failed send, so the person doesn't type it again. */
+/** `email` hands the address back after a failed send, so the person doesn't type it again, and names where a sent link went. */
 export type SignInState = { status: "idle" | "sent" | "error" | "off"; email?: string };
 
 const emailSchema = z.string().trim().toLowerCase().email().max(254);
@@ -26,7 +26,7 @@ export async function requestMagicLink(_prev: SignInState, formData: FormData): 
       options: { emailRedirectTo: `${origin}/auth/callback` },
     });
     // Same answer whether or not the address has an account, so nobody can probe for members.
-    return error && error.status !== 429 ? { status: "error", email: typed } : { status: "sent" };
+    return error && error.status !== 429 ? { status: "error", email: typed } : { status: "sent", email: email.data };
   } catch {
     // Sign-in service unreachable or waking up: say so and keep the address.
     return { status: "error", email: typed };

@@ -20,7 +20,7 @@ test("money check: salary and spending give a result, then Was this useful?", as
   const errors = watchErrors(page);
   await page.goto("/check");
   await expect(page.getByText(t.check.enterSomething)).toBeVisible();
-  await page.getByLabel(t.check.province).selectOption("ON");
+  await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
   await page.getByLabel(t.check.income).fill("70000");
   await page.getByLabel(t.check.rrsp).fill("5000");
   await expect(page.getByText(t.check.enterSomething)).toBeHidden();
@@ -194,7 +194,7 @@ test("one salary change updates the tax calculator, budget and dashboard", async
   };
 
   await page.goto("/check");
-  await page.getByLabel(t.check.province).selectOption("ON");
+  await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
   await page.getByLabel(t.check.income).fill("60000");
   await page.getByLabel(t.check.rrsp).fill("3000");
   const lower = await payOnBudget();
@@ -592,7 +592,8 @@ test("parental leave: salary from the profile gives a month-by-month plan, and t
   await page.goto("/family/leave");
   await expect(page.getByText(l.needIncome)).toBeVisible();
   await page.goto("/check");
-  await page.getByLabel(t.check.province).selectOption("ON");
+  // Scope to #main: while the page streams in, a hidden copy of the form can sit outside it for a moment (CI, Dec 21).
+  await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
   await page.getByLabel(t.check.income).fill("70000");
   await page.goto("/family");
   await page.getByRole("link", { name: l.familyLink }).click();

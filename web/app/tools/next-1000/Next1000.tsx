@@ -71,8 +71,8 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
         <DebtsEditor t={t} locale={locale} />
       </fieldset>
 
-      <section aria-live="polite">
-        <h2>{fill(n.resultsHeading, { amount: money(result.amount) })}</h2>
+      <section>
+        <h2 aria-live="polite" aria-atomic="true">{fill(n.resultsHeading, { amount: money(result.amount) })}</h2>
         {income <= 0 && <p className="muted">{n.needIncome}</p>}
         <div className="cards">
           {result.options.map((o) => {

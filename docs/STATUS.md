@@ -116,6 +116,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-21 (tester pass: first run, goals and the five profile tools in a real browser)
+- **Done, by role:** Tester wrote browser flows (`web/e2e/goals-profile.spec.ts`, CI's browser job): the first run in English and French (help answers, a goal with amount, date and pace, the plan, the first look, keep going, then the budget's goal line, Goals column and goal-vs-spending headline), every first-run step at 320 px with nothing past the screen edge, the budget's goals card (pace changes the amount and landing month; Remove and Undo), and the five tools that keep figures in the profile (tax slips and deductions, pension timing, year turned 18, currency cost, parental leave): type, reload, same values and same result, in both languages; axe on each. Fixer closed the PR 156 leftovers: one table style (semibold muted headers, 1px row lines, figures right-aligned in the number font, `tests/tables.test.ts`); a failed save to the signed-in profile now says the change is kept on this device, with Retry, retries by itself and when back online, and a change that never reached the account is sent up on the next visit instead of being overwritten (`lib/profile/sync.ts`, `tests/sync.test.ts`, RESILIENCE cases 1, 4, 7, 14); live regions read one short result line, not whole panels (`tests/live-regions.test.ts`); check-in rows wrap with token spacing and 44 px buttons, and a one-line "Noted" for screen readers; sign-in shows where the link went and "Use a different email".
+- **Next:** release test (item 27) on the signed-in save path once accounts are on in a preview; design prep reviews the table style in every look.
+
 ### 2026-12-21 (onboarding rules)
 - **Done, by role:** Scout (Reels & Repos) noted Dimitri's five onboarding rules (no name, a welcome that says what Anna does, one question per screen, native inputs, ask the goal not a tour) in `docs/design/onboarding.md`, checked `/start` against them (3 met or to check, 2 not met) and updated the mockup to six screens. Backlog item 31.
 
@@ -169,7 +173,7 @@ Found while porting the original calculator. The port keeps the original behavio
 ### 2026-12-21 (three builders side by side, Dimitri's "Start them")
 - More cards: ten widely held cards read from each issuer's page and loaded after the security review, 42 in all (PR 155, `web/tests/card-data.test.ts` checks the data file).
 - Card statement dates: each card's next statement shows in the budget's next 60 days, dashboard Coming up, the reminder preview and the calendar feed for 12 months, with no amounts (PR 154).
-- Ready for testers: every page checked for errors, empty states and headings; a full-page error screen, an expired sign-in link message, a helper that keeps one failed load from breaking a page, and tables that wrap to the screen with no sideways scrolling (PR 156). Left for later: table styling, a message when a sync fails, large live regions read aloud, cramped check-in rows, "use a different email" on sign-in.
+- Ready for testers: every page checked for errors, empty states and headings; a full-page error screen, an expired sign-in link message, a helper that keeps one failed load from breaking a page, and tables that wrap to the screen with no sideways scrolling (PR 156). Left for later (all done Dec 21, tester pass, PR tester-batch2): table styling, a message when a sync fails, large live regions read aloud, cramped check-in rows, "use a different email" on sign-in.
 
 ### 2026-12-21 (card payment timing, Dimitri's "Both")
 - Cards and lines take a credit limit, cards a statement day. Anna shows the share of each limit in use, the overall share, and the next statement date to pay before (Equifax Canada on credit utilization, June 19, 2025). No target percentage, because Equifax gives none. The statement dates now show in Coming up and the calendar feed (PR 154).

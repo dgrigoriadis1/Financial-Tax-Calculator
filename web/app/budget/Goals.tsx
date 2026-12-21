@@ -50,7 +50,7 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
       <GoalsEditor t={t} locale={locale} today={today} goals={goals} onChange={setGoals} onRemove={onRemove} paydaysPerYear={plan.paydaysPerYear} />
 
       {check && check.status !== "none" && (
-        <div aria-live="polite">
+        <div>
           <h3>{g.checkHeading}</h3>
           {!paid ? (
             <p className="notice">{g.checkNeedPay}</p>
@@ -63,6 +63,7 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
                 amount={Math.abs(check.gap)}
                 line={check.status === "over" ? g.checkOver : g.checkUnder}
                 owed={check.status === "over"}
+                live
               />
               {check.status === "under" ? (
                 <p>{g.checkUnderNext}</p>

@@ -64,8 +64,8 @@ export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) 
         </label>
       </fieldset>
 
-      <section aria-live="polite">
-        <h2>{fill(p.bestHeading, { age: String(result.best), until: String(untilAge) })}</h2>
+      <section>
+        <h2 aria-live="polite" aria-atomic="true">{fill(p.bestHeading, { age: String(result.best), until: String(untilAge) })}</h2>
         {even !== null && <p>{fill(p.breakEven, { age: String(even) })}</p>}
         <TableScroll label={fill(p.tableCaption, { until: String(untilAge) })}>
         <table>
@@ -73,18 +73,18 @@ export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) 
           <thead>
             <tr>
               <th scope="col">{p.colStart}</th>
-              <th scope="col">{p.colCpp}</th>
-              <th scope="col">{p.colOas}</th>
-              <th scope="col">{fill(p.colTotal, { until: String(untilAge) })}</th>
+              <th scope="col" className="num">{p.colCpp}</th>
+              <th scope="col" className="num">{p.colOas}</th>
+              <th scope="col" className="num">{fill(p.colTotal, { until: String(untilAge) })}</th>
             </tr>
           </thead>
           <tbody>
             {result.rows.map((r) => (
               <tr key={r.startAge} aria-current={r.startAge === result.best ? "true" : undefined}>
                 <th scope="row">{r.startAge === result.best ? <strong>{r.startAge}</strong> : r.startAge}</th>
-                <td>{money(r.cppMonthly)}</td>
-                <td>{money(r.oasMonthly)}</td>
-                <td>{r.startAge === result.best ? <strong>{money(r.total)}</strong> : money(r.total)}</td>
+                <td className="num">{money(r.cppMonthly)}</td>
+                <td className="num">{money(r.oasMonthly)}</td>
+                <td className="num">{r.startAge === result.best ? <strong>{money(r.total)}</strong> : money(r.total)}</td>
               </tr>
             ))}
           </tbody>

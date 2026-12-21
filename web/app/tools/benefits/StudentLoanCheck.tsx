@@ -52,12 +52,12 @@ export function StudentLoanCheck({ t, locale }: { t: Dictionary; locale: Locale 
       {income <= 0 ? (
         <p className="muted">{l.needIncome} <Link href="/check">{t.nav.moneyCheck}</Link></p>
       ) : (
-        <div aria-live="polite">
+        <div>
           <p>{fill(l.familyLine, { size: String(r.familySize), income: money(r.monthlyIncome) })}</p>
           {r.zeroPayment ? (
-            <p className="stat-value">{fill(l.zero, { threshold: money(r.threshold) })}</p>
+            <p className="stat-value" aria-live="polite" aria-atomic="true">{fill(l.zero, { threshold: money(r.threshold) })}</p>
           ) : (
-            <p>
+            <p aria-live="polite" aria-atomic="true">
               {fill(l.reduced, { threshold: money(r.threshold), cap: money(r.cap) })}
               {studentLoanPayment > 0 && r.overCap > 0 && <> {fill(l.overCap, { over: money(r.overCap) })}</>}
             </p>

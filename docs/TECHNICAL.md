@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.27 (living document)**
+**Version 3.28 (living document)**
 **Last updated:** December 21, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -197,7 +197,19 @@ sources and when each set was last checked.
   load shows its own message instead of breaking the page; a full-page error
   screen as a last resort; an expired sign-in link gets its own message.
   Wide tables wrap to the screen (`components/TableScroll.tsx`, class
-  `table-fit`) so no page scrolls sideways.
+  `table-fit`) so no page scrolls sideways, and share one style (header
+  weight, 1px row lines, figures in `td.num` right-aligned in the number font;
+  `tests/tables.test.ts`).
+- **Saving to the account** (`lib/profile/sync.ts`, `components/SyncNotice.tsx`):
+  a failed save to the signed-in profile (offline, Supabase down or asleep,
+  sign-in expired) keeps the change on this device, says so with a Retry
+  button, and tries again on its own every 30 seconds and when the connection
+  comes back. A browser key `anna_profile_unsaved` (the account's id) marks
+  changes that never reached the account, so the next visit sends them up
+  instead of taking the older account copy. `tests/sync.test.ts`.
+- **Screen reader announcements**: only the one short result line is live
+  (`aria-live` with `aria-atomic`, `Figure`'s `live`), never a whole panel;
+  `tests/live-regions.test.ts`.
 - **Statement sorting** (`lib/statement/`): a bank or card CSV, OFX or QFX export (French exports included) sorted
   by merchant into categories in the browser; corrections are remembered.
   The file never leaves the browser.
@@ -295,6 +307,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 21, 2026 | 3.28 | Tester pass: browser flows for the first run in English and French (goal with amount, date and pace, plan, first look, keep going, the budget's set-aside and goal-vs-spending line), the budget's goals card (pace and Undo), the five tools that keep figures in the profile (reload keeps values and results), a 320 px check of every first-run step (`e2e/goals-profile.spec.ts`). PR 156 leftovers: one table style, a save-failed message with Retry (`lib/profile/sync.ts`), short live regions, roomier check-in rows, "Use a different email" on sign-in. |
 | Dec 21, 2026 | 3.27 | Five onboarding rules (`docs/design/onboarding.md`, Dimitri Dec 21); backlog item 31. |
 | Dec 21, 2026 | 3.26 | Eight text-only design skills from Meng To's MIT repo (`docs/SKILLS.md`, Dimitri Dec 21). |
 | Dec 21, 2026 | 3.25 | Goals and first run (Dimitri Dec 21, "Add it now"): `lib/goals/` (schema, set-asides at Push hard or Land close, goals against spending), goals in the profile, budget months, paycheque split, dashboard plan and savings room leftover; `/start` first run; `components/GoalsEditor.tsx`; `tests/goals.test.ts` and a browser flow. Team rule: ideas flow to every team and every job starts from the latest idea log, STATUS and design hand-off. |

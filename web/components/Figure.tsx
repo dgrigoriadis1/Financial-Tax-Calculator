@@ -37,9 +37,11 @@ interface Props {
   size?: "headline" | "tile";
   /** The heading level when the figure is the page's result heading. */
   as?: "p" | "h2";
+  /** Read out by screen readers when it changes: the one short line a result announces, not its whole panel. */
+  live?: boolean;
 }
 
-export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p" }: Props) {
+export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p", live = false }: Props) {
   const money = useMasked((n: number) => formatMoney(n, locale));
   const figure = <span className="figure-num">{text ?? `${sign}${money(amount ?? 0)}`}</span>;
   let content: ReactNode = figure;
@@ -56,7 +58,7 @@ export function Figure({ locale, labels, source, amount, text, line, vars = {}, 
   const cls = ["figure-value", line ? "" : "alone", owed ? "owe" : ""].filter(Boolean).join(" ");
   return (
     <div className={size === "tile" ? "figure figure-tile" : "figure"}>
-      <Tag className={cls}>{content}</Tag>
+      <Tag className={cls} {...(live ? { "aria-live": "polite" as const, "aria-atomic": true } : {})}>{content}</Tag>
       <p className="figure-source">{sourceText(labels, source, locale)}</p>
     </div>
   );

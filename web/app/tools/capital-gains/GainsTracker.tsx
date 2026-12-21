@@ -68,8 +68,8 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
       {error && <p className="error" role="alert"><RichText text={error} /></p>}
 
       {parsed && (
-        <section aria-live="polite">
-          {count(g.readNote, parsed.trades.length)}
+        <section>
+          <div aria-live="polite" aria-atomic="true">{count(g.readNote, parsed.trades.length)}</div>
           {count(g.foreignNote, parsed.foreign)}
           {count(g.skippedNote, parsed.skipped)}
           {count(g.unreadableNote, parsed.unreadable)}
@@ -83,20 +83,20 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <thead>
                   <tr>
                     <th scope="col">{g.year}</th>
-                    <th scope="col">{g.yearGains}</th>
-                    <th scope="col">{g.yearLosses}</th>
-                    <th scope="col">{g.yearNet}</th>
-                    <th scope="col">{g.yearTaxable}</th>
+                    <th scope="col" className="num">{g.yearGains}</th>
+                    <th scope="col" className="num">{g.yearLosses}</th>
+                    <th scope="col" className="num">{g.yearNet}</th>
+                    <th scope="col" className="num">{g.yearTaxable}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {result.years.map((y) => (
                     <tr key={y.year}>
                       <th scope="row">{y.year}</th>
-                      <td>{money(y.gains)}</td>
-                      <td>{money(y.losses)}</td>
-                      <td>{money(y.net)}</td>
-                      <td>{money(y.taxable)}</td>
+                      <td className="num">{money(y.gains)}</td>
+                      <td className="num">{money(y.losses)}</td>
+                      <td className="num">{money(y.net)}</td>
+                      <td className="num">{money(y.taxable)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -117,10 +117,10 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <tr>
                     <th scope="col">{g.date}</th>
                     <th scope="col">{g.symbol}</th>
-                    <th scope="col">{g.units}</th>
-                    <th scope="col">{g.proceeds}</th>
-                    <th scope="col">{g.acb}</th>
-                    <th scope="col">{g.gain}</th>
+                    <th scope="col" className="num">{g.units}</th>
+                    <th scope="col" className="num">{g.proceeds}</th>
+                    <th scope="col" className="num">{g.acb}</th>
+                    <th scope="col" className="num">{g.gain}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -128,10 +128,10 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                     <tr key={`${s.date}-${s.symbol}-${i}`}>
                       <td>{day(s.date)}</td>
                       <td>{s.symbol}</td>
-                      <td>{s.fromNegativeAcb ? "" : units(s.units)}</td>
-                      <td>{money(s.proceeds - s.fee)}</td>
-                      <td>{money(s.acb)}</td>
-                      <td>
+                      <td className="num">{s.fromNegativeAcb ? "" : units(s.units)}</td>
+                      <td className="num">{money(s.proceeds - s.fee)}</td>
+                      <td className="num">{money(s.acb)}</td>
+                      <td className="num">
                         {money(s.gain)}
                         {s.superficial && <><br /><span className="muted">{g.flagSuperficial}</span></>}
                         {s.fromNegativeAcb && <><br /><span className="muted">{g.flagRoc}</span></>}
@@ -152,18 +152,18 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <thead>
                   <tr>
                     <th scope="col">{g.symbol}</th>
-                    <th scope="col">{g.units}</th>
-                    <th scope="col">{g.acb}</th>
-                    <th scope="col">{g.acbPerUnit}</th>
+                    <th scope="col" className="num">{g.units}</th>
+                    <th scope="col" className="num">{g.acb}</th>
+                    <th scope="col" className="num">{g.acbPerUnit}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {result.holdings.map((h) => (
                     <tr key={h.symbol}>
                       <td>{h.symbol}</td>
-                      <td>{units(h.units)}</td>
-                      <td>{money(h.acb)}</td>
-                      <td>{money(h.acbPerUnit)}</td>
+                      <td className="num">{units(h.units)}</td>
+                      <td className="num">{money(h.acb)}</td>
+                      <td className="num">{money(h.acbPerUnit)}</td>
                     </tr>
                   ))}
                 </tbody>

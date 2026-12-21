@@ -110,7 +110,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
         </details>
       </fieldset>
 
-      <section aria-live="polite" className="cards">
+      <section className="cards">
         <div className="card">
           <h2 className="minor">{r.rrspTitle}</h2>
           {result.rrsp.deadline && result.rrsp.taxYear != null ? (
@@ -120,7 +120,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
           )}
           {result.rrsp.contribution > 0 && income > 0 ? (
             <>
-              <p><strong>{fill(r.rrspRefund, { amount: money(result.rrsp.contribution), refund: money(result.rrsp.refund) })}</strong></p>
+              <p aria-live="polite" aria-atomic="true"><strong>{fill(r.rrspRefund, { amount: money(result.rrsp.contribution), refund: money(result.rrsp.refund) })}</strong></p>
               <p className="muted">{fill(r.rrspRate, { rate: pct(result.rrsp.marginalRate) })}</p>
               {result.rrsp.deadline && budgetLine(result.rrsp.budgetCanCover)}
             </>

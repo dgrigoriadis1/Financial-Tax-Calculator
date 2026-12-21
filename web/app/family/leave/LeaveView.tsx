@@ -164,9 +164,9 @@ export function LeaveView({ t, locale }: { t: Dictionary; locale: Locale }) {
       </fieldset>
 
       {result && (
-        <section aria-live="polite" aria-labelledby="leave-result">
+        <section aria-labelledby="leave-result">
           <h2 id="leave-result">{l.resultHeading}</h2>
-          <p className="stat-value">
+          <p className="stat-value" aria-live="polite" aria-atomic="true">
             {fill(l.summary, { weeks: String(result.totalWeeks), start: day(start), end: day(result.end), gap: money(result.gap) })}
           </p>
           <p>
@@ -205,9 +205,9 @@ export function LeaveView({ t, locale }: { t: Dictionary; locale: Locale }) {
                 {result.months.map((m) => (
                   <tr key={m.month}>
                     <th scope="row">{monthName(m.month)}</th>
-                    <td>{money(m.usual)}</td>
-                    <td>{money(m.takeHome)}</td>
-                    <td>{money(m.drop)}</td>
+                    <td className="num">{money(m.usual)}</td>
+                    <td className="num">{money(m.takeHome)}</td>
+                    <td className="num">{money(m.drop)}</td>
                   </tr>
                 ))}
               </tbody>

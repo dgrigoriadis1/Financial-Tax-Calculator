@@ -16,7 +16,7 @@ export function CopyButton({ text, label, doneLabel }: { text: string; label: st
   };
   return (
     <button type="button" className="btn secondary" onClick={copy}>
-      <span aria-live="polite">{done ? doneLabel : label}</span>
+      <span aria-live="polite" aria-atomic="true">{done ? doneLabel : label}</span>
     </button>
   );
 }
