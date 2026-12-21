@@ -4,15 +4,15 @@ import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
-import { EMPTY_INPUTS, calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
+import { calculateTax, marginalRates, type TaxInputs } from "@/lib/tax/engine";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, TAX_YEARS, isTaxYear } from "@/lib/tax/years";
 import { saveScenario, type SaveResult } from "./actions";
 import { settle } from "@/lib/ui/safe";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { incomeTotals } from "@/lib/networth/income";
+import { taxFigureChange, taxInputsFrom } from "@/lib/profile/tax";
 
 type NumericKey = keyof Omit<TaxInputs, "province" | "provCredits" | "year">;
 
@@ -24,16 +24,9 @@ const SECTIONS: { key: "employmentSection" | "seSection" | "investSection" | "de
 ];
 
 export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
-  const { profile, ready, update } = useProfile();
-  const [inputs, setInputs] = useState<TaxInputs>({ ...EMPTY_INPUTS, year: CURRENT_TAX_YEAR });
-  // Fill in what the shared profile already knows, once it has loaded.
-  const seeded = useRef(false);
-  useEffect(() => {
-    if (!ready || seeded.current) return;
-    seeded.current = true;
-    const invest = incomeTotals(profile.assets);
-    setInputs((prev) => ({ ...prev, province: profile.province, employment: profile.income, rrsp: profile.rrsp, interest: invest.interest, eligDiv: invest.eligDiv, nonEligDiv: invest.nonEligDiv }));
-  }, [ready, profile]);
+  const { profile, update } = useProfile();
+  // Every figure lives in the shared profile, so it's kept between visits and other tools see it.
+  const inputs = useMemo(() => taxInputsFrom(profile), [profile]);
   const [name, setName] = useState("");
   const [status, setStatus] = useState<"idle" | "saved" | "error" | "signedOut">("idle");
   const [pending, startTransition] = useTransition();
@@ -54,13 +47,11 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   };
   const setNumber = (key: NumericKey, raw: string) => {
     const clean = amount(raw);
-    setInputs((prev) => ({ ...prev, [key]: clean }));
-    if (key === "employment") update({ income: clean });
-    if (key === "rrsp") update({ rrsp: clean });
+    update(taxFigureChange(profile, key, clean));
     setStatus("idle");
   };
   const setCredit = (id: string, raw: string) => {
-    setInputs((prev) => ({ ...prev, provCredits: { ...prev.provCredits, [id]: amount(raw) } }));
+    update({ taxReturn: { ...profile.taxReturn, provCredits: { ...profile.taxReturn.provCredits, [id]: amount(raw) } } });
     setStatus("idle");
   };
 
@@ -84,7 +75,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
             value={inputs.year ?? CURRENT_TAX_YEAR}
             onChange={(e) => {
               const y = Number(e.target.value);
-              if (isTaxYear(y)) setInputs((prev) => ({ ...prev, year: y }));
+              if (isTaxYear(y)) update({ taxReturn: { ...profile.taxReturn, year: y } });
             }}
           >
             {[...TAX_YEARS].filter((y) => y <= CURRENT_TAX_YEAR).reverse().map((y) => (
@@ -100,8 +91,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
             onChange={(e) => {
               const code = e.target.value;
               if (isProvinceCode(code)) {
-                setInputs((prev) => ({ ...prev, province: code, provCredits: {} }));
-                update({ province: code });
+                update({ province: code, taxReturn: { ...profile.taxReturn, provCredits: {} } });
               }
             }}
           >

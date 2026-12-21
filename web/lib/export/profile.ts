@@ -6,7 +6,7 @@
 import type { BillEvery } from "../budget/schema";
 import { SPEND_CATEGORIES } from "../cards/engine";
 import type { Dictionary } from "../i18n/dictionaries";
-import type { Profile } from "../profile/schema";
+import { EMPTY_PENSIONS, TAX_RETURN_NUMBERS, type Profile } from "../profile/schema";
 import { PROVINCES } from "../tax/provinces";
 import type { Sheet } from "./xlsx";
 
@@ -33,6 +33,12 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
         [t.guard.rrspIn, p.guard.rrspIn],
         [t.guard.fhsaIn, p.guard.fhsaIn],
         [t.loan.payment, p.studentLoanPayment],
+        ...(p.turned18 > 0 ? [[t.room.turned18, p.turned18]] : []),
+        ...(JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS)
+          ? [[t.pensions.cppAt65, p.pensions.cppAt65], [t.pensions.years, p.pensions.yearsInCanada], [t.pensions.other, p.pensions.otherIncome], [t.pensions.until, p.pensions.untilAge]]
+          : []),
+        ...(p.fx.yearly > 0 ? [[t.fx.yearly, p.fx.yearly], [t.fx.size, p.fx.size]] : []),
+        ...TAX_RETURN_NUMBERS.filter((k) => p.taxReturn[k] > 0).map((k) => [t.fields[k], p.taxReturn[k]]),
       ],
     },
     {
