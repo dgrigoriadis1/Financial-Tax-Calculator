@@ -3,21 +3,23 @@
  * and after every federal budget (CLAUDE.md: official sources, link and date).
  *
  * - RRSP and TFSA dollar limits: "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE
- *   and the YAMPE", date modified 2026-12-01, read Dec 14 and again Dec 19, 2026 (2028 RRSP limit added).
+ *   and the YAMPE", date modified 2026-12-01, read Dec 14 and Dec 19, 2026 (2028 RRSP limit added),
+ *   and again Dec 22, 2026: 2027 TFSA $7,500 and RRSP $35,390, 2028 RRSP $36,390, unchanged.
+ *   The CRA indexation page (modified 2026-12-14) also shows the 2027 TFSA limit of $7,500.
  *   https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
  * - RRSP deadline: "March 1, 2027 is the deadline for contributing to an RRSP
  *   for the 2026 tax year." FHSA: contributions made by December 31 count for
- *   that year. Date modified 2026-11-17, read Dec 14, 2026.
+ *   that year. Date modified 2026-11-17, read Dec 14 and Dec 22, 2026.
  *   https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/important-dates-rrsp-rrif-rdsp.html
  * - FHSA: $8,000 a year plus up to $8,000 carried forward, $40,000 lifetime.
- *   Date modified 2026-02-05, read Dec 14, 2026.
+ *   Date modified 2026-02-05, read Dec 14 and Dec 22, 2026.
  *   https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/definitions.html
  */
 
 export const LIMITS_SOURCE = "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html";
 export const DATES_SOURCE = "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/important-dates-rrsp-rrif-rdsp.html";
 export const FHSA_SOURCE = "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/definitions.html";
-export const CHECKED_ON = "2026-12-14";
+export const CHECKED_ON = "2026-12-22";
 
 export const RRSP_DOLLAR_LIMIT: Record<number, number> = { 2025: 32490, 2026: 33810, 2027: 35390, 2028: 36390 };
 

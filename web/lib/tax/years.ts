@@ -3,26 +3,29 @@
  * people file in spring 2027. Each year's figures are full-year amounts (not
  * the prorated mid-year payroll values).
  *
- * 2026 sources, read Dec 14, 2026:
+ * 2026 sources, read Dec 14, 2026; re-read Dec 22, 2026 where noted, no change:
  * - Federal brackets, basic personal amount ($16,452, down to $14,829 between
  *   $181,440 and $258,482), Canada employment amount ($1,501), medical
  *   expense threshold ($2,890): CRA "Indexation adjustment for personal income
- *   tax and benefit amounts", modified 2026-11-26.
+ *   tax and benefit amounts", modified 2026-12-14, re-read Dec 22, 2026.
  *   https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
  *   Lowest federal rate 14% for the full year (CRA T4127, 123rd edition, Jul 1, 2026, Table 8.1).
  * - CPP 2026: maximum pensionable earnings $74,600, 5.95%, maximum $4,230.45
  *   (self-employed $8,460.90); CPP2: $85,000, 4%, maximum $416 (self-employed
- *   $832). CRA pages modified 2026-11-09.
+ *   $832). CRA pages modified 2026-11-09, re-read Dec 22, 2026.
  *   https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html
  *   https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html
  * - EI 2026: $68,900; 1.63% (maximum $1,123.07), Québec 1.30% ($895.70).
+ *   Re-read Dec 22, 2026.
  *   https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
  * - Québec 2026: QPP $74,600 at 6.30%, maximum $4,479.30; QPP2 $85,000 at 4%,
  *   maximum $416 (Revenu Québec, updated Apr 16, 2026); QPIP $103,000 at
  *   0.430%, maximum $442.90; brackets 14% to $54,345, 19% to $108,680, 24% to
  *   $132,245, 25.75% above (Revenu Québec income tax rates); basic personal
  *   amount $18,952, read from Revenu Québec's 2026 tax table for the
- *   self-employed (Québec tax starts above $18,952).
+ *   self-employed (Québec tax starts above $18,952). Brackets and basic
+ *   amount re-read Dec 22, 2026 in Québec Finance's 2027 parameters
+ *   (2026 column, Table 3).
  *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/calculating-source-deductions-and-contributions/qpp-contributions/maximum-pensionable-earnings-and-contribution-rate/
  *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/calculating-source-deductions-and-contributions/qpip-premiums/maximum-insurable-earnings-and-premium-rate/
  *   https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/
@@ -35,7 +38,10 @@
  *   20% of tax above $5,818 and 36% above $7,446. Manitoba's brackets and
  *   basic personal amount ($15,780, reduced between $200,000 and $400,000)
  *   stay frozen; Manitoba's own page shows $15,780 for 2024 and 2025.
- *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html
+ *   Re-read Dec 22, 2026 (Tables 8.1 and 8.2, modified 2026-06-03): every
+ *   bracket, rate and basic amount above matches. CRA has archived the
+ *   edition at a new address:
+ *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jul-123rd-edition-effective-july-1-2026/t4127-jul-payroll-deductions-formulas.html
  * - 2026 medical expense thresholds (the lesser of 3% of net income and):
  *   Ontario $2,940 (Ontario 2026 Fall Statement, indexed amounts); B.C. $2,748
  *   (B.C. basic credits, updated Apr 20, 2026); Saskatchewan $2,735 (2026
@@ -43,20 +49,31 @@
  *   Finance, modified 2026-09-29), which also confirms its basic amount of
  *   $13,094. Donation rates confirmed for 2026: Ontario 5.05% and 11.16%,
  *   Saskatchewan 10.5% and 14.5%, NL 8.7% and 21.8%, B.C. 20.5% on the part
- *   above $265,545. P.E.I. ($1,678) and Nova Scotia ($1,637) set theirs in
+ *   above $265,545. Re-read Dec 22, 2026: B.C. $2,748 and its 20.5% donation
+ *   rate (basic credits page, updated 2026-04-20; indexing paused for 2027 to
+ *   2030, so 2027 keeps $2,748), Ontario $2,940 (Fall Statement
+ *   provisions), Saskatchewan $2,735 (2026 structure page), NL $13,094 and
+ *   $2,437 (NL Finance, modified 2026-09-29) and Manitoba $1,728 and the $625
+ *   renters credit (credits page) all unchanged; none of the four has
+ *   published 2027 amounts yet. P.E.I. ($1,678) and Nova Scotia ($1,637) set theirs in
  *   statute, not indexed. Manitoba: medical threshold $1,728 and donation
  *   rates 10.8% and 17.4%, the same in 2024 and 2025 on Manitoba's credits
  *   page, and Budget 2026 (Information Bulletin 126, March 2026) changes
  *   neither, so 2025's carry on; the same bulletin confirms the $625 renters
  *   credit. Alberta: medical threshold $2,884 for 2025 (CRA form AB428 2025,
  *   line 48); Alberta says thresholds and credit amounts rise 2% in 2026
- *   (alberta.ca/personal-income-tax, published Mar 4, 2026), so 2026 is
+ *   (alberta.ca/personal-income-tax, published Mar 4, 2026, re-read Dec 22,
+ *   2026), so 2026 is
  *   $2,942 and 2027 $3,001, worked out the same way as its 2026 and 2027
  *   brackets. New Brunswick: $2,798 for 2025 (CRA form NB428 2025, line 43).
  *   New Brunswick indexes its credit amounts by the same factor as its
  *   brackets (2.0% for 2026: $51,306 to $52,333; 2.6% for 2027: $52,333 to
- *   $53,693), so 2026 is worked out as $2,854 and 2027 as $2,928. Confirm
- *   both against the NB428 forms when CRA publishes them.
+ *   $53,693), so 2026 is worked out as $2,854 and 2027 as $2,928. T4127
+ *   124th edition, Table 8.2, confirms the 2027 index rates these use
+ *   (Alberta 2.0%, New Brunswick 2.6%; read Dec 22, 2026). Checked Dec 22,
+ *   2026: CRA has published only the 2025 New Brunswick tax information
+ *   (5004-PC), not the 2026 NB428 form, so both stay worked out until it
+ *   appears; re-check in January (docs/DATA-REFRESH.md).
  *   https://www.gov.mb.ca/finance/personal/pcredits.html
  *   https://www.gov.mb.ca/finance/taxation/pubs/bulletins/2026budget.pdf
  *   https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5009-c/5009-c-fill-25e.pdf
@@ -66,10 +83,11 @@
  *   https://www.saskatchewan.ca/residents/taxes-and-investments/personal-income-tax/personal-income-tax-structure
  *   https://www.gov.nl.ca/fin/tax-programs-incentives/personal/personalincometax/
  *
- * 2027 sources, read Dec 14, 2026 (used for take-home pay in 2027 months):
+ * 2027 sources, read Dec 14, 2026 and re-read Dec 22, 2026, no change (used
+ * for take-home pay in 2027 months):
  * - Federal brackets from $60,044, $120,088, $186,157, $265,203; basic personal
  *   amount $16,879 down to $15,214; Canada employment amount $1,540; medical
- *   threshold $2,966: CRA indexation page above (modified 2026-11-26).
+ *   threshold $2,966: CRA indexation page above (modified 2026-12-14).
  * - CPP 2027: base rate cut from 9.90% to 9.50%, so employees pay 5.75%;
  *   $76,700, maximum $4,209 (self-employed $8,418); CPP2 $87,400, maximum $428.
  *   EI: $70,800, 1.64% ($1,161.12), Québec 1.29% ($913.32). CRA pages above and
@@ -77,15 +95,20 @@
  *   8.3, 8.7 and 8.8, which also give every province's 2027 brackets, basic
  *   amounts and Ontario's surtax thresholds ($5,940 and $7,603). B.C. pauses
  *   indexing for 2027 to 2030, so its 2026 brackets and amount carry on.
+ *   CPP, CPP2 and EI also re-read on the CRA pages above (Dec 22, 2026).
  *   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html
  * - Québec 2027 (Revenu Québec, "Employers: Principal Changes for 2027",
- *   updated 2026-11-25): brackets 14% to $56,055, 19% to $112,105, 24% to
- *   $136,410, 25.75% above; basic personal amount $19,549; QPP $76,700 at
- *   6.30%, maximum $4,611.60; QPP2 $87,400, maximum $428; QPIP $106,000 at
- *   0.430%, maximum $455.80.
- *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-kit/principal-changes-for-2026-employers-kit/
- * - Carried from 2026: Manitoba (frozen), and the same items listed as not
- *   re-checked for 2026.
+ *   updated 2026-11-25, re-read Dec 22, 2026; indexing 3.15%): brackets 14%
+ *   to $56,055, 19% to $112,105, 24% to $136,410, 25.75% above; basic
+ *   personal amount $19,549; QPP $76,700 at 6.30%, maximum $4,611.60; QPP2
+ *   $87,400, maximum $428; QPIP $106,000 at 0.430%, maximum $455.80. The
+ *   brackets and basic amount match Québec Finance's 2027 parameters
+ *   (Table 3, read Dec 22, 2026).
+ *   https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/
+ *   https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2027.pdf
+ * - Carried from 2026: Manitoba (frozen); the Ontario, Saskatchewan and NL
+ *   medical expense thresholds (no 2027 amount published as of Dec 22, 2026);
+ *   and the same items listed as not re-checked for 2026.
  */
 import { PROVINCES, type Bracket, type ProvinceCode, type ProvinceParams } from "./provinces";
 
@@ -96,7 +119,7 @@ export const DEFAULT_TAX_YEAR: TaxYear = 2025;
 /** The year the tools plan for: RRSP contributions until Mar 1, 2027 and the next return are for 2026. */
 export const CURRENT_TAX_YEAR: TaxYear = 2026;
 /** When the CURRENT_TAX_YEAR figures were last read at their official sources (the 2026 list at the top of this file). */
-export const CURRENT_TAX_YEAR_READ_ON = "2026-12-14";
+export const CURRENT_TAX_YEAR_READ_ON = "2026-12-22";
 
 export const isTaxYear = (n: unknown): n is TaxYear => (TAX_YEARS as readonly unknown[]).includes(n);
 

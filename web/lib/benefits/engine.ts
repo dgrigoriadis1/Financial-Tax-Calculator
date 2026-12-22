@@ -7,19 +7,25 @@
  * family income and the family amounts; where Anna doesn't have a family
  * figure yet, it shows no amount and points to the official page.
  *
- * Figures, read Dec 14, 2026:
+ * Figures, read Dec 14, 2026 and re-read Dec 22, 2026 (no change):
  * - Canada Groceries and Essentials Benefit (formerly the GST/HST credit),
  *   July 2026 to June 2027 (2025 base year), single with no children: up to
  *   $679, the full amount from $25,000 to $45,000 of adjusted family net
- *   income, $0 at $65,000 (CRA payments chart, modified 2026-06-08).
+ *   income, $0 at $65,000 (CRA payments chart, modified 2026-06-08; CRA now
+ *   serves it at the CGEB address in CGEB.source).
  * - Canada workers benefit, 2025, single: up to $1,633, reduced above
  *   $26,855 of adjusted net income, nothing above $37,742; amounts differ in
  *   Québec, Alberta and Nunavut (CRA, modified 2026-04-08). Needs work income.
+ *   On Dec 22, 2026 that page's tables didn't come through the reader, so the
+ *   2025 maximums and thresholds were confirmed on the CRA indexation page
+ *   (modified 2026-12-14), and the end points follow at the 15% rate.
  * - Québec solidarity tax credit, July 2026 to June 2027, person living alone:
  *   QST component $363 + $172, housing component $746, reduced above $43,195
  *   of family income (Québec Finance, Parameters of the Personal Income Tax
- *   System for 2026, November 2025). The reduction rate isn't on that page,
- *   so Anna says "reduced" above the threshold and gives no end point.
+ *   System for 2026, November 2025; the same figures for July 2026 to June
+ *   2027 appear in the 2027 parameters, Table 4, read Dec 22, 2026). The
+ *   reduction rate isn't on that page, so Anna says "reduced" above the
+ *   threshold and gives no end point.
  * - Québec work premium and the Manitoba renters credit come from the tax
  *   engine, which carries their sources.
  * - Ontario energy and property tax credit, July 2026 to June 2027 (2025 base
@@ -30,16 +36,18 @@
  *   $944); the total drops by 2% of adjusted family net income above
  *   $29,047 for a single person, or above $36,309 for a couple or a single
  *   parent with sole care of a child. Maximum for non-seniors $1,307 (CRA OEPTC questions and answers,
- *   modified 2026-11-10).
+ *   modified 2026-11-10). Single sheet and questions and answers re-read Dec 22, 2026.
  * - Ontario sales tax credit, same period: $378 per adult, reduced by 4% of
  *   adjusted family net income above $29,047 for a single person (CRA
- *   Province of Ontario page, modified 2026-07-30).
+ *   Province of Ontario page, modified 2026-07-30, re-read Dec 22, 2026).
  * - Canada child benefit, July 2026 to June 2027 (2025 base year): $8,157 a
  *   year per child under 6 and $6,883 per child 6 to 17; reduced above
  *   $38,237 of adjusted family net income by 7%, 13.5%, 19% or 23% (1, 2, 3,
  *   4+ children), and above $82,847 by $3,123, $6,022, $8,476 or $10,260 plus
  *   3.2%, 5.7%, 8% or 9.5% of the rest (CRA "How much you can get",
- *   modified 2026-10-22).
+ *   modified 2026-10-22). The CRA indexation page (modified 2026-12-14) lists
+ *   the July 2027 figures ($8,369 and $7,062, from $39,231 and $85,001); Anna
+ *   switches to them when the July 2027 benefit year starts.
  * - Canada Groceries and Essentials Benefit for families (same CRA chart):
  *   couple with no children $890; with children $1,124, $1,358, $1,592,
  *   $1,826 (1 to 4+ children), the same for single parents; the most is paid
@@ -54,7 +62,8 @@ import { MB_RENTERS_CREDIT_MAX } from "../tax/engine";
 import type { ProvinceCode } from "../tax/provinces";
 import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
-export const BENEFITS_CHECKED_ON = "2026-12-14";
+/** The oldest read date among the figures below: everything first read Dec 14 was re-read Dec 22, 2026; the law sections were read Dec 19. */
+export const BENEFITS_CHECKED_ON = "2026-12-19";
 
 export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily" | "skLowIncome" | "nsChild" | "nsAffordable" | "nbChild" | "nbHst" | "nlChild" | "nlIncome" | "peChild" | "peEssentials" | "cdcp";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
@@ -94,7 +103,7 @@ export const CGEB = {
   max: 679,
   fullUpTo: 45000,
   endsAt: 65000,
-  source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/goods-services-tax-harmonized-sales-tax-gst-hst-credit/goods-services-tax-harmonised-sales-tax-credit-payments-chart.html",
+  source: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html",
 };
 /**
  * GST/HST credit, July 2026 to June 2027 (2025 base year): CRA payment
@@ -179,6 +188,8 @@ export function quebecSolidarityFamilyMax(partner: boolean, kids: number): numbe
  * children, 30% for a single parent, 25% for a couple with children
  * (for example ($12,808 - $2,400) x 30% = $3,122.40). The 10% reduction
  * matches the 2025 maximum family incomes on Revenu Québec's line 456 page.
+ * Re-read Dec 22, 2026: the 2027 parameters (Table 3) repeat these 2026
+ * maximums and thresholds.
  */
 export const QC_WORK_PREMIUM_2026 = {
   single: { exclusion: 2400, rate: 0.116, max: 1207.33, threshold: 12808 },
@@ -272,7 +283,8 @@ export const OEPTC_SENIOR = {
 };
 /**
  * Northern Ontario energy credit, July 2026 to June 2027 (2025 base year),
- * CRA 2026 NOEC calculation sheets (single, modified 2026-07-30; couples,
+ * CRA 2026 NOEC calculation sheets (single, modified 2026-07-30, re-read
+ * Dec 22, 2026; couples,
  * modified 2026-07-30; single parents with sole care, modified 2026-07-29):
  * $189 for a single person, reduced by 1% of adjusted family net income above
  * $50,833; $290 for a couple or single parent, reduced by 1% above $65,356.
