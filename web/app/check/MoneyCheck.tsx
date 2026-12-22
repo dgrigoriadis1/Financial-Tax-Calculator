@@ -216,7 +216,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                 <Link href="/net-worth">{t.worth.feesOpen}</Link>
               </Card>
               <Card>
-                <h3>{t.cash.title}</h3>
+                <h3 id="idle-cash">{t.cash.title}</h3>
                 {cash ? (
                   <>
                     <p><strong>{fill(t.cash.line, { amount: money(cash.yearly) })}</strong></p>

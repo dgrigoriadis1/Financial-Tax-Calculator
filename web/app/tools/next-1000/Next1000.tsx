@@ -72,6 +72,8 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
         <DebtsEditor t={t} locale={locale} />
       </fieldset>
 
+      <p className="muted">{n.goalsLead} <Link href="/budget#goals">{t.dash.goalsOpen}</Link></p>
+
       <section>
         <h2 aria-live="polite" aria-atomic="true">{fill(n.resultsHeading, { amount: money(result.amount) })}</h2>
         {income <= 0 && <p className="muted">{n.needIncome}</p>}

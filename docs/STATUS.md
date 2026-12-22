@@ -121,6 +121,11 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (French review and links between this week's tools, 3.52)
+- **Done, by role:** Fixer reviewed every French string added or changed since Dec 21 against the English and the older French: one term per thing ("pile", "bilan d'argent", "partenaire", "paie nette", "Autour de la date" for Land close in both goals and part 2), the brokerage page says "ce que vous coûte votre courtage" in place of the anglicism "configuration", natural rewrites of the sign-in, rate-limit and setup lines (neutral "recevez-vous votre paie"), "application" for app, and the missing space before a colon in the card picture caption. No English left in the French dictionary beyond names (Google, Apple, Equifax, TransUnion). Links so the tools feel like one app: the credit picture lists the card statement dates in the budget (`/budget#coming-up`), the card optimizer, Next $1,000 and What you own and owe; the card timing block on net worth and Next $1,000, the budget's statement note and the card optimizer link back to it; brokerage cost links to each part's own section (`/net-worth#currency-cost`, `/check#idle-cash`, `/net-worth#fees-check`); Your goals links to Next $1,000 and Next $1,000 to Your goals. All three tools already read the profile and their Home stacks already show a one-line summary, so nothing new was built there.
+- **Next:** tester runs `e2e/tool-links.spec.ts` in CI (no browser here).
+- **Resources used:** none beyond local checks.
+
 ### 2026-12-22 (20 UI details)
 - **Done, by role:** Scout (Reels & Repos) checked Dimitri's 20 UI details reel against Anna in `docs/design/ui-details.md`: 8 have, 3 partly, 6 to add, 2 later, 1 not needed. Backlog item 36.
 

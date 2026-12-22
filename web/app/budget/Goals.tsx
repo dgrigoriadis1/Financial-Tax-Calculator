@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Card } from "@/components/Card";
 import { useMemo } from "react";
 import { Figure } from "@/components/Figure";
@@ -49,6 +50,7 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
       <h2 id="goals" className="flush-top">{g.heading}</h2>
       <p className="muted">{g.intro}</p>
       <GoalsEditor t={t} locale={locale} today={today} goals={goals} onChange={setGoals} onRemove={onRemove} paydaysPerYear={plan.paydaysPerYear} />
+      <p className="muted">{g.nextLead} <Link href="/tools/next-1000">{t.nav.next1000}</Link></p>
 
       {check && check.status !== "none" && (
         <div>
