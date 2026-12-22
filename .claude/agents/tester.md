@@ -40,3 +40,4 @@ Before Anna goes public, and before any big release, run the release test in `do
 Before passing any change to `/start` or the first screen, check the five onboarding rules in `docs/design/onboarding.md` (Dimitri, Dec 21, 2026): no name, a welcome that says what Anna does, one question per screen, native inputs, the goal first.
 
 - Speed (`docs/design/speed.md`): no spinners, saves show before the server answers and roll back on failure, signed-in pages open on last time's numbers.
+- Small details (`docs/design/ui-details.md`): 44 px tap areas on small icons, back gesture closes sheets first, motion reverses on a second tap.
