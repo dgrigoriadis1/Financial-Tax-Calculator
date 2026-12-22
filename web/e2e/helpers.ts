@@ -7,7 +7,7 @@ import { en, fr, type Dictionary } from "../lib/i18n/dictionaries";
  * moment every field and text on the page exists twice. Every test waits for that
  * swap after goto and reload, so a locator never sees the hidden copy.
  */
-async function streamSettled(page: Page) {
+export async function streamSettled(page: Page) {
   await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'), undefined, { timeout: 10000 }).catch(() => {});
 }
 
