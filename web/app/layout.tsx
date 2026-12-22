@@ -74,7 +74,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           />
           <main id="main" tabIndex={-1}>
             <div className="wrap">
-              <SyncNotice t={t} />
+              <SyncNotice t={t} locale={locale} />
               {children}
               <p className="back-to-top"><a href="#main">{t.nav.backToTop}</a></p>
             </div>

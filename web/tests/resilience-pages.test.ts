@@ -20,8 +20,10 @@ vi.mock("../app/budget/shared/actions", () => ({
   setNickname: async () => ({ ok: true }),
   getMyShared: async () => null,
 }));
-const sync = { state: "idle" as string };
-vi.mock("../lib/profile/ProfileProvider", () => ({ useProfile: () => ({ syncState: sync.state, retrySync: () => {} }) }));
+const sync = { state: "idle" as string, freshness: { kind: "device" } as { kind: string; changed?: boolean }, checkedAt: null as string | null, retries: 0 };
+vi.mock("../lib/profile/ProfileProvider", () => ({
+  useProfile: () => ({ syncState: sync.state, retrySync: () => (sync.retries += 1), freshness: sync.freshness, checkedAt: sync.checkedAt, signedIn: true }),
+}));
 
 const { SharedBudget } = await import("../app/budget/shared/SharedBudget");
 const { MoneyInput } = await import("../components/MoneyInput");
@@ -157,10 +159,42 @@ describe("case 7: the profile save when the sign-in ended", () => {
   it("says so and links to sign in again, in English and French", () => {
     sync.state = "signedOut";
     for (const t of [en, fr]) {
-      const r = render(SyncNotice, { t });
+      const r = render(SyncNotice, { t, locale: t === en ? ("en" as const) : ("fr" as const) });
       expect(r.container.textContent).toContain(t.sync.signedOut);
       expect(button(r.container, t.sync.signInAgain)?.getAttribute("href")).toBe("/sign-in");
       r.unmount();
     }
+  });
+});
+
+describe("speed tips 2 and 3: a tap put back, and last time's figures (backlog 35)", () => {
+  it("a failed tap says it's back as it was, with Retry, in English and French", () => {
+    sync.state = "rolledBack";
+    sync.retries = 0;
+    for (const [locale, t] of [["en", en], ["fr", fr]] as const) {
+      const r = render(SyncNotice, { t, locale });
+      expect(r.container.textContent).toContain(t.sync.rolledBack);
+      click(button(r.container, t.sync.retry));
+      r.unmount();
+    }
+    expect(sync.retries).toBe(2);
+  });
+
+  it("a failed refresh says when the figures were last updated, as a human date", () => {
+    sync.state = "idle";
+    sync.freshness = { kind: "stale" };
+    sync.checkedAt = new Date().toISOString();
+    for (const [locale, t] of [["en", en], ["fr", fr]] as const) {
+      const r = render(SyncNotice, { t, locale });
+      const today = locale === "en" ? "today" : "aujourd'hui";
+      expect(r.container.querySelector(".fresh-note")?.textContent).toBe(t.sync.lastUpdated.replace("{date}", today));
+      r.unmount();
+    }
+    sync.freshness = { kind: "fresh", changed: true };
+    const r = render(SyncNotice, { t: en, locale: "en" as const });
+    expect(r.container.querySelector(".fresh-note")?.textContent).toBe(en.sync.updatedNow);
+    r.unmount();
+    sync.freshness = { kind: "device" };
+    sync.checkedAt = null;
   });
 });

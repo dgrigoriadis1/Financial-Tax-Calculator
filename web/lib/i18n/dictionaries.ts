@@ -207,6 +207,10 @@ export const en = {
     retry: "Retry",
     signedOut: "Your sign-in has ended. Your changes are kept on this device and will be saved to your account once you sign in again.",
     signInAgain: "Sign in again",
+    rolledBack: "Couldn't save that change to your account just now, so it's back as it was. Nothing else changed.",
+    updatedNow: "Updated just now",
+    lastUpdated: "Last updated {date}",
+    deviceOnly: "Showing what's saved on this device. It updates once your account answers.",
   },
   shared: {
     title: "Shared budget",
@@ -2142,6 +2146,10 @@ export const fr: Dictionary = {
     retry: "Réessayer",
     signedOut: "Votre session a pris fin. Vos changements sont gardés sur cet appareil et seront enregistrés dans votre compte quand vous vous reconnecterez.",
     signInAgain: "Se reconnecter",
+    rolledBack: "Impossible d'enregistrer ce changement dans votre compte pour l'instant, alors il est revenu comme avant. Rien d'autre n'a changé.",
+    updatedNow: "Mis à jour à l'instant",
+    lastUpdated: "Dernière mise à jour : {date}",
+    deviceOnly: "Voici ce qui est gardé sur cet appareil. Ce sera mis à jour quand votre compte répondra.",
   },
   shared: {
     title: "Budget partagé",

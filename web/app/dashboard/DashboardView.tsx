@@ -87,7 +87,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     setCurrent(best);
   };
   const slide = (dir: -1 | 1) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.85, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  const setStacks = (stacks: StackPrefs) => update({ stacks });
+  // Stack taps show at once and are put back if the account save fails (docs/design/speed.md tip 2).
+  const setStacks = (stacks: StackPrefs) => update({ stacks }, { optimistic: true });
   const guardOver = useMemo(() => {
     const g = profile.guard;
     const checks = [
