@@ -13,8 +13,7 @@ import { hasBudget } from "@/lib/budget/schema";
 import { todayIso } from "@/lib/budget/engine";
 import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
-import { buildXlsx } from "@/lib/export/xlsx";
-import { profileSheets } from "@/lib/export/profile";
+import { downloadProfile } from "@/lib/export/download";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
@@ -23,15 +22,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
   const money = useMasked((n: number) =>
     new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
 
-  const download = () => {
-    const bytes = buildXlsx(profileSheets(profile, t));
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${t.exportData.file}.xlsx`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const download = () => downloadProfile(profile, t);
 
   if (!ready) return null;
   if (cleared) {

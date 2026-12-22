@@ -117,6 +117,11 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (settings: account, sign-in and data, idea 30)
+- **Done, by role:** Builder made `/settings` one simple place (Dimitri, Dec 21: "settings, account creation, how data is kept, profile customization settings and the different sign-in options, all simple and easy to adapt"): five groups of one-setting rows (Your account, Ways to sign in, Notifications, Make it yours, Your data) in English and French. Ways to sign in come from one list (`lib/settings/sign-in-methods.ts`): the email link shows as Active; Google, Apple and passkey show "Not available yet" and nothing is switched on. The sign-in page now says that signing in for the first time creates the account and saves the details already on this device, and that an account with saved details brings them back. Excel download is on Settings too. Tests: `tests/settings.test.ts`, `e2e/settings.spec.ts`, settings checks in `tests/craft-checks.test.ts` and `e2e/craft.spec.ts` updated.
+- **Next:** security reviews the provider sign-in action (off today); tester checks `/settings` at 320 px in both languages signed in and out.
+- **Needs from Dimitri (only when he wants Google or Apple sign-in):** a Google Cloud or paid Apple Developer account, its keys entered in Supabase's sign-in providers, then one line flipped in the code.
+
 ### 2026-12-22 (credit picture, idea 28)
 - **Done, by role:** Builder added the credit picture (`/tools/credit-score`, Dimitri Dec 21): an estimated range on the 300 to 900 scale from the profile (missed payments, oldest account, applications in 12 months, card balances against limits, kinds of credit), the factor that weighs most in one profile-first sentence, Equifax Canada's bands, the free Equifax and TransUnion report links, and the person's own score shown first when added. Anna's own weights, said on the page; no bureau pull. New profile field `credit`; a `credit` home stack. Sources read Dec 22: FCAC, TransUnion Canada, Equifax Canada. Tests: `tests/credit-estimate.test.ts`, `e2e/credit-score.spec.ts`.
 - **Next:** tester runs the browser spec in CI and checks the page at 320 px in both languages; French review of the new copy; design prep compares with the canvas page "Your credit picture (estimate)".

@@ -135,9 +135,9 @@ describe("check 14: keyboard-safe", () => {
 });
 
 describe("check 15: grouped settings", () => {
-  it("one Settings page groups your details, display, account, connections and your data", () => {
+  it("one Settings page groups your account, sign-in, notifications, display and your data", () => {
     const page = readFileSync(join(root, "app/settings/page.tsx"), "utf8");
-    for (const href of ["/profile", "/profile#display", "/account", "/connections", "/data"]) expect(page).toContain(`"${href}"`);
+    for (const href of ["/profile", "/profile#display", "/account", "/sign-in", "/budget#reminders", "/dashboard", "/connections", "/data"]) expect(page).toContain(`"${href}"`);
     expect(readFileSync(join(root, "components/SiteHeader.tsx"), "utf8")).toMatch(/href="\/settings"/);
     expect(readFileSync(join(root, "components/LookPicker.tsx"), "utf8")).toMatch(/<fieldset id="display">/);
     expect(existsSync(join(root, "app/settings/page.tsx"))).toBe(true);

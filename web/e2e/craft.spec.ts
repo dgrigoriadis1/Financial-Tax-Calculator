@@ -29,10 +29,11 @@ for (const locale of ["en", "fr"] as Locale[]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(s.title);
     const main = page.locator("#main");
     for (const [title, link, href] of [
-      [s.profileTitle, s.profileLink, "/profile"],
-      [s.displayTitle, s.displayLink, "/profile#display"],
       [s.accountTitle, s.accountSignIn, "/sign-in"],
-      [s.connectionsTitle, s.connectionsLink, "/connections"],
+      [s.notificationsTitle, s.remindersLink, "/budget#reminders"],
+      [s.displayTitle, s.displayLink, "/profile#display"],
+      [s.dataTitle, s.profileLink, "/profile"],
+      [s.dataTitle, s.connectionsLink, "/connections"],
       [s.dataTitle, s.dataLink, "/data"],
     ]) {
       const group = main.getByRole("region", { name: title });

@@ -45,7 +45,7 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
   const dayLabel = (d: HeadsUpDays) => (d === 0 ? r.headsUpOff : d === 1 ? r.headsUpOneDay : fill(r.headsUpDays, { days: String(d) }));
 
   return (
-    <section>
+    <section id="reminders">
       <h2>{r.heading}</h2>
       <p className="muted"><RichText text={r.intro} /></p>
       <div className="form-grid">
