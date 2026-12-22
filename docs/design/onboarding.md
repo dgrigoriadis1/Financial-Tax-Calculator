@@ -8,8 +8,8 @@ From a reel on how to tell an onboarding is badly made. Every first-run screen f
 | --- | --- | --- | --- |
 | 1 | Never ask their name | No name field anywhere in the first run; Anna addresses no one by name until they add it in Profile, if ever | Met |
 | 2 | The welcome screen says what the app does, not just sign-in buttons | First screen: what Anna does in a line or three, then one Start button; "I already use Anna" is a quiet link | `/start` meets it; the home page's first screen still to check |
-| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Met: help with, then a goal as kind, cost, saved, date and pace, then "Add another goal?", province, salary, pay schedule, RRSP (only if tax was picked), the setup questions (credit card, where you live, investments or work pension, shared costs; each only when not already known), plan, last look. Skip and Back on each, "Step n of N", focus on each heading |
-| 4 | Inputs that feel native | Big tappable rows for a short list (provinces), not a dropdown; money in a text field with the number keypad (`inputMode="numeric"`) and formatting as they type, not a `type="number"` spinner; email with `type="email"` and `autocomplete="email"` | Met: province, goal kind, pace and pay schedule are rows to tap; money is a text field with `inputMode="decimal"`, grouped as typed (`components/MoneyInput.tsx`) |
+| 3 | One question per screen | Help with, then province, then pay, each on its own screen; a goal is added one detail per screen (kind, then cost, then date), with Skip on each | Met: help with, then province, salary, pay schedule, RRSP (only if tax was picked), the setup questions (credit card, where you live, investments or work pension, shared costs; each only when not already known), plan, last look. Skip and Back on each, "Step n of N", focus on each heading |
+| 4 | Inputs that feel native | Big tappable rows for a short list (provinces), not a dropdown; money in a text field with the number keypad (`inputMode="numeric"`) and formatting as they type, not a `type="number"` spinner; email with `type="email"` and `autocomplete="email"` | Met: province and pay schedule are rows to tap (goal kind and pace too, in part 2); money is a text field with `inputMode="decimal"`, grouped as typed (`components/MoneyInput.tsx`) |
 | 5 | Ask their goal, not a feature tour | The first question is what they want help with; no slides about features | Met |
 
 
@@ -59,7 +59,7 @@ Rules: answers are saved only in the browser until the person saves; nothing is 
 
 Dimitri: "part of the onboarding should talk about goals, what goals they want to set 5-10 years from now, how do they want achieve them, and do they wanna meet those goals aggressively or kind of land somewhat around those goals". Canvas: "Goals and planning" (four onboarding screens, budget on phone and desktop).
 
-Built at `/start` (backlog item 30), after "What do you want help with?":
+First built at `/start` (backlog item 30). Since Dec 22, 2026 (design hand-off step 7, Dimitri Dec 21: the first setup is the same for everyone) `/start` asks no goal questions: goals are added in Part 2 below, and the goal screens in this table are no longer in the first run. Goals already saved stay in the profile and in Your goals.
 
 | Screen | What it does |
 | --- | --- |
@@ -81,7 +81,7 @@ Part 1 is `/start` above, the same for everyone. Part 2 is a card on Home once t
 | --- | --- |
 | What do you want from Anna most? | Rows: get the basics in order, see all my money in one place, make every dollar work harder, each with one line on what it means |
 | How far ahead are you planning? | About a year, about 5 years, 10 years or more |
-| What's on your mind next? | A goal kind (the same list as the first run) or nothing big right now; picking a kind they don't have yet shows an optional "What it costs", spread to the horizon |
+| What's on your mind next? | A goal kind (trip, emergency fund, first home, car, pay off debt, retire early, something else) or nothing big right now; picking a kind they don't have yet shows an optional "What it costs", spread to the horizon, and the optional "Explain your goal in a few words" (idea 29), kept as the goal's note |
 | How hard do you want to push? | Only when there's a goal: Push hard or Land close, each with what all their goals take a month |
 | Your plan | Each goal with its monthly amount and the total, which stack Home now starts with, then See my budget or Back to Home |
 

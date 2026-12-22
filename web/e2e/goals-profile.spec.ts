@@ -4,13 +4,15 @@ import { goalPlan } from "../lib/goals/engine";
 import type { Goal, GoalPace } from "../lib/goals/schema";
 import { takeHome } from "../lib/budget/takehome";
 import { rrspPart } from "../lib/check/engine";
+import { aimDate } from "../lib/profile/aims";
 import { PROVINCES } from "../lib/tax/provinces";
 import { CURRENT_TAX_YEAR } from "../lib/tax/years";
 import { formatMoney, formatMonth, moneyText } from "../lib/ui/money";
 import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors, type Locale } from "./helpers";
 
 // Tester pass, Dec 21, 2026: click through the first run (/start), the goals card on /budget,
-// (the first run rebuilt for the five onboarding rules and the design team's setup decisions, backlog item 31)
+// (the first run rebuilt for the five onboarding rules and the design team's setup decisions, backlog item 31;
+// since Dec 22, 2026 it asks no goal questions: goals come after, in part 2 on Home, design hand-off step 7)
 // and the five tools whose figures moved into the shared profile (PR 170, docs/PROFILE-MAP.md),
 // in a real browser, as a person would. Expected figures come from the same engines the app uses.
 
@@ -59,12 +61,11 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await useLocale(context, locale, baseURL!);
     });
 
-    test("first run: one question a screen, a goal one detail at a time, the plan, then the money check first and take-home second", async ({ page }) => {
+    test("first run: one question a screen, no goal questions, the plan, the money check first and take-home second; then the goal in part 2 on Home", async ({ page }) => {
       const errors = watchErrors(page);
-      const year = new Date().getFullYear() + 2;
-      const date = `${year}-06`;
-      const push = goalPlan(goal(6000, 500, date, "aggressive"), today());
-      const close = goalPlan(goal(6000, 500, date, "around"), today());
+      const a = t.aims;
+      const date = aimDate(today(), "5");
+      const push = goalPlan(goal(6000, 0, date, "aggressive"), today());
       const rrsp = rrspPart({ province: "ON", income: 70000, rrsp: 5000, spend: {}, currentCard: "none" });
       const payday = takeHome("ON", 70000).net / 26;
       const next = () => page.getByRole("button", { name: s.next, exact: true }).click();
@@ -79,58 +80,16 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expectNoAxeProblems(page);
       await next();
 
-      // One goal, one detail a screen. The count grows once a goal is started.
-      await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
-      await stepIs(2, 12);
-      await expect(page.locator("main").getByRole("combobox")).toHaveCount(0);
-      await page.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
-      await stepIs(2, 17);
-      await expectNoAxeProblems(page);
-      await next();
-
-      await expect(page.getByRole("heading", { name: s.goalCostHeading })).toBeFocused();
-      const cost = field(`${g.target}: ${g.kinds.trip}`);
-      await expect(cost).toHaveAttribute("inputmode", "decimal");
-      await cost.fill("6000");
-      await expect(cost).toHaveValue(moneyText(6000, locale));
-      await expectNoAxeProblems(page);
-      await next();
-
-      await expect(page.getByRole("heading", { name: s.goalSavedHeading })).toBeFocused();
-      await field(`${g.saved}: ${g.kinds.trip}`).fill("500");
-      await next();
-
-      await expect(page.getByRole("heading", { name: s.goalDateHeading })).toBeFocused();
-      await page.getByLabel(g.dateMonth).selectOption("6");
-      await page.getByLabel(g.dateYear).selectOption(String(year));
-      await expectNoAxeProblems(page);
-      await next();
-
-      await expect(page.getByRole("heading", { name: s.paceHeading })).toBeFocused();
-      const hard = page.getByRole("radio", { name: lineRe(s.paceAggressive, { amount: money(push.monthly) }) });
-      const around = page.getByRole("radio", { name: lineRe(s.paceAround, { amount: money(close.monthly) }) });
-      // Nothing picked for the person.
-      await expect(hard).not.toBeChecked();
-      await expect(around).not.toBeChecked();
-      await hard.check();
-      await expectNoAxeProblems(page);
-      await next();
-
-      await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeFocused();
-      await expect(page.getByText(lineRe(s.planGoalLine, { name: g.kinds.trip, target: money(6000), date: formatMonth(date, locale), monthly: money(push.monthly) }))).toBeVisible();
-      // Back keeps every answer.
+      // No goal questions in part 1 (design hand-off step 7): province comes straight after help.
+      await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
+      await stepIs(2, 11);
+      await expect(page.locator("main").getByRole("textbox", { name: g.note })).toHaveCount(0);
       await page.getByRole("button", { name: s.back, exact: true }).click();
-      await expect(hard).toBeChecked();
-      await page.getByRole("button", { name: s.back, exact: true }).click();
-      await page.getByRole("button", { name: s.back, exact: true }).click();
-      await expect(field(`${g.saved}: ${g.kinds.trip}`)).toHaveValue(moneyText(500, locale));
-      for (let i = 0; i < 3; i++) await next();
-      await expectNoAxeProblems(page);
+      await expect(page.getByLabel(s.help.tax)).toBeChecked();
       await next();
 
       // Province as rows to tap, then pay on its own screen.
       await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
-      await stepIs(8, 17);
       await expect(page.locator("main").getByRole("combobox")).toHaveCount(0);
       await page.getByRole("radio", { name: PROVINCES.ON.name, exact: true }).check();
       await expectNoAxeProblems(page);
@@ -161,7 +120,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
 
       // The setup questions (design, Dec 21, step3-setup.md section 2): one each, rows to tap, nothing picked.
       await expect(page.getByRole("heading", { name: s.cardsHeading })).toBeFocused();
-      await stepIs(12, 17);
+      await stepIs(6, 11);
       await expect(page.getByRole("radio", { name: s.yes, exact: true })).not.toBeChecked();
       await page.getByRole("radio", { name: s.yes, exact: true }).check();
       await expectNoAxeProblems(page);
@@ -200,22 +159,23 @@ for (const locale of ["en", "fr"] as Locale[]) {
 
       await expect(page.getByRole("heading", { name: s.planHeading })).toBeFocused();
       // A mortgage turns on the rate change tool and Net worth (design hand-off step 5, Dec 22, 2026).
-      for (const id of ["found", "pay", "budget", "profile", "room", "cards", "rate", "worth", "pension", "shared", "goals"] as const) {
+      for (const id of ["found", "pay", "budget", "profile", "room", "cards", "rate", "worth", "pension", "shared"] as const) {
         await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
       }
+      // No goal was asked or kept yet, so Goals isn't started here, and the plan lists no goals.
+      await expect(page.getByRole("checkbox", { name: plain(t.stacks.names.goals) })).toHaveCount(0);
       // Nothing was asked about the household, so Family and Benefits aren't started here.
       await expect(page.getByRole("checkbox", { name: plain(t.stacks.names.family) })).toHaveCount(0);
       // A work pension turns on Pension, not capital gains.
       await expect(page.getByRole("checkbox", { name: plain(t.stacks.names.gains) })).toHaveCount(0);
       // Switched off here, Shared costs stays a suggestion on Home.
       await page.getByRole("checkbox", { name: plain(t.stacks.names.shared) }).uncheck();
-      await expect(page.getByText(lineRe(s.planTotal, { amount: money(push.monthly) }))).toBeVisible();
       await expectNoAxeProblems(page);
       await next();
 
       // The last look: the money check's result first, with its source and date, take-home second.
       await expect(page.getByRole("heading", { name: s.resultHeading })).toBeFocused();
-      await stepIs(17, 17);
+      await stepIs(11, 11);
       const found = page.getByText(lineRe(t.check.found, { amount: money(rrsp.amount) }));
       await expect(found).toBeVisible();
       await expect(page.getByText(t.figure.derived).first()).toBeVisible();
@@ -230,30 +190,54 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expect(page.getByRole("link", { name: s.resultHome })).toHaveAttribute("href", "/");
       await expectNoAxeProblems(page);
 
-      // Everything went into the one profile: the budget and the dashboard read it.
+      // Everything went into the one profile: the dashboard reads it.
+      await page.goto("/dashboard");
+      const stacks = page.getByRole("region", { name: t.stacks.label });
+      for (const name of [plain(t.dash.foundTitle), t.dash.payTitle, t.dash.monthTitle, t.dash.profileTitle, t.dash.roomTitle, t.stacks.names.cards, t.worth.dashTitle, t.stacks.names.pension]) {
+        await expect(stacks.getByRole("heading", { name, exact: true })).toBeVisible();
+      }
+      await expect(stacks.getByRole("heading", { name: t.dash.goalsTitle, exact: true })).toHaveCount(0);
+      await expect(stacks.getByRole("heading", { name: t.stacks.names.shared, exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: t.stacks.add.replace("{name}", t.stacks.names.shared) })).toBeVisible();
+      // No card spending yet: Cards says what to add.
+      await expect(stacks.getByText(t.stacks.cardsNone)).toBeVisible();
+      // The profile and the setup answers in it: the mortgage answer is kept, the household is left to later, and no goal was made.
+      const kept = await page.evaluate(() => JSON.parse(window.localStorage.getItem("anna_profile_v1") ?? "{}"));
+      expect(kept.setup).toMatchObject({ cards: "yes", housing: "mortgage", invest: "pension", shares: "yes", family: "" });
+      expect(kept.goals ?? []).toEqual([]);
+      await expect(stacks.getByText(lineRe(t.stacks.pensionSource, {}))).toBeVisible();
+      await expectNoAxeProblems(page);
+
+      // Part 2 on Home is where goals come in: the goal, its cost and a few words about it, then the pace.
+      const home = page.locator("#main");
+      await home.getByRole("button", { name: a.cardStart, exact: true }).click();
+      await home.getByRole("radio", { name: a.wants.picture }).check();
+      await home.getByRole("button", { name: a.next, exact: true }).click();
+      await home.getByRole("radio", { name: a.horizons["5"], exact: true }).check();
+      await home.getByRole("button", { name: a.next, exact: true }).click();
+      await expect(home.getByRole("heading", { name: a.nextHeading })).toBeFocused();
+      await home.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
+      await home.getByRole("textbox", { name: a.costLabel, exact: true }).fill("6000");
+      await home.getByRole("textbox", { name: g.note, exact: true }).fill("Two weeks in Japan");
+      await expectNoAxeProblems(page);
+      await home.getByRole("button", { name: a.next, exact: true }).click();
+      await home.getByRole("radio", { name: a.paces.aggressive }).check();
+      await home.getByRole("button", { name: a.finish, exact: true }).click();
+      await expect(home.getByRole("heading", { name: a.doneHeading })).toBeFocused();
+      await home.getByRole("button", { name: a.doneClose, exact: true }).click();
+      await expect(stacks.getByRole("heading", { name: t.dash.goalsTitle, exact: true })).toBeVisible();
+
+      // The budget reads the same goal, with its pace and its few words.
       await page.goto("/budget");
       await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();
       await expect(page.getByLabel(g.target)).toHaveValue("6000");
       await expect(page.getByLabel(new RegExp(`^${esc(g.pace)}`))).toHaveValue("aggressive");
+      await expect(page.locator("#main").getByRole("textbox", { name: g.note, exact: true })).toHaveValue("Two weeks in Japan");
       await expect(page.getByText(lineRe(g.lineAggressive, { monthly: money(push.monthly), date: formatMonth(date, locale) }))).toBeVisible();
       await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
       const firstMonth = page.locator("table.months").first().locator("tbody tr").first();
       await expect(firstMonth.locator("td").nth(4)).toHaveText(money(push.monthly));
       await expect(page.getByRole("heading", { name: g.checkHeading, exact: true })).toBeVisible();
-      await expectNoAxeProblems(page);
-      await page.goto("/dashboard");
-      const stacks = page.getByRole("region", { name: t.stacks.label });
-      for (const name of [plain(t.dash.foundTitle), t.dash.payTitle, t.dash.monthTitle, t.dash.profileTitle, t.dash.goalsTitle, t.dash.roomTitle, t.stacks.names.cards, t.worth.dashTitle, t.stacks.names.pension]) {
-        await expect(stacks.getByRole("heading", { name, exact: true })).toBeVisible();
-      }
-      await expect(stacks.getByRole("heading", { name: t.stacks.names.shared, exact: true })).toHaveCount(0);
-      await expect(page.getByRole("button", { name: t.stacks.add.replace("{name}", t.stacks.names.shared) })).toBeVisible();
-      // No card spending yet: Cards says what to add.
-      await expect(stacks.getByText(t.stacks.cardsNone)).toBeVisible();
-      // The profile and the setup answers in it: the mortgage answer is kept, and the household is left to later.
-      const kept = await page.evaluate(() => JSON.parse(window.localStorage.getItem("anna_profile_v1") ?? "{}"));
-      expect(kept.setup).toMatchObject({ cards: "yes", housing: "mortgage", invest: "pension", shares: "yes", family: "" });
-      await expect(stacks.getByText(lineRe(t.stacks.pensionSource, {}))).toBeVisible();
       await expectNoAxeProblems(page);
       expect(errors).toEqual([]);
     });
@@ -265,12 +249,11 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await page.getByLabel(s.help.save).check();
       await page.getByRole("button", { name: s.next, exact: true }).click();
       await expectFitsWidth(page, 320);
-      await page.getByRole("radio", { name: g.kinds.home, exact: true }).check();
-      const screens = [s.goalCostHeading, s.goalSavedHeading, s.goalDateHeading, s.paceHeading, s.goalsHeading, s.provinceHeading, s.payHeading, s.freqHeading, s.cardsHeading, s.housingHeading, s.investHeading, s.sharesHeading, s.planHeading, s.resultHeading];
+      await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
+      const screens = [s.payHeading, s.freqHeading, s.cardsHeading, s.housingHeading, s.investHeading, s.sharesHeading, s.planHeading, s.resultHeading];
       for (const heading of screens) {
         await page.getByRole("button", { name: s.next, exact: true }).click();
         await expect(page.getByRole("heading", { name: heading })).toBeFocused();
-        if (heading === s.goalCostHeading) await page.getByRole("textbox", { name: `${g.target}: ${g.kinds.home}`, exact: true }).fill("123456789");
         if (heading === s.payHeading) await page.getByRole("textbox", { name: s.payLabel, exact: true }).fill("85000");
         if (heading === s.housingHeading) await page.locator("#main").getByRole("radio", { name: s.housing.family, exact: true }).check();
         if (heading === s.investHeading) await page.getByRole("radio", { name: s.invest.both, exact: true }).check();
@@ -422,50 +405,4 @@ test("budget goals: a new pace changes the monthly amount and the landing month;
   await page.locator(".toast").getByRole("button", { name: t.budget.undo }).click();
   await expect(page.getByLabel(g.target)).toHaveValue("12000");
   await expect(page.getByLabel(/^Pace/)).toHaveValue("aggressive");
-});
-
-// Idea 29 (Dimitri, Dec 21, 2026): "Explain your goal in a few words", in setup and later in Your goals.
-test("goal write-in: a few words in setup, edited later in Your goals, kept in the profile after a reload", async ({ page, context, baseURL }) => {
-  await useLocale(context, "en", baseURL!);
-  const t = DICT.en;
-  const s = t.start;
-  const g = t.goals;
-  const count = (n: number) => g.noteCount.replace("{n}", String(n)).replace("{max}", "80");
-  const stored = () => page.evaluate(() => JSON.parse(window.localStorage.getItem("anna_profile_v1") ?? "{}").goals ?? []);
-
-  // Setup: typing the write-in first starts a goal, the kind picked after keeps it.
-  await page.goto("/start");
-  await page.getByLabel(s.help.save).check();
-  await page.getByRole("button", { name: s.next, exact: true }).click();
-  await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
-  const note = page.getByRole("textbox", { name: g.note, exact: true });
-  await expect(note).toHaveAttribute("maxlength", "80");
-  await note.fill("Two weeks in Japan next spring");
-  await expect(page.getByText(count(30), { exact: true })).toBeVisible();
-  await page.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
-  await expect(note).toHaveValue("Two weeks in Japan next spring");
-  await expectNoAxeProblems(page);
-  // A pasted story is cut to 80 characters, and the room left is said.
-  await note.fill("x".repeat(200));
-  await expect(note).toHaveValue("x".repeat(80));
-  await expect(page.getByRole("status").filter({ hasText: g.noteFull.replace("{max}", "80") })).toHaveCount(1);
-  await note.fill("Two weeks in Japan next spring");
-  await page.reload();
-  expect(await stored()).toEqual([expect.objectContaining({ kind: "trip", note: "Two weeks in Japan next spring" })]);
-
-  // Later, in Your goals: the same note to change, and a new goal can get one too.
-  await page.goto("/budget");
-  const notes = page.locator("#main").getByRole("textbox", { name: g.note, exact: true });
-  await expect(notes).toHaveCount(1);
-  await expect(notes.first()).toHaveValue("Two weeks in Japan next spring");
-  await notes.first().fill("Tokyo and Kyoto, April");
-  await page.getByRole("button", { name: g.add }).click();
-  await expect(notes).toHaveCount(2);
-  await notes.nth(1).fill("Something for the car, maybe");
-  await expectNoAxeProblems(page);
-  await page.reload();
-  await expect(notes).toHaveCount(2);
-  await expect(notes.first()).toHaveValue("Tokyo and Kyoto, April");
-  await expect(notes.nth(1)).toHaveValue("Something for the car, maybe");
-  expect((await stored()).map((x: { note?: string }) => x.note)).toEqual(["Tokyo and Kyoto, April", "Something for the car, maybe"]);
 });

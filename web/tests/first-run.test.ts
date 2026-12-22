@@ -16,7 +16,7 @@ describe("first run follows the five onboarding rules", () => {
   });
 
   it("one question per screen: each screen has one heading, and province and pay are apart (rule 3)", () => {
-    for (const step of ["help", "goalKind", "goalCost", "goalSaved", "goalDate", "goalPace", "goals", "province", "pay", "freq", "rrsp", "cards", "housing", "invest", "shares", "plan", "result"]) {
+    for (const step of ["help", "province", "pay", "freq", "rrsp", "cards", "housing", "invest", "shares", "plan", "result"]) {
       expect(src, step).toContain(`step === "${step}"`);
     }
     expect(src).not.toContain("tasteHeading");
@@ -64,7 +64,8 @@ describe("first run follows the five onboarding rules", () => {
   it("every answer in a list has a small hint under it, in English and French, tied to its control", () => {
     // Each list of answers is a ChoiceRow with a hint; province and the plan's stacks are names that say enough.
     const rows = src.split("<ChoiceRow").slice(1);
-    expect(rows.length).toBeGreaterThanOrEqual(8);
+    // help, pay frequency and the four setup questions (goal screens moved to part 2, design hand-off step 7).
+    expect(rows.length).toBeGreaterThanOrEqual(6);
     expect(rows.every((row) => /hint=\{/.test(row))).toBe(true);
     for (const lists of ["helpHelp", "freqHelp", "cardsHelp", "housingHelp", "investHelp", "sharesHelp"] as const) {
       expect(Object.keys(en.start[lists]).sort(), lists).toEqual(Object.keys(fr.start[lists]).sort());
@@ -79,6 +80,29 @@ describe("first run follows the five onboarding rules", () => {
     // 13 px (the caption step), weight 500, muted, line-height 1.4, 4 px under the answer (hand-off step 5).
     expect(css).toMatch(/\.choice-hint \{ margin-top: var\(--space-1\); font-size: var\(--text-sm\); font-weight: var\(--weight-medium\); line-height: var\(--leading-caption\); color: var\(--muted\); \}/);
     expect(css).toMatch(/--leading-caption: 1\.4;/);
+  });
+
+  it("asks no goal questions: part 1 is the same for everyone, goals come after in part 2 (design hand-off step 7, Dec 22, 2026)", () => {
+    for (const step of ["goalKind", "goalCost", "goalSaved", "goalDate", "goalPace", "goals"]) expect(src, step).not.toContain(`"${step}"`);
+    expect(src).not.toMatch(/GoalNoteInput|newGoal|GOAL_KINDS|update\(\{ goals: /);
+    for (const key of ["goalKindHeading", "goalCostHeading", "goalSavedHeading", "goalDateHeading", "paceHeading", "goalsHeading", "planGoals", "planTotal"]) {
+      expect(Object.keys(en.start), key).not.toContain(key);
+    }
+    // The order part 1 runs in: help, province, pay, how often, RRSP if asked, the setup questions, plan, result.
+    expect(src).toMatch(/"help",\s+"province",\s+"pay",\s+"freq",\s+\.\.\.\(answers\.includes\("tax"\) \? \(\["rrsp"\] as const\) : \[\]\),\s+\.\.\.questions,\s+"plan",\s+"result",/);
+    // Goals already in the profile aren't touched, and keep the Goals stack on in the plan.
+    expect(src).toMatch(/const hasGoals = profile\.goals\.length > 0;/);
+    expect(src).toMatch(/stacksFor\(answers, hasGoals, setup\)/);
+  });
+
+  it("the goal's write-in (idea 29) is where a goal is added in part 2, and stays in Your goals", () => {
+    const intro = readFileSync(new URL("../components/GoalsIntro.tsx", import.meta.url), "utf8");
+    const editor = readFileSync(new URL("../components/GoalsEditor.tsx", import.meta.url), "utf8");
+    expect(intro).toMatch(/<GoalNoteInput id="aims-note"/);
+    // It sits with the cost, which shows only when a new goal is being added.
+    expect(intro.indexOf('id="aims-note"')).toBeGreaterThan(intro.indexOf('id="aims-cost"'));
+    expect(intro).toMatch(/note\.trim\(\) \? \{ note \} : \{\}/);
+    expect(editor).toMatch(/<GoalNoteInput id=\{`goal-note-\$\{goal\.id\}`\}/);
   });
 
   it("Skip and Back on every question screen", () => {
