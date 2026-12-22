@@ -116,6 +116,87 @@ for (const locale of ["en", "fr"] as Locale[]) {
   });
 }
 
+// Idea 29 (Dimitri, Dec 21, 2026): "Explain your goal in a few words". Goals moved out of the first
+// setup into part 2 (design hand-off step 7, Dec 22, 2026), so the write-in is where part 2 adds a goal,
+// and it can be changed later in Your goals.
+test("goal write-in: a few words where part 2 adds a goal, edited later in Your goals, kept after a reload", async ({ page, context, baseURL }) => {
+  await useLocale(context, "en", baseURL!);
+  const t = DICT.en;
+  const a = t.aims;
+  const g = t.goals;
+  const count = (n: number) => g.noteCount.replace("{n}", String(n)).replace("{max}", "80");
+  await seed(page, START, "/dashboard");
+  const main = page.locator("#main");
+  await main.getByRole("button", { name: a.cardStart, exact: true }).click();
+  await main.getByRole("button", { name: a.skip, exact: true }).click();
+  await main.getByRole("button", { name: a.skip, exact: true }).click();
+  await expect(main.getByRole("heading", { name: a.nextHeading })).toBeFocused();
+  const note = main.getByRole("textbox", { name: g.note, exact: true });
+  // Only once a goal is picked: "Nothing big right now" adds no goal, so there's nothing to explain.
+  await expect(note).toHaveCount(0);
+  await main.getByRole("radio", { name: a.nextNone, exact: true }).check();
+  await expect(note).toHaveCount(0);
+  await main.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
+  await expect(note).toHaveAttribute("maxlength", "80");
+  await note.fill("Two weeks in Japan next spring");
+  await expect(main.getByText(count(30), { exact: true })).toBeVisible();
+  await expectNoAxeProblems(page);
+  // A pasted story is cut to 80 characters, and the room left is said.
+  await note.fill("x".repeat(200));
+  await expect(note).toHaveValue("x".repeat(80));
+  await expect(main.getByRole("status").filter({ hasText: g.noteFull.replace("{max}", "80") })).toHaveCount(1);
+  await note.fill("Two weeks in Japan next spring");
+  await main.getByRole("button", { name: a.next, exact: true }).click();
+  await main.getByRole("button", { name: a.finish, exact: true }).click();
+  await expect(main.getByRole("heading", { name: a.doneHeading })).toBeFocused();
+  await page.reload();
+  expect((await saved(page)).goals).toEqual([expect.objectContaining({ kind: "trip", note: "Two weeks in Japan next spring" })]);
+
+  // Later, in Your goals: the same note to change, and a new goal can get one too.
+  await page.goto("/budget");
+  const notes = page.locator("#main").getByRole("textbox", { name: g.note, exact: true });
+  await expect(notes).toHaveCount(1);
+  await expect(notes.first()).toHaveValue("Two weeks in Japan next spring");
+  await notes.first().fill("Tokyo and Kyoto, April");
+  await page.getByRole("button", { name: g.add }).click();
+  await expect(notes).toHaveCount(2);
+  await notes.nth(1).fill("Something for the car, maybe");
+  await expectNoAxeProblems(page);
+  await page.reload();
+  await expect(notes).toHaveCount(2);
+  await expect(notes.first()).toHaveValue("Tokyo and Kyoto, April");
+  await expect(notes.nth(1)).toHaveValue("Something for the car, maybe");
+  expect((await saved(page)).goals.map((x: { note?: string }) => x.note)).toEqual(["Tokyo and Kyoto, April", "Something for the car, maybe"]);
+});
+
+// Goals saved before the first setup stopped asking about them (design hand-off step 7) are kept:
+// going through /start again leaves them, the plan keeps Goals on, and Your goals still shows them.
+test("goals saved by an older setup stay: /start asks nothing about them and leaves them in Your goals", async ({ page, context, baseURL }) => {
+  await useLocale(context, "en", baseURL!);
+  const t = DICT.en;
+  const s = t.start;
+  const year = new Date().getFullYear() + 2;
+  const old = { id: "oldtrip1", name: "Japan", kind: "trip", target: 6000, saved: 500, date: `${year}-06`, pace: "aggressive", note: "Two weeks in spring" };
+  await seed(page, { ...START, goals: [old] }, "/start");
+  const main = page.locator("#main");
+  await expect(main.getByRole("heading", { name: s.helpHeading })).toBeVisible();
+  // Skip every question: none of them is about goals, and the plan is the second to last screen.
+  for (let i = 0; i < 12 && !(await main.getByRole("heading", { name: s.planHeading }).isVisible()); i += 1) {
+    await expect(main.getByRole("textbox", { name: t.goals.note })).toHaveCount(0);
+    await main.getByRole("button", { name: s.skip, exact: true }).click();
+  }
+  await expect(main.getByRole("heading", { name: s.planHeading })).toBeFocused();
+  await expect(main.getByRole("checkbox", { name: plain(t.stacks.names.goals) })).toBeChecked();
+  await main.getByRole("button", { name: s.next, exact: true }).click();
+  await expect(main.getByRole("heading", { name: s.resultHeading })).toBeFocused();
+  expect((await saved(page)).goals).toEqual([old]);
+
+  await page.goto("/budget");
+  await expect(page.locator("#main").getByLabel(t.goals.target)).toHaveValue("6000");
+  await expect(page.locator("#main").getByRole("textbox", { name: t.goals.note, exact: true })).toHaveValue("Two weeks in spring");
+  await expectNoAxeProblems(page);
+});
+
 // Every tool page fills at least one screen (design hand-off step 4, item 5): the content above the
 // footer reaches the bottom of the first screen, on a computer and on a phone. The thin ones end
 // with one quick question; picking an answer points to the next useful page.

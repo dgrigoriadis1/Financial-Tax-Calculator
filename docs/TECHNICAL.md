@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.46 (living document)**
+**Version 3.47 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -124,12 +124,14 @@ sources and when each set was last checked.
   goals need, says whether spending is above or under and by how much, the
   everyday limit that keeps every goal on pace, and when each goal lands at
   today's spending. Spending is typed or applied from a statement; live
-  bank sync is not built. Edited on `/budget` and in the first run.
+  bank sync is not built. Edited on `/budget` and added in setup part 2.
 - **First run** (`/start`, `app/start/FirstRun.tsx`): one question a
-  screen, following the five onboarding rules in `docs/design/onboarding.md`:
-  what you want help with (up to three); a goal one detail at a time (kind,
-  cost, saved so far, date, pace, nothing pre-picked) and whether to add
-  another; province as rows to tap; yearly salary in a money field
+  screen, following the five onboarding rules in `docs/design/onboarding.md`.
+  It is the same for everyone and asks no goal questions (design hand-off
+  step 7, Dec 22, 2026): goals come after, in setup part 2 below, and goals
+  already in the profile are kept and keep Goals on in the plan. What you want
+  help with (up to three; it only adds the RRSP question or skips a setup
+  question already answered); province as rows to tap; yearly salary in a money field
   (`components/MoneyInput.tsx`: a text field with the number keypad,
   grouped as typed by `typedMoney` in `lib/ui/money.ts`); how often you're
   paid; your RRSP only if you asked about tax; four setup questions, each a
@@ -176,7 +178,10 @@ sources and when each set was last checked.
   `lib/dashboard/stacks.ts`): the pin stays first and nothing turned off
   comes back. The internal profile is worked out from the answers each time;
   it is never stored, shown or named. Settings has a card to answer again or
-  hide the questions from Home. Tests: `tests/aims.test.ts`,
+  hide the questions from Home. Where a goal is added (a kind picked that
+  they don't have yet), the cost sits with the goal's write-in, "Explain your
+  goal in a few words" (`components/GoalNoteInput.tsx`, idea 29), which the
+  new goal keeps as its `note`; Your goals on `/budget` edits it later. Tests: `tests/aims.test.ts`,
   `e2e/onboarding-part2.spec.ts`.
 - **One quick question** (`components/QuickQuestion.tsx`; design hand-off
   step 4, item 5): thin pages end with one easy question so each fills at
@@ -422,7 +427,8 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
-| Dec 22, 2026 | 3.46 | Opening screen spec (`docs/design/opening-screen.md`, Dimitri Dec 22); backlog item 33. |
+| Dec 22, 2026 | 3.47 | Opening screen spec (`docs/design/opening-screen.md`, Dimitri Dec 22); backlog item 33. |
+| Dec 22, 2026 | 3.46 | First setup without goals (design hand-off step 7, Dimitri Dec 21: the first setup is the same for everyone, goals come after): `/start` (`app/start/FirstRun.tsx`) drops the goal screens (kind, cost, saved, date, pace, "Add another goal?") and the plan's goal lines; it runs help, province, pay, how often you're paid, RRSP if asked, the four setup questions, plan, result. Goals already in a profile are kept (Goals stays on in the plan, Your goals on `/budget` shows them). The goal write-in (idea 29, `GoalNoteInput`) moves to setup part 2 (`components/GoalsIntro.tsx`), beside the cost where a goal is added, and stays in Your goals. Unused first-run goal strings removed from `dictionaries.ts`. Tests: `tests/first-run.test.ts`, `e2e/goals-profile.spec.ts`, `e2e/onboarding-part2.spec.ts`, `e2e/flows.spec.ts`. |
 | Dec 22, 2026 | 3.45 | Tester and security pass. `signInWithProvider` (`app/sign-in/actions.ts`) now needs a switched-on method, a matching Origin header (`sameOrigin(h, requireOrigin)` in `lib/security/limits.ts`) and a free `sign_in` slot (`/sign-in?link=wait` shows `auth.wait`), asks Supabase with `skipBrowserRedirect`, and redirects only to the address `providerRedirect` (`lib/settings/sign-in-methods.ts`) accepts: https, Supabase's own origin, `/auth/v1/authorize`, the same provider. `requestMagicLink` answers `sent` for Supabase's `signup_disabled` too. Shared budget: `joinHousehold`, `setMemberCanEdit` and `rememberInviteAndSignIn` accept text only. Deleting the account also drops `anna_shared_draft` and `anna_feedback_draft`. Findings in `docs/SECURITY-LAUNCH.md` (review, Dec 22). Tests: `tests/sign-in-security.test.ts`, `tests/shared-security.test.ts`, and `e2e/phone-sweep.spec.ts` (nine pages changed in the last two days at 320 and 390 px in English and French: no sideways scroll, axe, and the pill shown, hidden or with no tab marked as `components/TabPill.tsx` says). |
 | Dec 22, 2026 | 3.44 | Year-end data re-check (data steward, before Jan 1, 2027). Re-read at the official pages on Dec 22, 2026 and unchanged: every 2027 figure in `lib/tax/years.ts` (CRA indexation page modified 2026-12-14, T4127 124th edition modified 2026-11-30 Tables 8.1 to 8.8, CRA CPP, CPP2 and EI pages, Revenu Québec "Principal Changes for 2027", Québec Finance 2027 parameters), the 2026 figures (T4127 123rd edition, now archived at a new CRA address; B.C., Ontario, Saskatchewan, NL, Manitoba and Alberta pages), the 2027 TFSA ($7,500), RRSP ($35,390; 2028 $36,390), FHSA and RRSP deadline in `lib/room/limits.ts` (`CHECKED_ON` now 2026-12-22), and the July 2026 to June 2027 benefit figures first read Dec 14 in `lib/benefits/engine.ts` (groceries benefit chart, now at its CGEB address, CCB, OEPTC, Ontario sales tax credit, NOEC, Québec solidarity; `BENEFITS_CHECKED_ON` now the oldest read date, 2026-12-19). One change: the 2027 Québec work premium in `lib/tax/engine.ts` (`QC_WORK_PREMIUM_BY_YEAR`) was carrying 2026's figures and now uses Québec Finance's 2027 parameters: maximum $1,207.33 to $1,244.91, reduction threshold $12,808 to $13,132 (same 11.6% rate and $2,400 exclusion). Fixed the Revenu Québec 2027 link in `years.ts`. `CURRENT_TAX_YEAR_READ_ON` now 2026-12-22. Still open: the New Brunswick and Alberta medical thresholds stay worked out until CRA publishes the 2026 NB428 and AB428; Ontario, Saskatchewan and NL have not published 2027 medical thresholds, so 2027 carries 2026's. Test: `tests/tax-2026-credits.test.ts` (2027 work premium). |
 | Dec 22, 2026 | 3.43 | Daily docs catch-up (was #177's 3.30, merged with `main`): the dental care plan check in the benefits check, and in section 7 the model tiers and the one-profile, one-look, no-recommending and idea-flow rules. |
