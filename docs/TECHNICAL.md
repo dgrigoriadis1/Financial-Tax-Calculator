@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.36 (living document)**
+**Version 3.37 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -134,9 +134,14 @@ sources and when each set was last checked.
   paid; your RRSP only if you asked about tax; four setup questions, each a
   screen of rows to tap and each asked only when the profile and help answers
   don't already answer it (`setupQuestions`): do you pay with a credit card,
-  who lives with you, investments or a pension through work, do you share
-  costs with someone (kept in the profile's `setup`, `lib/profile/setup.ts`;
-  the household answer also sets `household.partner`); your plan; then the last look,
+  do you rent or own your home (skipped when the profile has a mortgage or
+  rent paid), investments or a pension through work, do you share costs with
+  someone (kept in the profile's `setup`, `lib/profile/setup.ts`). Who lives
+  with you isn't asked here (Dimitri, Dec 21, 2026): Benefits, Family and the
+  shared budget ask it where it matters, and the Benefits stack says to add
+  a partner or children when the profile has none. Every answer in a list
+  shows a one-line hint under it (`components/ChoiceRow.tsx`, caption size,
+  tied to the control with `aria-describedby`), here and in setup part 2; your plan; then the last look,
   which leads with the money check (`runMoneyCheck`, "Anna found $X a year"
   with its top finds, each with its source and date) and shows take-home a
   payday second, or "Nothing missed so far" with take-home first. Its main
@@ -146,8 +151,10 @@ sources and when each set was last checked.
   goes straight into the shared profile. The plan starts the four stacks
   that are always on plus what the help and setup answers point to
   (`stacksFor`, `setupStacks`): Pick a better credit card or paying with a
-  card starts Cards, Find benefits starts Benefits, a partner or children
-  start Family and Benefits, investments start Capital gains and Pension, a
+  card starts Cards, Find benefits starts Benefits, renting or living with
+  family starts Savings room (the FHSA), owning with or without a mortgage
+  starts Net worth (`housingStacks`), a partner or children already in the
+  profile start Family and Benefits, investments start Capital gains and Pension, a
   work pension starts Pension, sharing costs starts Shared costs; Know where
   my money goes points to Budget, already on. Linked
   from the home page for people with an empty profile.
@@ -399,6 +406,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.37 | Setup questions (Dimitri, Dec 21: "find a different question ... and still make it four simple questions ... and explain possible answers in very small under the question options"): "Who lives with you?" leaves `/start` and "Do you rent or own your home?" takes its place (Rent, Own with a mortgage, Own with no mortgage, Live with family; profile `setup.housing`, skipped when the profile has a mortgage or rent paid; renting or family starts Savings room, owning starts Net worth, `housingStacks`). The household is asked later where it matters (Benefits stack prompt `benefitsHousehold`; `familyFrom` reads it from the profile for part 2). New `components/ChoiceRow.tsx`: every answer row in the first run and part 2 shows a one-line hint (`.choice-hint`, `--text-sm`, muted) tied with `aria-describedby`. Tests: `tests/setup-stacks.test.ts`, `tests/first-run.test.ts`, `tests/aims.test.ts`, `e2e/goals-profile.spec.ts`, `e2e/flows.spec.ts`, `e2e/onboarding-part2.spec.ts`. |
 | Dec 22, 2026 | 3.36 | iPhone app launch checklist for later (`docs/IOS-LAUNCH.md`, Dimitri Dec 21). |
 | Dec 22, 2026 | 3.35 | Release test cases 12 to 14 (backlog item 27): one text cleaner for every saved name (`lib/security/text.ts`), capped number fields (`typedAmount`, money field note), the shared budget's refusal reasons and on-device draft (`saveRefusal`, `lib/household/draft.ts`), the profile save's "sign in again" state (`signedOut`), the slogan on the first screen of `/start`, and the browser release test (`e2e/release.spec.ts`). Fixes found on the way: names typed word by word lost their spaces; an emoji cut by a length limit blocked every later save. Tests: `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`, `e2e/resilience.spec.ts`. |
 | Dec 22, 2026 | 3.34 | Setup part 2 (design hand-off step 4, items 4 to 6): four goal questions on Home after the first run (`components/GoalsIntro.tsx`, profile field `aims`, `lib/profile/aims.ts`), which add the goal to the budget, set the pace and order the home stacks for an internal profile never stored or shown (`orderForKind`); redo or hide from Settings. "One quick question" (`components/QuickQuestion.tsx`) on rate change, family, feedback and capital gains so each fills a screen. Card finds worded as facts about the person's own card ("earns $X a year less than the top-ranked one"). Tests: `tests/aims.test.ts`, `tests/profile-first.test.ts`, `e2e/onboarding-part2.spec.ts`. |

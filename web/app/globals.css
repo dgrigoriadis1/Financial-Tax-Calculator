@@ -236,6 +236,9 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 .choice:has(input:checked) { border-color: var(--accent); }
 .choice input { margin: 0; flex: none; }
 .choice .muted { font-size: var(--text-md); }
+/* An answer and the one-line hint under it (components/ChoiceRow.tsx): the hint is caption size and muted. */
+.choice-text { display: flex; flex-direction: column; min-width: 0; }
+.choice-hint { font-size: var(--text-sm); color: var(--muted); }
 /* A money field: a text field with the dollar sign beside it, before the amount in English and after it in French. */
 .money-field { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; color: var(--ink); font-size: var(--text-lg); }
 .money-field.after { flex-direction: row-reverse; }

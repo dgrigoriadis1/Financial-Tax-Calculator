@@ -6,7 +6,7 @@
  * show and in what order.
  */
 import type { Profile } from "../profile/schema";
-import { EMPTY_SETUP, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
+import { EMPTY_SETUP, familyFrom, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
 
 export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared"] as const;
 export type StackId = (typeof STACK_IDS)[number];
@@ -84,6 +84,7 @@ export function relevantStacks(p: Profile): StackId[] {
   if (household || hasFamily(setup)) out.push("benefits");
   if (plansRetirement(setup)) out.push("pension");
   if (setup.shares === "yes") out.push("shared");
+  for (const id of housingStacks(setup)) if (!out.includes(id)) out.push(id);
   return out;
 }
 
@@ -169,10 +170,23 @@ const HELP_STACKS: Record<HelpAnswer, StackId[]> = {
   save: ["room"],
 };
 
+/**
+ * What the home answer points to (Dec 22, 2026, replacing the household question): renting or
+ * living with family points to Savings room, where the FHSA for a first home sits; owning, with
+ * or without a mortgage, points to Net worth, where the home and its mortgage sit. The budget,
+ * where rent or the mortgage payment goes, is always on.
+ */
+export function housingStacks(setup: SetupAnswers): StackId[] {
+  if (setup.housing === "rent" || setup.housing === "family") return ["room"];
+  if (setup.housing === "mortgage" || setup.housing === "owned") return ["worth"];
+  return [];
+}
+
 /** The stacks each setup answer turns on (design, Dec 21, 2026, step3-setup.md section 2). */
 export function setupStacks(setup: SetupAnswers): StackId[] {
   return [
     ...(setup.cards === "yes" ? (["cards"] as const) : []),
+    ...housingStacks(setup),
     ...(hasFamily(setup) ? (["family", "benefits"] as const) : []),
     ...(hasInvestments(setup) ? (["gains"] as const) : []),
     ...(plansRetirement(setup) ? (["pension"] as const) : []),
@@ -201,8 +215,11 @@ export function firstRunStacks(prefs: StackPrefs, on: StackId[]): StackPrefs {
   return { ...prefs, order: [...new Set(on)], hidden: prefs.hidden.filter((h) => !on.includes(h)), custom: true };
 }
 
-/** The setup questions the first run can ask, in order, one screen each. */
-export const SETUP_QUESTIONS = ["cards", "family", "invest", "shares"] as const;
+/**
+ * The setup questions the first run can ask, in order, one screen each. Who lives with you is
+ * asked later, where it matters (Dimitri, Dec 21, 2026); whether you rent or own took its place.
+ */
+export const SETUP_QUESTIONS = ["cards", "housing", "invest", "shares"] as const;
 export type SetupQuestion = (typeof SETUP_QUESTIONS)[number];
 
 export interface SetupContext {
@@ -213,19 +230,24 @@ export interface SetupContext {
   household: { partner: boolean; childrenUnder6: number; children6to17: number };
   /** True when the person is already in a shared budget. */
   inSharedBudget: boolean;
+  /** Rent paid last year, from the profile's home costs. */
+  rentPaid?: number;
+  /** True when the profile already lists a mortgage with something owing. */
+  mortgage?: boolean;
 }
 
 /**
  * What the profile or the help answers already say, so the question isn't asked: picking "Pick
- * a better credit card" or having a card says yes to cards, a household in the profile answers
- * the family question, and being in a shared budget says yes to sharing costs.
+ * a better credit card" or having a card says yes to cards, a mortgage in the profile says you
+ * own with a mortgage and rent paid says you rent, a household in the profile gives the family
+ * answer, and being in a shared budget says yes to sharing costs.
  */
 export function impliedSetup(ctx: SetupContext): Partial<SetupAnswers> {
-  const h = ctx.household;
-  const kids = h.childrenUnder6 + h.children6to17 > 0;
+  const family = familyFrom(ctx.household);
   return {
     ...(ctx.answers.includes("cards") || ctx.currentCard !== "none" ? { cards: "yes" as const } : {}),
-    ...(h.partner || kids ? { family: h.partner && kids ? ("both" as const) : h.partner ? ("partner" as const) : ("kids" as const) } : {}),
+    ...(ctx.mortgage ? { housing: "mortgage" as const } : (ctx.rentPaid ?? 0) > 0 ? { housing: "rent" as const } : {}),
+    ...(family ? { family } : {}),
     ...(ctx.inSharedBudget ? { shares: "yes" as const } : {}),
   };
 }

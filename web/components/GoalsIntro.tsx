@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Card } from "@/components/Card";
+import { ChoiceRow } from "@/components/ChoiceRow";
 import { newGoal } from "@/components/GoalsEditor";
 import { MoneyInput } from "@/components/MoneyInput";
 import { RichText } from "@/components/RichText";
@@ -14,6 +15,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { AIM_HORIZONS, AIM_PACES, AIM_WANTS, aimDate, aimQuestions, finishAims, type AimQuestion, type Aims } from "@/lib/profile/aims";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { hasDetails } from "@/lib/profile/schema";
+import { familyFrom } from "@/lib/profile/setup";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { formatMoney, formatMonth } from "@/lib/ui/money";
 
@@ -50,7 +52,8 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
   const at = screen && screen !== "done" ? Math.max(0, questions.indexOf(screen)) : 0;
   const makeGoal = (kind: GoalKind) => newGoal(t, today, kind);
   const shown = visibleStacks(profile.stacks, profile);
-  const current = { goals: profile.goals, stacks: profile.stacks, setup: profile.setup };
+  // Who lives with you is no longer a first-run question, so the household in the profile answers it.
+  const current = { goals: profile.goals, stacks: profile.stacks, setup: { ...profile.setup, family: profile.setup.family || familyFrom(profile.household) } };
   // The goals as they'd be after Finish, at each pace, for the pace screen's amounts.
   const preview = (pace: Aims["pace"]) => finishAims(current, { ...aims, pace }, today, makeGoal, cost, shown).goals;
 
@@ -81,12 +84,6 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
       </h2>
       {hint && <p className="muted" id={hintId}>{hint}</p>}
     </>
-  );
-  const row = (key: string, input: ReactNode, label: ReactNode) => (
-    <label key={key} className="choice">
-      {input}
-      <span>{label}</span>
-    </label>
   );
   const nav = (last: boolean) => (
     <div className="btn-row">
@@ -138,17 +135,9 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
           <fieldset>
             <legend className="muted">{a.wantHint}</legend>
             <div className="choice-list">
-              {AIM_WANTS.map((w) =>
-                row(
-                  w,
-                  <input type="radio" name="aims-want" checked={aims.want === w} onChange={() => answer({ want: w })} />,
-                  <>
-                    <strong>{a.wants[w]}</strong>
-                    <br />
-                    <span className="muted">{a.wantHelp[w]}</span>
-                  </>,
-                ),
-              )}
+              {AIM_WANTS.map((w) => (
+                <ChoiceRow key={w} type="radio" name="aims-want" value={w} checked={aims.want === w} onChange={() => answer({ want: w })} label={a.wants[w]} hint={a.wantHelp[w]} />
+              ))}
             </div>
           </fieldset>
           {nav(last)}
@@ -161,7 +150,9 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
           <fieldset>
             <legend className="muted">{a.horizonHint}</legend>
             <div className="choice-list">
-              {AIM_HORIZONS.map((h) => row(h, <input type="radio" name="aims-horizon" checked={aims.horizon === h} onChange={() => answer({ horizon: h })} />, a.horizons[h]))}
+              {AIM_HORIZONS.map((h) => (
+                <ChoiceRow key={h} type="radio" name="aims-horizon" value={h} checked={aims.horizon === h} onChange={() => answer({ horizon: h })} label={a.horizons[h]} hint={a.horizonsHelp[h]} />
+              ))}
             </div>
           </fieldset>
           {nav(last)}
@@ -174,8 +165,10 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
           <fieldset>
             <legend className="muted">{a.nextHint}</legend>
             <div className="choice-list">
-              {GOAL_KINDS.map((k) => row(k, <input type="radio" name="aims-next" checked={next === k} onChange={() => answer({ next: k })} />, t.goals.kinds[k]))}
-              {row("none", <input type="radio" name="aims-next" checked={next === "none"} onChange={() => answer({ next: "none" })} />, a.nextNone)}
+              {GOAL_KINDS.map((k) => (
+                <ChoiceRow key={k} type="radio" name="aims-next" value={k} checked={next === k} onChange={() => answer({ next: k })} label={t.goals.kinds[k]} hint={t.goals.kindsHelp[k]} />
+              ))}
+              <ChoiceRow type="radio" name="aims-next" value="none" checked={next === "none"} onChange={() => answer({ next: "none" })} label={a.nextNone} hint={a.nextNoneHelp} />
             </div>
           </fieldset>
           {has && <p className="muted"><RichText text={a.nextHave} /></p>}
@@ -196,19 +189,24 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
           <fieldset>
             <legend className="muted"><RichText text={a.paceHint} /></legend>
             <div className="choice-list">
-              {AIM_PACES.map((p) =>
-                row(
-                  p,
-                  <input type="radio" name="aims-pace" checked={aims.pace === p} onChange={() => answer({ pace: p })} />,
-                  <>
-                    <strong>{a.paces[p]}</strong>
-                    <br />
-                    <span>{fill(a.paceAmount, { amount: money(goalsMonthly(preview(p), today, p)) })}</span>
-                    <br />
-                    <span className="muted">{a.paceHelp[p]}</span>
-                  </>,
-                ),
-              )}
+              {AIM_PACES.map((p) => (
+                <ChoiceRow
+                  key={p}
+                  type="radio"
+                  name="aims-pace"
+                  value={p}
+                  checked={aims.pace === p}
+                  onChange={() => answer({ pace: p })}
+                  label={
+                    <>
+                      <strong>{a.paces[p]}</strong>
+                      <br />
+                      {fill(a.paceAmount, { amount: money(goalsMonthly(preview(p), today, p)) })}
+                    </>
+                  }
+                  hint={a.paceHelp[p]}
+                />
+              ))}
             </div>
           </fieldset>
           {nav(last)}

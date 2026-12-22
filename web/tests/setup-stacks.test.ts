@@ -6,9 +6,10 @@ import { EMPTY_HOUSEHOLD, EMPTY_PROFILE, parseProfile } from "../lib/profile/sch
 import { EMPTY_SETUP, parseSetup } from "../lib/profile/setup";
 
 // Design team's setup decisions, Dec 21, 2026 (anna-design/handoff/step3-setup.md section 2):
-// which setup answers turn on which stacks. Uses credit cards: Cards. Kids or a partner: Family
-// and Benefits. Investments or a work pension: Gains and Pension. Shares costs: Shared costs.
-// Everything else stays off, offered as a suggestion on Home.
+// which setup answers turn on which stacks. Uses credit cards: Cards. Rents or lives with family:
+// Savings room (the FHSA). Owns: Net worth. Investments or a work pension: Gains and Pension.
+// Shares costs: Shared costs. Kids or a partner (from the household, now added where it matters,
+// Dimitri Dec 21, 2026): Family and Benefits. Everything else stays off, offered as a suggestion on Home.
 
 const ctx = (over: Partial<SetupContext> = {}): SetupContext => ({ answers: [], currentCard: "none", household: EMPTY_HOUSEHOLD, inSharedBudget: false, ...over });
 
@@ -26,37 +27,50 @@ describe("setup answers to stacks", () => {
     expect(setupStacks({ ...EMPTY_SETUP, invest: "both" })).toEqual(["gains", "pension"]);
     expect(setupStacks({ ...EMPTY_SETUP, invest: "neither" })).toEqual([]);
     expect(setupStacks({ ...EMPTY_SETUP, shares: "yes" })).toEqual(["shared"]);
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "rent" })).toEqual(["room"]);
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "family" })).toEqual(["room"]);
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "mortgage" })).toEqual(["worth"]);
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "owned" })).toEqual(["worth"]);
   });
 
   it("the plan adds them after the four and the help answers, once each", () => {
-    const setup = { cards: "yes", family: "both", invest: "pension", shares: "yes" } as const;
+    const setup = { cards: "yes", family: "both", housing: "rent", invest: "pension", shares: "yes" } as const;
     expect(stacksFor(["cards", "tax"], true, setup)).toEqual([...DEFAULT_STACKS, "cards", "room", "family", "benefits", "pension", "shared", "goals"]);
+    expect(stacksFor([], false, { ...EMPTY_SETUP, housing: "mortgage" })).toEqual([...DEFAULT_STACKS, "worth"]);
     expect(stacksFor(["benefits"], false, { ...EMPTY_SETUP, family: "kids" })).toEqual([...DEFAULT_STACKS, "benefits", "family"]);
   });
 
   it("asks each question only when the profile and help answers don't already answer it", () => {
-    expect(setupQuestions(ctx())).toEqual(["cards", "family", "invest", "shares"]);
-    expect(setupQuestions(ctx({ answers: ["cards"] }))).toEqual(["family", "invest", "shares"]);
-    expect(setupQuestions(ctx({ currentCard: "test-card" }))).toEqual(["family", "invest", "shares"]);
-    expect(setupQuestions(ctx({ household: { ...EMPTY_HOUSEHOLD, children6to17: 2 } }))).toEqual(["cards", "invest", "shares"]);
-    expect(setupQuestions(ctx({ inSharedBudget: true }))).toEqual(["cards", "family", "invest"]);
+    // Four questions; who lives with you is never one of them (Dimitri, Dec 21, 2026).
+    expect(setupQuestions(ctx())).toEqual(["cards", "housing", "invest", "shares"]);
+    expect(setupQuestions(ctx({ answers: ["cards"] }))).toEqual(["housing", "invest", "shares"]);
+    expect(setupQuestions(ctx({ currentCard: "test-card" }))).toEqual(["housing", "invest", "shares"]);
+    expect(setupQuestions(ctx({ household: { ...EMPTY_HOUSEHOLD, children6to17: 2 } }))).toEqual(["cards", "housing", "invest", "shares"]);
+    expect(setupQuestions(ctx({ inSharedBudget: true }))).toEqual(["cards", "housing", "invest"]);
+    expect(setupQuestions(ctx({ mortgage: true }))).toEqual(["cards", "invest", "shares"]);
+    expect(setupQuestions(ctx({ rentPaid: 14400 }))).toEqual(["cards", "invest", "shares"]);
+    expect(impliedSetup(ctx({ rentPaid: 14400 }))).toEqual({ housing: "rent" });
+    expect(impliedSetup(ctx({ rentPaid: 14400, mortgage: true }))).toEqual({ housing: "mortgage" });
     expect(impliedSetup(ctx({ answers: ["cards"], household: { ...EMPTY_HOUSEHOLD, partner: true, childrenUnder6: 1 }, inSharedBudget: true }))).toEqual({ cards: "yes", family: "both", shares: "yes" });
     expect(impliedSetup(ctx({ household: { ...EMPTY_HOUSEHOLD, partner: true } }))).toEqual({ family: "partner" });
   });
 
   it("a stack switched off on the plan screen stays a suggestion on Home", () => {
-    const p = { ...EMPTY_PROFILE, setup: { cards: "yes", family: "kids", invest: "investments", shares: "yes" } as const };
+    const p = { ...EMPTY_PROFILE, setup: { cards: "yes", family: "kids", housing: "", invest: "investments", shares: "yes" } as const };
     expect(relevantStacks(p)).toEqual(["gains", "family", "cards", "benefits", "pension", "shared"]);
     const prefs = firstRunStacks(EMPTY_STACKS, [...DEFAULT_STACKS, "cards"]);
     expect(suggestedStacks(prefs, p)).toEqual(["gains", "family", "benefits", "pension", "shared"]);
     // Answers that point nowhere suggest nothing.
-    expect(relevantStacks({ ...EMPTY_PROFILE, setup: { cards: "no", family: "alone", invest: "neither", shares: "no" } })).toEqual([]);
+    expect(relevantStacks({ ...EMPTY_PROFILE, setup: { cards: "no", family: "alone", housing: "", invest: "neither", shares: "no" } })).toEqual([]);
+    expect(relevantStacks({ ...EMPTY_PROFILE, setup: { ...EMPTY_SETUP, housing: "owned" } })).toEqual(["worth"]);
   });
 
   it("answers save in the one profile and read back safely", () => {
     expect(parseProfile({ province: "ON" }).setup).toEqual(EMPTY_SETUP);
-    expect(parseProfile({ setup: { cards: "yes", family: "kids", invest: "both", shares: "no" } }).setup).toEqual({ cards: "yes", family: "kids", invest: "both", shares: "no" });
-    expect(parseSetup({ cards: "maybe", family: 3, invest: "<b>", shares: "yes" })).toEqual({ ...EMPTY_SETUP, shares: "yes" });
+    // A profile saved before the home question still reads, with the home question unanswered.
+    expect(parseProfile({ setup: { cards: "yes", family: "kids", invest: "both", shares: "no" } }).setup).toEqual({ cards: "yes", family: "kids", housing: "", invest: "both", shares: "no" });
+    expect(parseProfile({ setup: { housing: "mortgage" } }).setup).toEqual({ ...EMPTY_SETUP, housing: "mortgage" });
+    expect(parseSetup({ cards: "maybe", family: 3, housing: "castle", invest: "<b>", shares: "yes" })).toEqual({ ...EMPTY_SETUP, shares: "yes" });
     expect(parseSetup("nope")).toEqual(EMPTY_SETUP);
   });
 
@@ -66,7 +80,7 @@ describe("setup answers to stacks", () => {
       expect(fr.stacks.names[k]).toBeTruthy();
     }
     expect(Object.keys(fr.stacks).sort()).toEqual(Object.keys(en.stacks).sort());
-    expect(Object.keys(fr.start.family).sort()).toEqual(Object.keys(en.start.family).sort());
+    expect(Object.keys(fr.start.housing).sort()).toEqual(Object.keys(en.start.housing).sort());
     expect(Object.keys(fr.start.invest).sort()).toEqual(Object.keys(en.start.invest).sort());
   });
 });

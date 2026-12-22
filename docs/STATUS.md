@@ -117,6 +117,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (setup questions: rent or own replaces who lives with you; hints under every answer)
+- **Done, by role:** Builder took "Who lives with you?" out of `/start` (Dimitri, Dec 21: "it might be a waste to ask one on who else is in the household ... could come later") and put "Do you rent or own your home?" in its place (Rent, Own with a mortgage, Own with no mortgage, Live with family; saved to the profile's `setup.housing`; renting or family starts Savings room, owning starts Net worth; skipped when the profile already has a mortgage or rent paid). Still four questions. Every answer row in the first run and in part 2 now shows a one-line hint in small muted text, read out with the answer, in English and French (`components/ChoiceRow.tsx`). The household is asked where it matters: Benefits, Family and the shared budget already let people add a partner or children, and the Benefits stack on Home now says so when the profile has none. Tests: `tests/setup-stacks.test.ts`, `tests/first-run.test.ts`, `tests/aims.test.ts`, browser flows in `e2e/goals-profile.spec.ts`, `e2e/flows.spec.ts`, `e2e/onboarding-part2.spec.ts`.
+- **Next:** tester walks `/start` and part 2 on the preview in both languages at 320 px; design prep checks the hint size and colour in every look.
+
 ### 2026-12-22 (iPhone app checklist)
 - **Done, by role:** Scout (Reels & Repos) saved Dimitri's 20-item iOS shipping checklist for later in `docs/IOS-LAUNCH.md`, checked against Anna today: 7 have, 3 partly, 1 in progress, 1 to add (crash reporting), 4 not needed yet, 4 later.
 - **Needs from Dimitri (when the app starts, not now):** a paid Apple Developer membership in his name, and a crash-reporting account.

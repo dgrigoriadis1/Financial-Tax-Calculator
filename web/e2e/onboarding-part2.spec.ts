@@ -44,10 +44,17 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await main.getByRole("button", { name: a.next, exact: true }).click();
 
       await expect(main.getByRole("heading", { name: a.horizonHeading })).toBeFocused();
+      // Each answer has its small hint under it, read out with the answer (Dimitri, Dec 21, 2026).
+      for (const h of ["1", "5", "10"] as const) {
+        await expect(main.getByRole("radio", { name: a.horizons[h], exact: true })).toHaveAccessibleDescription(a.horizonsHelp[h]);
+        await expect(main.getByText(a.horizonsHelp[h], { exact: true })).toBeVisible();
+      }
       await main.getByRole("radio", { name: a.horizons["1"], exact: true }).check();
       await main.getByRole("button", { name: a.next, exact: true }).click();
 
       await expect(main.getByRole("heading", { name: a.nextHeading })).toBeFocused();
+      await expect(main.getByRole("radio", { name: t.goals.kinds.trip, exact: true })).toHaveAccessibleDescription(t.goals.kindsHelp.trip);
+      await expect(main.getByRole("radio", { name: a.nextNone, exact: true })).toHaveAccessibleDescription(a.nextNoneHelp);
       await main.getByRole("radio", { name: t.goals.kinds.trip, exact: true }).check();
       // Picking a goal adds the pace question: four in all.
       await expect(main.getByText(a.step.replace("{n}", "3").replace("{total}", "4"))).toBeVisible();
