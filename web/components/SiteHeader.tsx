@@ -43,6 +43,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                 placeholder={t.nav.searchPlaceholder}
                 empty={t.nav.searchEmpty}
                 close={t.nav.close}
+                shortcut={{ apple: t.nav.shortcutApple, other: t.nav.shortcutOther }}
                 pages={[
                   { href: "/dashboard", label: t.nav.dashboard },
                   { href: "/start", label: t.start.title },

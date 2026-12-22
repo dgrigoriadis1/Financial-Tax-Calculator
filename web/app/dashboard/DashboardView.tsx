@@ -9,7 +9,9 @@ import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
 import { CPP, PENSIONS_CHECKED_ON, timingTable } from "@/lib/pensions/engine";
 import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useBackClose } from "@/lib/ui/sheet";
+import { useStackTransition } from "@/lib/ui/view-transition";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Card } from "@/components/Card";
@@ -66,6 +68,14 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   // An iPad held sideways (lib/ui/layout.ts, "wide-touch"): the stacks are listed on the left and the tapped
   // one opens on the right. The first stack is open until another is tapped; other layouts show them all.
   const [openStack, setOpenStack] = useState<StackId | null>(null);
+  // The add-a-stack menu closes with Back before Back leaves Home (docs/design/ui-details.md row 12).
+  const addMenu = useRef<HTMLDetailsElement>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  useBackClose(addOpen, useCallback(() => {
+    if (addMenu.current) addMenu.current.open = false;
+  }, []));
+  // A stack's link grows the stack into its page where the browser can (row 9).
+  const growIntoPage = useStackTransition();
   const onRowScroll = () => {
     const row = rowRef.current;
     if (!row) return;
@@ -486,7 +496,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}><Icon name="arrow-left" /></button>
           <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}><Icon name="arrow-right" /></button>
         </div>
-        <div className="stacks" ref={rowRef} onScroll={onRowScroll} role="region" aria-label={st.label} tabIndex={0}>
+        <div className="stacks" ref={rowRef} onScroll={onRowScroll} onClickCapture={growIntoPage} role="region" aria-label={st.label} tabIndex={0}>
           {shown.map((id) => {
             const pinned = profile.stacks.pinned === id;
             const pop = pinned && justPinned === id;
@@ -528,7 +538,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             ))}
           </p>
         )}
-        <details className="add-menu">
+        <details className="add-menu" ref={addMenu} onToggle={(e) => setAddOpen(e.currentTarget.open)}>
           {/* The add-a-stack button: its plus turns into a close mark and the menu grows from it (transitions doc, row 5, plain). */}
           <summary className="btn secondary btn-small btn-icon">
             <Icon name="plus" className="add-plus" />

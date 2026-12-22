@@ -14,7 +14,7 @@ import { EMPTY_STACKS, moveStack, parseStacks, pinStack, removeStack, visibleSta
 // These tests check the state change behind each one (what a screen reader and the CSS key on);
 // the browser tests check them in a real page in every look.
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ replace: () => {}, push: () => {} }) }));
 
 const { StateLabel } = await import("../components/StateLabel");
 const { CopyButton } = await import("../components/CopyButton");
@@ -201,7 +201,8 @@ describe("the CSS behind each transition", () => {
     expect(css).toMatch(/@keyframes check-draw/); // row 7
     expect(css).toMatch(/\.home-stack-layers:hover li \{ transform:/); // row 9
     expect(rule('[aria-invalid="true"]')).toMatch(/field-shake/); // row 10
-    expect(css).toMatch(/\.site-nav\.open \.nav-list \{[^}]*menu-grow/); // row 16
+    // Row 16, now a transition so it reverses mid-move (backlog 36, docs/design/ui-details.md row 11).
+    expect(css).toMatch(/\.site-nav \.nav-list \{ opacity: 0; transform: var\(--menu-from\); transform-origin: top right; transition: var\(--menu-move\); \}/);
     expect(rule('.toast[data-state="closing"]')).toMatch(/toast-out/); // row 17
     expect(css).toMatch(/\.toast \{ animation: toast-in var\(--dur-move\) var\(--ease\); \}/);
     expect(css).toMatch(/summary:hover \.learn-more::after/); // row 19
@@ -210,8 +211,8 @@ describe("the CSS behind each transition", () => {
 
   it("only transform and opacity move (and the tick's clip and stroke), so nothing shifts the layout", () => {
     const frames = [...css.matchAll(/@keyframes ([\w-]+) \{([\s\S]*?)\}\s*\}/g)];
-    const ours = frames.filter((m) => ["fade-in", "fade-out", "num-pop", "swap-in", "check-draw", "field-shake", "menu-grow", "toast-in", "toast-out", "pin-pop"].includes(m[1]));
-    expect(ours.length).toBe(10);
+    const ours = frames.filter((m) => ["fade-in", "fade-out", "num-pop", "swap-in", "check-draw", "field-shake", "toast-in", "toast-out", "pin-pop"].includes(m[1]));
+    expect(ours.length).toBe(9);
     for (const m of ours) {
       const props = [...m[2].matchAll(/([a-z-]+)\s*:/g)].map((p) => p[1]);
       expect(props.every((p) => ["opacity", "transform", "stroke-dashoffset"].includes(p)), m[1]).toBe(true);
@@ -219,7 +220,7 @@ describe("the CSS behind each transition", () => {
   });
 
   it("Reduce motion turns every one into a fade or nothing", () => {
-    for (const s of [".icon-swap > .icon", ".add-plus", ".learn-more::after", 'input[type="checkbox"]::before', ".home-stack-layers li", ".figure-num[data-pop]", ".state-label:not([data-state=\"idle\"]) .state-text", ".add-menu[open] .add-menu-body", ".site-nav.open .nav-list", "dialog.page-search[open]", ".pin-button[data-pop] .icon", '[aria-invalid="true"]', ".success-check path", ".toast"]) {
+    for (const s of [".icon-swap > .icon", ".add-plus", ".learn-more::after", 'input[type="checkbox"]::before', ".home-stack-layers li", ".figure-num[data-pop]", ".state-label:not([data-state=\"idle\"]) .state-text", ".add-menu::details-content", ".site-nav.open .nav-list", "dialog.page-search[open]", ".tab-pill-sheet", ".pin-button[data-pop] .icon", '[aria-invalid="true"]', ".success-check path", ".toast"]) {
       expect(reduce.includes(s), s).toBe(true);
     }
   });
