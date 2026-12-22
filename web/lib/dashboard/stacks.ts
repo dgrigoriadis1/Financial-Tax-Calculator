@@ -8,7 +8,7 @@
 import type { Profile } from "../profile/schema";
 import { EMPTY_SETUP, familyFrom, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
 
-export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared"] as const;
+export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared", "credit"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
 /**
@@ -84,6 +84,9 @@ export function relevantStacks(p: Profile): StackId[] {
   if (household || hasFamily(setup)) out.push("benefits");
   if (plansRetirement(setup)) out.push("pension");
   if (setup.shares === "yes") out.push("shared");
+  // The credit picture (idea 28) once the person has answered any of its questions or added their score.
+  const c = p.credit;
+  if (c && (c.late !== "" || c.oldestYears !== null || c.inquiries !== null || c.score > 0)) out.push("credit");
   for (const id of housingStacks(setup)) if (!out.includes(id)) out.push(id);
   return out;
 }
