@@ -117,6 +117,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (iPhone app checklist)
+- **Done, by role:** Scout (Reels & Repos) saved Dimitri's 20-item iOS shipping checklist for later in `docs/IOS-LAUNCH.md`, checked against Anna today: 7 have, 3 partly, 1 in progress, 1 to add (crash reporting), 4 not needed yet, 4 later.
+- **Needs from Dimitri (when the app starts, not now):** a paid Apple Developer membership in his name, and a crash-reporting account.
+
 ### 2026-12-22 (release test: cases 12, 13 and 14, item 27)
 - **Done, by role:** Builder handled the three new resilience cases. Case 12: a shared-budget save from someone removed, made look-only or signed out is refused with that reason and the page says so, with Load the latest version or Sign in again; nothing is half saved. Case 13: one text cleaner for every saved name, note and nickname (pasted essays capped, invisible characters and half emoji dropped), number fields held at $100,000,000, and the money field says when it stops there. Case 14: shared-budget changes kept on the device until saved and offered back on return; the profile save says "sign in again" when the sign-in ended. Slogan on the first screen of Get started. Tester's release test in `e2e/release.spec.ts`; live-site items marked in `docs/RESILIENCE.md`. D1 marked done (migration applied Dec 22 with Dimitri's yes). Findings: names typed word by word lost their spaces (P1, fixed); an emoji cut at a name's limit blocked every later account save (P0, fixed). Tests: `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`, `e2e/resilience.spec.ts`, `e2e/release.spec.ts`.
 - **Next:** tester runs the live-site items on the preview once accounts are on; security reviews the shared-budget refusal path.
