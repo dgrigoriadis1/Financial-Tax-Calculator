@@ -348,7 +348,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       const l = t.leave;
       await page.goto("/check");
       await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
-      await page.getByLabel(t.check.income).fill("72000");
+      await page.locator("#main").getByLabel(t.check.income).fill("72000");
       await page.goto("/family/leave");
       const start = `${new Date().getFullYear() + 1}-05-03`;
       const plan = page.getByRole("combobox", { name: new RegExp(`^${esc(l.plan)}`) });
