@@ -1,5 +1,5 @@
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { formatMoney, moneyText } from "../lib/ui/money";
+import { formatMoney } from "../lib/ui/money";
 import { DICT, expectNoAxeProblems, streamSettled, test, useLocale } from "./helpers";
 
 // One Anna on every device (Dimitri, Dec 22, 2026): the same fonts, spacing proportions and colours on a phone, an
@@ -14,11 +14,12 @@ type Device = keyof typeof DEVICES;
 const NAMES = Object.keys(DEVICES) as Device[];
 
 // Pages to compare, and which of them must show a text field and a figure (the others are checked when they have one).
+// /settings is rows of links and buttons (app/settings/page.tsx), so it has no text field; its buttons carry the font check.
 const PAGES: Array<{ path: string; input: boolean; figure: boolean }> = [
   { path: "/dashboard", input: false, figure: true },
   { path: "/budget", input: true, figure: true },
   { path: "/profile", input: false, figure: false },
-  { path: "/settings", input: true, figure: false },
+  { path: "/settings", input: false, figure: false },
   { path: "/tools/tax-calculator", input: true, figure: true },
 ];
 
@@ -26,7 +27,12 @@ const COLOURS = ["--page", "--card", "--accent", "--ink", "--muted", "--num"];
 const SPACING = ["--space-1", "--space-2", "--space-3", "--space-4", "--space-6", "--space-8", "--space-12", "--space-16"];
 
 const t = DICT.en;
-const SEED = { income: 70000, province: "QC" };
+// With income alone Home's first four stacks have no figure (they need a budget, a planned RRSP or spending:
+// app/dashboard/DashboardView.tsx), so the made-up person also plans an RRSP: the first stack, "found", then shows
+// its tax refund as a figure on every device, worked out from tax rules alone (no card data).
+const SEED = { income: 70000, province: "QC", rrsp: 5000 };
+const FIGURE = ".figure-num, .stat-value, .card-sm .value, .num";
+const INPUT = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea';
 
 async function open(browser: Browser, device: Device, baseURL: string): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext(DEVICES[device]);
@@ -46,7 +52,7 @@ async function go(page: Page, url: string) {
 /** What the page draws with: each kind of text's font, the look's colours and the spacing steps, as the browser resolved them. */
 function readLook(page: Page) {
   return page.evaluate(
-    ({ colours, spacing }) => {
+    ({ colours, spacing, input, figure }) => {
       const main = document.querySelector("#main")!;
       const visible = (el: Element) => (el as HTMLElement).offsetParent !== null || getComputedStyle(el).position === "fixed";
       const first = (selector: string, root: ParentNode = main) => [...root.querySelectorAll(selector)].find(visible) ?? null;
@@ -57,15 +63,15 @@ function readLook(page: Page) {
           h1: font(first("h1")),
           body: font(first("p")),
           button: font(first("button") ?? first("button", document)),
-          input: font(first('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')),
-          figure: font(first(".figure-num, .stat-value, .card-sm .value, .num")),
+          input: font(first(input)),
+          figure: font(first(figure)),
         },
         colours: Object.fromEntries(colours.map((n) => [n, root.getPropertyValue(n).trim()])),
         spacing: Object.fromEntries(spacing.map((n) => [n, root.getPropertyValue(n).trim()])),
         sideways: document.documentElement.scrollWidth - window.innerWidth,
       };
     },
-    { colours: COLOURS, spacing: SPACING },
+    { colours: COLOURS, spacing: SPACING, input: INPUT, figure: FIGURE },
   );
 }
 
@@ -77,6 +83,9 @@ for (const { path, input, figure } of PAGES) {
       const { context, page } = await open(browser, device, baseURL!);
       await go(page, `${baseURL}${path}`);
       await expect(page.locator("#main h1").first()).toBeVisible();
+      // The profile is read in the browser after the page loads: wait for what this page must show before reading it.
+      if (figure) await expect(page.locator("#main").locator(FIGURE).filter({ visible: true }).first(), `${device} ${path}: no figure found`).toBeVisible();
+      if (input) await expect(page.locator("#main").locator(INPUT).filter({ visible: true }).first(), `${device} ${path}: no input found`).toBeVisible();
       const look = await readLook(page);
       seen[device] = look;
 
@@ -123,8 +132,14 @@ test("a figure typed on the phone is there on the laptop and the iPad", async ({
   test.setTimeout(60_000);
   await useLocale(context, "en", baseURL!);
   const salary = page.locator("#main").getByLabel(t.check.income);
+  // The check's salary is a plain number field (app/check/MoneyCheck.tsx), the same element at every size, so it
+  // shows the stored amount as typed ("72000") on the phone, the iPad and the laptop alike: compare the number,
+  // and the text against the phone's own.
+  const amountIn = async (p: Page) => Number((await p.locator("#main").getByLabel(t.check.income).inputValue()).replace(/[^\d.]/g, ""));
+  let phoneText = "";
   const expectKept = async (p: Page) => {
-    await expect(p.locator("#main").getByLabel(t.check.income)).toHaveValue(moneyText(72000, "en"));
+    await expect.poll(() => amountIn(p)).toBe(72000);
+    await expect(p.locator("#main").getByLabel(t.check.income)).toHaveValue(phoneText);
     await go(p, "/profile");
     const label = new RegExp(`^${t.profile.income.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
     const row = p.locator("#main dt").filter({ hasText: label }).locator("xpath=following-sibling::dd[1]");
@@ -135,6 +150,7 @@ test("a figure typed on the phone is there on the laptop and the iPad", async ({
   await page.goto("/check");
   await salary.fill("72000");
   await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem("anna_profile_v1") ?? "{}").income)).toBe(72000);
+  phoneText = await salary.inputValue();
 
   for (const device of ["laptop", "ipad"] as const) {
     const other = await context.newPage();
