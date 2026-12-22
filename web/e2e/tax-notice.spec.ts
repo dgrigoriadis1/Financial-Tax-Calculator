@@ -62,5 +62,5 @@ test("notice of assessment: pasted text fills the RRSP room, asks before replaci
 test("notice of assessment: a file that isn't a PDF gets a clear message", async ({ page }) => {
   await page.goto("/tools/tax-notice");
   await page.getByLabel(n.fileLabel).setInputFiles({ name: "notice.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
-  await expect(page.getByRole("alert")).toHaveText(n.notPdf);
+  await expect(page.locator("#notice-error")).toHaveText(n.notPdf);
 });
