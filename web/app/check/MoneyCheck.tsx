@@ -226,6 +226,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                 ) : (
                   <p className="muted">{t.cash.none}</p>
                 )}
+                <Link href="/tools/brokerage-cost">{t.brokerage.openFrom}</Link>
               </Card>
               <Card>
                 <h3>{t.next.dashTitle}</h3>

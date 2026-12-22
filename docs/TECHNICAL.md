@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.49 (living document)**
+**Version 3.50 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -58,6 +58,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/credit/` | Card payment timing: share of the limit in use, the next statement date and the statement dates for Coming up and the calendar feed |
 | `web/lib/cash/rates.ts` | Regular savings rates each bank posts, with source and date |
 | `web/lib/fx/` | Currency conversion cost by brokerage, from each brokerage's published rate tiers |
+| `web/lib/brokerage/` | What your brokerage costs you: conversion, uninvested cash, fund fees and account fees in dollars a year, from the profile and each brokerage's published account fee and cash rate |
 | `web/lib/pensions/` | When to start CPP and OAS: start-age factors, OAS residence share and recovery tax, totals by age, break-even |
 | `web/lib/next1000/`, `web/lib/networth/`, `web/lib/gains/`, `web/lib/cash/`, `web/lib/guard/`, `web/lib/studentloan/`, `web/lib/slips/`, `web/lib/export/` | Next $1,000 comparison; net worth and investment fees; capital gains (ACB) from a brokerage file; money in the wrong bucket and where the paycheque lands; registered account guard; student loan payment check; tax slip checklist; Excel export of your details |
 | `web/lib/family/`, `web/lib/connections/`, `web/lib/ui/looks.ts`, `web/lib/ui/colourwheel.ts`, `web/lib/ui/prepaint.ts`, `web/lib/audit.ts` | Family stack (kids' education grant, shared household costs, parental leave pay planner); connections layer for outside accounts (sample source only); looks, colour wheel and Stack Bold style, applied before the page paints; security log helper |
@@ -427,6 +428,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.50 | What your brokerage costs you (strategy plan 5.4, item 5): new `/tools/brokerage-cost` and `lib/brokerage/engine.ts` (`brokerageCost`, `BROKERAGE_INFO`, `parseBrokerage`, `feeApplies`). Four parts in dollars a year, the biggest named, no recommendation: converting dollars (profile `fx`, priced with `lib/fx` tiers, the person's own rate first), cash left uninvested (`idleCashCost` from `lib/cash` with the brokerage's cash rate against `idleCash.savingsRate`), fund fees (`feeCheck` from `lib/networth`) and account fees (typed on the accounts, else the brokerage's published rule against the investment accounts' total). New profile field `brokerage` (`id`, `cash`, `cashRate`; `PROFILE-MAP.md`). `lib/fx`: Questrade and CIBC Investor's Edge added, National Bank's page moved to nbc.ca, `FX_CHECKED_ON` 2026-12-22. In the Tools list, page search, Your details, the Excel download and a new `brokerage` home stack; linked from the net worth currency table, the investment fee check and money in the wrong bucket. Sources read Dec 22, 2026 with Firecrawl: Wealthsimple trade fee schedule, Questrade pricing and transaction fees, RBC Direct Investing pricing, National Bank Direct Brokerage pricing, CIBC Investor's Edge pricing, TD Direct Investing pricing. Tests: `tests/brokerage.test.ts`, `e2e/brokerage-cost.spec.ts`. |
 | Dec 22, 2026 | 3.49 | Speed rules from Dimitri's reel: `docs/design/speed.md` (skeletons, optimistic saves, saved data first, image and search rules, act on press only for the tab bar). Backlog item 35. |
 | Dec 22, 2026 | 3.48 | Quick tour after setup (`docs/design/onboarding.md`, Dimitri Dec 22); backlog item 34. |
 | Dec 22, 2026 | 3.47 | Opening screen spec (`docs/design/opening-screen.md`, Dimitri Dec 22); backlog item 33. |

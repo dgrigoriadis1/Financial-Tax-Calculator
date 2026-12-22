@@ -2,6 +2,7 @@
 
 import { humanDate } from "@/lib/ui/dates";
 import { useMemo } from "react";
+import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { compareFx, FX_CHECKED_ON } from "@/lib/fx/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -73,6 +74,7 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
         </TableScroll>
       )}
       <p className="muted"><RichText text={fill(f.note, { date: dateName(FX_CHECKED_ON) })} /></p>
+      <p><Link href="/tools/brokerage-cost">{t.brokerage.openFrom}</Link></p>
     </section>
   );
 }

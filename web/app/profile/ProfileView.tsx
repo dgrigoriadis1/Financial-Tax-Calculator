@@ -15,6 +15,7 @@ import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
 import { downloadProfile } from "@/lib/export/download";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
+import { brokerageCost } from "@/lib/brokerage/engine";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
@@ -43,6 +44,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
 
   const debtCount = profile.debts.filter((d) => d.balance > 0).length;
   const creditEst = estimateCredit(profile.credit, profile.debts, profile.studentLoanPayment);
+  const brokerage = brokerageCost({ setup: profile.brokerage, fx: profile.fx, assets: profile.assets, savingsRate: profile.idleCash.savingsRate, province: profile.province, income: profile.income });
   const debtTotal = profile.debts.reduce((sum, d) => sum + d.balance, 0);
   const spendLines = SPEND_CATEGORIES.filter((c) => (profile.spend[c] ?? 0) > 0).map(
     (c) => `${t.cards.categories[c]}: ${money(profile.spend[c] ?? 0)}`,
@@ -117,6 +119,11 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
               ? fill(t.stacks.creditLine, { low: String(creditEst.low), high: String(creditEst.high) })
               : t.profile.notSet}{" "}
           <Link href="/tools/credit-score">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.nav.brokerageCost}</dt>
+        <dd>
+          {brokerage.counted > 0 ? fill(t.stacks.brokerageLine, { amount: money(brokerage.total) }) : t.profile.notSet}{" "}
+          <Link href="/tools/brokerage-cost">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.profile.countRow}</dt>
         <dd>

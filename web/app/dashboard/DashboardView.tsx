@@ -36,6 +36,7 @@ import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
 import { familySummary } from "@/lib/family/engine";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
+import { brokerageCost } from "@/lib/brokerage/engine";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -96,6 +97,10 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   }, [profile.province, profile.income, profile.household]);
   const pensionBest = useMemo(() => timingTable(profile.pensions), [profile.pensions]);
   const creditEst = useMemo(() => estimateCredit(profile.credit, profile.debts, profile.studentLoanPayment), [profile.credit, profile.debts, profile.studentLoanPayment]);
+  const brokerage = useMemo(
+    () => brokerageCost({ setup: profile.brokerage, fx: profile.fx, assets: profile.assets, savingsRate: profile.idleCash.savingsRate, province: profile.province, income: profile.income }),
+    [profile.brokerage, profile.fx, profile.assets, profile.idleCash.savingsRate, profile.province, profile.income],
+  );
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => formatMoney(n, locale));
@@ -425,6 +430,21 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
               <p className="muted">{st.creditNone}</p>
             )}
             <Link href="/tools/credit-score">{st.creditOpen}</Link>
+          </>
+        );
+      case "brokerage":
+        return (
+          <>
+            <h3>{st.names.brokerage}</h3>
+            {brokerage.counted > 0 ? (
+              <>
+                <p className="stat-value">{fill(st.brokerageLine, { amount: money(brokerage.total) })}</p>
+                <p className="figure-source">{t.figure.derived}</p>
+              </>
+            ) : (
+              <p className="muted">{st.brokerageNone}</p>
+            )}
+            <Link href="/tools/brokerage-cost">{st.brokerageOpen}</Link>
           </>
         );
     }

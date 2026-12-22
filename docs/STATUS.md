@@ -120,6 +120,11 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (what your brokerage costs you, strategy plan 5.4 item 5)
+- **Done, by role:** Builder added `/tools/brokerage-cost` and `web/lib/brokerage/engine.ts`: what a person's brokerage setup costs a year, in dollars, split into converting dollars, cash left uninvested, fund fees (MER) and account fees, with the biggest part named and no suggestion to switch. It composes the existing engines (lib/fx conversion tiers, lib/cash idle-cash sum, lib/networth fee check) and reads the one profile: `fx`, `assets`, `idleCash.savingsRate`, plus the new `brokerage` field (brokerage, cash left uninvested, the rate it earns). Data steward re-read each brokerage's own pricing page with Firecrawl on Dec 22 (11 reads): Wealthsimple, Questrade (pricing and transaction fees), RBC Direct Investing, National Bank Direct Brokerage, CIBC Investor's Edge, TD Direct Investing (pricing and FX page). Questrade (1.5%) and CIBC Investor's Edge (1.7% to 0.2% by tier) added to the currency table; TD's FX tiers and the BMO InvestorLine and Scotia iTrade pages didn't load, so those rates are typed by the person. In the Tools list, page search, Your details, an optional `brokerage` home stack, and linked from the net worth currency table, the investment fee check and money in the wrong bucket. Tests: `tests/brokerage.test.ts`, `e2e/brokerage-cost.spec.ts`. TECHNICAL 3.47. `npm run check` passes.
+- **Next:** tester runs the browser spec in CI; data steward adds BMO InvestorLine, Scotia iTrade and TD's FX tiers once their pages can be read.
+- **Resources used:** 11 Firecrawl credits (free plan).
+
 ### 2026-12-22 (feel fast)
 - **Done, by role:** Scout (Reels & Repos) checked the ten speed tips from Dimitri's reel against Anna in `docs/design/speed.md`: 4 have, 3 partly, 3 not needed yet. Builder picks up optimistic saves and saved-data-first pages. Backlog item 35.
 
