@@ -144,3 +144,24 @@ test("rows 5, 18 and 20: the add menu opens from its plus, a stack pins to the f
   await expect(page.getByRole("region", { name: st.label }).locator(".stack").first()).toHaveAttribute("data-stack", "budget");
   await expectNoAxeProblems(page);
 });
+
+test("one font (Dec 22): titles, text, buttons, what people type, figures and the logo's letters are all Manrope", async ({ page }) => {
+  await page.goto("/tools/benefits");
+  const main = page.locator("#main");
+  const income = page.getByLabel(t.benefits.income);
+  await income.fill("60000");
+  const family = (sel: ReturnType<typeof page.locator>) => sel.evaluate((el) => getComputedStyle(el).fontFamily);
+  const body = await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(body).toMatch(/Manrope/i);
+  expect(await family(main.locator("h1").first())).toBe(body);
+  expect(await family(main.locator("p").first())).toBe(body);
+  expect(await family(income)).toBe(body);
+  // The name logo's "nna" is text inside the logo's SVG, in the same font.
+  expect(await family(page.locator(".site-header .brand-rest"))).toBe(body);
+  // Figures: same font, digits lined up.
+  const figure = main.locator(".num, .figure-num, .stat-value, td.num").first();
+  if (await figure.count()) {
+    expect(await family(figure)).toBe(body);
+    expect(await figure.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toContain("tabular-nums");
+  }
+});

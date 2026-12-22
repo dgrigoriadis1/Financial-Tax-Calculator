@@ -95,6 +95,29 @@ describe("app CSS uses the design tokens", () => {
     expect(bad.map((r) => `${r.where}  ${r.text}`)).toEqual([]);
   });
 
+  // Dimitri, Dec 21, 2026: "all the words possible have the same font, and i like the one that is used for glass
+  // in the design canvas, but this ALSO needs to be applied for the numbers the people and input and the numbers
+  // that are shown throughout the platform, SAME FONT" (design hand-off step 4).
+  it("one font for words and numbers: Manrope, loaded once by next/font, and the three font tokens are the same family", () => {
+    const tokens = readFileSync(join(root, "app/globals.css"), "utf8").split(END)[0];
+    expect(tokens).toMatch(/--font-sans:\s*var\(--font-manrope\)/);
+    expect(tokens).toMatch(/--font-head:\s*var\(--font-sans\);/);
+    expect(tokens).toMatch(/--font-num:\s*var\(--font-sans\);/);
+    const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
+    expect(layout).toMatch(/import \{ Manrope \} from "next\/font\/google";/);
+    expect(layout).toMatch(/Manrope\(\{ subsets: \["latin", "latin-ext"\], variable: "--font-manrope"/);
+    const everything = [readFileSync(join(root, "app/globals.css"), "utf8"), ...tsx.map((f) => readFileSync(f, "utf8"))].join("\n");
+    expect(everything).not.toMatch(/Unbounded|Inter_Tight|Inter Tight|JetBrains|monospace/);
+  });
+
+  it("form controls take the page font, and every figure lines its digits up", () => {
+    const all = readFileSync(join(root, "app/globals.css"), "utf8");
+    expect(all).toMatch(/input, select, textarea \{[^}]*font: inherit/);
+    for (const sel of ["\\.num, ", "\\.card-sm \\.value \\{", "td\\.num, th\\.num \\{", "\\.stat-value \\{", "\\.figure-num \\{"]) {
+      expect(all, sel).toMatch(new RegExp(`${sel}[^}]*font-variant-numeric: tabular-nums`));
+    }
+  });
+
   it("type sizes and weights only from the type scale", () => {
     const size = css.filter((r) => decl(r.text, "font-size") && !/var\(--(text|logo-text)/.test(r.text) && valueOf(r.text) !== "inherit");
     const weight = css.filter((r) => decl(r.text, "font-weight") && !/^var\(--weight-[a-z]+\)( !important)?$/.test(valueOf(r.text)));

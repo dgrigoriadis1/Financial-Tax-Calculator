@@ -305,10 +305,11 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expect(box(p.until)).toHaveValue("92");
       await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
       await expect(page.locator("table").first()).toHaveText(table, { useInnerText: true });
-      // Figures in a table sit right-aligned in the number font (tester pass, Dec 21).
+      // Figures in a table sit right-aligned, in the same font as the words, digits lined up (tester pass, Dec 21; one font, Dec 22).
       const cell = page.locator("table").first().locator("tbody td").first();
       expect(await cell.evaluate((el) => getComputedStyle(el).textAlign)).toBe("right");
-      expect(await cell.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/JetBrains/i);
+      expect(await cell.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Manrope/i);
+      expect(await cell.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toContain("tabular-nums");
       await expectNoAxeProblems(page);
     });
 

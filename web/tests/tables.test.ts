@@ -27,7 +27,7 @@ describe("table figures", () => {
   it("finds the figure cells", () => {
     expect(cells.length).toBeGreaterThan(15);
   });
-  it("every cell with an amount, rate or count of units is right-aligned in the number font (className num)", () => {
+  it("every cell with an amount, rate or count of units is right-aligned with tabular digits (className num)", () => {
     expect(cells.filter((c) => !/num/.test(c.attrs)).map((c) => c.where)).toEqual([]);
   });
   it("the shared table rule sets header weight, 1px row lines and the number cell style", () => {

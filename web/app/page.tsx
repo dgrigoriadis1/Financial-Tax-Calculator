@@ -9,6 +9,7 @@ export default async function HomePage() {
   const { t } = await getDictionary();
   return (
     <>
+      <p className="slogan">{t.brand.slogan}</p>
       <p className="eyebrow">{t.home.eyebrow}</p>
       <h1 className="display">{t.home.heading}</h1>
       <p className="lead"><RichText text={t.home.lead} /></p>

@@ -12,6 +12,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   if (user) redirect("/account");
   return (
     <>
+      <p className="slogan">{t.brand.slogan}</p>
       <h1><RichText text={t.auth.title} /></h1>
       {isSupabaseConfigured() ? (
         <>
