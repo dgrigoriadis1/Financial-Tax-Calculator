@@ -156,9 +156,9 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
 
       <p className="muted">{r.eachSeparately}</p>
       <p className="muted">
-        {fill(r.sources, { date: CHECKED_ON })}{" "}
+        {fill(r.sources, { date: dateName(CHECKED_ON) })}{" "}
         <a href={LIMITS_SOURCE} rel="noopener noreferrer" target="_blank">{r.sourceLimits}</a>
-        {" · "}
+        {", "}
         <a href={DATES_SOURCE} rel="noopener noreferrer" target="_blank">{r.sourceDates}</a>
         {" · "}
         <a href={FHSA_SOURCE} rel="noopener noreferrer" target="_blank">{r.sourceFhsa}</a>

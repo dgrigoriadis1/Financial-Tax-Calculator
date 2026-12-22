@@ -58,7 +58,7 @@ export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         )}
         <p className="muted">
           {f.grantRule}{" "}
-          <a href={GUARD_SOURCES.cesg} rel="noopener noreferrer" target="_blank">{f.source}</a> ({fill(f.checked, { date: GUARD_CHECKED_ON })})
+          <a href={GUARD_SOURCES.cesg} rel="noopener noreferrer" target="_blank">{f.source}</a> ({fill(f.checked, { date: humanDate(GUARD_CHECKED_ON, locale, { relative: false, withYear: true }) })})
         </p>
       </section>
 

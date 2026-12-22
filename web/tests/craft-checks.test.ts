@@ -171,6 +171,11 @@ describe("check 16: human dates", () => {
     expect(raw.map((x) => x.f)).toEqual([]);
   });
 
+  it("no raw date is put into a sentence (a CHECKED_ON constant or a card's checkedOn must be formatted first)", () => {
+    const raw = tsx.filter((x) => /\bdate: (?:[A-Z][A-Z0-9_]+|[\w.]+\.checkedOn)\s*[,}]/.test(x.src));
+    expect(raw.map((x) => x.f)).toEqual([]);
+  });
+
   it("day dates go through lib/ui/dates.ts (a reminder's weekday and the account page's Toronto day aside)", () => {
     const own = ["app/budget/Reminders.tsx", "app/account/page.tsx"];
     expect(tsx.filter((x) => /Intl\.DateTimeFormat\([^)]*day:/.test(x.src) && !own.includes(x.f)).map((x) => x.f)).toEqual([]);

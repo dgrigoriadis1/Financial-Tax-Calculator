@@ -178,7 +178,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                       {fill(t.check.cardsBest, {
                         best: `${cardsPart.best.issuer} ${cardsPart.best.name}`,
                         amount: money(cardsPart.best.netAnnual),
-                        date: cardsPart.best.checkedOn,
+                        date: humanDate(cardsPart.best.checkedOn, locale, { relative: false, withYear: true }),
                       })}{" "}
                       <a href={cardsPart.best.sourceUrl} rel="noopener noreferrer" target="_blank">{t.check.source}</a>
                     </p>

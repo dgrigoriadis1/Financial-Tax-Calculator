@@ -120,6 +120,9 @@ test("row 10: a file that can't be read marks its field and says why", async ({ 
 
 test("rows 5, 18 and 20: the add menu opens from its plus, a stack pins to the front, a tick draws itself", async ({ page }) => {
   const st = t.stacks;
+  // The stacks show once the profile has something in it.
+  await page.goto("/tools/benefits");
+  await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
   const menu = page.locator("details.add-menu");
   await menu.locator("summary").click();
