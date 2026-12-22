@@ -59,5 +59,6 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Session key `anna-counted` | tools already counted this visit | Stops double counting; no amounts |
 | Cookies | language, sign-in session, shared-budget invite while signing in | Not figures |
 | `audit_events` table | account security log | Security record |
+| `request_slots` table, through `take_request_slot` | a hash of the visitor's address and which form, under an hour | Abuse limit on sign-in, feedback and counts; nothing about money |
 
 No tool had its own browser key for money figures, so there was nothing to migrate. Profiles saved before this change load as before: each new field has a default (`.catch`), tested in `web/tests/profile.test.ts`.

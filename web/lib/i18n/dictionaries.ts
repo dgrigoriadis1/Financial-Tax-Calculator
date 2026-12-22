@@ -174,6 +174,7 @@ export const en = {
     linkExpired: "That sign-in link didn't work. Links last one hour and work once. Enter your email below for a new one.",
     sentTo: "We sent a sign-in link to {email}. It lasts one hour.",
     different: "Use a different email",
+    wait: "Too many sign-in links asked for from here. Wait 10 minutes, then try again.",
   },
   sync: {
     failed: "Couldn't save to your account just now. Your change is kept on this device and will be saved when the connection is back.",
@@ -253,6 +254,7 @@ export const en = {
     sent: "Thank you. Your feedback was sent.",
     off: "Feedback isn't switched on in this preview yet.",
     error: "That didn't work. Please try again.",
+    wait: "That's a lot of messages from here at once. Wait 10 minutes, then send this one. Your words are still in the box.",
   },
   cards: {
     pictureSource: "Card picture: {issuer}",
@@ -863,7 +865,7 @@ export const en = {
       purposeH: "Why it's kept",
       purposeP: "Only to run the tools you use: your take-home pay, budget, savings room, card comparison and the rest. It isn't used for ads, isn't sold and isn't shared outside your household unless you share it.",
       keepH: "How long it's kept",
-      keepP: "Your details, saved estimates and private calendar link stay until you delete them or your account. The security log lists account events with their time only. Set times for deleting feedback and old log entries are being decided before {anna} opens to the public.",
+      keepP: "Your details, saved estimates and private calendar link stay until you delete them or your account. The security log lists account events with their time only. Set times for deleting feedback and old log entries are being decided before {anna} opens to the public. To stop abuse, asking for a sign-in link, sending feedback or adding a count keeps a scrambled form of your internet address, never the address itself, and deletes it within an hour.",
       rightsH: "Your rights",
       rightsP: "You can see what {anna} keeps about you: your details on Your details, where they download as an Excel file, and your saved estimates and account activity on My account. You can change any of it at any time. Without an account, clearing your details removes them. To delete your account and all its data in one step, use Delete my account on My account.",
       cookiesH: "Cookies and storage on this device",
@@ -1723,6 +1725,7 @@ export const fr: Dictionary = {
     linkExpired: "Ce lien de connexion n'a pas fonctionné. Les liens sont valides une heure et une seule fois. Entrez votre courriel ci-dessous pour en recevoir un nouveau.",
     sentTo: "Nous avons envoyé un lien de connexion à {email}. Il est valide une heure.",
     different: "Utiliser un autre courriel",
+    wait: "Trop de liens de connexion demandés d'ici. Attendez 10 minutes, puis réessayez.",
   },
   sync: {
     failed: "Impossible d'enregistrer dans votre compte pour l'instant. Votre changement est gardé sur cet appareil et sera enregistré quand la connexion reviendra.",
@@ -1802,6 +1805,7 @@ export const fr: Dictionary = {
     sent: "Merci. Votre commentaire a été envoyé.",
     off: "Les commentaires ne sont pas encore activés dans cet aperçu.",
     error: "Cela n'a pas fonctionné. Veuillez réessayer.",
+    wait: "Ça fait beaucoup de messages d'ici en peu de temps. Attendez 10 minutes, puis envoyez celui-ci. Votre texte est toujours dans la boîte.",
   },
   cards: {
     pictureSource: "Image de la carte: {issuer}",
@@ -2412,7 +2416,7 @@ export const fr: Dictionary = {
       purposeH: "Pourquoi c'est gardé",
       purposeP: "Seulement pour faire fonctionner les outils que vous utilisez : salaire net, budget, droits d'épargne, comparaison de cartes et le reste. Ce n'est pas utilisé pour la publicité, pas vendu et pas partagé hors de votre ménage sauf si vous le partagez.",
       keepH: "Combien de temps c'est gardé",
-      keepP: "Vos renseignements, estimations enregistrées et lien de calendrier privé restent jusqu'à ce que vous les supprimiez ou supprimiez votre compte. Le journal de sécurité liste les événements du compte avec leur heure seulement. Les délais de suppression des commentaires et des anciennes entrées du journal seront fixés avant l'ouverture d'{anna} au public.",
+      keepP: "Vos renseignements, estimations enregistrées et lien de calendrier privé restent jusqu'à ce que vous les supprimiez ou supprimiez votre compte. Le journal de sécurité liste les événements du compte avec leur heure seulement. Les délais de suppression des commentaires et des anciennes entrées du journal seront fixés avant l'ouverture d'{anna} au public. Pour prévenir les abus, demander un lien de connexion, envoyer un commentaire ou ajouter un compte garde une forme brouillée de votre adresse Internet, jamais l'adresse elle-même, et la supprime en moins d'une heure.",
       rightsH: "Vos droits",
       rightsP: "Vous pouvez voir ce qu'{anna} garde sur vous : vos renseignements dans Vos renseignements, où ils se téléchargent en fichier Excel, et vos estimations enregistrées et l'activité du compte dans Mon compte. Vous pouvez tout modifier en tout temps. Sans compte, effacer vos renseignements les supprime. Pour supprimer votre compte et toutes ses données en une étape, utilisez Supprimer mon compte dans Mon compte.",
       cookiesH: "Témoins et stockage sur cet appareil",

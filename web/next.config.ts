@@ -8,6 +8,9 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  // Another site's window can't reach into Anna's, and Anna's files can't be embedded by other sites.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   {
     key: "Content-Security-Policy",
     value: [
@@ -16,6 +19,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self'",
+      "object-src 'none'",
       `connect-src 'self' ${supabaseHost}`.trim(),
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -26,6 +30,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Largest request a form or save may send. The biggest real one (a full profile) is far smaller.
+    serverActions: { bodySizeLimit: "1mb" },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
