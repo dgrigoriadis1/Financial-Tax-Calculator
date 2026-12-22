@@ -36,3 +36,20 @@ Backlog item 36, smallest first: shortcut hint (4), hit area on small icons (13)
 - Every small icon has a 44 by 44 px tap area.
 - The back gesture closes an open sheet before leaving the page, and coming back keeps the scroll position.
 - A second tap during a motion reverses it; nothing waits for a motion to finish.
+
+## Ten UI functions (Dec 22, 2026 reel)
+
+From Dimitri's Reels & Repos post (Dec 22, 2026, reel DhEIN1wzss9): "Cool UI functions I would like to add them all when necessary in my project". Tally: 3 have, 4 to add, 1 for Design to try, 2 not needed. Each one honours Reduce motion and runs only after a tap, type or hover (`transitions.md`).
+
+| # | Function | Anna today | Rule |
+| --- | --- | --- | --- |
+| 1 | Safe triangle on menus | Not needed | Same as row 20 above: no hover submenus yet. |
+| 2 | Placeholder becomes the label (it shrinks up when you tap the field) | Design to try | Labels sit above fields today, which meets the onboarding rules. If Design adopts it, the label never disappears, only shrinks, and keeps 4.5:1 contrast. |
+| 3 | Plus turns into an X | Have: "Change your stacks" (`.add-menu[open] .add-plus`) | Use the same for every add menu. |
+| 4 | Wrong entry shakes | Have: `[aria-invalid="true"]` shake with its message | Keep it on every field that can fail. |
+| 5 | Add button stretches into a counter (back to a plus at zero) | Add | For counts people step through, like children in the benefits check or people in a shared budget: a plus that becomes minus, number, plus, and goes back to a plus at zero. Typed money amounts stay plain fields. |
+| 6 | Item flies into the cart | Add, adapted | Anna has no cart. When someone adds a stack or pins a tool, it shrinks toward the Home tab once, so they see where it went. |
+| 7 | Page pushes back under a sheet | Add | When a sheet opens (Tools, page search, quick tour), the page behind scales down slightly and dims, for depth. Reduce motion: dim only. |
+| 8 | Share button opens into its options | Add | Where Anna shares (copy the paycheque plan, calendar feed, shared budget invite): on phones, the phone's own share sheet; on computers, the button opens in place into Copy link and Email. |
+| 9 | Full top bar becomes a floating pill on scroll | Have: the computer header slims to a glass pill (`globals.css`, hero bar); phones use the floating tab pill | Keep it. |
+| 10 | Like button turns into a sound wave | Not needed | Anna has no voice feature (Ask Anna is parked). |
