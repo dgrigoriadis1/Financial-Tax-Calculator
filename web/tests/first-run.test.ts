@@ -42,6 +42,12 @@ describe("first run follows the five onboarding rules", () => {
     expect(src).toMatch(/answer\(\{ housing: v \}\)/);
     expect(en.start.housingHeading).toBe("Where do you live?");
     expect(fr.start.housingHeading).toBe("Où habitez-vous?");
+    // The province screen comes earlier in the same run, so its heading names the province, and no two screens share a heading.
+    expect(en.start.provinceHeading).toBe("Which province do you live in?");
+    const headings = Object.entries(en.start).filter(([k]) => k.endsWith("Heading")).map(([, v]) => v);
+    expect(new Set(headings).size).toBe(headings.length);
+    const frHeadings = Object.entries(fr.start).filter(([k]) => k.endsWith("Heading")).map(([, v]) => v);
+    expect(new Set(frHeadings).size).toBe(frHeadings.length);
     // Design hand-off step 5 (Dec 22, 2026): the four options and their helper lines, word for word.
     expect(en.start.housing).toEqual({ rent: "I rent", mortgage: "I own, with a mortgage", owned: "I own it outright", family: "I live with family" });
     expect(en.start.housingHelp).toEqual({
