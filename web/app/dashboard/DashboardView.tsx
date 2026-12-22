@@ -63,6 +63,9 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const [dragging, setDragging] = useState<StackId | null>(null);
   // Which stack is in view on a phone, so its layer lights up next to the arrows.
   const [current, setCurrent] = useState(0);
+  // An iPad held sideways (lib/ui/layout.ts, "wide-touch"): the stacks are listed on the left and the tapped
+  // one opens on the right. The first stack is open until another is tapped; other layouts show them all.
+  const [openStack, setOpenStack] = useState<StackId | null>(null);
   const onRowScroll = () => {
     const row = rowRef.current;
     if (!row) return;
@@ -451,6 +454,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     }
   };
 
+  const openId = openStack && shown.includes(openStack) ? openStack : shown[0];
   return (
     <div>
       {/* Right after setup: the quick tour first, then the goal questions (setup part 2). With no Budget stack on
@@ -461,7 +465,17 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
         {/* The quick tour's first two tips light up the first stack and the Budget stack in here (components/Tour.tsx). */}
-        <div data-tour="stacks">
+        <div data-tour="stacks" className="stacks-area">
+        {/* Shown only on an iPad held sideways (globals.css, the wide-touch media query): the list of stacks. */}
+        <ul className="stacks-index" aria-label={st.pick}>
+          {shown.map((id) => (
+            <li key={id}>
+              <button type="button" aria-pressed={id === openId} aria-controls={`stack-${id}`} onClick={() => setOpenStack(id)}>
+                <RichText text={st.names[id]} />
+              </button>
+            </li>
+          ))}
+        </ul>
         <div className="stacks-nav">
           <span className="stacks-layers" aria-hidden="true">
             {shown.map((id, i) => (
@@ -477,7 +491,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             const pinned = profile.stacks.pinned === id;
             const pop = pinned && justPinned === id;
             return (
-              <Card key={id} className="stack" data-stack={id}>
+              <Card key={id} id={`stack-${id}`} className="stack" data-stack={id} data-open={id === openId ? "true" : undefined}>
                 {/* Pin a stack to the front (transitions doc, row 18): the pin fills in and settles once. */}
                 <button
                   type="button"

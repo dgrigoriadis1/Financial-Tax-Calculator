@@ -55,7 +55,8 @@ describe("floating tab bar", () => {
 
   it("phones only, floating above the bottom with room kept under the page, and it jumps under Reduce motion", () => {
     expect(css).toMatch(/\.tab-pill \{ display: none; \}/);
-    expect(css).toMatch(/@media \(max-width: 820px\) \{\n {2}\.tab-pill \{ display: block; position: fixed; left: var\(--pill-side\); right: var\(--pill-side\); bottom: calc\(var\(--pill-offset\) \+ env\(safe-area-inset-bottom\)\);/);
+    // Phones, and every touch screen (an iPad too, design hand-off step 10); a mouse and keyboard keep the top menu.
+    expect(css).toMatch(/@media \(max-width: 820px\), \(pointer: coarse\) \{\n {2}\.tab-pill \{ display: block; position: fixed; left: var\(--pill-side\); right: var\(--pill-side\); bottom: calc\(var\(--pill-offset\) \+ env\(safe-area-inset-bottom\)\);/);
     expect(css).toMatch(/body \{ padding-bottom: calc\(var\(--pill-clearance\) \+ env\(safe-area-inset-bottom\)\); \}/);
     expect(css).toMatch(/transition: transform var\(--dur-pill\) var\(--ease\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.tab-pill-ink, \.tab-pill-tab \{ transition: none; \} \}/);

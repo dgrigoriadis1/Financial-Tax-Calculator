@@ -39,7 +39,9 @@ export function pillHidden(pathname: string): boolean {
  * glass pill, 24 px above the bottom and 20 px from each side, with five icon-only tabs: Home, Budget, Money
  * check, Tools and Profile. The tab you're on sits in an ink circle that slides to the next tab when you change;
  * with Reduce motion it jumps. There's no tools hub page, so Tools opens the list of tools just above the pill.
- * Computers keep the top menu: the CSS hides the pill above 820 px, the width where the top menu folds.
+ * Computers keep the top menu: the CSS shows the pill up to 820 px wide, where the top menu folds, and on every
+ * touch screen (lib/ui/layout.ts, MEDIA.pill). On an iPad held sideways (1024 px and wider with touch) it sits
+ * centred, 420 px wide (design hand-off step 10); a mouse and keyboard at any width over 820 px get no pill.
  */
 export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "toolsList", string>; tools: { href: string; label: string }[] }) {
   const pathname = usePathname();

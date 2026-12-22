@@ -122,8 +122,9 @@ describe("check 12: same crop", () => {
   it("pictures in a set take the card shape and crop the same way", () => {
     expect(css).toMatch(/\.card-slot-shape \{[^}]*aspect-ratio: 1\.586/);
     expect(css).toMatch(/\.card-slot img, \.card-slot-shape img \{[^}]*object-fit: cover/);
-    // Any picture added later goes in a card slot, so it gets the same crop.
-    expect(tsx.filter((x) => /<(img|Image)\b/.test(x.src) && !/card-slot/.test(x.src)).map((x) => x.f)).toEqual([]);
+    // Any picture added later goes in a card slot, so it gets the same crop. The opening screen's poster is the
+    // full-bleed background under the footage (design hand-off step 10), not a picture in a set.
+    expect(tsx.filter((x) => /<(img|Image)\b/.test(x.src) && !/card-slot|opening-poster/.test(x.src)).map((x) => x.f)).toEqual([]);
   });
 });
 
