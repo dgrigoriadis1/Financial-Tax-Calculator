@@ -9,7 +9,11 @@ import { DICT, plain, test } from "./helpers";
 // CI has no account, so the page is made to believe it is signed in: the layout's flight data for
 // the profile holder is rewritten to `signedIn: true` (nothing else on the page changes), and every
 // server action (reading and saving the account's profile) is answered with an error by a route
-// intercept that drops the connection. That is the failed account save this spec checks.
+// intercept. That is the failed account save this spec checks.
+
+// Anna's service worker answers page loads itself (public/sw.js), and requests a service worker
+// makes never reach page.route, so the rewrite above would miss the page. Block it for this spec.
+test.use({ serviceWorkers: "block" });
 
 const t = DICT.en;
 const CHECKED_KEY = "anna_profile_checked";
@@ -18,10 +22,8 @@ async function signedInWithFailingAccount(page: Page) {
   await page.route("**/*", async (route) => {
     const req = route.request();
     if (req.method() === "POST" && req.headers()["next-action"]) {
-      // A dropped connection, as when offline or the service is asleep. A 500 with a plain-text body
-      // isn't a server action answer, and Next can treat it as a reason to reload the page rather than
-      // a failed call, so the page never reaches the "couldn't read the account" state.
-      await route.abort("failed");
+      // The service answers with an error; Next rejects the call on a plain-text error answer.
+      await route.fulfill({ status: 500, contentType: "text/plain", body: "account unavailable" });
       return;
     }
     if (req.resourceType() !== "document") return route.fallback();
