@@ -16,7 +16,7 @@ describe("row 5: the plus that stretches into a counter", () => {
     expect(stepCount(Number.NaN, 1, 10)).toBe(1);
   });
   it("names each button with what it does and to which count, in both languages", () => {
-    expect(en.ui.addOne.replace("{label}", en.benefits.childrenUnder6)).toBe("Add one: Children under 6");
+    expect(en.ui.addOne.replace("{label}", en.benefits.childrenUnder6)).toBe("One more: Children under 6");
     for (const d of [en, fr]) for (const k of ["addOne", "takeOne"] as const) expect(d.ui[k]).toContain("{label}");
   });
 });
@@ -32,7 +32,8 @@ describe("row 6: a new or pinned stack shrinks toward the Home tab", () => {
 
 describe("row 7: the page pushes back under a sheet", () => {
   it("scales the page slightly and dims it, and with Reduce motion only dims", () => {
-    expect(css).toMatch(/html\[data-sheet-open\] #main \{ scale: 0\.97; \}/);
+    expect(css).toMatch(/html\[data-sheet-open\] #main \{ scale: var\(--behind-scale\); border-radius: var\(--radius-behind\);/);
+    expect(css).toMatch(/--behind-scale: 0\.94;/);
     expect(css).toMatch(/html\[data-sheet-open\] body::after \{ opacity: 1;/);
     const reduce = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduce).toMatch(/html\[data-sheet-open\] #main \{ scale: none;/);

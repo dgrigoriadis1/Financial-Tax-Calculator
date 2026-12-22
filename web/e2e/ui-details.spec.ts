@@ -306,6 +306,12 @@ test.describe("ten UI functions", () => {
     await expectNoAxeProblems(page);
     await options.getByRole("button", { name: t.ui.closeShare }).click();
     await expect(share).toBeFocused();
+    // A click anywhere else folds it back too (design hand-off step 16).
+    await share.click();
+    await expect(options).toBeVisible();
+    await page.locator("#main h1").first().click();
+    await expect(options).toBeHidden();
+    await expect(share).toBeVisible();
   });
 });
 
@@ -318,7 +324,7 @@ test.describe("ten UI functions on a phone", () => {
     const root = page.locator("html");
     await tools.click();
     await expect(root).toHaveAttribute("data-sheet-open", "");
-    await expect.poll(() => page.locator("#main").evaluate((el) => getComputedStyle(el).scale)).toBe("0.97");
+    await expect.poll(() => page.locator("#main").evaluate((el) => getComputedStyle(el).scale)).toBe("0.94");
     await page.keyboard.press("Escape");
     await expect(root).not.toHaveAttribute("data-sheet-open", "");
   });
