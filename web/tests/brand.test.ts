@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLOCK_FRAME, BRAND_NAME, faceFill, frameWeights, LOGO_FRAMES, LOGO_INK, LOGO_INK_ON_DARK, logoInkFor, morphProgress, MORPH_DISTANCE, restOpacity, shade } from "../lib/ui/brand";
+import { BLOCK_FRAME, BRAND_NAME, faceFill, LOCKUP, frameWeights, LOGO_FRAMES, LOGO_INK, LOGO_INK_ON_DARK, logoInkFor, morphProgress, MORPH_DISTANCE, restOpacity, shade } from "../lib/ui/brand";
 import { contrast } from "../lib/ui/looks";
 
 describe("logo", () => {
@@ -63,5 +63,21 @@ describe("logo", () => {
     expect(logoInkFor(contrast, "#FFFFFF")).toBe(LOGO_INK);
     expect(logoInkFor(contrast, "#1B3A2D")).toBe(LOGO_INK_ON_DARK);
     expect(logoInkFor(contrast, "#2A2148")).toBe(LOGO_INK_ON_DARK);
+  });
+
+  // Dimitri, Dec 21, 2026: "the bottom of the logo should be aligned to the bottom of the letters when it spells out Anna".
+  it("sits the stacked A's bottom bars on the baseline of the letters, in one drawing (hand-off name-lockup.svg)", () => {
+    const [x, y, w, h] = LOCKUP.aBox;
+    // Frame 0 is drawn at its own coordinates, so its bars keep the hand-off's numbers.
+    expect(LOGO_FRAMES[0].viewBox).toBe(`${x} ${y} ${w} ${h}`);
+    const bottoms = LOGO_FRAMES[0].rects.map(([, ry, , rh]) => ry + rh);
+    expect(Math.max(...bottoms)).toBe(LOCKUP.baseline);
+    // The two feet are the bottom layer and both end on the baseline.
+    expect(LOGO_FRAMES[0].rects.filter(([, ry, , rh]) => ry + rh === LOCKUP.baseline).map((r) => r[4])).toEqual([0, 0]);
+    // The drawing ends at the baseline (viewBox 0 18 318 97), as in the hand-off file.
+    const [, vy, , vh] = LOCKUP.viewBox.split(" ").map(Number);
+    expect(vy + vh).toBe(LOCKUP.baseline);
+    // The letters start after the A's right foot.
+    expect(LOCKUP.textX).toBeGreaterThan(Math.max(...LOGO_FRAMES[0].rects.map(([rx, , rw]) => rx + rw)));
   });
 });

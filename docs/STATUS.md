@@ -116,6 +116,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (one font, logo baseline, slogan: design hand-off step 4, items 1 to 3)
+- **Done, by role:** Builder made Manrope the one font for words and numbers (titles, text, buttons, labels, inputs, figures with tabular digits; Unbounded, Inter Tight and JetBrains Mono gone), drew the name logo as one SVG so the stacked A's bottom sits on the baseline of "nna" (scroll morph, Reduce motion, "Anna, Home" and the on-dark rule kept), and put the slogan "Offering a helping hand, wherever the stack takes you" (French "Un coup de main, où que la pile vous mène") on the first screen, the dashboard and the sign-in screen. Tests: one-font and tabular-figure checks, logo baseline, a browser check of the computed font on title, text, input, figure and logo.
+- **Next:** tester checks the logo in every look on the preview; the onboarding part 2 and full-screen tools (items 4 and 5) are in the other builder's pull request.
+
 ### 2026-12-22 (the 18 not-AI-made checks and small transitions, items 25 and 28)
 - **Done, by role:** Builder finished backlog item 25: one icon set (`components/Icon.tsx`) replacing the text arrows and dots, one card component (`components/Card.tsx`, sizes md and sm) on every page, a grouped `/settings` page (your details, display, account, connections, your data) linked from the top bar, human dates everywhere through `lib/ui/dates.ts` ("Today", "Dec 21", saved estimates named "Ontario, Dec 22, 2026"), the status bar taking each look's top bar colour, keyboard-safe fields, one-line stack titles, short button labels, fewer lines, wrapping names. Item 28: the 11 transitions and the toast, each with Reduce motion. Tests: `tests/craft-checks.test.ts`, `tests/transitions.test.ts` (first component tests, in jsdom), a status bar test in `tests/prepaint.test.ts`, `e2e/craft.spec.ts`; `/settings` added to every-page, every-look and 320 px browser tests.
 - **Next:** design prep checks the transitions and the settings cards in every colourway; tester runs Reduce motion on the preview.
