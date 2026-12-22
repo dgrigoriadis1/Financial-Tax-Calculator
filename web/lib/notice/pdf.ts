@@ -29,12 +29,34 @@ function latin1(bytes: Uint8Array): string {
   return out;
 }
 
-async function inflate(data: Uint8Array): Promise<Uint8Array | null> {
+/** Most one stream may inflate to: well above any real notice, low enough to keep the tab responsive. */
+export const MAX_INFLATED_BYTES = 8 * 1024 * 1024;
+
+export async function inflate(data: Uint8Array): Promise<Uint8Array | null> {
   if (typeof DecompressionStream === "undefined") return null;
   for (const format of ["deflate", "deflate-raw"] as const) {
     try {
-      const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream(format));
-      return new Uint8Array(await new Response(stream).arrayBuffer());
+      const reader = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream(format)).getReader();
+      const parts: Uint8Array[] = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        // A notice is a few pages; a stream that inflates past this is not one (or is a zip bomb).
+        if (size > MAX_INFLATED_BYTES) {
+          await reader.cancel();
+          return null;
+        }
+        parts.push(value);
+      }
+      const out = new Uint8Array(size);
+      let at = 0;
+      for (const p of parts) {
+        out.set(p, at);
+        at += p.byteLength;
+      }
+      return out;
     } catch {
       // Try the next format; a stream with a broken end still fails here.
     }

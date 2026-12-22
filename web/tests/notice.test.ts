@@ -230,3 +230,16 @@ endcmap CMapName currentdict /CMap defineresource pop end end`;
     expect(enc).toMatchObject({ readable: false, encrypted: true });
   });
 });
+
+describe("notice reader limits", () => {
+  it("refuses a stream that inflates past the cap (a zip bomb) and still reads a normal one", async () => {
+    const { inflate, MAX_INFLATED_BYTES } = await import("@/lib/notice/pdf");
+    const deflate = async (bytes: Uint8Array) =>
+      new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    const small = new TextEncoder().encode("RRSP deduction limit for 2027 12,345");
+    expect(new TextDecoder().decode((await inflate(await deflate(small)))!)).toBe("RRSP deduction limit for 2027 12,345");
+    const bomb = await deflate(new Uint8Array(MAX_INFLATED_BYTES + 1024));
+    expect(bomb.byteLength).toBeLessThan(100_000);
+    expect(await inflate(bomb)).toBeNull();
+  });
+});
