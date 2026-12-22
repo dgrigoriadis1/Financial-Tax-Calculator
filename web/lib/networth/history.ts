@@ -3,6 +3,8 @@
  * recorded whenever the net worth page changes, plus past months the person
  * types in, each with an optional note like "bought the car".
  */
+import { cleanText } from "../security/text";
+
 export interface WorthPoint {
   /** YYYY-MM */
   month: string;
@@ -26,7 +28,7 @@ export function recordMonth(history: WorthPoint[], month: string, net: number): 
 /** Adds or replaces a past month the person types in. */
 export function addPoint(history: WorthPoint[], month: string, net: number, note: string): WorthPoint[] {
   if (!MONTH.test(month) || !Number.isFinite(net)) return history;
-  const clean = note.replace(/[<>]/g, "").trim().slice(0, 60);
+  const clean = cleanText(note, 60);
   return sorted([...history.filter((p) => p.month !== month), { month, net, note: clean }]);
 }
 

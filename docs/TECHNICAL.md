@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
-**Version 3.30 (living document)**
-**Last updated:** December 21, 2026
+**Version 3.43 (living document)**
+**Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -31,7 +31,7 @@ security on every table. The MVP map in `docs/MVP.md` is built.
 | App | Next.js (App Router), React, TypeScript | In `web/`; server actions for writes |
 | Validation | zod | Every browser input is validated on the server and results are recomputed there |
 | Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch. To stay within the free plan's daily build limit, `web/vercel.json` builds only `main` and `preview/<name>` branches; team branches are tested in GitHub Actions only (Dec 14) |
-| Look, fonts and logo | Tokens in `web/lib/ui/looks.ts` and `web/app/globals.css`; fonts by `next/font/google`; logo in `web/lib/ui/brand.ts` | Unbounded (headings), Inter Tight (text), JetBrains Mono (numbers), downloaded at build time and served from Anna's own domain, so browsers never contact Google (latin and latin-ext for French). The name logo and the block mark come from the design hand-off (Dec 21) |
+| Look, fonts and logo | Tokens in `web/lib/ui/looks.ts` and `web/app/globals.css`; fonts by `next/font/google`; logo in `web/lib/ui/brand.ts` | One font everywhere since Dec 22 (design hand-off step 4): Manrope for headings, text, buttons, labels, inputs and every figure (figures add `tabular-nums`); `--font-head` and `--font-num` point at `--font-sans`. Downloaded at build time and served from Anna's own domain, so browsers never contact Google (latin and latin-ext for French). The name logo is one SVG with the letters inside (`NameLockupSvg` in `web/components/BrandMark.tsx`, `LOCKUP` in `brand.ts`), so the stacked A's bottom sits on the baseline of "nna"; the block mark and the scroll morph come from the design hand-off (Dec 21). Slogan: `brand.slogan` in the dictionary, on `/`, `/dashboard` and `/sign-in` |
 | Database and sign-in | Supabase (Postgres, Auth), project `anna`, Canada Central region | In its own Supabase organization, separate from Dimitri's other projects |
 | Tests | Vitest (unit), Playwright (browser), an accessibility scan | Browser tests open every page in English and French and walk the main flows |
 | Code scanning | GitHub CodeQL, Dependabot (weekly) | Security role triages alerts |
@@ -46,7 +46,7 @@ sending is off, so no email service is connected yet.
 | --- | --- |
 | `web/app/` | Pages and server actions: home `/`, `/dashboard`, `/profile` (your details), `/check`, `/start` (first run), `/budget` (with `/budget/shared`, `/budget/shared/join`, `/budget/statement`), `/tools/tax-calculator`, `/tools/credit-cards`, `/tools/savings-room`, `/tools/benefits`, `/tools/rate-change`, `/tools/next-1000`, `/sign-in`, `/auth/callback`, `/account`, `/feedback`, `/faq`, `/usage`; shared `loading.tsx` and `error.tsx` pages |
 | `web/app/api/calendar/[token]` | Private calendar feed (iCalendar) for "Coming up" and savings deadlines |
-| `web/app/layout.tsx` | The one navigation bar (folds into a Menu button on phones; sticky on wider screens), footer ("not financial advice", feedback and questions links) and "back to top"; print styles leave out navigation and buttons |
+| `web/app/layout.tsx` | The one navigation bar (folds into a Menu button on phones; sticky on wider screens), the floating tab bar on phones (`components/TabPill.tsx`: Home, Budget, Money check, Tools, Profile), footer ("not financial advice", feedback and questions links) and "back to top"; print styles leave out navigation and buttons |
 | `web/app/globals.css` | Design tokens: every colour, font, spacing and radius. The token block at the top holds the design system's scales (`docs/design/system.md`): the colour roles every look sets (`--page`, `--card`, `--ink`, `--muted`, `--accent`, `--accent-soft`, `--owed`, `--good`, `--num`, `--label-ink`, `--header-*`, `--layer-1` to `--layer-5`); `--space-1` to `--space-16` (the design team's 4, 8, 12, 16, 24, 32, 48, 64 px; each name is its size in fours) with `--gap-section`, `--gap-card`, `--gap-field`, `--gap-button`, `--pad-card`; `--text-xs` to `--text-display-xl` (the design team's 12, 13, 15, 17, 20, 28, 40, 56, 72, in rem) and `--weight-*`; `--radius-xs` to `--radius-lg` (each look sets `--radius` for cards); `--dur-press`, `--dur-move`, `--dur-sheet`; sizes such as `--tap` (44 px). Rules below `@end-tokens` use only these; `web/tests/design-tokens.test.ts` fails on a raw px value (1 px hairlines and breakpoints aside), colour, font, type size, weight, radius or duration there or in an inline style |
 | `web/lib/profile/` | The shared profile: schema and the provider every tool reads from and writes to |
 | `web/lib/tax/` | Tax engine, province tables with sources, tax years (`years.ts`: 2025, 2026, and 2027 figures for budget months) |
@@ -66,7 +66,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/statement/` | CSV, OFX and QFX statement parsing and category sorting, in the browser |
 | `web/lib/calendar/`, `web/lib/reminders/` | Calendar feed builder; reminder digest (preview only, sending off) |
 | `web/lib/usage/`, `web/lib/feedback/` | Anonymous check counts and "Was this useful?"; feedback schema |
-| `web/lib/ui/`, `web/components/` | Shared interface pieces: hide amounts (masks money figures, remembered in the browser), page search (Ctrl+K / Cmd+K), copy buttons, Undo after removing a budget line, empty states and loading placeholders |
+| `web/lib/ui/`, `web/components/` | Shared interface pieces: hide amounts (masks money figures, remembered in the browser), page search (Ctrl+K / Cmd+K), copy buttons, Undo after removing a budget line, empty states and loading placeholders. The one icon set (`Icon.tsx`, `IconSwap`), the one card (`Card.tsx`, sizes md and sm), button labels that change with their state (`StateLabel.tsx`, with the success check) and human dates (`lib/ui/dates.ts`, `humanDate`): design system checks and transitions in `docs/design/system.md` and `docs/design/transitions.md` |
 | `web/lib/i18n/` | Every user-facing string in English and French (`dictionaries.ts`); a test fails if one language is missing |
 | `web/lib/supabase/` | Supabase clients (publishable key only) |
 | `web/tests/`, `web/e2e/` | Unit tests and parity fixtures; Playwright browser tests |
@@ -131,7 +131,17 @@ sources and when each set was last checked.
   another; province as rows to tap; yearly salary in a money field
   (`components/MoneyInput.tsx`: a text field with the number keypad,
   grouped as typed by `typedMoney` in `lib/ui/money.ts`); how often you're
-  paid; your RRSP only if you asked about tax; your plan; then the last look,
+  paid; your RRSP only if you asked about tax; four setup questions, each a
+  screen of rows to tap and each asked only when the profile and help answers
+  don't already answer it (`setupQuestions`): do you pay with a credit card,
+  do you rent or own your home (skipped when the profile has a mortgage or
+  rent paid), investments or a pension through work, do you share costs with
+  someone (kept in the profile's `setup`, `lib/profile/setup.ts`). Who lives
+  with you isn't asked here (Dimitri, Dec 21, 2026): Benefits, Family and the
+  shared budget ask it where it matters, and the Benefits stack says to add
+  a partner or children when the profile has none. Every answer in a list
+  shows a one-line hint under it (`components/ChoiceRow.tsx`, caption size,
+  tied to the control with `aria-describedby`), here and in setup part 2; your plan; then the last look,
   which leads with the money check (`runMoneyCheck`, "Anna found $X a year"
   with its top finds, each with its source and date) and shows take-home a
   payday second, or "Nothing missed so far" with take-home first. Its main
@@ -139,8 +149,49 @@ sources and when each set was last checked.
   quiet. Skip and Back on every screen, "Step n of N" counts only the
   screens ahead, focus moves to each heading, no name is asked. Every answer
   goes straight into the shared profile. The plan starts the four stacks
-  that are always on plus what the answers point to (`stacksFor`). Linked
+  that are always on plus what the help and setup answers point to
+  (`stacksFor`, `setupStacks`): Pick a better credit card or paying with a
+  card starts Cards, Find benefits starts Benefits, renting or living with
+  family starts Savings room (the FHSA), owning with or without a mortgage
+  starts Net worth (`housingStacks`), a partner or children already in the
+  profile start Family and Benefits, investments start Capital gains and Pension, a
+  work pension starts Pension, sharing costs starts Shared costs; Know where
+  my money goes points to Budget, already on. Linked
   from the home page for people with an empty profile.
+- **Setup, part 2** (`components/GoalsIntro.tsx`, `lib/profile/aims.ts`;
+  design hand-off step 4, item 4): part 1 at `/start` is the same for
+  everyone. Once the person is in, Home shows one card, "Four quick
+  questions about your goals", with Answer them and Not now; it never blocks
+  the page. One question a screen, each skippable, focus on each heading:
+  what you want from Anna (the basics, everything in one place, every
+  dollar working harder), how far ahead you plan (1, 5 or 10 years), what's
+  on your mind next (a goal kind with an optional cost, or nothing big) and,
+  when there's a goal, how hard to push (Push hard or Land close, each with
+  its monthly amount). Answers go into the profile's new `aims` field as
+  they're given. Finish (`finishAims`) adds the goal on the person's mind if
+  they don't have one of that kind (its cost, the horizon out), sets the pace
+  on every goal, turns on Goals, and reorders the shown stacks for one of
+  three internal profiles (`pickKind`, `orderForKind`, `KIND_FIRST` in
+  `lib/dashboard/stacks.ts`): the pin stays first and nothing turned off
+  comes back. The internal profile is worked out from the answers each time;
+  it is never stored, shown or named. Settings has a card to answer again or
+  hide the questions from Home. Tests: `tests/aims.test.ts`,
+  `e2e/onboarding-part2.spec.ts`.
+- **One quick question** (`components/QuickQuestion.tsx`; design hand-off
+  step 4, item 5): thin pages end with one easy question so each fills at
+  least one screen (about 900 px on a computer, the full phone height). Each
+  answer says one plain thing and points to the page that adds it to the
+  profile, or moves to the field on the page that does; picking sends
+  nothing. On rate change, family, feedback and capital gains (before a file
+  is loaded; Yes there records investments in the profile's `setup`). A
+  browser test checks the footer starts below the first screen at 1440 by
+  900 and 390 by 844.
+- **Profile-first wording** (design hand-off step 4, item 6): finds on the
+  dashboard, the money check and the card optimizer are facts about the
+  person's own picture, never a push ("Your card earns $X a year less than
+  the top-ranked one" rather than "Switching to X"); the no-affiliate line
+  stays. `tests/profile-first.test.ts` fails on "switch to", "you should",
+  "we recommend" and their French forms in that copy.
 - **Card engine** (`lib/cards/`): yearly value of a card from monthly
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
@@ -205,7 +256,15 @@ sources and when each set was last checked.
   an offline page instead of an error. Four are on from the start (design
   decision, Dec 21, 2026): What Anna found, Take-home, Budget (this month) and
   Profile; Goals and Savings room are suggested once the profile has a goal or
-  room, like the others (`relevantStacks`).
+  room, like the others (`relevantStacks`). Four more stacks (Dec 21, 2026,
+  step 3 part 2): Cards (best card for each spend, `bestByCategory` in
+  `lib/cards/engine.ts`, top three by spending, with the issuer pages' check
+  date), Benefits (how many benefits you may qualify for from
+  `checkBenefits`, and a nudge to add children's ages), Pension (the CPP and
+  OAS start age that pays the most from `timingTable`, a note in Québec) and
+  Shared costs (your part of the shared budget a month). A setup answer that
+  points to a stack makes it relevant, so a stack switched off on the plan
+  screen stays a suggestion on Home.
 - **Figure source line** (`components/Figure.tsx`, `lib/profile/source.ts`):
   one plain sentence under each headline figure, no separator: "Entered by you
   in your profile", "Linked from TD chequing, updated today", or "Worked out
@@ -215,6 +274,16 @@ sources and when each set was last checked.
   the overall share, and each card's statement dates, which the budget's next
   60 days, dashboard Coming up, the reminder preview and the calendar feed show
   (no amounts).
+- **Credit score estimate** (`lib/credit/estimate.ts`, page `/tools/credit-score`,
+  idea 28): an estimated range on the 300 to 900 scale, never one number, from
+  the profile's `credit` answers (missed payments, oldest account, applications
+  in the last 12 months) and its `debts` (each card's balance against its limit,
+  kinds of credit). Five published factors (FCAC, TransUnion Canada), weighted by
+  Anna's own model (payment 35, limits used 30, length 15, applications 10, mix 10);
+  the range widens with each factor the profile doesn't answer and shows once two
+  are known. Names the factor that weighs most, with no recommendation. Equifax
+  Canada's bands, links to both free reports, and the person's own score shown
+  first when added. No bureau is contacted. Sources read Dec 22, 2026.
 - **Page resilience** (`lib/ui/safe.ts`, `app/global-error.tsx`): one failed
   load shows its own message instead of breaking the page; a full-page error
   screen as a last resort; an expired sign-in link gets its own message.
@@ -228,7 +297,26 @@ sources and when each set was last checked.
   button, and tries again on its own every 30 seconds and when the connection
   comes back. A browser key `anna_profile_unsaved` (the account's id) marks
   changes that never reached the account, so the next visit sends them up
-  instead of taking the older account copy. `tests/sync.test.ts`.
+  instead of taking the older account copy. `tests/sync.test.ts`. When the
+  sign-in ended (the save answers `signedOut`), the notice asks to sign in
+  again instead, and the kept change is sent up once they do.
+- **Release cases 12 to 14** (`docs/RESILIENCE.md`, backlog item 27):
+  every typed name, note and nickname goes through one cleaner,
+  `lib/security/text.ts` (`cleanText`, `cleanMessage` for feedback):
+  pasted paragraphs become one line, control characters, direction marks
+  and half emoji are dropped, and the length limit never cuts an emoji in
+  half (before this, an emoji cut by the limit made Postgres refuse every
+  later profile save). One space at the end is kept, so names typed word
+  by word keep their spaces. Plain number fields share `typedAmount`
+  (`lib/ui/money.ts`), held at $100,000,000; the money field holds the
+  same limit and says so (`limits.amountCapped`). The shared budget's save
+  says why it was refused (`saveRefusal` in `lib/household/schema.ts`:
+  signed out, removed, look-only, someone saved first) and keeps unsaved
+  changes on this device (`lib/household/draft.ts`, key
+  `anna_shared_draft`) until saved, offering them back on the next visit.
+  Tests: `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`
+  (jsdom), `e2e/resilience.spec.ts`, and the release test
+  `e2e/release.spec.ts`, whose live-site items show as skipped.
 - **Screen reader announcements**: only the one short result line is live
   (`aria-live` with `aria-atomic`, `Figure`'s `live`), never a whole panel;
   `tests/live-regions.test.ts`.
@@ -249,6 +337,7 @@ sources and when each set was last checked.
 | `feedback` | Messages from the feedback form | Anyone can send; nobody can read it back through the app |
 | `reward_programs`, `cards`, `card_earn_rates`, `card_perks`, `card_cap_groups` | Verified card data with source link and check date | Public read-only; written only by reviewed SQL loads |
 | `card_data_changes` | Log of every card data change | No app access |
+| `request_slots` | Abuse limits: which form (sign-in, feedback, count), a hash of the visitor's address mixed with the day, and the time. No user id, email or address; rows deleted after an hour | Nobody through the API; only `public.take_request_slot` (security definer) adds and counts rows |
 
 Migrations are in `supabase/migrations/`, in date order (13 as of
 Dec 14, 2026).
@@ -258,11 +347,11 @@ Dec 14, 2026).
 - Sign-in by email link (Supabase OTP); Anna stores no passwords.
 - The browser only ever gets the Supabase publishable key. No service role key in the app.
 - Row-level security on every table, checked in CI.
-- Security headers in `web/next.config.ts`: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, camera/microphone/location turned off. Loosening the CSP needs the security role's sign-off.
+- Abuse limits on the forms anyone can send (`web/lib/security/limits.ts`, `docs/SECURITY-LAUNCH.md` items 10 and 14): a per-visitor limit held in the database so it works across serverless instances (`public.take_request_slot`: sign-in 5, feedback 3, counts 120 per visitor in 10 minutes), the insert triggers on `feedback` and `check_counts` for totals, a hidden trap field on sign-in and feedback, a minimum time before feedback can be sent, and a same-site origin check in both actions. The limit lets requests through if the database can't answer, so an outage never blocks a person.
+- Security headers in `web/next.config.ts`: Content-Security-Policy (with `object-src 'none'`), HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, same-origin opener and resource policies, camera/microphone/location turned off; server actions capped at 1 MB a request. `web/tests/security-limits.test.ts` checks them. Loosening the CSP needs the security role's sign-off.
 - Anyone signed in can delete their account and all its data from My account; scheduled deletions run nightly under the retention rules (`docs/RETENTION.md`), both approved by Dimitri on Dec 20. The data page keeps a place for the person in charge of personal information (Law 25), left blank for now.
 - No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
 - The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
-- Insert rate limits on `feedback` and `check_counts` (database triggers), a hidden honeypot field on sign-in to stop bots, and a backup and alert plan. `docs/SECURITY-LAUNCH.md` tracks 20 launch items with their status and the payment rules P1 to P13 for later (Dec 21).
 - Québec Law 25 and PIPEDA are the privacy baseline. The controls in place, the gaps in order, and how they map to SOC 2 and ISO 27001 are in `docs/COMPLIANCE.md`; the incident runbook is `docs/INCIDENTS.md` and the retention rules `docs/RETENTION.md`, run daily by `public.run_retention()`. The data page carries the privacy notice sections; a lawyer reviews them before launch.
 
 ## 7. How work gets built and checked
@@ -273,7 +362,7 @@ Dec 14, 2026).
 - A build cycle runs every 3 hours (Dimitri, Dec 15, to save usage); Dimitri gets a progress update at 7 PM Toronto time.
 - Every session follows the agentic loop (find the work, do it, check it, note what finished, repeat; Dimitri can step in at any point), with a security review for sign-in, data, Supabase, headers, dependencies and `.github/` (`docs/TEAM-ARCHITECTURE.md`). Design work passes the dashboard unslop checklist.
 - Model tiers (Dimitri, Dec 21, #153): each `.claude/agents/` file names its model. Lead and security stay on the session's model and make every decision; the other roles run on a lighter model, and a read-mostly `checker` role does mechanical jobs. The lead reviews their work before merge.
-- One source of truth and one look (Dimitri, Dec 21, in `CLAUDE.md`): every figure lives in the one living financial profile (`docs/PROFILE-MAP.md`), and every page uses the design system's tokens (`docs/design/system.md`). Every idea Dimitri adds flows to every team and into these documents, and each job starts from the latest idea log, `docs/STATUS.md` and the design hand-off.
+- One source of truth, one look, ideas flow everywhere (Dimitri, Dec 21, in `CLAUDE.md`): every figure lives in the one living financial profile (`docs/PROFILE-MAP.md`); every page uses the design system's tokens and one font (`docs/design/system.md`); finds are facts about the person's own picture, never a recommendation. Every idea Dimitri adds flows to every team and into these documents, and each job starts from the latest idea log, `docs/STATUS.md` and the design hand-off.
 - Save usage (Dimitri, Dec 15): bundle several fixes into one pull request, run the full checks once per batch, and send one report per batch.
 
 ## 8. What's next
@@ -332,7 +421,20 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
-| Dec 21, 2026 | 3.30 | Daily docs update for pull requests #147 to #176: body sections caught up with the change log lines the team added: the dental care plan check in the benefits check, security gaps closed and the launch list (section 6), model tiers, and the one-profile, design-system and idea-flow rules (section 7). |
+| Dec 22, 2026 | 3.43 | Daily docs catch-up (was #177's 3.30, merged with `main`): the dental care plan check in the benefits check, and in section 7 the model tiers and the one-profile, one-look, no-recommending and idea-flow rules. |
+| Dec 22, 2026 | 3.42 | Polish batch. Credit picture sources in `docs/SOURCES.md` (FCAC credit report and score basics, FCAC getting your report, TransUnion Canada credit score, Equifax Canada bands in English and French, free Equifax and TransUnion report pages; read Dec 22, 2026) and a French review of the `credit` and `creditScore` strings. Shared budget: every action other than Save returns `ActionResult` (`{ ok: true }` or `{ ok: false, reason }`) from `lib/household/refusals.ts`: `memberRefusal` checks sign-in, membership and (for invite links and who keeps it up) the right to change it before the call; `refusalFrom` reads the database's own refusals (`already in a household`, `household full`, `too many open invites`, `invite not valid`, `someone must keep it up`, `not in a household`); a call that throws in the browser settles as `network`; `refusalMessage` picks the sentence (new `shared` strings `actSignedOut`, `actNotMember`, `actLookOnly`, `actNetwork`, `saveNetwork`, `tooManyInvites`). Used by `SharedBudget.tsx` (shown next to the part of the page it came from, Sign in again for `signedOut`, draft dropped and Load the latest for `notMember`), `join/JoinForm.tsx` and `net-worth/HouseholdWorth.tsx`; `saveShared`'s dropped connection now says the changes are kept on this device. Leaving a shared budget you're already out of counts as done. Feedback draft: `lib/feedback/draft.ts` keeps the feedback box's text under `anna_feedback_draft` (allow-listed in `tests/one-profile.test.ts`), read back through `cleanMessage` and capped at 2000 characters; `FeedbackForm` is now a controlled field that restores it after a reload or failed send and drops it once the server answers `sent`. Tests: `tests/shared-refusals.test.ts`, `tests/feedback-draft.test.ts`, `tests/resilience-pages.test.ts`, `e2e/flows.spec.ts`. |
+| Dec 22, 2026 | 3.41 | Settings: account, sign-in and data (idea 30, Dimitri Dec 21: "settings, account creation, how data is kept, profile customization settings and the different sign-in options, all simple and easy to adapt"; design hand-off "Dec 22: ideas 29 and 30"). `/settings` is five groups of rows, one setting per row: Your account (email, saved estimates and activity, sign out, delete linking to `/account#delete-heading`; signed out, sign in or create an account), Ways to sign in, Notifications (reminders, `/budget#reminders`), Make it yours (look, stacks on Home, language), Your data (where it is kept, Your details, Excel download, connections, how Anna handles data). New `lib/settings/sign-in-methods.ts`: one list of ways to sign in that Settings and `/sign-in` read; only the email link is on, Google, Apple and passkey show "Not available yet". Switching a provider on (after its setup in Supabase) is one entry: the sign-in page then shows its "Continue with" button and `signInWithProvider` (`app/sign-in/actions.ts`) accepts only switched-on providers. `/sign-in` now says that a first sign-in creates the account and saves this device's details to it, and that an account with saved details brings them back instead (as `onSignInChoice` does). Excel download moved to `lib/export/download.ts`, shared by Your details and Settings. Tests: `tests/settings.test.ts`, `tests/craft-checks.test.ts`, `e2e/settings.spec.ts`, `e2e/craft.spec.ts`. |
+| Dec 22, 2026 | 3.40 | Credit picture (idea 28, Dimitri Dec 21): new `/tools/credit-score` (in the Tools list, page search, Profile and a new `credit` home stack) and `lib/credit/estimate.ts`. Profile field `credit` (`late`, `oldestYears`, `inquiries`, `score`, `scoreFrom`, `scoreOn`), read with `parseCredit`; cards and limits come from `debts` through `DebtsEditor`. Range 300 to 900 from five factors with Anna's own weights, the factor that weighs most in one sentence, Equifax Canada's bands, free Equifax and TransUnion report links, own score first when given. No bureau pull, no paid API. Sources read Dec 22, 2026: FCAC credit report and score basics (modified 2026-07-01), FCAC getting your report (2026-11-04), TransUnion Canada credit score (2026-10-19), Equifax Canada good score bands. Tests: `tests/credit-estimate.test.ts`, `e2e/credit-score.spec.ts`. |
+| Dec 22, 2026 | 3.39 | Goal write-in (idea 29, Dimitri Dec 21: "explain your goal in a few words"): optional `note` on each goal in profile `goals` (`lib/goals/schema.ts`, at most `GOAL_NOTE_MAX` = 80 characters, cleaned with `cleanText` via `cleanGoalNote`; missing, empty or non-text notes parse to none, so goals saved before load unchanged). New `components/GoalNoteInput.tsx` (label, hint, visible count, polite status within 20 characters of the limit) on the `/start` goal-kind screen (typing first starts a "Something else" goal) and on every goal in Your goals on `/budget`, where goals can be added and edited any time. Floating pill fixes from the design check of PR 187: hidden on `/start`, `/sign-in`, `/auth` and `/budget/shared/join` and pages under them (`pillHidden` in `TabPill.tsx`; no bottom room kept there), and the Tools `grid` icon squares have rounded corners (rx 1.5). Tests: `tests/goals.test.ts`, `tests/tab-pill.test.ts`, `e2e/goals-profile.spec.ts`, `e2e/tab-pill.spec.ts`. |
+| Dec 22, 2026 | 3.38 | Floating tab bar on phones (Dimitri, Dec 22: "This floating pill idea is pretty cool. It's not connected to the bottom of the screen. This is obviously only for phones"; design hand-off step 6): new `components/TabPill.tsx`, rendered once in `app/layout.tsx` right after the top bar. At 820 px wide and under, a white glass pill (the same on every look) floats 24 px above the bottom plus the safe area, 20 px from each side, 64 px tall, with five icon-only tabs (Home `/dashboard`, Budget `/budget`, Money check `/check`, Tools, Profile `/profile`), each a 52 by 52 tap area named in English and French (`tabs` strings). The tab you're on sits in an ink circle with `aria-current="page"`; the circle slides 220 ms ease-out (`--dur-pill`) and jumps under Reduce motion. There's no tools page, so Tools opens a list of the tools above the pill (closes on Escape, outside tap or a page change). Pages keep 112 px plus the safe area below their last line; toasts sit above the pill. The phone Menu keeps settings, search, hide amounts, sign in or out and the language, and hides Dashboard, Budget and Money check (`in-pill`). New icons `home`, `wallet`, `check-circle`, `grid`, `person`; pill tokens in `globals.css`. Setup questions aligned with design hand-off step 5: "Where do you live?" (I rent, I own with a mortgage, I own it outright, I live with family) with the hand-off's helper lines on all four questions (the province screen, which also read "Where do you live?", now reads "Which province do you live in?"), helper text at 13 px weight 500 with 1.4 line height (`--leading-caption`) and 4 px under the answer; rent turns on Budget and Savings room, a mortgage the rate change tool and Net worth, owning outright Net worth, living with family Budget only (`housingStacks`); `parseSetup` reads stored answers through zod with `.catch`, so the values saved by 3.37 still read. Tests: `tests/tab-pill.test.ts`, `e2e/tab-pill.spec.ts`, `tests/setup-stacks.test.ts`, `tests/first-run.test.ts`, `e2e/goals-profile.spec.ts`. |
+| Dec 22, 2026 | 3.37 | Setup questions (Dimitri, Dec 21: "find a different question ... and still make it four simple questions ... and explain possible answers in very small under the question options"): "Who lives with you?" leaves `/start` and "Do you rent or own your home?" takes its place (Rent, Own with a mortgage, Own with no mortgage, Live with family; profile `setup.housing`, skipped when the profile has a mortgage or rent paid; renting or family starts Savings room, owning starts Net worth, `housingStacks`). The household is asked later where it matters (Benefits stack prompt `benefitsHousehold`; `familyFrom` reads it from the profile for part 2). New `components/ChoiceRow.tsx`: every answer row in the first run and part 2 shows a one-line hint (`.choice-hint`, `--text-sm`, muted) tied with `aria-describedby`. Tests: `tests/setup-stacks.test.ts`, `tests/first-run.test.ts`, `tests/aims.test.ts`, `e2e/goals-profile.spec.ts`, `e2e/flows.spec.ts`, `e2e/onboarding-part2.spec.ts`. |
+| Dec 22, 2026 | 3.36 | iPhone app launch checklist for later (`docs/IOS-LAUNCH.md`, Dimitri Dec 21). |
+| Dec 22, 2026 | 3.35 | Release test cases 12 to 14 (backlog item 27): one text cleaner for every saved name (`lib/security/text.ts`), capped number fields (`typedAmount`, money field note), the shared budget's refusal reasons and on-device draft (`saveRefusal`, `lib/household/draft.ts`), the profile save's "sign in again" state (`signedOut`), the slogan on the first screen of `/start`, and the browser release test (`e2e/release.spec.ts`). Fixes found on the way: names typed word by word lost their spaces; an emoji cut by a length limit blocked every later save. Tests: `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`, `e2e/resilience.spec.ts`. |
+| Dec 22, 2026 | 3.34 | Setup part 2 (design hand-off step 4, items 4 to 6): four goal questions on Home after the first run (`components/GoalsIntro.tsx`, profile field `aims`, `lib/profile/aims.ts`), which add the goal to the budget, set the pace and order the home stacks for an internal profile never stored or shown (`orderForKind`); redo or hide from Settings. "One quick question" (`components/QuickQuestion.tsx`) on rate change, family, feedback and capital gains so each fills a screen. Card finds worded as facts about the person's own card ("earns $X a year less than the top-ranked one"). Tests: `tests/aims.test.ts`, `tests/profile-first.test.ts`, `e2e/onboarding-part2.spec.ts`. |
+| Dec 22, 2026 | 3.33 | One font, logo baseline and slogan (design hand-off step 4, items 1 to 3): Manrope via `next/font/google` replaces Unbounded, Inter Tight and JetBrains Mono for words and numbers; the name logo is one SVG (`NameLockupSvg`, `LOCKUP`) with the A's bottom bars on the letters' baseline, morph and on-dark rule unchanged; slogan "Offering a helping hand, wherever the stack takes you" / "Un coup de main, où que la pile vous mène" (`brand.slogan`). Tests: `tests/design-tokens.test.ts` (one font, tabular figures), `tests/brand.test.ts` (baseline), `e2e/craft.spec.ts` (computed font on title, text, input, figure and logo). |
+| Dec 22, 2026 | 3.32 | The 18 not-AI-made checks (backlog item 25) and small transitions (item 28): `components/Icon.tsx`, `components/Card.tsx`, `components/StateLabel.tsx`, `lib/ui/dates.ts`; `/settings` groups your details, display, account, connections and your data (top bar link); `theme-color` follows the look (`lib/ui/prepaint.ts`); `interactiveWidget: "resizes-content"`; stacks can be pinned (`pinStack`, `pinned` in the profile's stack choices); number pop-in, state labels, icon swaps, plus reveal, stack fan, error shake (`aria-invalid`), menu grow, toast in and out, "Show the math" underline, drawn ticks, all with Reduce motion. Tests: `tests/craft-checks.test.ts`, `tests/transitions.test.ts` (jsdom; `tests/helpers/render.ts`, `@/` alias in `vitest.config.mts`), `e2e/craft.spec.ts`. |
+| Dec 22, 2026 | 3.31 | Security launch gaps (backlog item 26): per-visitor limits on sign-in links, feedback and check counts in a new function-only table (`supabase/migrations/20261222090000_request_slots.sql`, to apply), minimum fill time and origin check on feedback, origin check on sign-in, a calm "wait 10 minutes" message in English and French, COOP/CORP headers and `object-src 'none'`, 1 MB server action cap. `scripts/check-rls.mjs` accepts `-- anna:function-only` tables (row security on, no policies, no grants). Tests: `tests/security-limits.test.ts`, `supabase/tests/request-slots.sql`, a feedback bot-trap browser flow. |
+| Dec 21, 2026 | 3.30 | First run, step 3 part 2 (`step3-setup.md` section 2): four setup questions (credit card, household, investments or work pension, shared costs), one screen each, asked only when not already known, saved in the profile's new `setup` field; Pick a better credit card and Find benefits start their stacks. New stacks: Cards (`bestByCategory`), Benefits, Pension, Shared costs; setup answers make stacks relevant so switched-off ones stay suggestions. `tests/setup-stacks.test.ts`; browser flows walk the new screens in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.29 | First run follows the five onboarding rules and the design team's setup decisions (backlog item 31, `step3-setup.md`): one question a screen, a goal one detail at a time, province rows, money fields with the number keypad (`components/MoneyInput.tsx`, `typedMoney`), pay schedule, RRSP when tax was picked, and a last look that leads with the money check's result and its sources, take-home second. Stacks: Take-home, Budget, Profile and Goals stacks; four always on (`DEFAULT_STACKS`); Goals and Savings room suggested. Figure source line as one plain sentence ("Entered by you in your profile", "Linked from <account>, updated today", "Worked out from your profile", `DERIVED`). `tests/first-run.test.ts`; browser flows walk every screen in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.28 | Tester pass: browser flows for the first run in English and French (goal with amount, date and pace, plan, first look, keep going, the budget's set-aside and goal-vs-spending line), the budget's goals card (pace and Undo), the five tools that keep figures in the profile (reload keeps values and results), a 320 px check of every first-run step (`e2e/goals-profile.spec.ts`). PR 156 leftovers: one table style, a save-failed message with Retry (`lib/profile/sync.ts`), short live regions, roomier check-in rows, "Use a different email" on sign-in. |
 | Dec 21, 2026 | 3.27 | Five onboarding rules (`docs/design/onboarding.md`, Dimitri Dec 21); backlog item 31. |

@@ -20,22 +20,39 @@ export const formatDay = (at: string, locale: Locale) => {
 export const formatMonth = (month: string, locale: Locale) =>
   new Intl.DateTimeFormat(numberLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
 
+/** The largest amount any field keeps: the profile's own limit (lib/profile/schema.ts). */
+export const MAX_TYPED_AMOUNT = 100_000_000;
+
+/**
+ * A number typed in a plain number field: anything that isn't a positive number is 0, and a huge
+ * one (50 pasted digits, "1e50") is held at MAX_TYPED_AMOUNT, so no figure or layout ever gets a
+ * number past what the profile keeps (docs/RESILIENCE.md case 13).
+ */
+export function typedAmount(raw: string, max = MAX_TYPED_AMOUNT): number {
+  const v = Number(String(raw ?? "").trim());
+  return Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0;
+}
+
 /**
  * A money field as the person types (first run, onboarding rule 4: "money in a text field with
  * the number keypad and formatting as they type"). Keeps the digits and one decimal mark, at most
  * two decimals, and groups the dollars the page's way: "70,000.5" in English, "70 000,5" in
  * French (French takes either mark as the decimal one). Anything else typed is dropped.
  */
-export function typedMoney(raw: string, locale: Locale): { text: string; value: number } {
+export function typedMoney(raw: string, locale: Locale): { text: string; value: number; capped?: true } {
   const marks = locale === "fr" ? /[.,]/ : /\./;
   const cleaned = raw.replace(locale === "fr" ? /[^\d.,]/g : /[^\d.]/g, "");
   const at = cleaned.search(marks);
-  const whole = (at < 0 ? cleaned : cleaned.slice(0, at)).replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 9);
+  const digits = (at < 0 ? cleaned : cleaned.slice(0, at)).replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  // Past the largest amount Anna keeps, the field holds that amount and says so (docs/RESILIENCE.md case 13).
+  const capped = digits.length > 9 || Number(digits) > MAX_TYPED_AMOUNT;
+  const whole = capped ? String(MAX_TYPED_AMOUNT) : digits;
   const cents = at < 0 ? null : cleaned.slice(at + 1).replace(/\D/g, "").slice(0, 2);
   const grouped = whole === "" ? (cents === null ? "" : "0") : new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 0, useGrouping: true }).format(Number(whole));
-  const text = cents === null ? grouped : `${grouped}${locale === "fr" ? "," : "."}${cents}`;
-  const value = Number(`${whole || "0"}.${cents || "0"}`);
-  return { text, value: Number.isFinite(value) && value > 0 ? value : 0 };
+  const text = cents === null || capped ? grouped : `${grouped}${locale === "fr" ? "," : "."}${cents}`;
+  const value = Math.min(Number(`${whole || "0"}.${cents || "0"}`), MAX_TYPED_AMOUNT);
+  const out = { text, value: Number.isFinite(value) && value > 0 ? value : 0 };
+  return capped ? { ...out, capped: true } : out;
 }
 
 /** How a saved amount shows in a money field: grouped, with cents only when there are some. */

@@ -2,6 +2,7 @@
 
 import { getUser } from "@/lib/supabase/server";
 import { EMPTY_PROFILE, hasDetails, parseProfile, type Profile } from "@/lib/profile/schema";
+import type { SaveAnswer } from "@/lib/profile/sync";
 
 /** The signed-in user's saved profile, or null when signed out or nothing is saved. */
 export async function getSavedProfile(): Promise<Profile | null> {
@@ -14,9 +15,11 @@ export async function getSavedProfile(): Promise<Profile | null> {
 }
 
 /** Saves the profile to the signed-in user's own row. Cleaned on the server; the browser's copy is never trusted. */
-export async function saveProfileToAccount(raw: unknown): Promise<{ ok: boolean }> {
+export async function saveProfileToAccount(raw: unknown): Promise<SaveAnswer> {
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return { ok: false };
+  // The sign-in ended while the page was open: the page keeps the change and asks to sign in again.
+  if (!supabase) return { ok: false };
+  if (!user) return { ok: false, reason: "signedOut" };
   const profile = raw === null ? EMPTY_PROFILE : parseProfile(raw);
   const { error } = await supabase
     .from("profiles")

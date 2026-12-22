@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/Card";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DebtsEditor } from "@/components/DebtsEditor";
@@ -7,7 +8,7 @@ import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
 import { TYPED, worthSource } from "@/lib/profile/source";
-import { formatMoney } from "@/lib/ui/money";
+import { formatMoney, typedAmount } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { ASSET_KINDS, INVESTMENT_KINDS, MAX_ASSETS, feeCheck, netWorth, type Asset, type AssetKind } from "@/lib/networth/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -23,10 +24,8 @@ import { TableScroll } from "@/components/TableScroll";
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-const num = (raw: string) => {
-  const v = Number(raw);
-  return Number.isFinite(v) && v > 0 ? v : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const w = t.worth;
@@ -51,6 +50,8 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const mixPct = useMemo(() => mixPercents(mix), [mix]);
   const target = profile.targetMix;
   const targetTotal = target.stocks + target.bonds + target.cash;
+  // Targets that don't add up to 100% mark their fields (transitions doc, row 10).
+  const mixOff = targetTotal > 0 && !targetAddsUp(target);
   const split = useMemo(() => splitNewMoney(mix, target, newMoney), [mix, target, newMoney]);
   const hasMix = mix.stocks + mix.bonds > 0;
   const hasWorth = worth.own + worth.owe > 0;
@@ -151,7 +152,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
           <p className="muted">{w.empty}</p>
         ) : (
           <div className="cards">
-            <div className="card">
+            <Card>
               <Figure {...fig} source={worthSource(assets, profile.debts)} amount={worth.net} owed={worth.net < 0} live />
               <p>{fill(w.ownLine, { amount: money(worth.own) })}</p>
               <p>{fill(w.oweLine, { amount: money(worth.owe) })}</p>
@@ -165,8 +166,8 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                   ))}
                 </ul>
               )}
-            </div>
-            <div className="card">
+            </Card>
+            <Card>
               <h3>{w.feesTitle}</h3>
               {fees ? (
                 <>
@@ -177,8 +178,8 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               ) : (
                 <p className="muted">{w.feesNone}</p>
               )}
-            </div>
-            <div className="card">
+            </Card>
+            <Card>
               <h3>{w.incomeTitle}</h3>
               {invest ? (
                 <>
@@ -198,7 +199,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               )}
               <p className="muted"><Link href="/tools/capital-gains">{t.gains.open}</Link></p>
               <p className="muted">{w.incomeRegistered}</p>
-            </div>
+            </Card>
           </div>
         )}
       </section>
@@ -213,7 +214,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
             {MIX_CLASSES.map((c) => (
               <label key={c}>
                 {t.mix.classes[c]} (%)
-                <input type="number" inputMode="decimal" min={0} max={100} step={5} value={target[c] || ""} onChange={(e) => update({ targetMix: { ...target, [c]: Math.min(100, num(e.target.value)) } })} />
+                <input type="number" inputMode="decimal" min={0} max={100} step={5} value={target[c] || ""} aria-invalid={mixOff ? true : undefined} aria-describedby={mixOff ? "mix-error" : undefined} onChange={(e) => update({ targetMix: { ...target, [c]: Math.min(100, num(e.target.value)) } })} />
               </label>
             ))}
             <label>
@@ -222,18 +223,18 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
             </label>
           </div>
         </fieldset>
-        {targetTotal > 0 && !targetAddsUp(target) && <p className="error">{fill(t.mix.notHundred, { total: pct(targetTotal) })}</p>}
+        {mixOff && <p className="error" id="mix-error">{fill(t.mix.notHundred, { total: pct(targetTotal) })}</p>}
         {hasMix && targetAddsUp(target) ? (
           <div className="cards">
-            <div className="card">
+            <Card>
               <ul>
                 {MIX_CLASSES.map((c) => (
                   <li key={c}>{fill(t.mix.compare, { name: t.mix.classes[c], actual: pct(mixPct[c]), target: pct(target[c]) })}</li>
                 ))}
               </ul>
-            </div>
+            </Card>
             {newMoney > 0 && (
-              <div className="card">
+              <Card>
                 <h3>{t.mix.splitHeading}</h3>
                 <ul className="list">
                   {MIX_CLASSES.map((c) => (
@@ -243,7 +244,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Card>
             )}
           </div>
         ) : (

@@ -1,5 +1,7 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo } from "react";
@@ -33,9 +35,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
-  const dateName = new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${BENEFITS_CHECKED_ON}T00:00:00Z`),
-  );
+  const dateName = humanDate(BENEFITS_CHECKED_ON, locale, { relative: false, withYear: true });
 
   return (
     <div>
@@ -143,7 +143,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
         ) : (
           <div className="cards">
             {results.map((r) => (
-              <div className="card" key={r.id}>
+              <Card key={r.id}>
                 <h2 className="minor">{b.names[r.id]}</h2>
                 <p><strong>{b[r.status]}</strong></p>
                 {r.upTo !== null && <p>{fill(b.upTo, { amount: money(r.upTo) })}</p>}
@@ -153,7 +153,7 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
                   {fill(b.checkedOn, { date: dateName })}{" "}
                   <a href={r.sourceUrl} rel="noopener noreferrer" target="_blank">{b.official}</a>
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
         )}

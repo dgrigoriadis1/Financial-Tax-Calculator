@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { DEFAULT_STACKS, STACK_IDS } from "../lib/dashboard/stacks";
-import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors } from "./helpers";
+import { DICT, expectNoAxeProblems, plain, useLocale, waitForSettled, watchErrors } from "./helpers";
 
 const t = DICT.en;
 
@@ -20,11 +21,11 @@ test("the first Tab stop skips to the page content", async ({ page }) => {
 test("money check: salary and spending give a result, then Was this useful?", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/check");
-  await expect(page.getByText(t.check.enterSomething)).toBeVisible();
+  await expect(page.locator("#main").getByText(t.check.enterSomething)).toBeVisible();
   await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
-  await page.getByLabel(t.check.income).fill("70000");
-  await page.getByLabel(t.check.rrsp).fill("5000");
-  await expect(page.getByText(t.check.enterSomething)).toBeHidden();
+  await page.locator("#main").getByLabel(t.check.income).fill("70000");
+  await page.locator("#main").getByLabel(t.check.rrsp).fill("5000");
+  await expect(page.locator("#main").getByText(t.check.enterSomething)).toBeHidden();
   await expect(page.getByRole("heading", { name: t.check.rrspTitle })).toBeVisible();
   await expect(page.getByRole("group", { name: t.usage.question })).toBeVisible();
   await page.getByRole("button", { name: t.usage.no, exact: true }).click();
@@ -36,7 +37,7 @@ test("money check: salary and spending give a result, then Was this useful?", as
 
 test("the money check's answers carry over to the tax calculator", async ({ page }) => {
   await page.goto("/check");
-  await page.getByLabel(t.check.income).fill("82000");
+  await page.locator("#main").getByLabel(t.check.income).fill("82000");
   await page.goto("/tools/tax-calculator");
   // The visible field by its role: while the page streams in, a hidden copy of the form can briefly sit in the page.
   await expect(page.getByRole("spinbutton", { name: t.fields.employment })).toHaveValue("82000");
@@ -85,8 +86,8 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
 
 test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {
   await page.goto("/check");
-  await page.getByLabel(t.check.income).fill("60000");
-  await page.getByLabel(t.check.rrsp).fill("1000");
+  await page.locator("#main").getByLabel(t.check.income).fill("60000");
+  await page.locator("#main").getByLabel(t.check.rrsp).fill("1000");
   await page.getByLabel(t.cash.balance).fill("10000");
   await page.getByLabel(t.cash.chequingRate).fill("1.25");
   await page.getByLabel(t.cash.savingsRate).fill("3");
@@ -116,7 +117,7 @@ test("net worth: what you own less what you owe, with the fee check", async ({ p
 
 test("your details: download them as an Excel file", async ({ page }) => {
   await page.goto("/check");
-  await page.getByLabel(t.check.income).fill("70000");
+  await page.locator("#main").getByLabel(t.check.income).fill("70000");
   await page.goto("/profile");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: t.exportData.button }).click();
@@ -196,13 +197,13 @@ test("one salary change updates the tax calculator, budget and dashboard", async
 
   await page.goto("/check");
   await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
-  await page.getByLabel(t.check.income).fill("60000");
-  await page.getByLabel(t.check.rrsp).fill("3000");
+  await page.locator("#main").getByLabel(t.check.income).fill("60000");
+  await page.locator("#main").getByLabel(t.check.rrsp).fill("3000");
   const lower = await payOnBudget();
   expect(lower).toBeGreaterThan(0);
 
   await page.goto("/check");
-  await page.getByLabel(t.check.income).fill("90000");
+  await page.locator("#main").getByLabel(t.check.income).fill("90000");
   const higher = await payOnBudget();
   expect(higher).toBeGreaterThan(lower);
 
@@ -281,7 +282,7 @@ test("capital gains: a brokerage file gives the ACB and gain, and nothing is sav
   await expect(row).toContainText("$400.00");
   await expect(row).toContainText("$200.00");
   await expect(page.getByText(g.foreignNote.replace("{count}", "1"))).toBeVisible();
-  await page.locator("summary", { hasText: g.salesHeading }).click();
+  await page.locator("#main summary", { hasText: g.salesHeading }).click();
   await expect(page.getByRole("cell", { name: "$3,600.00" })).toBeVisible();
   await expectNoAxeProblems(page);
   const saved = await page.evaluate(() => JSON.stringify(localStorage));
@@ -323,12 +324,12 @@ test("dashboard stacks: the four to start, a suggestion is added only with a tap
   await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeHidden();
   await page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) }).click();
   await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeVisible();
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   await page.getByRole("checkbox", { name: plain(st.names.budget) }).uncheck();
   await page.getByRole("button", { name: `${st.up}: ${st.names.loan}` }).click();
   await expectNoAxeProblems(page);
   await page.reload();
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   await expect(page.getByRole("checkbox", { name: plain(st.names.budget) })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: st.names.loan })).toBeChecked();
   await page.getByRole("checkbox", { name: st.names.loan }).uncheck();
@@ -393,7 +394,7 @@ test("undo: a removed card balance comes back, and stack suggestions can wait", 
   await page.goto("/tools/benefits");
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   await page.getByRole("button", { name: st.presetBudgeting }).click();
   await page.goto("/tools/benefits");
   await page.getByLabel(t.loan.payment).fill("300");
@@ -433,7 +434,7 @@ test("first screen: one layer per stack, and the shape grows when a stack is add
   await page.goto("/tools/benefits");
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
-  await page.locator("summary", { hasText: t.stacks.arrange }).click();
+  await page.locator("#main summary", { hasText: t.stacks.arrange }).click();
   await page.getByRole("button", { name: t.stacks.presetEverything }).click();
   await page.goto("/");
   await expect(layers).toHaveCount(STACK_IDS.length);
@@ -482,9 +483,11 @@ test("stacks: drag a stack to the top", async ({ page }) => {
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
   await page.setViewportSize({ width: 1280, height: 1600 });
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   const items = page.locator("li[data-stack]");
   await items.first().scrollIntoViewIfNeeded();
+  // The arrange list grows open with an animation; read the boxes only once it has stopped moving.
+  await waitForSettled(page);
   const last = page.locator("li[data-stack]:has(.drag-handle)").last();
   const lastId = await last.getAttribute("data-stack");
   const from = await last.locator(".drag-handle").boundingBox();
@@ -596,7 +599,7 @@ test("parental leave: salary from the profile gives a month-by-month plan, and t
   await page.goto("/check");
   // Scope to #main: while the page streams in, a hidden copy of the form can sit outside it for a moment (CI, Dec 21).
   await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
-  await page.getByLabel(t.check.income).fill("70000");
+  await page.locator("#main").getByLabel(t.check.income).fill("70000");
   await page.goto("/family");
   await page.getByRole("link", { name: l.familyLink }).click();
   await expect(page.getByRole("heading", { name: l.resultHeading })).toBeVisible();
@@ -649,9 +652,17 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await next();
   await expect(page.getByRole("heading", { name: s.freqHeading })).toBeFocused();
   await page.getByRole("button", { name: s.skip, exact: true }).click();
+  // The setup questions can each be skipped; a skipped one turns nothing on.
+  for (const heading of [s.cardsHeading, s.housingHeading, s.investHeading, s.sharesHeading]) {
+    await expect(page.getByRole("heading", { name: heading })).toBeFocused();
+    await page.getByRole("button", { name: s.skip, exact: true }).click();
+  }
   await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
   for (const id of ["found", "pay", "budget", "profile", "goals"] as const) {
     await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
+  }
+  for (const id of ["cards", "benefits", "pension", "shared"] as const) {
+    await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toHaveCount(0);
   }
   await next();
 
@@ -667,5 +678,41 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await expect(page.getByLabel(new RegExp(`^${g.pace}`))).toHaveValue("aggressive");
   await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
   await expectNoAxeProblems(page);
+  expect(errors).toEqual([]);
+});
+
+test("feedback: a bot that fills the hidden field gets a normal answer, a person gets the real one", async ({ page }) => {
+  const errors = watchErrors(page);
+  // Bot: fills the hidden trap and sends at once. It's told "sent" and nothing is saved.
+  await page.goto("/feedback");
+  const form = page.locator("#main form");
+  await form.getByLabel(t.feedback.message).fill("buy cheap pills");
+  await form.locator('input[name="website"]').fill("spam.example", { force: true });
+  await form.getByRole("button", { name: t.feedback.send }).click();
+  await expect(page.locator("#main").getByText(t.feedback.sent)).toBeVisible();
+
+  // Person: types, takes a moment, sends. In CI accounts are off, so the real answer is "off".
+  await page.goto("/feedback");
+  await page.locator("#main form").getByLabel(t.feedback.message).fill("The budget page is great");
+  await page.waitForTimeout(3000);
+  await page.locator("#main form").getByRole("button", { name: t.feedback.send }).click();
+  await expect(page.locator("#main").getByText(t.feedback.off)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("feedback: typed words survive a reload, and are dropped once sent", async ({ page }) => {
+  const errors = watchErrors(page);
+  const box = () => page.locator("#main form").getByLabel(t.feedback.message);
+  await page.goto("/feedback");
+  await box().fill("The budget page is great.\nOne idea: a yearly view.");
+  await page.reload();
+  await expect(box()).toHaveValue("The budget page is great.\nOne idea: a yearly view.");
+  // A send that answers "sent" drops the draft. CI has no database, so the hidden-field answer
+  // (which also says "sent") stands in for a real send here.
+  await page.locator('#main form input[name="website"]').fill("x", { force: true });
+  await page.locator("#main form").getByRole("button", { name: t.feedback.send }).click();
+  await expect(page.locator("#main").getByText(t.feedback.sent)).toBeVisible();
+  await page.goto("/feedback");
+  await expect(box()).toHaveValue("");
   expect(errors).toEqual([]);
 });

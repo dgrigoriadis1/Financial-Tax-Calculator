@@ -1,5 +1,7 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import { useMemo, useRef, useState } from "react";
 import { RichText } from "@/components/RichText";
 import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
@@ -10,14 +12,13 @@ import { MAX_RESP_CHILDREN, type GuardLog, type RespChild } from "@/lib/profile/
 import { todayIso } from "@/lib/budget/engine";
 import { RRSP_DEADLINE } from "@/lib/room/limits";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-const num = (raw: string) => {
-  const v = Number(raw);
-  return Number.isFinite(v) && v > 0 ? v : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
   const g = t.guard;
@@ -30,7 +31,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
-  const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
   const set = (patch: Partial<GuardLog>) => update({ guard: { ...log, ...patch } });
   const logRef = useRef(log);
@@ -94,7 +95,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
         <legend>{g.respHeading}</legend>
         <p className="muted">{g.respHint}</p>
         {log.resp.map((c, i) => (
-          <div key={i} className="card">
+          <Card key={i}>
             <label>
               {g.childName}
               <input type="text" maxLength={40} value={c.name} onChange={(e) => setChild(i, { name: e.target.value })} />
@@ -108,7 +109,7 @@ export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
             <button type="button" className="btn secondary" aria-label={`${g.removeChild}: ${childName(c, i)}`} onClick={() => removeChild(i)}>
               {g.removeChild}
             </button>
-          </div>
+          </Card>
         ))}
         {log.resp.length < MAX_RESP_CHILDREN && (
           <button type="button" className="btn secondary" onClick={() => set({ resp: [...log.resp, { name: "", lifetimeIn: 0, yearIn: 0, age: 0 }] })}>

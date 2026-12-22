@@ -1,5 +1,7 @@
 "use client";
 
+import { Card } from "@/components/Card";
+import { humanDate } from "@/lib/ui/dates";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { CopyButton } from "@/components/CopyButton";
@@ -9,7 +11,7 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
 import { DERIVED } from "@/lib/profile/source";
-import { formatMoney } from "@/lib/ui/money";
+import { formatMoney, typedAmount } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -80,15 +82,12 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const signed = useMasked((n: number) => formatMoney(n, locale, { signed: true }));
   const monthName = (m: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-01T00:00:00Z`));
-  const dateName = (d: string) =>
-    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
-  const dateLong = (d: string) =>
-    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  // Human dates (design system check 16): "Dec 21" in a sentence, "Today" or "Tomorrow" at the start of a coming-up line.
+  const dateName = (d: string) => humanDate(d, locale, { relative: false });
+  const dateLong = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 0 }).format(n);
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
 
   const setBudget = (change: Partial<Budget>) => update({ budget: { ...budget, ...change } });
   const setBill = (id: string, change: Partial<Bill>) => setBudget({ bills: budget.bills.map((x) => (x.id === id ? { ...x, ...change } : x)) });
@@ -150,22 +149,22 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           <p className="notice"><RichText text={b.needSalary} /></p>
         ) : (
           <>
-            <div className="stat">
+            <Card size="sm">
               <div className="label">{fill(b.summaryPayMonth, { amount: money(thisMonth.pay) })}</div>
               <Figure {...fig} amount={plan.payPerPayday} line={b.summaryPay} />
-            </div>
-            <div className="stat">
+            </Card>
+            <Card size="sm">
               <div className="label">{b.plannedHeading}</div>
               {plan.setAsidePerPayday > 0 && plan.nextPayday ? (
                 <Figure {...fig} amount={plan.setAsidePerPayday} line={b.summarySetAside} vars={{ date: dateName(plan.nextPayday) }} />
               ) : (
                 <div className="value small">{b.summarySetAsideNone}</div>
               )}
-            </div>
-            <div className="stat">
+            </Card>
+            <Card size="sm">
               <div className="label">{monthName(thisMonth.month)}</div>
               <Figure {...fig} amount={Math.abs(thisMonth.leftOver)} line={thisMonth.leftOver < 0 ? b.summaryShort : b.summaryLeft} owed={thisMonth.leftOver < 0} live />
-            </div>
+            </Card>
           </>
         )}
       </section>
@@ -206,7 +205,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
       )}
 
       {ready && paid && (
-        <section className="card space-below">
+        <Card as="section" className="space-below">
           <h2 className="flush-top">{b.splitHeading}</h2>
           <p className="muted"><RichText text={fill(b.splitIntro, { pay: money(split.pay) })} /></p>
           <ul className="list">
@@ -256,7 +255,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               <p className="muted"><RichText text={fill(t.cash.perksNote, { date: dateLong(PAYCHEQUE_PERKS[0].checkedOn) })} /></p>
             </>
           )}
-        </section>
+        </Card>
       )}
 
       <fieldset>
@@ -494,14 +493,14 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
               o ? (
                 <li key={`${o.source}-${o.id}-${o.date}`}>
                   <span>
-                    {dateName(o.date)}: {o.name}
+                    {humanDate(o.date, locale)}: {o.name}
                     {o.short && <span className="muted"> ({b.soonShort})</span>}
                   </span>
                   <strong>{money(o.amount)}</strong>
                 </li>
               ) : (
                 <li key={`statement-${card}-${date}`}>
-                  <span>{dateName(date)}: {fill(b.soonStatement, { n: String(card) })}</span>
+                  <span>{humanDate(date, locale)}: {fill(b.soonStatement, { n: String(card) })}</span>
                 </li>
               ),
             )}

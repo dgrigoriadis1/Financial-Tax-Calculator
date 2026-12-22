@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { IconSwap } from "@/components/Icon";
 
 /**
  * "Hide amounts": a switch in the header that masks money figures on screen,
@@ -45,7 +46,9 @@ export function useMasked(format: (n: number) => string): (n: number) => string 
 export function HideAmountsToggle({ hideLabel, showLabel }: { hideLabel: string; showLabel: string }) {
   const { hidden, toggle } = useHideAmounts();
   return (
-    <button type="button" className="link-button" aria-pressed={hidden} onClick={toggle}>
+    <button type="button" className="link-button with-icon" aria-pressed={hidden} onClick={toggle}>
+      {/* The eye closes while amounts are hidden (transitions doc, row 6). */}
+      <IconSwap off="eye" on="eye-off" active={hidden} />
       {hidden ? showLabel : hideLabel}
     </button>
   );

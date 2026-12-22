@@ -1,14 +1,21 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { formatMoney, formatMonth } from "@/lib/ui/money";
+import { formatDay, formatMoney, formatMonth } from "@/lib/ui/money";
+import { bestByCategory } from "@/lib/cards/engine";
+import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
+import { CPP, PENSIONS_CHECKED_ON, timingTable } from "@/lib/pensions/engine";
 import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { Card } from "@/components/Card";
+import { Icon } from "@/components/Icon";
 import { Figure } from "@/components/Figure";
+import { GoalsIntro } from "@/components/GoalsIntro";
 import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
@@ -23,11 +30,12 @@ import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 
 const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
-import { addStack, applyPreset, moveStack, moveStackTo, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
+import { addStack, applyPreset, moveStack, moveStackTo, pinStack, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
 import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
 import { familySummary } from "@/lib/family/engine";
+import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -47,6 +55,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const shown = useMemo(() => visibleStacks(profile.stacks, profile), [profile]);
   const suggestions = useMemo(() => suggestedStacks(profile.stacks, profile, today), [profile, today]);
   const rowRef = useRef<HTMLDivElement>(null);
+  // The stack just pinned, so only its pin settles in (nothing moves on load).
+  const [justPinned, setJustPinned] = useState<StackId | null>(null);
   // Drag to reorder with a finger, mouse or pen; the arrow buttons stay for keyboards.
   const [dragging, setDragging] = useState<StackId | null>(null);
   // Which stack is in view on a phone, so its layer lights up next to the arrows.
@@ -78,12 +88,21 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     const h = profile.household;
     return loanCheck({ province: profile.province, familyIncome: profile.income + h.partnerIncome, familySize: 1 + (h.partner ? 1 : 0) + h.childrenUnder6 + h.children6to17, payment: profile.studentLoanPayment });
   }, [profile]);
+  // Cards: the card that earns the most on each kind of spending, biggest spending first (lib/cards/engine.ts).
+  const perSpend = useMemo(() => bestByCategory(cards, profile.spend, { income: profile.income, travel: profile.travel }).slice(0, 3), [cards, profile.spend, profile.income, profile.travel]);
+  const benefitCount = useMemo(() => {
+    if (profile.income <= 0) return 0;
+    return checkBenefits({ province: profile.province, income: profile.income, workIncome: profile.income, household: profile.household }).filter((b) => b.status === "likely" || b.status === "reduced").length;
+  }, [profile.province, profile.income, profile.household]);
+  const pensionBest = useMemo(() => timingTable(profile.pensions), [profile.pensions]);
+  const creditEst = useMemo(() => estimateCredit(profile.credit, profile.debts, profile.studentLoanPayment), [profile.credit, profile.debts, profile.studentLoanPayment]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => formatMoney(n, locale));
   // Headline figures, each with where it came from (components/Figure.tsx).
   const fig = { locale, labels: t.figure };
-  const dateName = (s: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
+  // Human dates (design system check 16): "Dec 21" in a sentence, "Today" or "Tomorrow" at the start of a coming-up line.
+  const dateName = (s: string) => humanDate(s, locale, { relative: false });
 
   if (!ready) return null;
   if (!hasDetails(profile)) {
@@ -308,6 +327,81 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
           </>
         );
       }
+      case "cards":
+        return (
+          <>
+            <h3>{st.names.cards}</h3>
+            {perSpend.length > 0 ? (
+              <>
+                <p className="badge">{st.tags.analysis}</p>
+                <ul className="list">
+                  {perSpend.map((b) => (
+                    <li key={b.category}>{fill(st.cardsBest, { category: t.cards.categories[b.category], card: `${b.card.issuer} ${b.card.name}`, amount: money(b.annualValue) })}</li>
+                  ))}
+                </ul>
+                <p className="figure-source">{fill(st.cardsSource, { date: formatDay(perSpend.map((b) => b.card.checkedOn).sort()[0], locale) })}</p>
+              </>
+            ) : (
+              <p className="muted">{st.cardsNone}</p>
+            )}
+            <Link href="/tools/credit-cards">{st.cardsOpen}</Link>
+          </>
+        );
+      case "benefits": {
+        const kidsMissing = (profile.setup.family === "kids" || profile.setup.family === "both") && profile.household.childrenUnder6 + profile.household.children6to17 === 0;
+        // Who lives with you is asked here, where it matters, not in the first run (Dimitri, Dec 21, 2026).
+        const householdMissing = !kidsMissing && profile.setup.family === "" && !profile.household.partner && profile.household.childrenUnder6 + profile.household.children6to17 === 0;
+        return (
+          <>
+            <h3>{st.names.benefits}</h3>
+            {profile.income > 0 ? (
+              <>
+                <p className="stat-value">{fill(st.benefitsLine, { n: String(benefitCount) })}</p>
+                <p className="figure-source">{fill(st.benefitsSource, { date: formatDay(BENEFITS_CHECKED_ON, locale) })}</p>
+              </>
+            ) : (
+              <p className="muted">{st.benefitsNone}</p>
+            )}
+            {kidsMissing && (
+              <>
+                <p className="badge">{st.tags.todo}</p>
+                <p>{st.benefitsKids}</p>
+              </>
+            )}
+            {householdMissing && <p className="muted">{st.benefitsHousehold}</p>}
+            <Link href="/tools/benefits">{st.benefitsOpen}</Link>
+          </>
+        );
+      }
+      case "pension":
+        return (
+          <>
+            <h3>{st.names.pension}</h3>
+            {profile.province === "QC" ? (
+              <p className="muted">{st.pensionQuebec}</p>
+            ) : (
+              <>
+                <p className="badge">{st.tags.analysis}</p>
+                <Figure {...fig} source={DERIVED} text={String(pensionBest.best)} line={st.pensionLine} vars={{ until: String(Math.min(105, Math.max(71, Math.floor(profile.pensions.untilAge) || 90))) }} size="tile" />
+                {profile.pensions.cppAt65 === CPP.average65 && <p className="muted">{st.pensionAverage}</p>}
+                <p className="figure-source">{fill(st.pensionSource, { date: formatDay(PENSIONS_CHECKED_ON, locale) })}</p>
+              </>
+            )}
+            <Link href="/tools/pension-timing">{st.pensionOpen}</Link>
+          </>
+        );
+      case "shared":
+        return (
+          <>
+            <h3>{st.names.shared}</h3>
+            {shared && shared.monthly > 0 ? (
+              <Figure {...fig} source={DERIVED} amount={shared.monthly} line={st.sharedLine} size="tile" />
+            ) : (
+              <p className="muted">{st.sharedNone}</p>
+            )}
+            <Link href="/budget/shared">{st.sharedOpen}</Link>
+          </>
+        );
       case "gains":
         return (
           <>
@@ -316,11 +410,29 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <Link href="/tools/capital-gains">{st.gainsOpen}</Link>
           </>
         );
+      case "credit":
+        return (
+          <>
+            <h3>{st.names.credit}</h3>
+            {profile.credit.score > 0 ? (
+              <p className="stat-value">{fill(st.creditYours, { score: String(profile.credit.score) })}</p>
+            ) : creditEst.known >= MIN_KNOWN ? (
+              <>
+                <p className="stat-value">{fill(st.creditLine, { low: String(creditEst.low), high: String(creditEst.high) })}</p>
+                <p className="figure-source">{t.figure.derived}</p>
+              </>
+            ) : (
+              <p className="muted">{st.creditNone}</p>
+            )}
+            <Link href="/tools/credit-score">{st.creditOpen}</Link>
+          </>
+        );
     }
   };
 
   return (
     <div>
+      <GoalsIntro t={t} locale={locale} place="home" />
       <section aria-labelledby="stacks-heading">
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
@@ -331,15 +443,34 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             ))}
           </span>
           <span className="muted stacks-pos" aria-live="polite" aria-atomic="true">{st.position.replace("{n}", String(Math.min(current, shown.length - 1) + 1)).replace("{total}", String(shown.length))}</span>
-          <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}>←</button>
-          <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}>→</button>
+          <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}><Icon name="arrow-left" /></button>
+          <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}><Icon name="arrow-right" /></button>
         </div>
         <div className="stacks" ref={rowRef} onScroll={onRowScroll} role="region" aria-label={st.label} tabIndex={0}>
-          {shown.map((id) => (
-            <div key={id} className="card stack" data-stack={id}>
-              {stack(id)}
-            </div>
-          ))}
+          {shown.map((id) => {
+            const pinned = profile.stacks.pinned === id;
+            const pop = pinned && justPinned === id;
+            return (
+              <Card key={id} className="stack" data-stack={id}>
+                {/* Pin a stack to the front (transitions doc, row 18): the pin fills in and settles once. */}
+                <button
+                  type="button"
+                  className="pin-button"
+                  aria-pressed={pinned}
+                  aria-label={`${st.pin}: ${plain(st.names[id])}`}
+                  title={st.pin}
+                  data-pop={pop ? "true" : undefined}
+                  onClick={() => {
+                    setJustPinned(pinned ? null : id);
+                    setStacks(pinStack({ ...profile.stacks, order: shown, custom: true }, shown, id));
+                  }}
+                >
+                  <Icon name="pin" />
+                </button>
+                {stack(id)}
+              </Card>
+            );
+          })}
         </div>
         {suggestions.length > 0 && (
           <p className="muted">
@@ -356,8 +487,13 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             ))}
           </p>
         )}
-        <details>
-          <summary>{st.arrange}</summary>
+        <details className="add-menu">
+          {/* The add-a-stack button: its plus turns into a close mark and the menu grows from it (transitions doc, row 5, plain). */}
+          <summary className="btn secondary btn-small btn-icon">
+            <Icon name="plus" className="add-plus" />
+            {st.arrange}
+          </summary>
+          <div className="add-menu-body">
           <p className="muted">{st.arrangeHint}</p>
           <p>
             {st.presets}:{" "}
@@ -388,7 +524,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                       onPointerUp={() => setDragging(null)}
                       onPointerCancel={() => setDragging(null)}
                     >
-                      ⠿
+                      <Icon name="grip" />
                     </span>
                   )}
                   <label className="inline">
@@ -397,8 +533,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                   </label>
                   {on && (
                     <span>
-                      <button type="button" className="btn secondary" disabled={i === 0} aria-label={`${st.up}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, -1))}>↑</button>{" "}
-                      <button type="button" className="btn secondary" disabled={i === shown.length - 1} aria-label={`${st.down}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, 1))}>↓</button>
+                      <button type="button" className="btn secondary" disabled={i === 0} aria-label={`${st.up}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, -1))}><Icon name="arrow-up" /></button>{" "}
+                      <button type="button" className="btn secondary" disabled={i === shown.length - 1} aria-label={`${st.down}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, 1))}><Icon name="arrow-down" /></button>
                     </span>
                   )}
                 </li>
@@ -406,6 +542,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             })}
           </ul>
           {profile.stacks.custom && <button type="button" className="btn secondary" onClick={() => setStacks(resetStacks())}>{st.reset}</button>}
+          </div>
         </details>
       </section>
 
@@ -441,7 +578,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             {dash.agenda.map((a) => (
               <li key={`${a.kind}-${a.name}-${a.card ?? ""}-${a.date}`}>
                 <span>
-                  {dateName(a.date)}: <Link href={a.href}>{agendaLabel(a)}</Link>
+                  {humanDate(a.date, locale)}: <Link href={a.href}>{agendaLabel(a)}</Link>
                 </span>
                 {a.amount > 0 && <strong>{money(a.amount)}</strong>}
               </li>

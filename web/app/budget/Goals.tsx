@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/Card";
 import { useMemo } from "react";
 import { Figure } from "@/components/Figure";
 import { GoalsEditor } from "@/components/GoalsEditor";
@@ -44,7 +45,7 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
   const names = Object.fromEntries(goals.map((x) => [x.id, x.name]));
 
   return (
-    <section className="card space-below" aria-labelledby="goals">
+    <Card as="section" className="space-below" aria-labelledby="goals">
       <h2 id="goals" className="flush-top">{g.heading}</h2>
       <p className="muted">{g.intro}</p>
       <GoalsEditor t={t} locale={locale} today={today} goals={goals} onChange={setGoals} onRemove={onRemove} paydaysPerYear={plan.paydaysPerYear} />
@@ -108,6 +109,6 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

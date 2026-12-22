@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "./Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -30,7 +31,8 @@ export function PageSearch({ pages, label, placeholder, empty, close }: { pages:
   const found = needle ? pages.filter((p) => p.label.toLocaleLowerCase().includes(needle)) : pages;
   return (
     <>
-      <button type="button" className="link-button" onClick={open} aria-haspopup="dialog">
+      <button type="button" className="link-button with-icon" onClick={open} aria-haspopup="dialog">
+        <Icon name="search" />
         {label}
       </button>
       <dialog ref={dialog} className="page-search" aria-label={label}>

@@ -28,10 +28,12 @@
   --num: var(--ink);
   --on-accent: var(--page);
   --radius: 14px;
-  /* The look's fonts (design hand-off, Dec 21, 2026), loaded by next/font in app/layout.tsx. */
-  --font-head: var(--font-unbounded), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: var(--font-inter-tight), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-num: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* One font everywhere (Dimitri, Dec 21, 2026; design hand-off step 4): Manrope, loaded by next/font in
+     app/layout.tsx, for words and numbers alike. --font-head and --font-num stay as names for where a rule
+     sits (headings, figures), and both point at the same family; figures add tabular-nums so digits line up. */
+  --font-sans: var(--font-manrope), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-head: var(--font-sans);
+  --font-num: var(--font-sans);
   /* Colours the looks don't set: their defaults here, so no rule below needs a raw colour. */
   --field-bg: #ffffff;
   --notice-bg: #fff6e6;
@@ -64,7 +66,7 @@
   --gutter: var(--space-4);
 
   /* Type: the design team's nine steps (tokens.css: 12, 13, 15, 17, 20, 28, 40, 56, 72 px), in rem so they
-     follow the person's text size. Unbounded for headings, Inter Tight for text, JetBrains Mono for figures. */
+     follow the person's text size. One font, Manrope, for every step. */
   --text-xs: 0.75rem;         /* 12 */
   --text-sm: 0.8125rem;       /* 13 */
   --text-md: 0.9375rem;       /* 15 */
@@ -81,6 +83,7 @@
   --weight-heavy: 800;
   --leading-tight: 1.1;
   --leading-body: 1.5;
+  --leading-caption: 1.4;     /* a one-line hint under an answer (setup hand-off step 5) */
 
   /* Radius: small controls, cards (--radius, which each look may change), sheets; nested corners get smaller. */
   --radius-xs: 4px;
@@ -126,13 +129,30 @@
   --stat-min: 180px;
   --swatch-min: 150px;
   --card-art-w: 168px;
-  /* The name logo and the loading mark (design hand-off, Dec 21). */
-  --logo-w: 29px;
-  --logo-h: 33px;
-  --logo-text: 28px;
-  --logo-gap: 2px;
+  /* The name logo (one SVG, viewBox 318 by 97, step 4) and the loading mark (design hand-off, Dec 21). */
+  --logo-w: 85px;
+  --logo-h: 26px;
   --load-mark-w: 40px;
   --load-mark-h: 45px;
+
+  /* The floating tab bar on phones (design hand-off step 6, Dec 22, 2026). The same white pill on every look,
+     dark ones included, so it always stands out. Clearance = pill 64 + 24 below + 24 above the last content. */
+  --pill-height: 64px;
+  --pill-pad-y: 6px;
+  --pill-pad-x: 8px;
+  --pill-offset: 24px;
+  --pill-side: 20px;
+  --pill-tap: 52px;
+  --pill-icon-size: 24px;
+  --pill-clearance: 112px;
+  --pill-bg: rgba(255, 255, 255, 0.88);
+  --pill-edge: rgba(255, 255, 255, 0.95);
+  --pill-shadow: 0 12px 32px rgba(20, 20, 30, 0.18), 0 2px 6px rgba(20, 20, 30, 0.08);
+  --pill-ink: #141414;
+  --pill-icon: #5A5A62;
+  --pill-icon-on: #ffffff;
+  --pill-sheet-bg: #ffffff;
+  --dur-pill: 220ms;
 }
 /* @end-tokens: everything below uses the tokens above. */
 
@@ -154,7 +174,7 @@ a { color: var(--accent); }
 /* Headings in the heading font, from the type scale. */
 h1, h2, h3, legend { font-family: var(--font-head); color: var(--accent); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
 h3 { font-weight: var(--weight-semibold); }
-/* Unbounded is a wide face, so on phones each heading steps down one size on the scale. */
+/* On phones each heading steps down one size on the scale. */
 h1 { font-size: var(--text-h1); margin: 0.2em 0 0.4em; }
 h2 { font-size: var(--text-h2); }
 h3 { font-size: var(--text-h3); }
@@ -163,8 +183,10 @@ h3 { font-size: var(--text-h3); }
 .anna { color: var(--anna-red-text); font-weight: var(--weight-bold); }
 .wrap { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--gutter); }
 .muted { color: var(--muted); }
+/* The slogan (Dimitri, Dec 21, 2026), on the first screen, the dashboard and the sign-in screen. */
+.slogan { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-md); font-weight: var(--weight-semibold); }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--text-xs); color: var(--label-ink); font-weight: var(--weight-bold); }
-/* Figures in the number font, digits lined up; red only for money owed (.owe, .error). */
+/* Figures in the same font as the words, digits lined up; red only for money owed (.owe, .error). */
 .num, .list li > strong, .months td { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 .lead { max-width: var(--measure-text); font-size: var(--text-h3); }
 .footnote { font-size: var(--text-sm); font-weight: var(--weight-regular); }
@@ -174,7 +196,8 @@ h3 { font-size: var(--text-h3); }
 .space-above { margin-top: var(--space-4); }
 .space-below { margin-bottom: var(--gap-card); }
 .self-end { align-self: end; }
-.row-divider { border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); margin-bottom: var(--space-3); }
+/* Fewer lines (design system check 8): spacing separates rows, so no divider line under them. */
+.row-divider { padding-bottom: var(--space-3); margin-bottom: var(--space-3); }
 .break-all { word-break: break-all; }
 .form-narrow, .form-mid { display: grid; gap: var(--gap-field); }
 .form-narrow { max-width: var(--measure-narrow); }
@@ -195,14 +218,15 @@ h3 { font-size: var(--text-h3); }
 .header-title.on { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .header-title { transform: none; transition: opacity var(--dur-move) linear; } }
 .look-subheading { margin-top: var(--space-6); }
-/* The name logo: stacked A + "nna" in Inter Tight 800 (design hand-off). Its colours are fixed in every look;
-   only the top bar and the "nna" turn white on a dark top bar (--logo-top, set per look). */
+/* The name logo: stacked A + "nna" in Manrope 800, one SVG so the A sits on the letters' baseline (design hand-off
+   step 4). Its colours are fixed in every look; only the top bar and the "nna" turn white on a dark top bar
+   (--logo-top, set per look). The letters' size is in the SVG's own units, so it scales with the logo. */
 .logo { position: relative; display: inline-flex; align-items: flex-end; text-decoration: none; color: var(--logo-top, var(--header-ink)); padding: var(--space-1); border-radius: var(--radius-sm); }
-.brand-lockup { display: inline-flex; align-items: flex-end; gap: var(--logo-gap); }
-.brand-mark { position: relative; display: inline-block; flex: none; width: var(--logo-w); height: var(--logo-h); }
-.brand-frame { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.brand-frame:first-child { opacity: 1; }
-.brand-rest { font-family: var(--font-sans); font-weight: var(--weight-heavy); font-size: var(--logo-text); letter-spacing: -0.04em; line-height: 0.78; }
+.brand-lockup { display: inline-flex; flex: none; }
+.brand-lockup-svg { display: block; width: var(--logo-w); height: var(--logo-h); overflow: visible; }
+.lockup-frame { opacity: 0; }
+.lockup-frame:first-of-type { opacity: 1; }
+.brand-rest { font-family: var(--font-sans); font-weight: var(--weight-heavy); fill: var(--logo-top, currentColor); }
 .nav-list { list-style: none; display: flex; gap: var(--space-6); margin: 0; padding: 0; flex-wrap: wrap; align-items: center; }
 .nav-list a, .link-button { color: var(--header-ink); text-decoration: none; font: inherit; font-weight: var(--weight-medium); }
 .link-button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -224,7 +248,7 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
 .btn.secondary { background: transparent; color: var(--accent); border: var(--line-strong) solid var(--accent); }
 .btn-small { min-height: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-md); }
-.useful { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.useful { margin-top: var(--space-8); }
 .checkbox { display: flex; flex-direction: row; gap: var(--space-2); align-items: center; font-weight: var(--weight-regular); }
 /* First run (docs/design/onboarding.md, rule 4): a short list as big rows you tap, a native radio or checkbox inside each one. */
 .choice-list { display: grid; gap: var(--space-2); }
@@ -232,10 +256,14 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 .choice:has(input:checked) { border-color: var(--accent); }
 .choice input { margin: 0; flex: none; }
 .choice .muted { font-size: var(--text-md); }
+/* An answer and the one-line hint under it (components/ChoiceRow.tsx): the hint is caption size and muted. */
+.choice-text { display: flex; flex-direction: column; min-width: 0; }
+.choice-hint { margin-top: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-caption); color: var(--muted); }
 /* A money field: a text field with the dollar sign beside it, before the amount in English and after it in French. */
 .money-field { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; color: var(--ink); font-size: var(--text-lg); }
 .money-field.after { flex-direction: row-reverse; }
 .money-field input { min-width: 0; width: 100%; font-size: var(--text-lg); }
+.money-capped { display: block; margin-top: var(--space-1); font-size: var(--text-sm); }
 .finds { display: grid; gap: var(--space-3); margin: var(--space-4) 0; padding: 0; list-style: none; }
 .member-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-1) 0; }
 fieldset:disabled input, fieldset:disabled select { background: var(--card); }
@@ -244,8 +272,12 @@ fieldset:disabled input, fieldset:disabled select { background: var(--card); }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--gap-card); }
 /* Cards, stats and form groups take the look's surface: see-through glass with a light edge and soft shadow on Stack Glass. */
-.card { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: var(--pad-card); }
-.card h3 { margin-top: 0; }
+/* One card (design system check 11): components/Card.tsx, in two sizes. "sm" is a stat tile. */
+.card { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: var(--pad-card); min-width: 0; overflow-wrap: break-word; }
+.card.card-sm { padding: var(--space-4); }
+.card h2, .card h3 { margin-top: 0; text-wrap: balance; overflow-wrap: anywhere; }
+/* Inside a card the card already groups the rows, so a list drops its lines (check 8). */
+.card .list li { border-bottom: 0; }
 /* Dashboard stacks: a grid on wide screens, a swipe row on phones that scrolls inside its own box (layout rules, Dec 19). */
 .stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--gap-card); max-width: 100%; }
 .stacks-hint, .stacks-nav { display: none; }
@@ -256,6 +288,9 @@ fieldset:disabled input, fieldset:disabled select { background: var(--card); }
   .stacks-hint { display: block; }
   .stacks-nav { display: flex; }
 }
+/* A goal's write-in (idea 29): the full width of the goal's row, its hint and count under it. */
+.goal-note { display: flex; flex-direction: column; gap: var(--space-1); grid-column: 1 / -1; min-width: 0; }
+.goal-note > p { margin: 0; font-size: var(--text-sm); }
 label.inline { flex-direction: row; align-items: center; gap: var(--space-2); color: var(--ink); font-size: var(--text-lg); }
 .badge { display: inline-block; font-size: var(--text-xs); padding: calc(var(--space-1) / 2) var(--space-3); border-radius: var(--radius-pill); background: var(--line); color: var(--ink); }
 
@@ -271,12 +306,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var
 .skip-link:focus { top: var(--space-3); }
 
 .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--stat-min), 1fr)); gap: var(--gap-card); }
-.stat { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: var(--space-4); }
-.stat .label { font-size: var(--text-sm); color: var(--muted); }
-/* Numbers: JetBrains Mono in the look's number colour, digits lined up. */
-.stat .value { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; font-size: var(--text-h3); color: var(--num); }
-.stat .value.small { font-size: var(--text-lg); }
-.stat .value.owe { color: var(--owed); }
+.card-sm .label { font-size: var(--text-sm); color: var(--muted); }
+/* Numbers: Manrope, like the words, in the look's number colour, digits lined up (tabular-nums). */
+.card-sm .value { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; font-size: var(--text-h3); color: var(--num); }
+.card-sm .value.small { font-size: var(--text-lg); }
+.card-sm .value.owe { color: var(--owed); }
 .notice { background: var(--notice-bg); border: 1px solid var(--notice-line); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--text-md); }
 /* A save to the account failed: the message and its Retry button, wrapping on a phone. */
 .sync-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-4) 0; }
@@ -293,7 +327,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var
 .checkin-actions .btn { min-height: var(--tap); }
 
 /* Tables: one style everywhere (tester pass, Dec 21): header row in the semibold weight and the muted ink,
-   1px hairlines between rows, figures right-aligned in the number font (td.num, th.num). */
+   1px hairlines between rows, figures right-aligned with tabular digits (td.num, th.num). */
 table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
 th, td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { color: var(--muted); font-weight: var(--weight-semibold); }
@@ -324,7 +358,7 @@ h2.minor { font-size: var(--text-h3); }
 .months th, .months td { text-align: right; }
 .months th[scope="row"], .months thead th:first-child { text-align: left; }
 .stat-value { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; font-size: var(--text-h3); color: var(--num); margin: 0.2em 0; }
-/* A figure and where it came from (components/Figure.tsx): the amount in the number font and the ink colour,
+/* A figure and where it came from (components/Figure.tsx): the amount with tabular digits in the ink colour,
    red only for money owed, with one small source line beneath it. */
 .figure { margin: var(--space-2) 0 var(--space-3); }
 .figure-value { margin: 0; font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-tight); color: var(--ink); }
@@ -346,11 +380,59 @@ h1.display { font-size: var(--text-display); }
 @media (max-width: 820px) {
   .site-header { position: static; }
   .header-title { display: none; }
-  .nav-toggle { display: inline-block; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: var(--space-2); }
   .site-nav .nav-list { display: none; }
   .site-nav.open { flex-basis: 100%; }
   .site-nav.open .nav-list { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0 var(--space-4); }
 }
+
+/* The floating tab bar (components/TabPill.tsx; design hand-off step 6): phones only, at the width where the top
+   menu folds. Fixed above the bottom edge, never touching it; the page keeps room below its last line. */
+.tab-pill { display: none; }
+@media (max-width: 820px) {
+  .tab-pill { display: block; position: fixed; left: var(--pill-side); right: var(--pill-side); bottom: calc(var(--pill-offset) + env(safe-area-inset-bottom)); z-index: 25; }
+  body { padding-bottom: calc(var(--pill-clearance) + env(safe-area-inset-bottom)); }
+  /* Setup, sign-in and joining a shared budget have no pill (TabPill's pillHidden), so no room is kept for it. */
+  body:not(:has(.tab-pill)) { padding-bottom: env(safe-area-inset-bottom); }
+  .site-nav .nav-list .in-pill { display: none; }
+}
+.tab-pill-bar {
+  position: relative; height: var(--pill-height); padding: var(--pill-pad-y) var(--pill-pad-x); border-radius: var(--radius-pill);
+  background: var(--pill-bg); border: 1px solid var(--pill-edge); box-shadow: var(--pill-shadow);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%); backdrop-filter: blur(var(--blur)) saturate(160%);
+}
+.tab-pill-track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; height: 100%; margin: 0; padding: 0; list-style: none; }
+.tab-pill-item { display: flex; justify-content: center; }
+.tab-pill-tab {
+  display: inline-grid; place-items: center; width: var(--pill-tap); height: var(--pill-tap); padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--pill-icon); cursor: pointer; transition: color var(--dur-pill) var(--ease);
+}
+.tab-pill-tab .icon { width: var(--pill-icon-size); height: var(--pill-icon-size); }
+.tab-pill-tab[aria-current="page"] { color: var(--pill-icon-on); }
+.tab-pill-tab:focus-visible { outline: var(--focus-width) solid var(--pill-ink); outline-offset: var(--focus-offset); }
+/* The ink circle: one column wide, moved a whole column per tab, so it slides from tab to tab. */
+.tab-pill-ink {
+  position: absolute; top: var(--pill-pad-y); bottom: var(--pill-pad-y); left: var(--pill-pad-x); width: calc((100% - 2 * var(--pill-pad-x)) / 5);
+  display: flex; align-items: center; justify-content: center; transition: transform var(--dur-pill) var(--ease); pointer-events: none;
+}
+.tab-pill-ink > span { width: var(--pill-tap); height: var(--pill-tap); border-radius: 50%; background: var(--pill-ink); }
+.tab-pill-bar[data-active="none"] .tab-pill-ink { display: none; }
+.tab-pill-bar[data-active="1"] .tab-pill-ink { transform: translateX(100%); }
+.tab-pill-bar[data-active="2"] .tab-pill-ink { transform: translateX(200%); }
+.tab-pill-bar[data-active="3"] .tab-pill-ink { transform: translateX(300%); }
+.tab-pill-bar[data-active="4"] .tab-pill-ink { transform: translateX(400%); }
+@media (prefers-reduced-motion: reduce) { .tab-pill-ink, .tab-pill-tab { transition: none; } }
+/* Tools has no page of its own, so it opens the list of tools just above the pill. */
+.tab-pill-sheet {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-2)); max-height: 60vh; overflow-y: auto;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--pill-sheet-bg); border: 1px solid var(--pill-edge); box-shadow: var(--pill-shadow);
+}
+.tab-pill-sheet[hidden] { display: none; }
+.tab-pill-sheet-title { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--pill-icon); }
+.tab-pill-sheet ul { list-style: none; margin: 0; padding: 0; }
+.tab-pill-sheet a { display: flex; align-items: center; min-height: var(--tap); color: var(--pill-ink); font-weight: var(--weight-medium); text-decoration: none; }
+.tab-pill-sheet a[aria-current="page"] { font-weight: var(--weight-bold); }
+.tab-pill-sheet a:focus-visible { outline: var(--focus-width) solid var(--pill-ink); outline-offset: var(--focus-offset); border-radius: var(--radius-xs); }
 
 /* Anchors land below the sticky header. */
 :target, #main { scroll-margin-top: calc(var(--bar-height) + var(--space-4)); }
@@ -363,11 +445,11 @@ h1.display { font-size: var(--text-display); }
 
 /* Printouts: the result, not the site around it. */
 @media print {
-  .site-header, .site-footer, .skip-link, .back-to-top, .nav-toggle, .btn-row, .useful, button { display: none !important; }
+  .site-header, .site-footer, .skip-link, .back-to-top, .nav-toggle, .tab-pill, .btn-row, .useful, button { display: none !important; }
   body { background: var(--print-paper); color: var(--print-ink); }
   main, .wrap { max-width: none; padding: 0; margin: 0; }
   a { color: var(--print-ink); text-decoration: underline; }
-  fieldset, .card, .stat, .notice { break-inside: avoid; border-color: var(--print-line); background: var(--print-paper); }
+  fieldset, .card, .notice { break-inside: avoid; border-color: var(--print-line); background: var(--print-paper); }
   input, select, textarea { border: none; background: transparent; color: var(--print-ink); }
 }
 
@@ -394,6 +476,8 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 
 /* Undo after a removal. */
 .toast { position: fixed; left: 50%; bottom: var(--space-6); transform: translateX(-50%); z-index: 30; display: flex; gap: var(--space-4); align-items: center; background: var(--accent); color: var(--on-accent); padding: var(--space-3) var(--space-6); border-radius: var(--radius); max-width: min(32rem, 92vw); }
+/* On phones a toast sits above the floating tab bar, not over it. */
+@media (max-width: 820px) { .toast { bottom: calc(var(--pill-clearance) + env(safe-area-inset-bottom)); } }
 .toast .link-button { color: var(--on-accent); text-decoration: underline; }
 .toast :focus-visible { outline-color: var(--on-accent); }
 .empty-state { border: var(--line-strong) dashed var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); color: var(--muted); }
@@ -471,3 +555,105 @@ li.dragging .drag-handle { cursor: grabbing; }
 .officer { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; }
 .officer dt { font-weight: var(--weight-semibold); }
 .officer dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---- The 18 not-AI-made checks (docs/design/system.md, backlog item 25) ---- */
+/* Check 2, one icon set: components/Icon.tsx, line icons in the text colour, sized to the text beside them. */
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.btn-icon, .with-icon { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+/* Check 5, one-line titles: page titles balance their lines; a stack's title stays on one line and ends in "…" if a phone is too narrow. */
+h1 { text-wrap: balance; }
+.stack > h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Check 9, names wrap: a long name breaks inside its box rather than pushing the page wider. */
+.list li > :first-child, .card-sm .label, .member-row > :first-child { overflow-wrap: anywhere; }
+/* Check 12, same crop: every picture in a set takes the card's own shape and is cropped the same way. */
+.card-slot img, .card-slot-shape img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); }
+/* Check 14, keyboard-safe: a field scrolled into view stops clear of the phone keyboard and the sticky top bar. */
+input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--space-4)) var(--space-16); }
+/* Check 15, grouped settings: /settings, one card per group, one setting per row (idea 30). */
+.settings-stack { display: grid; gap: var(--gap-card); max-width: var(--measure-text); }
+.settings-rows li { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.settings-rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+.settings-rows li > :first-child { flex: 1 1 var(--measure-field); }
+.settings-detail { display: block; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.flush-bottom { margin-bottom: 0; }
+
+/* ---- Small transitions (docs/design/transitions.md, backlog item 28) ----
+   Only after a tap, type or hover; motion tokens only; transform and opacity only; Reduce motion turns each into a fade or nothing. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* Row 2, number pop-in: a figure that changed settles into place. Figures use tabular digits, so nothing beside it moves. */
+.figure-num[data-pop] { display: inline-block; animation: num-pop var(--dur-move) var(--ease); }
+@keyframes num-pop { from { opacity: 0.4; transform: translateY(calc(-1 * var(--space-1))); } to { opacity: 1; transform: none; } }
+/* Row 3, text state swaps: Save, Saving, Saved; Copy, Copied. */
+.state-label { display: inline-flex; align-items: center; gap: var(--space-2); }
+.state-label:not([data-state="idle"]) .state-text { display: inline-block; animation: swap-in var(--dur-move) var(--ease); }
+@keyframes swap-in { from { opacity: 0; transform: translateY(var(--space-1)); } to { opacity: 1; transform: none; } }
+/* Row 5, plus reveal (plain): the plus turns into a close mark and the menu grows from the button. */
+.add-menu { margin-top: var(--space-4); }
+.add-menu > summary { list-style: none; }
+.add-menu > summary::-webkit-details-marker { display: none; }
+.add-plus { transition: transform var(--dur-move) var(--ease); }
+.add-menu[open] .add-plus { transform: rotate(45deg); }
+.add-menu[open] .add-menu-body { transform-origin: top left; animation: menu-grow var(--dur-move) var(--ease); }
+/* Row 6, icon swap: two icons in one spot cross-fade (eye and eye closed, copy and check, menu and close). */
+.icon-swap { display: inline-grid; flex: none; }
+.icon-swap > .icon { grid-area: 1 / 1; transition: opacity var(--dur-press) var(--ease), transform var(--dur-press) var(--ease); }
+.icon-swap .icon-on { opacity: 0; transform: scale(0.6) rotate(-45deg); }
+.icon-swap[data-active="true"] .icon-off { opacity: 0; transform: scale(0.6) rotate(45deg); }
+.icon-swap[data-active="true"] .icon-on { opacity: 1; transform: none; }
+/* Row 7, success check: the tick draws itself once. */
+.success-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw var(--dur-sheet) var(--ease) forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+/* Row 9, card stack hover: the home stack's layers fan apart a little on hover or press, like the five-layer mark opening. */
+.home-stack-layers li { transition: transform var(--dur-move) var(--ease); }
+@media (hover: hover) { .home-stack-layers:hover li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); } }
+.home-stack-layers:active li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); }
+/* Row 10, error shake: the field that failed shakes once, turns the owed colour and says why (aria-invalid plus its message). */
+[aria-invalid="true"] { border-color: var(--owed); animation: field-shake var(--dur-sheet) var(--ease); }
+@keyframes field-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--space-1))); } 75% { transform: translateX(var(--space-1)); } }
+/* Row 16, dropdown menu morph: menus grow from the button that opened them. */
+@media (max-width: 820px) { .site-nav.open .nav-list { transform-origin: top right; animation: menu-grow var(--dur-move) var(--ease); } }
+dialog.page-search[open] { transform-origin: top center; animation: menu-grow var(--dur-move) var(--ease); }
+@keyframes menu-grow { from { opacity: 0; transform: scale(0.96) translateY(calc(-1 * var(--space-2))); } to { opacity: 1; transform: none; } }
+/* Row 17, toast: slides up when it opens, fades down when it closes (components/UndoToast.tsx). */
+.toast { animation: toast-in var(--dur-move) var(--ease); }
+.toast[data-state="closing"] { animation: toast-out var(--dur-move) var(--ease) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, var(--space-4)); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes toast-out { from { opacity: 1; transform: translateX(-50%); } to { opacity: 0; transform: translate(-50%, var(--space-2)); } }
+/* Row 18, pin (a like, adapted): pin a stack to the front; the pin fills in and settles once. */
+.stack { position: relative; }
+.stack > h3 { padding-right: calc(var(--tap) + var(--space-1)); }
+.pin-button { position: absolute; top: var(--space-2); right: var(--space-2); width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); cursor: pointer; }
+.pin-button:hover { color: var(--accent); }
+.pin-button[aria-pressed="true"] { color: var(--accent); }
+.pin-button[aria-pressed="true"] .icon path { fill: currentColor; }
+.pin-button[data-pop] .icon { animation: pin-pop var(--dur-move) var(--ease); }
+@keyframes pin-pop { from { transform: scale(0.7); } to { transform: none; } }
+/* Row 19, learn more: "Show the math" gets an underline that slides in on hover; no arrow (slop sign 1). */
+.learn-more { position: relative; }
+.learn-more::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-1) / 2); height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--dur-move) var(--ease); }
+summary:hover .learn-more::after, summary:focus-visible .learn-more::after, details[open] > summary .learn-more::after { transform: scaleX(1); }
+/* Row 20, a tick box's check draws itself. */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; flex: none; width: 1.25em; height: 1.25em; margin: 0; padding: 0; border: var(--line-strong) solid var(--field-border); border-radius: var(--radius-xs); background: var(--field-bg); cursor: pointer; }
+input[type="checkbox"]::before { content: ""; width: 0.65em; height: 0.35em; border-left: var(--line-2) solid var(--on-accent); border-bottom: var(--line-2) solid var(--on-accent); transform: translateY(-15%) rotate(-45deg); clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-move) var(--ease); }
+input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
+
+/* Reduce motion: every transition above becomes a plain fade or nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > .icon, .add-plus, .learn-more::after, input[type="checkbox"]::before, .home-stack-layers li { transition: none; }
+  .icon-swap .icon-on, .icon-swap[data-active="true"] .icon-off, .add-menu[open] .add-plus { transform: none; }
+  .home-stack-layers:hover li, .home-stack-layers:active li { transform: none; }
+  .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text, .add-menu[open] .add-menu-body, .site-nav.open .nav-list, dialog.page-search[open] { animation: fade-in var(--dur-move) linear; }
+  .pin-button[data-pop] .icon, [aria-invalid="true"] { animation: none; }
+  .success-check path { animation: none; stroke-dashoffset: 0; }
+  .toast { animation-name: fade-in; }
+  .toast[data-state="closing"] { animation-name: fade-out; }
+}
+
+/* Credit picture (idea 28): the 300 to 900 scale with the estimated range on it, and the person's own score as a mark. */
+.credit-scale { position: relative; height: var(--space-3); margin: var(--space-4) 0 var(--space-1); border-radius: var(--radius-pill); background: var(--line); }
+.credit-scale-range { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--accent); }
+.credit-scale-mark { position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); width: var(--space-1); margin-left: calc(-1 * var(--space-1) / 2); border-radius: var(--radius-pill); background: var(--ink); }
+.credit-scale-ends { display: flex; justify-content: space-between; margin: 0; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.credit-fact { margin: var(--space-1) 0 0; }

@@ -15,6 +15,9 @@ figure with no official source is a defect.
 | QPP and QPIP maximums | Retraite Québec; Conseil de gestion de l'assurance parentale |
 | EI maternity and parental benefits (rates, weekly maximums, weeks, waiting week) | Service Canada, "How much you could receive": https://www.canada.ca/en/services/benefits/ei/ei-maternity-adoption-parental/benefit-amount.html; ESDC Digest chapter 12.2.6 |
 | QPIP benefits (plans, rates, weeks, maximum insurable earnings) | Québec.ca, QPIP "Choice of Plan" and "How Is the Benefit Amount Determined" pages |
+| Credit picture: what a credit score is built from, its 300 to 900 scale (read Dec 22, 2026) | FCAC, "Credit report and score basics" (modified 2026-07-01): https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/credit-report-score-basics.html; TransUnion Canada, "Do you know your credit score?" (modified 2026-10-19): https://www.transunion.ca/consumer/credit-score |
+| Credit picture: score bands (read Dec 22, 2026) | Equifax Canada, "What is a good credit score?": https://www.equifax.ca/personal/education/credit-score/articles/-/learn/what-is-a-good-credit-score/ (French band names: Equifax Canada, "Qu'est-ce qu'un pointage de crédit?": https://www.equifax.ca/fr/personnel/education/cote-de-credit/articles/-/learn/quest-ce-que-score-de-credit/) |
+| Credit picture: free credit reports (read Dec 22, 2026) | FCAC, "Getting your credit report and credit score" (modified 2026-11-04): https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/order-credit-report.html; Equifax Canada free credit report: https://www.equifax.ca/personal/products/equifax-consumer-credit-report/; TransUnion Canada free credit report: https://www.transunion.ca/consumer/consumer-disclosure |
 
 Credit cards: only the issuer's own product page for that card (fees, income requirement, earn rates and caps, welcome offer and its end date, perks, foreign transaction fee), never comparison or affiliate sites. Reward program values are Anna's documented estimates.
 
@@ -29,6 +32,7 @@ Also official for non-tax figures: Finance Canada and provincial budgets, the Ba
 | CPP/QPP, EI, QPIP maximums and rates (2025) | Dec 14, 2026 | Each November, when CRA and Revenu Québec publish next year's figures |
 | Federal credits (employment amount, medical threshold, dues) (2025) | Dec 14, 2026 | Federal budget; each January |
 | EI and QPIP parental benefits (2026; QPIP earnings cap 2027 too) | Dec 21, 2026 | Each November or December, when Service Canada and Québec publish next year's figures |
+| Credit picture (score factors, 300 to 900 scale, Equifax bands, free report pages; `web/lib/credit/estimate.ts`) | Dec 22, 2026 | When FCAC, Equifax or TransUnion update those pages; each January |
 | Credit card data | Weekly, by the data steward | Every Monday; also whenever an issuer announces a change |
 | Donation rates, refundable credits | Not yet (original calculator's values) | Next audit |
 

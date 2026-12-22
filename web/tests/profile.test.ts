@@ -1,8 +1,11 @@
+import { EMPTY_AIMS } from "../lib/profile/aims";
 import { describe, expect, it } from "vitest";
 import { EMPTY_FX, EMPTY_HOME, EMPTY_GUARD, EMPTY_HOUSEHOLD, EMPTY_LEAVE, EMPTY_PENSIONS, EMPTY_PROFILE, EMPTY_REMINDERS, EMPTY_TAX_RETURN, hasDetails, parseProfile } from "../lib/profile/schema";
 import { taxFigureChange, taxInputsFrom } from "../lib/profile/tax";
 import { DEFAULT_STACKS } from "../lib/dashboard/stacks";
 import { EMPTY_BUDGET } from "../lib/budget/schema";
+import { EMPTY_SETUP } from "../lib/profile/setup";
+import { EMPTY_CREDIT } from "../lib/credit/estimate";
 
 describe("shared profile", () => {
   it("falls back to the empty profile for missing or broken data", () => {
@@ -13,7 +16,7 @@ describe("shared profile", () => {
 
   it("keeps valid details and reads them back from JSON", () => {
     const p = parseProfile(JSON.stringify({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no" }));
-    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", rrspRoom: 0, tfsaRoom: 0, fhsaRoom: 0, budget: EMPTY_BUDGET, household: EMPTY_HOUSEHOLD, reminders: EMPTY_REMINDERS, variableDebt: 0, assets: [], worthHistory: [], targetMix: { stocks: 0, bonds: 0, cash: 0 }, idleCash: { balance: 0, chequingRate: 0, savingsRate: 0 }, home: EMPTY_HOME, debts: [], guard: EMPTY_GUARD, studentLoanPayment: 0, stacks: { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} }, countChecks: false, merchantCategories: {}, taxReturn: EMPTY_TAX_RETURN, pensions: EMPTY_PENSIONS, turned18: 0, fx: EMPTY_FX, leave: EMPTY_LEAVE, goals: [] });
+    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", rrspRoom: 0, tfsaRoom: 0, fhsaRoom: 0, budget: EMPTY_BUDGET, household: EMPTY_HOUSEHOLD, reminders: EMPTY_REMINDERS, variableDebt: 0, assets: [], worthHistory: [], targetMix: { stocks: 0, bonds: 0, cash: 0 }, idleCash: { balance: 0, chequingRate: 0, savingsRate: 0 }, home: EMPTY_HOME, debts: [], guard: EMPTY_GUARD, studentLoanPayment: 0, stacks: { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} }, countChecks: false, merchantCategories: {}, taxReturn: EMPTY_TAX_RETURN, pensions: EMPTY_PENSIONS, turned18: 0, fx: EMPTY_FX, leave: EMPTY_LEAVE, goals: [], setup: EMPTY_SETUP, aims: EMPTY_AIMS, credit: EMPTY_CREDIT });
   });
 
   it("cleans each field on its own instead of dropping the whole profile", () => {

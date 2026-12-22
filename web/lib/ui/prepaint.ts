@@ -8,7 +8,8 @@
  * light look for its dark partner and back. A colour-wheel look keeps both its
  * light and dark versions. The function is exposed as window.annaApplyLook so
  * the look picker re-runs the same rule after a change, and LookRoute re-runs
- * it after moving to another page.
+ * it after moving to another page. After each change it sets the theme-color
+ * meta to the look's top bar colour, so the phone's status bar matches the look.
  *
  * The home page shows Stack Liquid, the first screen, until the person picks a
  * look or turns on Match my device; every other page starts on Stack Glass.
@@ -28,7 +29,10 @@ export function prePaintScript(): string {
     + `function mig(s){return s.replace(oldRe,function(_,p,n){return p+"--"+old[n]+":"})}`
     + `function q(){try{return window.matchMedia("(prefers-color-scheme: dark)")}catch(e){return null}}`
     + `function first(){try{return window.location.pathname===${j(FIRST_SCREEN_PATH)}}catch(e){return false}}`
-    + `function apply(){try{var h=document.documentElement,v=localStorage.getItem(K),dev=localStorage.getItem(D)==="1",m=q(),pd=!!(dev&&m&&m.matches),st=localStorage.getItem(S);h.setAttribute("data-style",styles.indexOf(st)>-1?st:${j(DEFAULT_STYLE)});`
+    // Design system check 13: the phone's status bar and the browser bar take the look's top bar colour.
+    + `function bar(){try{var c=window.getComputedStyle(document.documentElement).getPropertyValue("--header-bg").trim();if(!c)return;var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement("meta");m.setAttribute("name","theme-color");document.head.appendChild(m)}m.setAttribute("content",c)}catch(e){}}`
+    + `function apply(){set();bar()}`
+    + `function set(){try{var h=document.documentElement,v=localStorage.getItem(K),dev=localStorage.getItem(D)==="1",m=q(),pd=!!(dev&&m&&m.matches),st=localStorage.getItem(S);h.setAttribute("data-style",styles.indexOf(st)>-1?st:${j(DEFAULT_STYLE)});`
     + `if(v===${j(CUSTOM_LOOK)}){var c=JSON.parse(localStorage.getItem(C)||"null");if(c&&typeof c.vars==="string"&&re.test(c.vars)){var s=mig(c.vars);if(dev&&(c.dark===true)!==pd&&typeof c.alt==="string"&&re.test(c.alt))s=mig(c.alt);h.setAttribute("data-look",v);h.setAttribute("style",s);return}v=null}`
     + `if(v===null&&!dev&&first())v=${j(FIRST_SCREEN_LOOK)};if(ids.indexOf(v)<0)v=${j(DEFAULT_LOOK)};if(dev&&(dark.indexOf(v)>-1)!==pd)v=pair[v];h.removeAttribute("style");h.setAttribute("data-look",v)}catch(e){}}`
     + `apply();window.annaApplyLook=apply;var m=q();if(m){try{m.addEventListener("change",apply)}catch(e){}}})();`;

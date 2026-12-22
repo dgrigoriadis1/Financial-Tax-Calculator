@@ -1,8 +1,10 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import Link from "next/link";
 import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
+import { QuickQuestion } from "@/components/QuickQuestion";
 import { todayIso } from "@/lib/budget/engine";
 import { familySummary } from "@/lib/family/engine";
 import { GUARD_CHECKED_ON, GUARD_SOURCES } from "@/lib/guard/engine";
@@ -17,6 +19,7 @@ const fill = (text: string, vars: Record<string, string>) =>
 /** The family stack: saving for the kids, and the shared costs that tie the household together. */
 export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
   const f = t.family;
+  const q = t.quick.family;
   const { profile } = useProfile();
   const { mine } = useMyShared();
   const today = useMemo(() => todayIso(), []);
@@ -24,7 +27,7 @@ export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Loc
   const money = useMasked((n: number) =>
     new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+    humanDate(iso, locale, { relative: false, withYear: true });
 
   return (
     <>
@@ -57,7 +60,7 @@ export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         )}
         <p className="muted">
           {f.grantRule}{" "}
-          <a href={GUARD_SOURCES.cesg} rel="noopener noreferrer" target="_blank">{f.source}</a> ({fill(f.checked, { date: GUARD_CHECKED_ON })})
+          <a href={GUARD_SOURCES.cesg} rel="noopener noreferrer" target="_blank">{f.source}</a> ({fill(f.checked, { date: humanDate(GUARD_CHECKED_ON, locale, { relative: false, withYear: true }) })})
         </p>
       </section>
 
@@ -91,6 +94,20 @@ export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Loc
           </>
         )}
       </section>
+
+      {/* A thin page ends with one easy question (design hand-off step 4, item 5). */}
+      <QuickQuestion
+        name="family"
+        heading={t.quick.heading}
+        question={q.question}
+        note={q.note}
+        options={[
+          { id: "child", label: q.options.child, reply: q.replies.child, href: "/family/leave", link: q.links.child },
+          { id: "moving", label: q.options.moving, reply: q.replies.moving, href: "/budget", link: q.links.moving },
+          { id: "partner", label: q.options.partner, reply: q.replies.partner, href: "/tools/benefits", link: q.links.partner },
+          { id: "nothing", label: q.options.nothing, reply: q.replies.nothing, href: "/tools/benefits", link: q.links.nothing },
+        ]}
+      />
     </>
   );
 }

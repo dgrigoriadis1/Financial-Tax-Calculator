@@ -6,8 +6,9 @@
  * show and in what order.
  */
 import type { Profile } from "../profile/schema";
+import { EMPTY_SETUP, familyFrom, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
 
-export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family"] as const;
+export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared", "credit"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
 /**
@@ -27,6 +28,8 @@ export interface StackPrefs {
   custom: boolean;
   /** Suggestions the person said Not now to, with the day they may come back (YYYY-MM-DD). */
   snoozed: Partial<Record<StackId, string>>;
+  /** The stack the person pinned to the front (transitions doc, row 18: a pin, not a like). It stays first until unpinned or moved. */
+  pinned?: StackId;
 }
 
 /** Not now hides a suggestion for this many days (Dimitri, Dec 19). */
@@ -55,12 +58,16 @@ export function parseStacks(raw: unknown): StackPrefs {
       if (isStackId(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) snoozed[k] = v;
     }
   }
-  return { order, hidden, custom, snoozed };
+  const pinned = isStackId(r.pinned) && order.includes(r.pinned) ? r.pinned : undefined;
+  return pinned ? { order, hidden, custom, snoozed, pinned } : { order, hidden, custom, snoozed };
 }
 
 /** Which stacks would have something real to show for this person. */
 export function relevantStacks(p: Profile): StackId[] {
   const out: StackId[] = [];
+  const setup = p.setup ?? EMPTY_SETUP;
+  const h = p.household;
+  const household = h.partner || h.childrenUnder6 + h.children6to17 > 0;
   if (p.goals.length > 0) out.push("goals");
   if (p.rrspRoom + p.tfsaRoom + p.fhsaRoom + p.rrsp > 0) out.push("room");
   if (p.assets.length > 0 || p.debts.length > 0) out.push("worth");
@@ -69,14 +76,35 @@ export function relevantStacks(p: Profile): StackId[] {
   const g = p.guard;
   if (g.tfsaIn + g.tfsaOut + g.rrspIn + g.fhsaIn > 0 || g.resp.length > 0) out.push("guard");
   if (p.studentLoanPayment > 0) out.push("loan");
-  if (p.assets.some((a) => a.kind === "nonRegistered" && a.value > 0)) out.push("gains");
-  if (p.guard.resp.length > 0) out.push("family");
+  if (p.assets.some((a) => a.kind === "nonRegistered" && a.value > 0) || hasInvestments(setup)) out.push("gains");
+  if (p.guard.resp.length > 0 || hasFamily(setup)) out.push("family");
+  // Setup answers (design, Dec 21, step3-setup.md section 2): each one that points to a stack makes it relevant,
+  // so a stack switched off on the plan screen stays a suggestion on Home.
+  if (setup.cards === "yes" || p.currentCard !== "none") out.push("cards");
+  if (household || hasFamily(setup)) out.push("benefits");
+  if (plansRetirement(setup)) out.push("pension");
+  if (setup.shares === "yes") out.push("shared");
+  // The credit picture (idea 28) once the person has answered any of its questions or added their score.
+  const c = p.credit;
+  if (c && (c.late !== "" || c.oldestYears !== null || c.inquiries !== null || c.score > 0)) out.push("credit");
+  for (const id of housingStacks(setup)) if (!out.includes(id)) out.push(id);
   return out;
 }
 
 /** The stacks to show, in order: exactly the person's own list. Nothing is added without a tap. */
 export function visibleStacks(prefs: StackPrefs, _p?: Profile): StackId[] {
-  return prefs.order;
+  const pin = prefs.pinned;
+  return pin && prefs.order.includes(pin) ? [pin, ...prefs.order.filter((id) => id !== pin)] : prefs.order;
+}
+
+/** A pin keeps a stack first; moving something above it, or moving it, lets it go. */
+const keepPin = (prefs: StackPrefs, order: StackId[]): StackId | undefined => (prefs.pinned && order[0] === prefs.pinned ? prefs.pinned : undefined);
+
+/** Pins a stack to the front, or unpins it if it's the pinned one (it then stays where it is). */
+export function pinStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
+  if (!shown.includes(id)) return prefs;
+  if (prefs.pinned === id) return { ...prefs, order: shown, pinned: undefined, custom: true };
+  return { ...prefs, order: [id, ...shown.filter((s) => s !== id)], pinned: id, custom: true };
 }
 
 /** Hidden or never-added stacks that would have something to show, to suggest adding; Not now keeps one away until its date. */
@@ -94,7 +122,7 @@ export function snoozeStack(prefs: StackPrefs, id: StackId, today: string): Stac
 export function applyPreset(prefs: StackPrefs, preset: keyof typeof PRESETS): StackPrefs {
   const order = [...PRESETS[preset]];
   // A preset only sets what shows; it doesn't count as turning the rest off, so Anna can still suggest them.
-  return { ...prefs, order, hidden: [], custom: true };
+  return { ...prefs, order, hidden: [], custom: true, pinned: undefined };
 }
 
 export function addStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
@@ -102,7 +130,8 @@ export function addStack(prefs: StackPrefs, shown: StackId[], id: StackId): Stac
 }
 
 export function removeStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
-  return { ...prefs, order: shown.filter((s) => s !== id), hidden: prefs.hidden.includes(id) ? prefs.hidden : [...prefs.hidden, id], custom: true };
+  const order = shown.filter((s) => s !== id);
+  return { ...prefs, order, hidden: prefs.hidden.includes(id) ? prefs.hidden : [...prefs.hidden, id], custom: true, pinned: keepPin(prefs, order) };
 }
 
 export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: -1 | 1): StackPrefs {
@@ -111,7 +140,7 @@ export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: 
   if (i < 0 || j < 0 || j >= shown.length) return prefs;
   const order = [...shown];
   [order[i], order[j]] = [order[j], order[i]];
-  return { ...prefs, order, custom: true };
+  return { ...prefs, order, custom: true, pinned: keepPin(prefs, order) };
 }
 
 /** Drag to reorder: puts a shown stack at a new place in the list. */
@@ -120,7 +149,7 @@ export function moveStackTo(prefs: StackPrefs, shown: StackId[], id: StackId, to
   if (i < 0 || to < 0 || to >= shown.length || to === i) return prefs;
   const order = shown.filter((s) => s !== id);
   order.splice(to, 0, id);
-  return { ...prefs, order, custom: true };
+  return { ...prefs, order, custom: true, pinned: keepPin(prefs, order) };
 }
 
 export function resetStacks(): StackPrefs {
@@ -137,23 +166,124 @@ export const MAX_HELP_ANSWERS = 3;
 
 const HELP_STACKS: Record<HelpAnswer, StackId[]> = {
   tax: ["room"],
-  budget: [],
-  benefits: [],
-  cards: [],
+  budget: ["budget"],
+  benefits: ["benefits"],
+  cards: ["cards"],
   debt: ["next", "worth"],
   save: ["room"],
 };
 
 /**
- * The stacks a first run starts (design decision, Dec 21, 2026): the four always on, then what
- * the answers point to, in answer order, each once. A goal turns on Goals. Budget, benefits and
- * cards are already covered by the four (the money check holds cards and benefits).
+ * What the home answer turns on (design hand-off step 5, Dec 22, 2026): renting turns on the
+ * budget, where the rent line goes, and Savings room, where the FHSA for a first home sits; a
+ * mortgage turns on the rate change tool and Net worth, where the home and its mortgage sit;
+ * owning it outright turns on Net worth for the home's value; living with family turns on the
+ * budget only. The budget is always on from the start, so it's listed only to say what it's for.
  */
-export function stacksFor(answers: readonly HelpAnswer[], hasGoals = false): StackId[] {
-  return [...new Set([...DEFAULT_STACKS, ...answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]), ...(hasGoals ? (["goals"] as const) : [])])];
+export function housingStacks(setup: SetupAnswers): StackId[] {
+  switch (setup.housing) {
+    case "rent":
+      return ["budget", "room"];
+    case "mortgage":
+      return ["rate", "worth"];
+    case "owned":
+      return ["worth"];
+    case "family":
+      return ["budget"];
+    default:
+      return [];
+  }
+}
+
+/** The stacks each setup answer turns on (design, Dec 21, 2026, step3-setup.md section 2). */
+export function setupStacks(setup: SetupAnswers): StackId[] {
+  return [
+    ...(setup.cards === "yes" ? (["cards"] as const) : []),
+    ...housingStacks(setup),
+    ...(hasFamily(setup) ? (["family", "benefits"] as const) : []),
+    ...(hasInvestments(setup) ? (["gains"] as const) : []),
+    ...(plansRetirement(setup) ? (["pension"] as const) : []),
+    ...(setup.shares === "yes" ? (["shared"] as const) : []),
+  ];
+}
+
+/**
+ * The stacks a first run starts (design decision, Dec 21, 2026): the four always on, then what
+ * the help answers point to, in answer order, then what the setup answers point to, each once.
+ * A goal turns on Goals. "Know where my money goes" points to Budget, which is already on.
+ */
+export function stacksFor(answers: readonly HelpAnswer[], hasGoals = false, setup: SetupAnswers = EMPTY_SETUP): StackId[] {
+  return [
+    ...new Set([
+      ...DEFAULT_STACKS,
+      ...answers.slice(0, MAX_HELP_ANSWERS).flatMap((a) => HELP_STACKS[a]),
+      ...setupStacks(setup),
+      ...(hasGoals ? (["goals"] as const) : []),
+    ]),
+  ];
 }
 
 /** Stack choices from the first run's plan screen: the ones left on, in order. */
 export function firstRunStacks(prefs: StackPrefs, on: StackId[]): StackPrefs {
   return { ...prefs, order: [...new Set(on)], hidden: prefs.hidden.filter((h) => !on.includes(h)), custom: true };
+}
+
+/**
+ * The setup questions the first run can ask, in order, one screen each. Who lives with you is
+ * asked later, where it matters (Dimitri, Dec 21, 2026); whether you rent or own took its place.
+ */
+export const SETUP_QUESTIONS = ["cards", "housing", "invest", "shares"] as const;
+export type SetupQuestion = (typeof SETUP_QUESTIONS)[number];
+
+export interface SetupContext {
+  answers: readonly HelpAnswer[];
+  /** The card Anna already has for the person ("none" when there's none). */
+  currentCard: string;
+  /** True when the profile already says there's a partner or children. */
+  household: { partner: boolean; childrenUnder6: number; children6to17: number };
+  /** True when the person is already in a shared budget. */
+  inSharedBudget: boolean;
+  /** Rent paid last year, from the profile's home costs. */
+  rentPaid?: number;
+  /** True when the profile already lists a mortgage with something owing. */
+  mortgage?: boolean;
+}
+
+/**
+ * What the profile or the help answers already say, so the question isn't asked: picking "Pick
+ * a better credit card" or having a card says yes to cards, a mortgage in the profile says you
+ * own with a mortgage and rent paid says you rent, a household in the profile gives the family
+ * answer, and being in a shared budget says yes to sharing costs.
+ */
+export function impliedSetup(ctx: SetupContext): Partial<SetupAnswers> {
+  const family = familyFrom(ctx.household);
+  return {
+    ...(ctx.answers.includes("cards") || ctx.currentCard !== "none" ? { cards: "yes" as const } : {}),
+    ...(ctx.mortgage ? { housing: "mortgage" as const } : (ctx.rentPaid ?? 0) > 0 ? { housing: "rent" as const } : {}),
+    ...(family ? { family } : {}),
+    ...(ctx.inSharedBudget ? { shares: "yes" as const } : {}),
+  };
+}
+
+/** The setup questions to ask: each one only when the profile and help answers don't already answer it. */
+export function setupQuestions(ctx: SetupContext): SetupQuestion[] {
+  const known = impliedSetup(ctx);
+  return SETUP_QUESTIONS.filter((q) => known[q] === undefined);
+}
+
+/**
+ * Setup part 2 (lib/profile/aims.ts): which stacks come first for each of the three internal
+ * profiles of who a person is. Only the order changes: a stack the person didn't have on isn't
+ * added, and the rest keep their order after these.
+ */
+export const KIND_FIRST: Record<"builder" | "starter" | "optimizer", StackId[]> = {
+  starter: ["budget", "pay", "goals", "found", "next", "loan", "benefits"],
+  builder: ["found", "goals", "budget", "room", "family", "shared", "worth"],
+  optimizer: ["worth", "room", "found", "gains", "guard", "pension", "cards"],
+};
+
+/** The shown stacks reordered for one internal profile: its first stacks in its order, then the rest as they were. */
+export function orderForKind(shown: readonly StackId[], kind: keyof typeof KIND_FIRST): StackId[] {
+  const first = KIND_FIRST[kind].filter((id) => shown.includes(id));
+  return [...new Set([...first, ...shown])];
 }

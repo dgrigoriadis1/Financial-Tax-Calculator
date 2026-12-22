@@ -15,9 +15,9 @@ From Dimitri, Dec 19, 2026, on a reel listing what breaks apps in real life: "Se
 | 9 | The server errors and the page shows nothing | Every route has an error screen with what happened in plain words and a way back (`error.tsx`, `not-found.tsx`); no blank screens; no personal data in the message | Browser test forcing a server error |
 | 10 | A link or reminder points to something deleted (a shared budget left, a removed plan) | A friendly "This was removed" page, not a crash | Test opening a deleted item's link |
 | 11 | Connection lost right after a payment | Not applicable while Anna is free and takes no payments; applies before any paid plan: confirm on the server, show the real status, never charge twice. Full payment rules: `docs/SECURITY-LAUNCH.md`, Payments (P1 to P13) | Added when payments are built |
-| 12 | Permissions change while a page is open (removed from a shared budget, edit rights taken away) | The next save is refused on the server by RLS; the page says "You no longer have access to this" and reloads the right data; nothing half-saved | Test: remove a member, then save from their open page |
-| 13 | Huge or odd input (a pasted essay in a name, 50 digits in an amount, emoji, a 10,000-row file) | Server limits on every field length and number range (zod); file row caps; a plain message, never a hang or a crash | Unit tests at and past each limit |
-| 14 | The app is closed or the phone locks mid-action | Unsaved typing kept in the browser and offered back on return; a save that reached the server is shown as saved, not redone | Browser test: reload mid-edit, check the draft comes back |
+| 12 | Permissions change while a page is open (removed from a shared budget, edit rights taken away) | The next save is refused on the server by RLS; the page says "You no longer have access to this" and reloads the right data; nothing half-saved | Test: remove a member, then save from their open page. Built Dec 22: `saveRefusal` (signed out, removed, look-only, someone saved first) checked before every shared save and again when the write changes nothing; the page names the reason and offers Load the latest version or Sign in again. `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`; live check on the release list |
+| 13 | Huge or odd input (a pasted essay in a name, 50 digits in an amount, emoji, a 10,000-row file) | Server limits on every field length and number range (zod); file row caps; a plain message, never a hang or a crash | Unit tests at and past each limit. Built Dec 22: `lib/security/text.ts` cleans every saved name, note, nickname and feedback message (one line, no invisible characters or half emoji, limit counted in characters a person sees); number fields held at $100,000,000 (`typedAmount`), the money field says so; statements capped at 2 MB and 5,000 rows. `tests/resilience-cases.test.ts`, `e2e/resilience.spec.ts` (every page at 320 px with an odd profile) |
+| 14 | The app is closed or the phone locks mid-action | Unsaved typing kept in the browser and offered back on return; a save that reached the server is shown as saved, not redone | Browser test: reload mid-edit, check the draft comes back. Built Dec 22: the profile saves on this device as it's typed (`anna_profile_unsaved` marks what the account hasn't got); the shared budget keeps a draft (`anna_shared_draft`) and offers it back. `e2e/resilience.spec.ts`, `tests/resilience-pages.test.ts` |
 
 ## Release test (before going public, and before any big release)
 
@@ -35,6 +35,23 @@ Six areas, each mapped to the cases above:
 | Repeated actions | Double taps, refreshes, retries, the same request twice | 6, 11 |
 | Stale states | Expired sign-in, old cache, changed permissions | 7, 10, 12 |
 | Broken dependencies | Supabase down or asleep, an outside service down, a payment failing | 3, 4, 5, 9, 11 |
+
+### What runs where
+
+`web/e2e/release.spec.ts` walks the six areas in English and French and runs in CI with every push; `web/e2e/resilience.spec.ts` adds cases 13 and 14 on every page. Run them alone before a release with `cd web && npm run build && npx playwright test release resilience`.
+
+These items need a live site with real accounts and can't run in CI; the spec lists them as skipped, and the tester runs them by hand on the preview once accounts are on:
+
+| Area | Item | Case | Why it needs the live site |
+| --- | --- | --- | --- |
+| Interrupted flows | Very slow connection (3G) on signed-in pages | 2 | Needs the real database behind a throttled network |
+| Interrupted flows | Database takes 30 seconds or is waking up | 4 | Needs control over the database |
+| Repeated actions | Shared budget Save tapped twice; the same invite used twice | 6 | Needs two signed-in accounts |
+| Stale states | Sign-in expires mid-edit, then sign in again and the change saves | 7 | Needs an email sign-in |
+| Stale states | Removed from a shared budget, or made look-only, while its page is open | 12 | Needs two signed-in accounts |
+| Stale states | A signed-in profile change, page closed before it saved, sent up on the next visit | 14 | Needs a signed-in account |
+| Broken dependencies | Supabase paused while signed in | 4, 5 | Needs control over the database |
+| Broken dependencies | A payment failing | 11 | Not applicable while Anna is free |
 
 Every finding is written as: Scenario, Expected, Actual, Risk, Test (the test that now covers it). Severity:
 

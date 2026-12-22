@@ -10,7 +10,10 @@ import { HideAmountsToggle } from "@/lib/ui/HideAmounts";
 
 /**
  * The one and only site navigation. Every page gets it from app/layout.tsx,
- * so it is identical everywhere by construction.
+ * so it is identical everywhere by construction. On phones the floating tab bar
+ * (components/TabPill.tsx) carries Dashboard, Budget and Money check, so the Menu
+ * hides those three ("in-pill") and keeps the rest: settings, search, hide amounts,
+ * sign in or out and the language.
  */
 export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
   return (
@@ -24,14 +27,14 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         <HeaderTitle />
         <NavToggle label={t.nav.menu}>
           <ul className="nav-list" id="site-nav-list">
-            <li><Link href="/dashboard">{t.nav.dashboard}</Link></li>
-            <li><Link href="/check">{t.nav.moneyCheck}</Link></li>
-            <li><Link href="/budget">{t.nav.budget}</Link></li>
+            <li className="in-pill"><Link href="/dashboard">{t.nav.dashboard}</Link></li>
+            <li className="in-pill"><Link href="/check">{t.nav.moneyCheck}</Link></li>
+            <li className="in-pill"><Link href="/budget">{t.nav.budget}</Link></li>
             <li><Link href="/tools/savings-room">{t.nav.savingsRoom}</Link></li>
             <li><Link href="/tools/benefits">{t.nav.benefits}</Link></li>
             <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>
             <li><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
-            <li><Link href="/profile">{t.nav.myDetails}</Link></li>
+            <li><Link href="/settings">{t.nav.settings}</Link></li>
             <li>
               <PageSearch
                 label={t.nav.search}
@@ -51,12 +54,14 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                   { href: "/tools/credit-cards", label: t.nav.creditCards },
                   { href: "/tools/rate-change", label: t.nav.rateChange },
                   { href: "/tools/next-1000", label: t.nav.next1000 },
+                  { href: "/tools/credit-score", label: t.nav.creditScore },
                   { href: "/tools/pension-timing", label: t.nav.pensionTiming },
                   { href: "/net-worth", label: t.nav.netWorth },
                   { href: "/family", label: t.family.title },
                   { href: "/connections", label: t.connections.title },
                   { href: "/tools/capital-gains", label: t.nav.capitalGains },
                   { href: "/summary", label: t.summary.link },
+                  { href: "/settings", label: t.nav.settings },
                   { href: "/profile", label: t.nav.myDetails },
                   { href: "/faq", label: t.nav.faq },
                   { href: "/data", label: t.nav.dataPage },
@@ -66,7 +71,6 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
             <li><HideAmountsToggle hideLabel={t.nav.hideAmounts} showLabel={t.nav.showAmounts} /></li>
             {signedIn ? (
               <>
-                <li><Link href="/account">{t.nav.account}</Link></li>
                 <li>
                   <form action={signOut}>
                     <button type="submit" className="link-button">{t.nav.signOut}</button>

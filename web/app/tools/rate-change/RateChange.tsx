@@ -1,8 +1,11 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import Link from "next/link";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { RichText } from "@/components/RichText";
+import { QuickQuestion } from "@/components/QuickQuestion";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
@@ -12,19 +15,20 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
   const r = t.rate;
+  const q = t.quick.rate;
   const { profile, update } = useProfile();
   const cost = rateChangeCost(profile.variableDebt);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", minimumFractionDigits: 2 }).format(n / 100);
   const dateName = (d: string) =>
-    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+    humanDate(d, locale, { relative: false, withYear: true });
   const rose = RATE_CHANGE.change > 0;
 
   return (
     <div>
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
-      <section className="card space-below">
+      <Card as="section" className="space-below">
         <h2 className="flush-top">{r.latestHeading}</h2>
         <p>
           {fill(rose ? r.latestUp : r.latestDown, {
@@ -36,13 +40,14 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
           })}
         </p>
         <p className="muted">{fill(r.next, { date: dateName(RATE_CHANGE.nextAnnouncement) })}</p>
-      </section>
+      </Card>
 
       <fieldset>
         <legend>{r.debtHeading}</legend>
         <label>
           {r.debt}
           <input
+            id="variable-debt"
             type="number"
             inputMode="decimal"
             min={0}
@@ -72,6 +77,19 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
         {" · "}
         <a href={RATE_CHANGE.primeSource} rel="noopener noreferrer" target="_blank">{r.sourcePrime}</a>
       </p>
+
+      {/* A thin page ends with one easy question (design hand-off step 4, item 5). */}
+      <QuickQuestion
+        name="rate"
+        heading={t.quick.heading}
+        question={q.question}
+        note={q.note}
+        options={[
+          { id: "yes", label: q.options.yes, reply: q.replies.yes, focus: "variable-debt" },
+          { id: "no", label: q.options.no, reply: q.replies.no, href: "/tools/next-1000", link: q.links.no },
+          { id: "unsure", label: q.options.unsure, reply: q.replies.unsure, href: "/net-worth", link: q.links.unsure },
+        ]}
+      />
     </div>
   );
 }

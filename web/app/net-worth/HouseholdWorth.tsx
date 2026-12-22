@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { shareMyWorth } from "@/app/budget/shared/actions";
 import { settle } from "@/lib/ui/safe";
+import { NETWORK, refusalMessage, type ActionRefusal, type ActionResult } from "@/lib/household/refusals";
 import type { SharedWorth } from "@/lib/household/schema";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { netWorth } from "@/lib/networth/engine";
@@ -27,7 +28,7 @@ export function HouseholdWorth({ t, locale, members }: { t: Dictionary; locale: 
   const { profile, ready } = useProfile();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<ActionRefusal | null>(null);
   const mine = useMemo(() => netWorth(profile.assets, profile.debts), [profile.assets, profile.debts]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
@@ -47,9 +48,9 @@ export function HouseholdWorth({ t, locale, members }: { t: Dictionary; locale: 
   const total = shared.reduce((s, m) => s + (m.worth?.net ?? 0), 0);
   const send = (value: SharedWorth | null) =>
     start(async () => {
-      const ok = await settle(() => shareMyWorth(value), false);
-      setFailed(!ok);
-      if (ok) router.refresh();
+      const r = await settle<ActionResult>(() => shareMyWorth(value), NETWORK);
+      setFailed(r.ok ? null : r.reason);
+      if (r.ok) router.refresh();
     });
 
   return (
@@ -79,7 +80,7 @@ export function HouseholdWorth({ t, locale, members }: { t: Dictionary; locale: 
           <button type="button" className="btn secondary" disabled={pending} onClick={() => send(null)}>{h.stop}</button>
         )}
       </div>
-      {failed && <p className="error" role="status">{h.error}</p>}
+      {failed && <p className="error" role="status">{failed === "error" ? h.error : refusalMessage(failed, t.shared)}</p>}
     </section>
   );
 }

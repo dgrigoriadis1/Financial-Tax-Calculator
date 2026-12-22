@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import Link from "next/link";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -18,7 +19,7 @@ export function StudentLoanCheck({ t, locale }: { t: Dictionary; locale: Locale 
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
-  const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
   if (!ready) return null;
 

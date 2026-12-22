@@ -1,5 +1,7 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DebtsEditor } from "@/components/DebtsEditor";
@@ -10,6 +12,7 @@ import { compareNext, NEXT_CHECKED_ON, optionLabel, type NextOption } from "@/li
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -27,12 +30,10 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
   const pct = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(v / 100);
-  const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
 
   const title = (o: NextOption) => optionLabel(o, debts, n, pct);
   const over = (o: NextOption) => {
@@ -79,7 +80,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
             const note = roomNote(o);
             const isTop = result.top === o;
             return (
-              <div className="card" key={o.id === "debt" ? `debt-${o.debtIndex}` : o.id}>
+              <Card key={o.id === "debt" ? `debt-${o.debtIndex}` : o.id}>
                 <h3>{title(o)}</h3>
                 {isTop && <p className="notice">{n.most}</p>}
                 <p className="stat-value">{o.total > 0 ? fill(n.back, { amount: money(o.total) }) : n.backNone}</p>
@@ -91,7 +92,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
                 </ul>
                 {o.benefitChanges.length > 0 && (
                   <details>
-                    <summary>{t.check.showMath}</summary>
+                    <summary><span className="learn-more">{t.check.showMath}</span></summary>
                     <ul>
                       {o.benefitChanges.map((c) => (
                         <li key={c.id}>{fill(n.benefitLine, { name: t.benefits.names[c.id], amount: money(c.change) })}</li>
@@ -115,7 +116,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
                     {o.room === "unknown" && <> <Link href="/tools/savings-room">{n.roomLink}</Link></>}
                   </p>
                 )}
-              </div>
+              </Card>
             );
           })}
         </div>

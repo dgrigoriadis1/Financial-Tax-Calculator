@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import { useRef } from "react";
 import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -7,11 +8,10 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { withLinked } from "@/lib/profile/source";
 import { DEBT_KINDS, MAX_DEBTS, type Debt, type DebtKind } from "@/lib/profile/schema";
 import { nextStatementDate, overallUtilization, utilization, UTILIZATION_SOURCE } from "@/lib/credit/engine";
+import { typedAmount } from "@/lib/ui/money";
 
-const num = (raw: string) => {
-  const v = Number(raw);
-  return Number.isFinite(v) && v > 0 ? v : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 /** The profile's cards and loans, shared by Next $1,000 and the net worth page. */
 export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en" | "fr" }) {
@@ -31,7 +31,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
   const c = t.credit;
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const today = new Date().toISOString().slice(0, 10);
-  const dateName = (iso: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const dateName = (iso: string) => humanDate(iso, locale, { relative: false });
   const cards = debts.filter((d) => d.kind === "card" && (d.limit ?? 0) > 0);
   const overall = overallUtilization(debts.filter((d) => d.kind === "card" || d.kind === "line"));
   return (

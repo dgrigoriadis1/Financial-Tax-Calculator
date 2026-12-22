@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { DICT, PAGES, expectNoAxeProblems, useLocale, watchErrors, type Locale } from "./helpers";
 
 // Every page, in both languages: it loads, shows a heading, throws no errors,

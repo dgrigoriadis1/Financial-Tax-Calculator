@@ -24,6 +24,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Student loan check | monthly payment | Profile (`studentLoanPayment`) | Already in the profile |
 | Rate change `/tools/rate-change` | variable-rate debt | Profile (`variableDebt`) | Already in the profile |
 | Next $1,000 `/tools/next-1000` | debts, budget | Profile | Already in the profile |
+| Credit picture `/tools/credit-score` (Dec 22) | missed payments, oldest account, applications in 12 months, own score with source and date; cards and limits | Profile (`credit`; cards and limits in `debts`) | New fields in the profile; nothing kept elsewhere |
 | Next $1,000 | the amount to place ($1,000 by default) | Component state | Kept: a what-if |
 | Pension timing `/tools/pension-timing` | CPP at 65, years in Canada, other retirement income, age to plan to | Was component state only | **Moved** to profile `pensions` |
 | Capital gains `/tools/capital-gains` | trade file | Never stored, by design | Kept: read in the browser and dropped (privacy) |
@@ -32,6 +33,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Statement upload `/budget/statement` | statement file | Never stored, by design | Kept: only the monthly totals the person applies go to profile `spend` |
 | Statement upload | categories changed by merchant | Profile (`merchantCategories`) | Already in the profile |
 | Shared budget `/budget/shared` | household costs, members, nicknames, invites | `households`, `household_members` tables | Kept separate: several people, each with their own row rules (RLS); not one person's profile |
+| Shared budget, unsaved changes (Dec 22) | the shared items typed since the last Save | This browser only (`anna_shared_draft`, `lib/household/draft.ts`) | Kept: a draft of someone else's shared data, dropped once saved, discarded or access ends; offered back after a close or reload (docs/RESILIENCE.md cases 12 and 14) |
 | Calendar feed | private feed token | `calendar_feeds` table | Kept separate: a secret link, not a figure |
 | Net worth `/net-worth` | accounts, target mix, monthly history | Profile (`assets`, `targetMix`, `worthHistory`) | Already in the profile |
 | Net worth | "where new money goes" amount, a past month being typed | Component state | Kept: a what-if and a form draft |
@@ -40,8 +42,11 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Family `/family` | children, RESP | Profile (`household`, `guard.resp`) | Already in the profile |
 | Parental leave `/family/leave` | start date, plan, who's on leave, weeks, employer top-up | Was component state only | **Moved** to profile `leave`. "Add the gap to my budget" still writes the planned cost to profile `budget` |
 | Dashboard `/dashboard` | which stacks show and their order | Profile (`stacks`) | Already in the profile |
-| Goals: first run `/start` and Your goals on `/budget` (Dec 21) | each goal's name, kind, cost, saved so far, month, pace | Profile (`goals`) | New field; the budget, paycheque split, dashboard plan and savings room read it. Profiles saved before it load with no goals |
+| Goals: first run `/start` and Your goals on `/budget` (Dec 21) | each goal's name, kind, cost, saved so far, month, pace, and its write-in in a few words (`note`, Dec 22, idea 29) | Profile (`goals`) | New field; the budget, paycheque split, dashboard plan and savings room read it. Profiles saved before it load with no goals |
 | First run `/start` | what you want help with, stacks to start | Profile (`stacks`); the answers themselves aren't kept | Only the stacks they start are saved |
+| First run `/start` setup questions (Dec 21, step 3 part 2; Dec 22 change) | pays with a credit card, rents or owns (`setup.housing`: rent, mortgage, owned, family), investments or a work pension, shares costs | Profile (`setup`) | The dashboard's suggestions read it. `setup.housing` is new on Dec 22 and reads as unanswered for profiles saved before it (`parseSetup`). "Who lives with you" (`setup.family`) is no longer asked; old answers still read, and otherwise it comes from `household`, which Benefits and Family edit |
+| Setup part 2, Home card and `/settings` (Dec 22) | what you want from Anna, how far ahead you plan, what's next and its cost, pace, done or put off | Profile (`aims`); a goal picked there goes to `goals`, the pace to each goal, the stack order to `stacks` | New field. The internal profile the answers point to is never stored: it's worked out from `aims` when the stacks are ordered |
+| One quick question on rate change, family, feedback, capital gains (Dec 22) | the answer picked | Not kept; capital gains' Yes sets profile `setup.invest` | The other answers only point to the page that adds the figure to the profile |
 | First run `/start` | salary and province on the first look | Profile (`income`, `province`) | Same fields every tool reads |
 | Profile `/profile`, summary `/summary`, data export `/data` | everything above | Profile | Read only; export now also lists tax slip, pension and currency figures |
 | Connections `/connections` | accounts, debts, purchases from a provider | Not stored: the page shows a made-up sample | No real provider yet (Dimitri's pick, `docs/COMPLIANCE.md` gap 8). Added `connectionChange` in `lib/connections/engine.ts`: a real connection writes accounts and debts into the profile (same account gets the new balance and keeps what the person typed); purchases go through the statement sorter into `spend`. What it writes carries `linked` (the account and when it was read), so the figure's source line says "From <account>, linked, updated <date>"; typing over it makes it the person's own again |
@@ -58,5 +63,6 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Session key `anna-counted` | tools already counted this visit | Stops double counting; no amounts |
 | Cookies | language, sign-in session, shared-budget invite while signing in | Not figures |
 | `audit_events` table | account security log | Security record |
+| `request_slots` table, through `take_request_slot` | a hash of the visitor's address and which form, under an hour | Abuse limit on sign-in, feedback and counts; nothing about money |
 
 No tool had its own browser key for money figures, so there was nothing to migrate. Profiles saved before this change load as before: each new field has a default (`.catch`), tested in `web/tests/profile.test.ts`.

@@ -249,6 +249,42 @@ export function calcCardValue(
   };
 }
 
+/** The card that earns the most on one kind of spending. */
+export interface CategoryBest {
+  category: SpendCategory;
+  monthly: number;
+  card: Card;
+  /** What that card earns on this spending in a year, in dollars (foreign spending net of the card's fee). */
+  annualValue: number;
+}
+
+/**
+ * Best card for each spend (design, Dec 21, 2026: the Cards stack): for every category the person
+ * spends in, the card that earns the most on that spending alone, biggest spending first. Fees and
+ * perks belong to the whole card, so they're left to the optimizer's ranking; cards not checked for
+ * 60 days and cards whose income minimum is above the person's income are left out.
+ */
+export function bestByCategory(cards: Card[], spend: MonthlySpend, opts: { income?: number; travel?: TravelHabit; pointValue?: PointValue } = {}): CategoryBest[] {
+  const income = nonNeg(opts.income);
+  const pool = cards.filter((c) => !c.stale && (income === 0 || income >= nonNeg(c.incomePersonal)));
+  const values = pool.map((card) => ({ card, cats: calcCardValue(card, spend, opts.travel, opts.pointValue).categories }));
+  const out: CategoryBest[] = [];
+  for (const category of SPEND_CATEGORIES) {
+    const monthly = nonNeg(spend[category]);
+    if (!monthly) continue;
+    let best: CategoryBest | null = null;
+    for (const { card, cats } of values) {
+      const c = cats.find((x) => x.category === category);
+      if (!c) continue;
+      const fx = category === "foreign" ? (12 * monthly * nonNeg(card.fxFeePct)) / 100 : 0;
+      const annualValue = c.annualValue - fx;
+      if (annualValue > 0 && (!best || annualValue > best.annualValue)) best = { category, monthly, card, annualValue };
+    }
+    if (best) out.push(best);
+  }
+  return out.sort((a, b) => b.monthly - a.monthly);
+}
+
 export type RankMethod = "net" | "firstYear" | "perks" | "points";
 
 export interface RankedCard {

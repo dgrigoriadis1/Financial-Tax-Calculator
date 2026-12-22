@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import Link from "next/link";
 import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
@@ -35,7 +36,7 @@ export function SummaryView({ t, locale, cards }: { t: Dictionary; locale: Local
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n);
-  const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
   if (!ready) return null;
   if (!hasDetails(profile)) {

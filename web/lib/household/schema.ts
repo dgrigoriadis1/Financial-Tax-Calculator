@@ -8,6 +8,7 @@ import { z } from "zod";
 import { monthlyShare } from "../budget/engine";
 import { MAX_ITEMS, parseBudget, type Bill, type Budget, type Planned } from "../budget/schema";
 import { parseProfile, type Profile } from "../profile/schema";
+import { cleanText } from "../security/text";
 
 export const MAX_MEMBERS = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -120,8 +121,32 @@ export function withShared(budget: Budget, mine: MyShared | null): Budget {
   return { ...budget, bills: [...budget.bills, ...mine.bills], planned: [...budget.planned, ...mine.planned] };
 }
 
+/**
+ * Why a save of the shared items is refused, or null when it may go ahead (docs/RESILIENCE.md
+ * case 12: permissions change while a page is open). Checked on the server before every save;
+ * the database's row rules refuse the write too.
+ * - signedOut: the sign-in ended; the page keeps the changes and asks to sign in again.
+ * - removed: this person is no longer in the shared budget.
+ * - lookOnly: their edit rights were taken away.
+ * - conflict: someone saved after this page opened.
+ */
+export type SaveRefusal = "signedOut" | "removed" | "lookOnly" | "conflict";
+
+export function saveRefusal(args: {
+  signedIn: boolean;
+  home: { updatedAt: string; members: Pick<Member, "isMe" | "canEdit">[] } | null;
+  seenUpdatedAt: unknown;
+}): SaveRefusal | null {
+  if (!args.signedIn) return "signedOut";
+  const me = args.home?.members.find((m) => m.isMe);
+  if (!args.home || !me) return "removed";
+  if (!me.canEdit) return "lookOnly";
+  if (String(args.seenUpdatedAt ?? "") !== args.home.updatedAt) return "conflict";
+  return null;
+}
+
 /** What the page sends to save: shared data cleaned, with shares only for current members. */
-export const nicknameSchema = z.string().transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 40));
+export const nicknameSchema = z.unknown().transform((s) => cleanText(s, 40));
 
 export function cleanForSave(raw: unknown, memberIds: string[]): SharedData {
   const data = parseShared(raw);

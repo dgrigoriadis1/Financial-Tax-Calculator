@@ -31,6 +31,8 @@ const BROWSER_STORAGE: Record<string, string> = {
   "components/LookPicker.tsx": "look and colour preferences, not money",
   "lib/ui/HideAmounts.tsx": "the hide-amounts switch, not money",
   "components/WasThisUseful.tsx": "which tools were already counted this visit (sessionStorage), no amounts",
+  "lib/household/draft.ts": "unsaved shared-budget changes, kept on this device only until saved (docs/RESILIENCE.md cases 12 and 14)",
+  "lib/feedback/draft.ts": "the feedback box's words, kept on this device only until sent (docs/RESILIENCE.md case 7)",
 };
 
 /** Files allowed to set cookies, and why. */
@@ -62,6 +64,7 @@ const FUNCTIONS: Record<string, string> = {
   set_member_can_edit: "shared budget",
   leave_household: "shared budget",
   join_household: "shared budget",
+  take_request_slot: "abuse limit on sign-in, feedback and counts: a hashed address kept under an hour, no profile data",
 };
 
 const found = (re: RegExp) =>
