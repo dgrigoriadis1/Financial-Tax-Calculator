@@ -75,6 +75,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 35. **Make Anna feel fast** (Dec 22, R&R): optimistic saves on the dashboard and settings, and signed-in pages that open on last time's numbers then refresh. Rules in `docs/design/speed.md`. Owner: builder; tester checks. Built Dec 22 on `speed-rules` (3.55); tips 4 to 7 wait for images, server search and long lists.
 36. **Small UI details** (Dec 22, R&R): shortcut hint on search, 44 px tap area on small icons, back gesture closes sheets, swipe to close sheets, interruptible motion, view transitions from stacks; Design tries continuous corners. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks.
 37. **Website hero polish** (Dec 22, R&R): Design blocks out the hero at three sizes, tries one big word behind the stack and a glass card for Start; Build keeps the top bar slim and the motion budget. Rules at the end of `docs/design/opening-screen.md`. Owners: design prep, builder.
+38. **Four UI functions** (Dec 22, R&R): counts step with a plus that becomes a counter, a new stack shrinks toward the Home tab, the page pushes back under a sheet, share opens into its options (phone share sheet on phones). Design tries the shrinking field label. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks.
 
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
@@ -125,9 +126,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
-### 2026-12-22 (four UI functions from Dimitri's reel, backlog 38, 3.69)
+### 2026-12-22 (four UI functions from Dimitri's reel, backlog 38, 3.70)
 - **Done, by role:** Builder built the four "Add" rows of the Ten UI functions in `docs/design/ui-details.md`. The children counts in the benefits check are a plus that stretches into minus, number and plus, and folds back at zero. A stack added or pinned on Home shrinks toward the Home tab once. The page scales back slightly and dims under the Tools list and the page search (Reduce motion: dim only); not under the quick tour, whose ring must sit exactly on the page. The paycheque split and the shared budget invite get a Share button: the phone's own share sheet on phones, Copy and Email in place on computers. The calendar link stays copy only, since its own note says to keep it private. All after a tap only.
 - **Next:** Design checks the counter and the scale-back on a phone.
+
+### 2026-12-22 (UI functions)
+- **Done, by role:** Scout (Reels & Repos) checked Dimitri's ten UI functions reel against Anna in `docs/design/ui-details.md`: 3 have, 4 to add, 1 for Design to try, 2 not needed. Backlog item 38.
 
 ### 2026-12-22 (look backgrounds to Design step 15, 3.68)
 - **Done, by role:** Builder matched every look's background and colours to Design's step 15 file. Matchday is now the dark pitch at dusk and Downtown Skyscraper the light winter sky, so each painting sits on the page it was faded for; Arcade, Stack Ice and Stack Glass take the file's colours. The file also lists soft glows for Ember, Ice and Arcade; those are left out because Dimitri kept glows on the Liquid looks only, and Design has been asked. `npm run check` passes.
