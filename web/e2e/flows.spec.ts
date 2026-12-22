@@ -649,9 +649,17 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await next();
   await expect(page.getByRole("heading", { name: s.freqHeading })).toBeFocused();
   await page.getByRole("button", { name: s.skip, exact: true }).click();
+  // The setup questions can each be skipped; a skipped one turns nothing on.
+  for (const heading of [s.cardsHeading, s.familyHeading, s.investHeading, s.sharesHeading]) {
+    await expect(page.getByRole("heading", { name: heading })).toBeFocused();
+    await page.getByRole("button", { name: s.skip, exact: true }).click();
+  }
   await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
   for (const id of ["found", "pay", "budget", "profile", "goals"] as const) {
     await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
+  }
+  for (const id of ["cards", "benefits", "pension", "shared"] as const) {
+    await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toHaveCount(0);
   }
   await next();
 

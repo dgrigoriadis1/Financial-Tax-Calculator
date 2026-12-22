@@ -154,8 +154,9 @@ describe("first run: answers to stacks", () => {
     expect(stacksFor([])).toEqual(DEFAULT_STACKS);
     expect(stacksFor(["debt", "tax"])).toEqual([...DEFAULT_STACKS, "next", "worth", "room"]);
     expect(stacksFor(["save", "budget"])).toEqual([...DEFAULT_STACKS, "room"]);
-    // Budget, benefits and cards are already in the four (the money check holds cards and benefits).
-    expect(stacksFor(["budget", "benefits", "cards"])).toEqual(DEFAULT_STACKS);
+    // "Know where my money goes" points to Budget, already on; benefits and cards start their own stacks.
+    expect(stacksFor(["budget", "benefits", "cards"])).toEqual([...DEFAULT_STACKS, "benefits", "cards"]);
+    expect(stacksFor(["budget"])).toEqual(DEFAULT_STACKS);
     // A goal turns on Goals.
     expect(stacksFor(["budget"], true)).toEqual([...DEFAULT_STACKS, "goals"]);
   });

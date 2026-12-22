@@ -80,10 +80,10 @@ for (const locale of ["en", "fr"] as Locale[]) {
 
       // One goal, one detail a screen. The count grows once a goal is started.
       await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
-      await stepIs(2, 8);
+      await stepIs(2, 12);
       await expect(page.locator("main").getByRole("combobox")).toHaveCount(0);
       await page.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
-      await stepIs(2, 13);
+      await stepIs(2, 17);
       await expectNoAxeProblems(page);
       await next();
 
@@ -129,7 +129,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
 
       // Province as rows to tap, then pay on its own screen.
       await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
-      await stepIs(8, 13);
+      await stepIs(8, 17);
       await expect(page.locator("main").getByRole("combobox")).toHaveCount(0);
       await page.getByRole("radio", { name: PROVINCES.ON.name, exact: true }).check();
       await expectNoAxeProblems(page);
@@ -158,17 +158,51 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expectNoAxeProblems(page);
       await next();
 
+      // The setup questions (design, Dec 21, step3-setup.md section 2): one each, rows to tap, nothing picked.
+      await expect(page.getByRole("heading", { name: s.cardsHeading })).toBeFocused();
+      await stepIs(12, 17);
+      await expect(page.getByRole("radio", { name: s.yes, exact: true })).not.toBeChecked();
+      await page.getByRole("radio", { name: s.yes, exact: true }).check();
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.familyHeading })).toBeFocused();
+      for (const v of ["alone", "partner", "kids", "both"] as const) await expect(page.getByRole("radio", { name: s.family[v], exact: true })).not.toBeChecked();
+      await page.getByRole("radio", { name: s.family.kids, exact: true }).check();
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.investHeading })).toBeFocused();
+      await page.getByRole("radio", { name: s.invest.pension, exact: true }).check();
+      // Back keeps the answer, and the household question is still there to change.
+      await page.getByRole("button", { name: s.back, exact: true }).click();
+      await expect(page.getByRole("heading", { name: s.familyHeading })).toBeFocused();
+      await expect(page.getByRole("radio", { name: s.family.kids, exact: true })).toBeChecked();
+      await next();
+      await expect(page.getByRole("radio", { name: s.invest.pension, exact: true })).toBeChecked();
+      await expectNoAxeProblems(page);
+      await next();
+
+      await expect(page.getByRole("heading", { name: s.sharesHeading })).toBeFocused();
+      await page.getByRole("radio", { name: s.yes, exact: true }).check();
+      await expectNoAxeProblems(page);
+      await next();
+
       await expect(page.getByRole("heading", { name: s.planHeading })).toBeFocused();
-      for (const id of ["found", "pay", "budget", "profile", "room", "goals"] as const) {
+      for (const id of ["found", "pay", "budget", "profile", "room", "cards", "family", "benefits", "pension", "shared", "goals"] as const) {
         await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
       }
+      // A work pension turns on Pension, not capital gains.
+      await expect(page.getByRole("checkbox", { name: plain(t.stacks.names.gains) })).toHaveCount(0);
+      // Switched off here, Shared costs stays a suggestion on Home.
+      await page.getByRole("checkbox", { name: plain(t.stacks.names.shared) }).uncheck();
       await expect(page.getByText(lineRe(s.planTotal, { amount: money(push.monthly) }))).toBeVisible();
       await expectNoAxeProblems(page);
       await next();
 
       // The last look: the money check's result first, with its source and date, take-home second.
       await expect(page.getByRole("heading", { name: s.resultHeading })).toBeFocused();
-      await stepIs(13, 13);
+      await stepIs(17, 17);
       const found = page.getByText(lineRe(t.check.found, { amount: money(rrsp.amount) }));
       await expect(found).toBeVisible();
       await expect(page.getByText(t.figure.derived).first()).toBeVisible();
@@ -196,9 +230,15 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expectNoAxeProblems(page);
       await page.goto("/dashboard");
       const stacks = page.getByRole("region", { name: t.stacks.label });
-      for (const name of [plain(t.dash.foundTitle), t.dash.payTitle, t.dash.monthTitle, t.dash.profileTitle, t.dash.goalsTitle, t.dash.roomTitle]) {
+      for (const name of [plain(t.dash.foundTitle), t.dash.payTitle, t.dash.monthTitle, t.dash.profileTitle, t.dash.goalsTitle, t.dash.roomTitle, t.stacks.names.cards, t.stacks.names.family, t.stacks.names.benefits, t.stacks.names.pension]) {
         await expect(stacks.getByRole("heading", { name, exact: true })).toBeVisible();
       }
+      await expect(stacks.getByRole("heading", { name: t.stacks.names.shared, exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: t.stacks.add.replace("{name}", t.stacks.names.shared) })).toBeVisible();
+      // Children without ages yet: the Benefits stack asks for them; no card spending yet: Cards says what to add.
+      await expect(stacks.getByText(t.stacks.benefitsKids)).toBeVisible();
+      await expect(stacks.getByText(t.stacks.cardsNone)).toBeVisible();
+      await expect(stacks.getByText(lineRe(t.stacks.pensionSource, {}))).toBeVisible();
       await expectNoAxeProblems(page);
       expect(errors).toEqual([]);
     });
@@ -211,12 +251,14 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await page.getByRole("button", { name: s.next, exact: true }).click();
       await expectFitsWidth(page, 320);
       await page.getByRole("radio", { name: g.kinds.home, exact: true }).check();
-      const screens = [s.goalCostHeading, s.goalSavedHeading, s.goalDateHeading, s.paceHeading, s.goalsHeading, s.provinceHeading, s.payHeading, s.freqHeading, s.planHeading, s.resultHeading];
+      const screens = [s.goalCostHeading, s.goalSavedHeading, s.goalDateHeading, s.paceHeading, s.goalsHeading, s.provinceHeading, s.payHeading, s.freqHeading, s.cardsHeading, s.familyHeading, s.investHeading, s.sharesHeading, s.planHeading, s.resultHeading];
       for (const heading of screens) {
         await page.getByRole("button", { name: s.next, exact: true }).click();
         await expect(page.getByRole("heading", { name: heading })).toBeFocused();
         if (heading === s.goalCostHeading) await page.getByRole("textbox", { name: `${g.target}: ${g.kinds.home}`, exact: true }).fill("123456789");
         if (heading === s.payHeading) await page.getByRole("textbox", { name: s.payLabel, exact: true }).fill("85000");
+        if (heading === s.familyHeading) await page.getByRole("radio", { name: s.family.both, exact: true }).check();
+        if (heading === s.investHeading) await page.getByRole("radio", { name: s.invest.both, exact: true }).check();
         await expectFitsWidth(page, 320);
       }
       await expectNoAxeProblems(page);
