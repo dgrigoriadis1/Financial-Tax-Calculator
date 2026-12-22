@@ -168,7 +168,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               )}
             </Card>
             <Card>
-              <h3>{w.feesTitle}</h3>
+              <h3 id="fees-check">{w.feesTitle}</h3>
               {fees ? (
                 <>
                   <Figure {...fig} source={TYPED} amount={fees.yearly} line={w.feesLine} />

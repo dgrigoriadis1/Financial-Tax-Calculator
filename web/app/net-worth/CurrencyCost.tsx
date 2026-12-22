@@ -36,8 +36,8 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
   if (!ready) return null;
 
   return (
-    <section>
-      <h2>{f.title}</h2>
+    <section aria-labelledby="currency-cost">
+      <h2 id="currency-cost">{f.title}</h2>
       <p className="muted"><RichText text={f.intro} /></p>
       <fieldset>
         <legend>{f.inputs}</legend>
