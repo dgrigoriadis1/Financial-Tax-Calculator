@@ -38,6 +38,7 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
           ? [[t.pensions.cppAt65, p.pensions.cppAt65], [t.pensions.years, p.pensions.yearsInCanada], [t.pensions.other, p.pensions.otherIncome], [t.pensions.until, p.pensions.untilAge]]
           : []),
         ...(p.fx.yearly > 0 ? [[t.fx.yearly, p.fx.yearly], [t.fx.size, p.fx.size]] : []),
+        ...(p.brokerage.cash > 0 ? [[t.brokerage.cash, p.brokerage.cash]] : []),
         ...TAX_RETURN_NUMBERS.filter((k) => p.taxReturn[k] > 0).map((k) => [t.fields[k], p.taxReturn[k]]),
         ...p.goals.map((g) => [t.goals.exportRow.split("{name}").join(g.name).split("{date}").join(g.date), g.target]),
       ],

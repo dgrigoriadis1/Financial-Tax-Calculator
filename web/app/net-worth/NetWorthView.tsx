@@ -178,6 +178,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               ) : (
                 <p className="muted">{w.feesNone}</p>
               )}
+              <Link href="/tools/brokerage-cost">{t.brokerage.openFrom}</Link>
             </Card>
             <Card>
               <h3>{w.incomeTitle}</h3>
