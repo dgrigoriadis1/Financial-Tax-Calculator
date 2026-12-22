@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers";
 import { goalPlan } from "../lib/goals/engine";
 import type { Goal, GoalPace } from "../lib/goals/schema";
 import { takeHome } from "../lib/budget/takehome";

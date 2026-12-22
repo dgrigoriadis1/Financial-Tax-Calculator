@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers";
 import { DICT, PAGES, expectNoAxeProblems, useLocale, watchErrors, type Locale } from "./helpers";
 
 // docs/RESILIENCE.md cases 13 (huge or odd input) and 14 (the app closed mid-action), backlog

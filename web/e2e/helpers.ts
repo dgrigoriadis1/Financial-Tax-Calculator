@@ -1,5 +1,33 @@
-import { expect, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test as base, type BrowserContext, type Page } from "@playwright/test";
 import { en, fr, type Dictionary } from "../lib/i18n/dictionaries";
+
+/**
+ * While a page streams in, React keeps the resolved part in a hidden holder
+ * (div[hidden] with an id like "S:0") outside #main until it swaps it in, so for a
+ * moment every field and text on the page exists twice. Every test waits for that
+ * swap after goto and reload, so a locator never sees the hidden copy.
+ */
+async function streamSettled(page: Page) {
+  await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'), undefined, { timeout: 10000 }).catch(() => {});
+}
+
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    const reload = page.reload.bind(page);
+    page.goto = async (...args: Parameters<Page["goto"]>) => {
+      const response = await goto(...args);
+      await streamSettled(page);
+      return response;
+    };
+    page.reload = async (...args: Parameters<Page["reload"]>) => {
+      const response = await reload(...args);
+      await streamSettled(page);
+      return response;
+    };
+    await use(page);
+  },
+});
 
 export type Locale = "en" | "fr";
 export const DICT: Record<Locale, Dictionary> = { en, fr };

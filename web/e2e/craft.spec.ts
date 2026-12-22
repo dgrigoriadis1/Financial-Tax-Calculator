@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { DICT, PAGES, expectNoAxeProblems, plain, useLocale, type Locale } from "./helpers";
 
 // The 18 not-AI-made checks and the small transitions (docs/design/system.md, docs/design/transitions.md,
