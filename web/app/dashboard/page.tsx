@@ -8,6 +8,7 @@ export default async function DashboardPage() {
   const cards = await loadCards(locale);
   return (
     <>
+      <p className="slogan">{t.brand.slogan}</p>
       <h1>{t.dash.title}</h1>
       <p className="muted"><RichText text={t.dash.intro} /></p>
       <DashboardView t={t} locale={locale} cards={cards} />

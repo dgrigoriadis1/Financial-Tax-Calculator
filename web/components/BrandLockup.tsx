@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BRAND_NAME, frameWeights, LOGO_FRAMES, morphProgress, restOpacity } from "@/lib/ui/brand";
-import { LogoFrameSvg } from "./BrandMark";
+import { frameWeights, morphProgress, restOpacity } from "@/lib/ui/brand";
+import { NameLockupSvg } from "./BrandMark";
 
 /**
- * The name logo: the stacked A as the A of the name, then the rest of the name.
+ * The name logo: the stacked A as the A of the name, then the rest of the name, drawn as one SVG
+ * so the A's bottom sits on the letters' baseline (design hand-off step 4).
  * As the page scrolls the A turns into the block and the rest of the name fades,
  * following the scroll and reversing on the way back up (design hand-off, Dec 21).
  * With Reduce motion it stays the name logo. Decorative: the link around it is
@@ -16,8 +17,8 @@ export function BrandLockup() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const frames = Array.from(el.querySelectorAll<SVGElement>(".brand-frame"));
-    const rest = el.querySelector<HTMLElement>("[data-rest]");
+    const frames = Array.from(el.querySelectorAll<SVGElement>(".lockup-frame"));
+    const rest = el.querySelector<SVGElement>("[data-rest]");
     const reduce = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     let raf = 0;
     const paint = () => {
@@ -47,12 +48,7 @@ export function BrandLockup() {
   }, []);
   return (
     <span className="brand-lockup" ref={ref} aria-hidden="true">
-      <span className="brand-mark">
-        {LOGO_FRAMES.map((frame, k) => (
-          <LogoFrameSvg key={k} frame={frame} className="brand-frame" />
-        ))}
-      </span>
-      <span className="brand-rest" data-rest="">{BRAND_NAME.slice(1)}</span>
+      <NameLockupSvg className="brand-lockup-svg" />
     </span>
   );
 }

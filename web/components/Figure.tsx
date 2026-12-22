@@ -10,7 +10,7 @@ import { formatMoney } from "@/lib/ui/money";
 
 /**
  * A headline figure and where it came from (design hand-off, Dec 21, 2026; Dimitri: one living
- * financial profile behind every figure). The amount is in JetBrains Mono in the ink colour, red
+ * financial profile behind every figure). The amount is in Manrope with tabular digits, in the ink colour, red
  * only for money owed, with one small line beneath, a plain sentence with no separator (design
  * decision, Dec 21, 2026): "Entered by you in your profile" for typed figures, "Linked from
  * <account>, updated today" for figures a connection wrote, "Worked out from your profile" for

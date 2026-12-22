@@ -8,6 +8,10 @@ export const en = {
     title: "Anna: your whole financial picture, in one place",
     description: "Anna is a Canadian personal finance platform that works only for you. Not financial advice.",
   },
+  brand: {
+    // Dimitri, Dec 21, 2026: "for now just put “Offering a helping hand, wherever the stack takes you”".
+    slogan: "Offering a helping hand, wherever the stack takes you",
+  },
   nav: {
     skip: "Skip to content",
     home: "Home",
@@ -1661,6 +1665,9 @@ export const fr: Dictionary = {
   meta: {
     title: "Anna : toute votre situation financière, au même endroit",
     description: "Anna est une plateforme canadienne de finances personnelles qui travaille uniquement pour vous. Ceci n'est pas un conseil financier.",
+  },
+  brand: {
+    slogan: "Un coup de main, où que la pile vous mène",
   },
   nav: {
     skip: "Aller au contenu",

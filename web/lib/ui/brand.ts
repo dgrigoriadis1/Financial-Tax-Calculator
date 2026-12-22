@@ -1,7 +1,8 @@
 /**
  * Anna's logo (design hand-off, Dec 21, 2026: /mnt/project-files/anna-design/handoff/logo).
  *
- * - The name logo is the stacked A followed by the rest of the name ("nna") in Inter Tight 800.
+ * - The name logo is the stacked A followed by the rest of the name ("nna") in Manrope 800, drawn as
+ *   one SVG (logo/name-lockup.svg, step 4) so the A's bottom bars sit on the letters' baseline.
  * - The block is the standalone mark (app icon, browser tab, loading).
  * - On scroll the stacked A turns into the block through the hand-off's four
  *   frames (morph-0 to morph-3), following the scroll and reversing on the way up.
@@ -116,6 +117,22 @@ export const LOGO_FRAMES: LogoFrame[] = [
     ],
   },
 ];
+
+/**
+ * The name logo as one drawing (design hand-off step 4, logo/name-lockup.svg). The stacked A's box is
+ * frame 0's own viewBox placed at the origin, so its bars keep the hand-off's coordinates; the bottom
+ * bars end at y = 115 (100 + 15), the same y as the baseline of "nna". Dimitri, Dec 21, 2026: "the bottom
+ * of the logo should be aligned to the bottom of the letters when it spells out Anna".
+ */
+export const LOCKUP = {
+  viewBox: "0 18 318 97",
+  /** Where the A's morph frames sit: x, y, width, height (frame 0's viewBox, 0 0 110 125). */
+  aBox: [0, 0, 110, 125] as [number, number, number, number],
+  baseline: 115,
+  textX: 118,
+  textSize: 105,
+  textTracking: -4,
+} as const;
 
 /** The block alone: the last frame. */
 export const BLOCK_FRAME = LOGO_FRAMES[LOGO_FRAMES.length - 1];
