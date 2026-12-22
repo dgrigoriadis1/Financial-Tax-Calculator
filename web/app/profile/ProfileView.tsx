@@ -15,6 +15,7 @@ import { goalsMonthly } from "@/lib/goals/engine";
 import { PROVINCES } from "@/lib/tax/provinces";
 import { buildXlsx } from "@/lib/export/xlsx";
 import { profileSheets } from "@/lib/export/profile";
+import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
@@ -50,6 +51,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
   }
 
   const debtCount = profile.debts.filter((d) => d.balance > 0).length;
+  const creditEst = estimateCredit(profile.credit, profile.debts, profile.studentLoanPayment);
   const debtTotal = profile.debts.reduce((sum, d) => sum + d.balance, 0);
   const spendLines = SPEND_CATEGORIES.filter((c) => (profile.spend[c] ?? 0) > 0).map(
     (c) => `${t.cards.categories[c]}: ${money(profile.spend[c] ?? 0)}`,
@@ -115,6 +117,15 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dd>
           {debtCount > 0 ? fill(t.profile.debtsSummary, { count: String(debtCount), total: money(debtTotal) }) : t.profile.notSet}{" "}
           <Link href="/tools/next-1000">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.nav.creditScore}</dt>
+        <dd>
+          {profile.credit.score > 0
+            ? fill(t.stacks.creditYours, { score: String(profile.credit.score) })
+            : creditEst.known >= MIN_KNOWN
+              ? fill(t.stacks.creditLine, { low: String(creditEst.low), high: String(creditEst.high) })
+              : t.profile.notSet}{" "}
+          <Link href="/tools/credit-score">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.profile.countRow}</dt>
         <dd>

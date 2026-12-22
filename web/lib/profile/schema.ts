@@ -22,6 +22,7 @@ import { linkedSchema, withLinked, type Linked } from "./source";
 import { parseGoals, type Goal } from "../goals/schema";
 import { EMPTY_AIMS, parseAims, type Aims } from "./aims";
 import { cleanText } from "../security/text";
+import { EMPTY_CREDIT, parseCredit, type CreditHistory } from "../credit/estimate";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -88,6 +89,8 @@ export interface Profile {
   setup: SetupAnswers;
   /** Setup part 2's answers (what you want from Anna, horizon, what's next, pace) and whether it's done or put off (lib/profile/aims.ts). */
   aims: Aims;
+  /** What the credit estimate needs beyond cards and loans (missed payments, oldest account, applications) and the person's own score (lib/credit/estimate.ts). */
+  credit: CreditHistory;
 }
 
 /** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
@@ -258,6 +261,7 @@ export const EMPTY_PROFILE: Profile = {
   goals: [],
   setup: EMPTY_SETUP,
   aims: EMPTY_AIMS,
+  credit: EMPTY_CREDIT,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -475,6 +479,7 @@ const profileSchema = z.object({
   goals: z.unknown().transform(parseGoals),
   setup: z.unknown().transform(parseSetup),
   aims: z.unknown().transform(parseAims),
+  credit: z.unknown().transform(parseCredit),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -493,7 +498,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS);
 }
 
 /** True once any tax slip or receipt figure is in. */

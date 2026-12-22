@@ -24,6 +24,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Student loan check | monthly payment | Profile (`studentLoanPayment`) | Already in the profile |
 | Rate change `/tools/rate-change` | variable-rate debt | Profile (`variableDebt`) | Already in the profile |
 | Next $1,000 `/tools/next-1000` | debts, budget | Profile | Already in the profile |
+| Credit picture `/tools/credit-score` (Dec 22) | missed payments, oldest account, applications in 12 months, own score with source and date; cards and limits | Profile (`credit`; cards and limits in `debts`) | New fields in the profile; nothing kept elsewhere |
 | Next $1,000 | the amount to place ($1,000 by default) | Component state | Kept: a what-if |
 | Pension timing `/tools/pension-timing` | CPP at 65, years in Canada, other retirement income, age to plan to | Was component state only | **Moved** to profile `pensions` |
 | Capital gains `/tools/capital-gains` | trade file | Never stored, by design | Kept: read in the browser and dropped (privacy) |

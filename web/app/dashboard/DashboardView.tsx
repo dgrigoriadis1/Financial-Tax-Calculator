@@ -35,6 +35,7 @@ import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
 import { familySummary } from "@/lib/family/engine";
+import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -94,6 +95,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
     return checkBenefits({ province: profile.province, income: profile.income, workIncome: profile.income, household: profile.household }).filter((b) => b.status === "likely" || b.status === "reduced").length;
   }, [profile.province, profile.income, profile.household]);
   const pensionBest = useMemo(() => timingTable(profile.pensions), [profile.pensions]);
+  const creditEst = useMemo(() => estimateCredit(profile.credit, profile.debts, profile.studentLoanPayment), [profile.credit, profile.debts, profile.studentLoanPayment]);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(n / 100);
   const money = useMasked((n: number) => formatMoney(n, locale));
@@ -406,6 +408,23 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <h3>{st.names.gains}</h3>
             <p className="muted">{st.gainsLine}</p>
             <Link href="/tools/capital-gains">{st.gainsOpen}</Link>
+          </>
+        );
+      case "credit":
+        return (
+          <>
+            <h3>{st.names.credit}</h3>
+            {profile.credit.score > 0 ? (
+              <p className="stat-value">{fill(st.creditYours, { score: String(profile.credit.score) })}</p>
+            ) : creditEst.known >= MIN_KNOWN ? (
+              <>
+                <p className="stat-value">{fill(st.creditLine, { low: String(creditEst.low), high: String(creditEst.high) })}</p>
+                <p className="figure-source">{t.figure.derived}</p>
+              </>
+            ) : (
+              <p className="muted">{st.creditNone}</p>
+            )}
+            <Link href="/tools/credit-score">{st.creditOpen}</Link>
           </>
         );
     }

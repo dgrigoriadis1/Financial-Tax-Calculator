@@ -117,6 +117,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (credit picture, idea 28)
+- **Done, by role:** Builder added the credit picture (`/tools/credit-score`, Dimitri Dec 21): an estimated range on the 300 to 900 scale from the profile (missed payments, oldest account, applications in 12 months, card balances against limits, kinds of credit), the factor that weighs most in one profile-first sentence, Equifax Canada's bands, the free Equifax and TransUnion report links, and the person's own score shown first when added. Anna's own weights, said on the page; no bureau pull. New profile field `credit`; a `credit` home stack. Sources read Dec 22: FCAC, TransUnion Canada, Equifax Canada. Tests: `tests/credit-estimate.test.ts`, `e2e/credit-score.spec.ts`.
+- **Next:** tester runs the browser spec in CI and checks the page at 320 px in both languages; French review of the new copy; design prep compares with the canvas page "Your credit picture (estimate)".
+
 ### 2026-12-22 (goal write-in, idea 29; pill hidden on setup and sign-in, design check of PR 187)
 - **Done, by role:** Builder added "Explain your goal in a few words" (idea 29, Dimitri Dec 21): an optional 80-character write-in on each goal, with a live count, on the first goal screen of `/start` and on every goal in Your goals on `/budget` (add, edit, make vaguer or more precise any time); stored on the goal in the one profile and cleaned like other typed text. Builder also hid the floating pill on `/start`, `/sign-in` and the shared budget's join page, and rounded the Tools icon's squares. Tests: `tests/goals.test.ts`, `tests/tab-pill.test.ts`, `e2e/goals-profile.spec.ts`, `e2e/tab-pill.spec.ts`.
 - **Next:** tester checks both on the preview at 320 and 390 px in both languages; design prep confirms whether the pill should also hide on other pages with no tab (the hand-off's "any page where tabFor() returns null", such as `/faq`).

@@ -646,3 +646,10 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .toast { animation-name: fade-in; }
   .toast[data-state="closing"] { animation-name: fade-out; }
 }
+
+/* Credit picture (idea 28): the 300 to 900 scale with the estimated range on it, and the person's own score as a mark. */
+.credit-scale { position: relative; height: var(--space-3); margin: var(--space-4) 0 var(--space-1); border-radius: var(--radius-pill); background: var(--line); }
+.credit-scale-range { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--accent); }
+.credit-scale-mark { position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); width: var(--space-1); margin-left: calc(-1 * var(--space-1) / 2); border-radius: var(--radius-pill); background: var(--ink); }
+.credit-scale-ends { display: flex; justify-content: space-between; margin: 0; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.credit-fact { margin: var(--space-1) 0 0; }
