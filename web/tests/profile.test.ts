@@ -7,6 +7,7 @@ import { EMPTY_BUDGET } from "../lib/budget/schema";
 import { EMPTY_SETUP } from "../lib/profile/setup";
 import { EMPTY_CREDIT } from "../lib/credit/estimate";
 import { EMPTY_BROKERAGE } from "../lib/brokerage/engine";
+import { EMPTY_NOTICE } from "../lib/notice/saved";
 import { EMPTY_RAINY } from "../lib/rainy/schema";
 
 describe("shared profile", () => {
@@ -18,7 +19,7 @@ describe("shared profile", () => {
 
   it("keeps valid details and reads them back from JSON", () => {
     const p = parseProfile(JSON.stringify({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no" }));
-    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", rrspRoom: 0, tfsaRoom: 0, fhsaRoom: 0, budget: EMPTY_BUDGET, household: EMPTY_HOUSEHOLD, reminders: EMPTY_REMINDERS, variableDebt: 0, assets: [], worthHistory: [], targetMix: { stocks: 0, bonds: 0, cash: 0 }, idleCash: { balance: 0, chequingRate: 0, savingsRate: 0 }, home: EMPTY_HOME, debts: [], guard: EMPTY_GUARD, studentLoanPayment: 0, stacks: { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} }, countChecks: false, merchantCategories: {}, taxReturn: EMPTY_TAX_RETURN, pensions: EMPTY_PENSIONS, turned18: 0, fx: EMPTY_FX, leave: EMPTY_LEAVE, goals: [], setup: EMPTY_SETUP, aims: EMPTY_AIMS, credit: EMPTY_CREDIT, brokerage: EMPTY_BROKERAGE, tour: "", rainyDay: EMPTY_RAINY });
+    expect(p).toEqual({ province: "ON", income: 80000, rrsp: 5000, spend: { grocery: 600, other: 900 }, currentCard: "cibc-dividend-vi", travel: "no", rrspRoom: 0, tfsaRoom: 0, fhsaRoom: 0, budget: EMPTY_BUDGET, household: EMPTY_HOUSEHOLD, reminders: EMPTY_REMINDERS, variableDebt: 0, assets: [], worthHistory: [], targetMix: { stocks: 0, bonds: 0, cash: 0 }, idleCash: { balance: 0, chequingRate: 0, savingsRate: 0 }, home: EMPTY_HOME, debts: [], guard: EMPTY_GUARD, studentLoanPayment: 0, stacks: { order: [...DEFAULT_STACKS], hidden: [], custom: false, snoozed: {} }, countChecks: false, merchantCategories: {}, taxReturn: EMPTY_TAX_RETURN, pensions: EMPTY_PENSIONS, turned18: 0, fx: EMPTY_FX, leave: EMPTY_LEAVE, goals: [], setup: EMPTY_SETUP, aims: EMPTY_AIMS, credit: EMPTY_CREDIT, brokerage: EMPTY_BROKERAGE, tour: "", rainyDay: EMPTY_RAINY, notice: EMPTY_NOTICE });
   });
 
   it("cleans each field on its own instead of dropping the whole profile", () => {

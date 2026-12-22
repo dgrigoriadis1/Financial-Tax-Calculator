@@ -25,6 +25,7 @@ import { parseTour, type TourState } from "./tour";
 import { cleanText } from "../security/text";
 import { EMPTY_CREDIT, parseCredit, type CreditHistory } from "../credit/estimate";
 import { EMPTY_BROKERAGE, parseBrokerage, type BrokerageSetup } from "../brokerage/engine";
+import { EMPTY_NOTICE, parseSavedNotice, type SavedNotice } from "../notice/saved";
 import { EMPTY_RAINY, hasRainy, parseRainy, type RainyDay } from "../rainy/schema";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
@@ -98,6 +99,8 @@ export interface Profile {
   brokerage: BrokerageSetup;
   /** The quick tour after setup: "" none, "due" Home shows it, "seen" skipped or finished (lib/profile/tour.ts). */
   tour: TourState;
+  /** Figures read from the latest notice of assessment, never the file or its text (lib/notice/saved.ts). */
+  notice: SavedNotice;
   /** How the person sets their rainy day fund's target (idea 42, lib/rainy/schema.ts); what's saved is the goal of kind "emergency". */
   rainyDay: RainyDay;
 }
@@ -273,6 +276,7 @@ export const EMPTY_PROFILE: Profile = {
   credit: EMPTY_CREDIT,
   brokerage: EMPTY_BROKERAGE,
   tour: "",
+  notice: EMPTY_NOTICE,
   rainyDay: EMPTY_RAINY,
 };
 
@@ -494,6 +498,7 @@ const profileSchema = z.object({
   credit: z.unknown().transform(parseCredit),
   brokerage: z.unknown().transform(parseBrokerage),
   tour: z.unknown().transform(parseTour),
+  notice: z.unknown().transform(parseSavedNotice),
   rainyDay: z.unknown().transform(parseRainy),
 });
 
@@ -513,7 +518,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || p.brokerage.id !== "" || p.brokerage.cash > 0 || hasRainy(p.rainyDay) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS);
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || p.brokerage.id !== "" || p.brokerage.cash > 0 || hasRainy(p.rainyDay) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS) || p.notice.taxYear > 0;
 }
 
 /** True once any tax slip or receipt figure is in. */
