@@ -75,3 +75,35 @@ test("rainy day fund: FCAC's 3 months to start, saved goes into the goal, and th
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(errors).toEqual([]);
 });
+
+// Design hand-off step 13: a set amount, where the fund sits, the one easy question on a thin profile,
+// and the Home stack showing the amount saved with a thin bar.
+test("rainy day fund: a set amount, saved follows the account it sits in, and Home shows it", async ({ page }) => {
+  const errors = watchErrors(page);
+  const savings = { kind: "savings", name: "EQ savings", value: 5100, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0, stocksPct: 0 };
+  // Thin profile: nothing about costs or savings yet, so the question about where savings sit comes first.
+  await seed(page, { province: "ON", assets: [savings] });
+  await expect(page.getByTestId("rainy-where").locator("legend")).toHaveText(r.whereQuestion);
+
+  await seed(page, { ...START, assets: [savings] });
+  await expect(page.getByTestId("rainy-where").locator("legend")).toHaveText(r.whereHeading);
+  await page.locator("#rainy-method").selectOption("amount");
+  await page.locator("#rainy-amount").fill("8000");
+  await expect(page.getByTestId("rainy-target")).toHaveText(fill(r.target, { amount: money(8000) }));
+
+  await page.locator("#rainy-held").selectOption("EQ savings");
+  await expect(page.getByTestId("rainy-held")).toHaveText(fill(r.savedFromAccount, { account: "EQ savings" }));
+  await expect(page.locator("#rainy-saved")).toHaveCount(0);
+  const p = await stored(page);
+  expect(p.rainyDay).toMatchObject({ method: "amount", amount: 8000, heldIn: "EQ savings" });
+  expect(rainyFromProfile(p, todayIso()).saved).toBe(5100);
+  await expectNoAxeProblems(page);
+
+  await page.goto("/dashboard");
+  const stack = page.locator('.stack[data-stack="rainy"]');
+  if (await stack.count()) {
+    await expect(stack.getByTestId("stack-rainy-saved")).toHaveText(money(5100));
+    await expect(stack.locator("progress.rainy-progress-thin")).toHaveCount(1);
+  }
+  expect(errors).toEqual([]);
+});

@@ -168,6 +168,11 @@
   --tour-muted: var(--pill-icon);
   --tour-on-ink: #ffffff;
   --radius-tour: 18px;
+  /* Squircle corners read smaller than round ones at the same radius (design step 12). */
+  --squircle-scale: 1.4;
+  --radius-squircle: calc(var(--radius) * var(--squircle-scale));
+  --radius-sheetsquircle: calc(var(--radius-lg) * var(--squircle-scale));
+  --radius-toursquircle: calc(var(--radius-tour) * var(--squircle-scale));
   --tour-tip-w: 310px;
   --tour-tip-wide: 360px;
   --tour-shadow: 0 16px 40px rgba(20, 20, 30, 0.28);
@@ -1027,6 +1032,20 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .rainy-progress::-webkit-progress-bar { background: var(--line); border-radius: var(--radius-pill); }
 .rainy-progress::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); }
 .rainy-progress::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
+/* The Home stack's bar is thin (design step 13): it describes, so no warning colour when it's low. */
+.rainy-progress-thin { height: var(--space-1); }
 .rainy-parts { margin: var(--space-1) 0; padding-left: var(--space-4); }
 .rainy-costs li { display: block; }
 .rainy-costs li > .btn { margin-top: var(--space-2); }
+
+/*
+ * Smooth (squircle) corners, design hand-off step 12 (R&R backlog 36, row 18): cards, panels,
+ * sheets and tour tips only, never pill shapes (the pill, buttons, chips, toggles are fully round).
+ * Only where the browser has corner-shape; a squircle reads smaller than a round corner at the
+ * same radius, so the radius goes up by 1.4 to keep the same visual size. Elsewhere nothing changes.
+ */
+@supports (corner-shape: squircle) {
+  .card, fieldset { corner-shape: squircle; border-radius: var(--radius-squircle); }
+  .tab-pill-sheet, dialog.page-search { corner-shape: squircle; border-radius: var(--radius-sheetsquircle); }
+  .tour-tip { corner-shape: squircle; border-radius: var(--radius-toursquircle); }
+}

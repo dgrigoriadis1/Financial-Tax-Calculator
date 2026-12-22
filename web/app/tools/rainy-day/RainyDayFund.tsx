@@ -12,6 +12,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import {
   findFund,
+  fundAccounts,
   MAX_COSTS,
   MAX_MONTHS,
   RAINY_BASES,
@@ -102,12 +103,47 @@ export function RainyDayFund({ t, locale }: { t: Dictionary; locale: Locale }) {
     const goals = withFund(profile.goals, { target: result.target, ...patch }, ctx);
     if (goals) update({ goals });
   };
+  /** Picking the account the fund sits in: the fund goal's saved amount takes that account's balance too, so the budget counts the same figure. */
+  const setHeld = (name: string) => {
+    const next = { ...settings, heldIn: name };
+    const after = rainyFromProfile({ ...profile, rainyDay: next }, today);
+    const goals = fund ? withFund(profile.goals, after.held ? { target: after.target, saved: after.saved } : { target: after.target }, ctx) : null;
+    update(goals ? { rainyDay: next, goals } : { rainyDay: next });
+  };
   const setCost = (id: string, patch: Partial<RainyCost>) => set({ costs: settings.costs.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
   const goalsFull = !fund && profile.goals.length >= MAX_GOALS;
   const stale = fund && Math.round(fund.target) !== result.target;
   const usesBase = settings.method === "months" || settings.method === "expenses";
   const usesPct = settings.method === "expenses" || settings.method === "income";
   const thisMonth = today.slice(0, 7);
+  const accounts = fundAccounts(profile.assets);
+  const held = result.held;
+  /** Thin profile (design step 13): no costs, nothing saved and no account picked, so one easy question goes first. */
+  const thin = result.costs.all === 0 && result.saved === 0 && !held;
+  const heldStale = held && fund && Math.round(fund.saved) !== Math.round(result.saved);
+  const where = (
+    <fieldset data-testid="rainy-where">
+      <legend>{thin ? r.whereQuestion : r.whereHeading}</legend>
+      {accounts.length > 0 ? (
+        <>
+          <div className="form-grid">
+            <label>
+              {r.whereLabel}
+              <select id="rainy-held" value={held ? held.name : ""} onChange={(e) => setHeld(e.target.value)}>
+                <option value="">{r.whereNone}</option>
+                {accounts.map((a) => (
+                  <option key={a.name} value={a.name}>{a.name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="muted">{r.whereHint}</p>
+        </>
+      ) : (
+        <p className="muted">{r.whereEmpty} <Link href="/net-worth">{r.whereLink}</Link></p>
+      )}
+    </fieldset>
+  );
   const words = { month: t.goals.dateMonth, year: t.goals.dateYear };
 
   return (
@@ -147,23 +183,41 @@ export function RainyDayFund({ t, locale }: { t: Dictionary; locale: Locale }) {
         )}
       </Card>
 
+      {thin && where}
+
       <fieldset>
         <legend>{r.savedHeading}</legend>
         {goalsFull ? (
           <p className="notice"><RichText text={fill(r.goalsFull, { n: String(MAX_GOALS) })} /> <Link href="/budget#goals">{t.goals.heading}</Link></p>
         ) : (
           <>
-            <div className="form-grid">
-              <label>
-                {r.savedLabel}
-                <input id="rainy-saved" type="number" inputMode="decimal" min={0} step={100} value={fund?.saved || ""} onChange={(e) => setFund({ saved: typedAmount(e.target.value) })} />
-              </label>
-            </div>
+            {held ? (
+              <>
+                <p data-testid="rainy-held">{fill(r.savedFromAccount, { account: held.name })}</p>
+                {heldStale && (
+                  <p data-testid="rainy-held-stale">
+                    {fill(r.goalSavedStale, { goal: money(fund.saved), account: held.name, saved: money(result.saved) })}{" "}
+                    <button type="button" className="btn secondary btn-small" onClick={() => setFund({ saved: result.saved })}>
+                      {fill(r.goalSavedUpdate, { saved: money(result.saved) })}
+                    </button>
+                  </p>
+                )}
+              </>
+            ) : (
+              <div className="form-grid">
+                <label>
+                  {r.savedLabel}
+                  <input id="rainy-saved" type="number" inputMode="decimal" min={0} step={100} value={fund?.saved || ""} onChange={(e) => setFund({ saved: typedAmount(e.target.value) })} />
+                </label>
+              </div>
+            )}
             <MonthYear id="rainy-date" label={r.dateLabel} value={fund?.date ?? `${thisYear + 1}-${thisMonth.slice(5)}`} onChange={(date) => setFund({ date })} locale={locale} thisYear={thisYear} words={words} />
             <p className="muted">{r.savedHint} <Link href="/budget#goals">{t.goals.heading}</Link></p>
           </>
         )}
       </fieldset>
+
+      {!thin && where}
 
       <fieldset>
         <legend>{r.howHeading}</legend>
@@ -190,6 +244,12 @@ export function RainyDayFund({ t, locale }: { t: Dictionary; locale: Locale }) {
             <label>
               {r.monthsLabel}
               <input id="rainy-months" type="number" inputMode="numeric" min={1} max={MAX_MONTHS} step={1} value={settings.months} onChange={(e) => { const n = whole(e.target.value, 1, MAX_MONTHS); if (n !== null) set({ months: n }); }} />
+            </label>
+          )}
+          {settings.method === "amount" && (
+            <label>
+              {r.amountLabel}
+              <input id="rainy-amount" type="number" inputMode="decimal" min={0} step={100} value={settings.amount || ""} onChange={(e) => set({ amount: typedAmount(e.target.value) })} />
             </label>
           )}
           {usesPct && (

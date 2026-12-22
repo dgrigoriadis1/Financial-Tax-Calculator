@@ -27,10 +27,11 @@ export const WEEKS_PER_YEAR = 52;
  * - "months": a number of months of their costs (FCAC's way, the default);
  * - "expenses": a share of a year of their costs;
  * - "income": a share of a year of their take-home pay (FCAC's other way);
+ * - "amount": a set amount they choose (design hand-off step 13);
  * - "costs": only the specific costs they list.
  * Listed costs are added on top of every way, so a known big bill can sit beside the months.
  */
-export const RAINY_METHODS = ["months", "expenses", "income", "costs"] as const;
+export const RAINY_METHODS = ["months", "expenses", "income", "amount", "costs"] as const;
 export type RainyMethod = (typeof RAINY_METHODS)[number];
 /** Which costs a month counts: all regular and everyday costs (FCAC's "regular expenses") or only essential ones. */
 export const RAINY_BASES = ["all", "essential"] as const;
@@ -57,6 +58,13 @@ export interface RainyDay {
   /** A weekly set-aside to show what it adds over a year. */
   weekly: number;
   costs: RainyCost[];
+  /** The set amount, for "amount". */
+  amount: number;
+  /**
+   * Where the fund sits (design hand-off step 13, optional): the name of an account in the profile's
+   * net worth list, so the saved figure follows that account. "" when not linked.
+   */
+  heldIn: string;
 }
 
 export const MAX_MONTHS = 24;
@@ -74,6 +82,8 @@ export const EMPTY_RAINY: RainyDay = {
   pct: Math.round((FCAC_MONTHS.low / 12) * 100),
   weekly: FCAC_WEEKLY,
   costs: [],
+  amount: 0,
+  heldIn: "",
 };
 
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_AMOUNT) : 0));
@@ -92,6 +102,8 @@ const rainySchema = z.object({
   pct: z.coerce.number().catch(EMPTY_RAINY.pct).transform((n) => (Number.isFinite(n) ? Math.min(200, Math.max(1, Math.round(n))) : EMPTY_RAINY.pct)),
   weekly: z.coerce.number().catch(EMPTY_RAINY.weekly).transform((n) => (Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n * 100) / 100, 10_000) : EMPTY_RAINY.weekly)),
   costs: z.unknown().transform(parseCosts),
+  amount,
+  heldIn: z.unknown().transform((s) => cleanText(s, 40)),
 });
 
 function parseCosts(raw: unknown): RainyCost[] {
