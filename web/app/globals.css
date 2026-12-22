@@ -106,6 +106,10 @@
   --dur-move: 200ms;
   --dur-sheet: 250ms;
   --ease: ease-out;
+  /* Menus and sheets open and close with transitions, so a second tap mid-move reverses them (backlog 36). */
+  --menu-from: scale(0.96) translateY(calc(-1 * var(--space-2)));
+  --sheet-from: scale(0.96) translateY(var(--space-2));
+  --menu-move: opacity var(--dur-move) var(--ease), transform var(--dur-move) var(--ease), translate var(--dur-move) var(--ease), display var(--dur-move) allow-discrete, overlay var(--dur-move) allow-discrete;
   /* Waits under 300 ms show nothing; loading layers then come in one after another. */
   --delay-wait: 300ms;
   --stagger: 60ms;
@@ -503,6 +507,10 @@ h1.display { font-size: var(--text-display); }
   padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--pill-sheet-bg); border: 1px solid var(--pill-edge); box-shadow: var(--pill-shadow);
 }
 .tab-pill-sheet[hidden] { display: none; }
+/* It grows up from the pill and shrinks back the same way, from wherever it is (backlog 36); a finger can pull it down to close it. */
+.tab-pill-sheet { transform-origin: bottom center; transition: var(--menu-move); translate: 0 var(--sheet-drag, 0); }
+.tab-pill-sheet[hidden] { opacity: 0; transform: var(--sheet-from); pointer-events: none; }
+@starting-style { .tab-pill-sheet:not([hidden]) { opacity: 0; transform: var(--sheet-from); } }
 .tab-pill-sheet-title { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--pill-icon); }
 .tab-pill-sheet ul { list-style: none; margin: 0; padding: 0; }
 .tab-pill-sheet a { display: flex; align-items: center; min-height: var(--tap); color: var(--pill-ink); font-weight: var(--weight-medium); text-decoration: none; }
@@ -553,6 +561,15 @@ h1.display { font-size: var(--text-display); }
 /* Page search dialog (Ctrl+K / Cmd+K): a sheet, so the larger radius. */
 dialog.page-search { width: min(32rem, 92vw); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--sheet, var(--card)); color: var(--ink); padding: var(--space-4); }
 dialog.page-search::backdrop { background: var(--scrim); }
+/* Opening and closing are transitions (backlog 36), so a close mid-opening reverses from where it is; a finger can pull it down to close it. */
+dialog.page-search { opacity: 0; transform: var(--menu-from); transform-origin: top center; transition: var(--menu-move); translate: 0 var(--sheet-drag, 0); }
+dialog.page-search[open] { opacity: 1; transform: none; }
+@starting-style { dialog.page-search[open] { opacity: 0; transform: var(--menu-from); } }
+dialog.page-search::backdrop { opacity: 0; transition: opacity var(--dur-move) var(--ease), display var(--dur-move) allow-discrete, overlay var(--dur-move) allow-discrete; }
+dialog.page-search[open]::backdrop { opacity: 1; }
+@starting-style { dialog.page-search[open]::backdrop { opacity: 0; } }
+/* While a finger pulls a sheet down it follows the finger exactly; letting go settles it back or closes it. */
+dialog.page-search[data-dragging], .tab-pill-sheet[data-dragging] { transition: none; }
 dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 /* The dialog sits inside the header but on a light card, so it uses the page's own link and focus colours. */
 .site-header dialog.page-search a { color: var(--accent); }
@@ -691,7 +708,9 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 .add-menu > summary::-webkit-details-marker { display: none; }
 .add-plus { transition: transform var(--dur-move) var(--ease); }
 .add-menu[open] .add-plus { transform: rotate(45deg); }
-.add-menu[open] .add-menu-body { transform-origin: top left; animation: menu-grow var(--dur-move) var(--ease); }
+/* The menu's content opens and closes with a transition, so tapping the plus again mid-move reverses it (backlog 36). */
+.add-menu::details-content { opacity: 0; transform: var(--menu-from); transform-origin: top left; transition: opacity var(--dur-move) var(--ease), transform var(--dur-move) var(--ease), content-visibility var(--dur-move) allow-discrete; }
+.add-menu[open]::details-content { opacity: 1; transform: none; }
 /* Row 6, icon swap: two icons in one spot cross-fade (eye and eye closed, copy and check, menu and close). */
 .icon-swap { display: inline-grid; flex: none; }
 .icon-swap > .icon { grid-area: 1 / 1; transition: opacity var(--dur-press) var(--ease), transform var(--dur-press) var(--ease); }
@@ -708,10 +727,13 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* Row 10, error shake: the field that failed shakes once, turns the owed colour and says why (aria-invalid plus its message). */
 [aria-invalid="true"] { border-color: var(--owed); animation: field-shake var(--dur-sheet) var(--ease); }
 @keyframes field-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--space-1))); } 75% { transform: translateX(var(--space-1)); } }
-/* Row 16, dropdown menu morph: menus grow from the button that opened them. */
-@media (max-width: 820px), (max-width: 1023px) and (pointer: coarse) { .site-nav.open .nav-list { transform-origin: top right; animation: menu-grow var(--dur-move) var(--ease); } }
-dialog.page-search[open] { transform-origin: top center; animation: menu-grow var(--dur-move) var(--ease); }
-@keyframes menu-grow { from { opacity: 0; transform: scale(0.96) translateY(calc(-1 * var(--space-2))); } to { opacity: 1; transform: none; } }
+/* Row 16, dropdown menu morph: menus grow from the button that opened them. They're transitions, not one-way
+   animations (backlog 36, interruptible), so closing one mid-opening reverses it from where it is. */
+@media (max-width: 820px), (max-width: 1023px) and (pointer: coarse) {
+  .site-nav .nav-list { opacity: 0; transform: var(--menu-from); transform-origin: top right; transition: var(--menu-move); }
+  .site-nav.open .nav-list { opacity: 1; transform: none; }
+  @starting-style { .site-nav.open .nav-list { opacity: 0; transform: var(--menu-from); } }
+}
 /* Row 17, toast: slides up when it opens, fades down when it closes (components/UndoToast.tsx). */
 .toast { animation: toast-in var(--dur-move) var(--ease); }
 .toast[data-state="closing"] { animation: toast-out var(--dur-move) var(--ease) forwards; }
@@ -912,6 +934,19 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .hero-name { position: static; grid-area: name; justify-content: flex-start; animation: none; }
 }
 
+/* ---- 20 small UI details (docs/design/ui-details.md, backlog 36) ---- */
+/* Row 4, shortcut hint: the search button shows its shortcut in a key label on computers (a mouse or trackpad), never on touch-only phones. */
+.key-hint { display: none; margin-left: var(--space-1); padding: 0 var(--space-1); border: 1px solid currentColor; border-radius: var(--radius-xs); font: inherit; font-size: var(--text-xs); font-weight: var(--weight-semibold); white-space: nowrap; }
+@media (any-hover: hover) and (any-pointer: fine) { .key-hint { display: inline-block; } }
+/* Row 13, hit slop: small buttons and icons keep their look but get an invisible tap area at least 44 by 44 px around them. */
+.tap-area, .btn-small, .link-button, .drag-handle { position: relative; }
+.tap-area::after, .btn-small::after, .link-button::after, .drag-handle::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
+/* Row 9, view transitions: the stack you open grows into its page (lib/ui/view-transition.ts). The stack carries the
+   name until the page changes; then the new page's main area takes it. */
+.stack[data-vt="from"], html[data-vt="into"] #main { view-transition-name: anna-stack; }
+::view-transition-group(anna-stack) { animation-duration: var(--dur-sheet); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-sheet); }
+
 /* Reduce motion: every transition above becomes a plain fade or nothing. */
 @media (prefers-reduced-motion: reduce) {
   /* The tour: the tip appears in place and the lit area jumps to the next part. */
@@ -920,7 +955,11 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .icon-swap > .icon, .add-plus, .learn-more::after, input[type="checkbox"]::before, .home-stack-layers li { transition: none; }
   .icon-swap .icon-on, .icon-swap[data-active="true"] .icon-off, .add-menu[open] .add-plus { transform: none; }
   .home-stack-layers:hover li, .home-stack-layers:active li { transform: none; }
-  .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text, .add-menu[open] .add-menu-body, .site-nav.open .nav-list, dialog.page-search[open] { animation: fade-in var(--dur-move) linear; }
+  .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text { animation: fade-in var(--dur-move) linear; }
+  /* Menus and sheets only fade: no growing, and a pulled sheet stays where it is until it closes. */
+  .site-nav .nav-list, .site-nav.open .nav-list, dialog.page-search, dialog.page-search[open], .tab-pill-sheet, .tab-pill-sheet[hidden], .add-menu::details-content { transform: none; translate: none; }
+  @starting-style { .site-nav.open .nav-list, dialog.page-search[open], .tab-pill-sheet:not([hidden]) { transform: none; } }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   .pin-button[data-pop] .icon, [aria-invalid="true"] { animation: none; }
   .success-check path { animation: none; stroke-dashoffset: 0; }
   .toast { animation-name: fade-in; }

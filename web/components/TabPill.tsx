@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./Icon";
+import { useBackClose, useSwipeDown } from "@/lib/ui/sheet";
 
 export type TabId = "home" | "budget" | "check" | "tools" | "profile";
 export const TAB_IDS: readonly TabId[] = ["home", "budget", "check", "tools", "profile"];
@@ -42,6 +43,8 @@ export function pillHidden(pathname: string): boolean {
  * Computers keep the top menu: the CSS shows the pill up to 820 px wide, where the top menu folds, and on every
  * touch screen (lib/ui/layout.ts, MEDIA.pill). On an iPad held sideways (1024 px and wider with touch) it sits
  * centred, 420 px wide (design hand-off step 10); a mouse and keyboard at any width over 820 px get no pill.
+ * The Tools list closes with Back and with a downward swipe, and reverses mid-move (docs/design/ui-details.md,
+ * rows 10 to 12, backlog 36).
  */
 export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "toolsList", string>; tools: { href: string; label: string }[] }) {
   const pathname = usePathname();
@@ -57,6 +60,10 @@ export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "t
     setOpen(false);
   }
 
+  const shut = useCallback(() => setOpen(false), []);
+  useBackClose(open, shut);
+  const swipe = useSwipeDown(shut);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -66,6 +73,8 @@ export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "t
     };
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node;
+      // A link outside (another tab) closes the list as it goes to its page, so leave that to the link's tap.
+      if (target instanceof Element && target.closest("a[href]")) return;
       if (!sheet.current?.contains(target) && !toolsButton.current?.contains(target)) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
@@ -80,7 +89,7 @@ export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "t
   const index = active ? TAB_IDS.indexOf(active) : -1;
   return (
     <nav className="tab-pill" aria-label={labels.label}>
-      <div className="tab-pill-sheet" id="tab-pill-tools" ref={sheet} hidden={!open}>
+      <div className="tab-pill-sheet" id="tab-pill-tools" ref={sheet} hidden={!open} {...swipe}>
         <p className="tab-pill-sheet-title" id="tab-pill-tools-title">{labels.toolsList}</p>
         <ul aria-labelledby="tab-pill-tools-title">
           {tools.map((tool) => (

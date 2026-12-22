@@ -37,6 +37,9 @@ export const en = {
     hideAmounts: "Hide amounts",
     showAmounts: "Show amounts",
     search: "Search",
+    // The search button's key label on computers (docs/design/ui-details.md row 4).
+    shortcutApple: "⌘K",
+    shortcutOther: "Ctrl K",
     searchPlaceholder: "Type a page name, like budget",
     searchEmpty: "No page matches that.",
     close: "Close",
@@ -1975,6 +1978,8 @@ export const fr: Dictionary = {
     hideAmounts: "Masquer les montants",
     showAmounts: "Afficher les montants",
     search: "Rechercher",
+    shortcutApple: "⌘K",
+    shortcutOther: "Ctrl K",
     searchPlaceholder: "Tapez le nom d'une page, comme budget",
     searchEmpty: "Aucune page ne correspond.",
     close: "Fermer",

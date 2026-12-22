@@ -86,8 +86,10 @@ test("row 16: the phone menu grows from its button and its icon turns into a clo
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(toggle.locator(".icon-swap")).toHaveAttribute("data-active", "true");
-  const name = await page.locator("#site-nav-list").evaluate((el) => getComputedStyle(el).animationName);
-  expect(name).toBe("menu-grow");
+  // A transition, not a one-way animation, so closing it mid-opening reverses it (backlog 36).
+  const moves = await page.locator("#site-nav-list").evaluate((el) => getComputedStyle(el).transitionProperty);
+  expect(moves).toContain("opacity");
+  expect(moves).toContain("transform");
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(wide).toBeLessThanOrEqual(320);
 });
