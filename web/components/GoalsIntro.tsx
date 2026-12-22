@@ -64,14 +64,15 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
   // The goals as they'd be after Finish, at each pace, for the pace screen's amounts.
   const preview = (pace: Aims["pace"]) => finishAims(current, { ...aims, pace }, today, makeGoal, cost, shown).goals;
 
-  const answer = (change: Partial<Aims>) => update({ aims: { ...aims, ...change } });
+  // Answers are taps: they show at once and are put back if the account save fails (docs/design/speed.md tip 2).
+  const answer = (change: Partial<Aims>) => update({ aims: { ...aims, ...change } }, { optimistic: true });
   const go = (next: Screen | null) => {
     moved.current = true;
     setScreen(next);
   };
   const finish = () => {
     const done = finishAims(current, aims, today, makeGoal, cost, shown);
-    update({ aims: done.aims, goals: done.goals, stacks: done.stacks });
+    update({ aims: done.aims, goals: done.goals, stacks: done.stacks }, { optimistic: true });
     go("done");
   };
   const forward = () => (at + 1 < questions.length ? go(questions[at + 1]) : finish());

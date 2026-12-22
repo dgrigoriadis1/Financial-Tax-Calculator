@@ -12,7 +12,7 @@ export function TourReplay({ label }: { label: string }) {
       type="button"
       className="btn secondary"
       onClick={() => {
-        update({ tour: "due" });
+        update({ tour: "due" }, { optimistic: true });
         router.push("/dashboard");
       }}
     >
