@@ -52,3 +52,7 @@ Both are scheduled tasks set from the main channel; each wakes the build thread,
 The same steps for cards that have a welcome offer, read with Firecrawl's change tracking so only pages that changed since the last read are compared in detail. About 15 credits a run. A changed offer is updated the same day, so offers are never more than about 3 days behind.
 
 Nothing in either run is published, sent or paid for; a refresh with nobody there opens the pull request and the merge waits for the next turn that allows it.
+
+## 7. Calendar re-checks done
+
+- **Dec 22, 2026, year-end check before Jan 1, 2027 (data steward):** about 32 Firecrawl page reads. Confirmed every 2027 tax figure (CRA indexation page, T4127 124th edition, CPP, CPP2 and EI pages, Revenu Québec 2027 changes, Québec Finance 2027 parameters), the 2026 figures, the 2027 TFSA, RRSP and FHSA limits and the RRSP deadline, and the benefit figures first read Dec 14. Corrected one: the 2027 Québec work premium ($1,207.33 to $1,244.91, threshold $12,808 to $13,132). Not yet published, so carried or worked out: 2026 NB428 and AB428 medical thresholds, 2027 medical thresholds for Ontario, Saskatchewan and NL. The CRA CWB page's tables didn't come through the reader; its 2025 amounts were confirmed on the CRA indexation page. Next: in January, read the 2026 NB428 and AB428 and each province's 2027 amounts.
