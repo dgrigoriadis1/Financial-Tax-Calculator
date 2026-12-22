@@ -564,8 +564,12 @@ h1 { text-wrap: balance; }
 .card-slot img, .card-slot-shape img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); }
 /* Check 14, keyboard-safe: a field scrolled into view stops clear of the phone keyboard and the sticky top bar. */
 input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--space-4)) var(--space-16); }
-/* Check 15, grouped settings: /settings, one card per group. */
-.settings-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--gap-card); }
+/* Check 15, grouped settings: /settings, one card per group, one setting per row (idea 30). */
+.settings-stack { display: grid; gap: var(--gap-card); max-width: var(--measure-text); }
+.settings-rows li { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.settings-rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+.settings-rows li > :first-child { flex: 1 1 var(--measure-field); }
+.settings-detail { display: block; font-size: var(--text-sm); overflow-wrap: anywhere; }
 .flush-bottom { margin-bottom: 0; }
 
 /* ---- Small transitions (docs/design/transitions.md, backlog item 28) ----

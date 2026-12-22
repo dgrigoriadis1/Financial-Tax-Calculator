@@ -1,8 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sameOrigin, takeSlot, visitorKey } from "@/lib/security/limits";
+import { oauthMethod } from "@/lib/settings/sign-in-methods";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -39,4 +41,22 @@ export async function requestMagicLink(_prev: SignInState, formData: FormData): 
     // Sign-in service unreachable or waking up: say so and keep the address.
     return { status: "error", email: typed };
   }
+}
+
+/**
+ * Starts a sign-in with a provider such as Google or Apple, only if lib/settings/sign-in-methods.ts
+ * has it switched on. None is today, so every call goes back to the sign-in page. The provider
+ * returns to /auth/callback, which finishes it like an email link.
+ */
+export async function signInWithProvider(formData: FormData): Promise<void> {
+  const method = oauthMethod(String(formData.get("method") ?? ""));
+  const supabase = method ? await createClient().catch(() => null) : null;
+  const h = await headers();
+  if (!method || !supabase || !sameOrigin(h)) redirect("/sign-in?link=provider");
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const { data, error } = await supabase.auth
+    .signInWithOAuth({ provider: method.provider, options: { redirectTo: `${origin}/auth/callback` } })
+    .catch(() => ({ data: { url: null }, error: true }));
+  if (error || !data.url) redirect("/sign-in?link=provider");
+  redirect(data.url);
 }
