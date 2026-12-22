@@ -126,6 +126,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (four UI functions from Dimitri's reel, backlog 38, 3.70)
+- **Done, by role:** Builder built the four "Add" rows of the Ten UI functions in `docs/design/ui-details.md`. The children counts in the benefits check are a plus that stretches into minus, number and plus, and folds back at zero. A stack added or pinned on Home shrinks toward the Home tab once. The page scales back slightly and dims under the Tools list and the page search (Reduce motion: dim only); not under the quick tour, whose ring must sit exactly on the page. The paycheque split and the shared budget invite get a Share button: the phone's own share sheet on phones, Copy and Email in place on computers. The calendar link stays copy only, since its own note says to keep it private. All after a tap only.
+- **Next:** Design checks the counter and the scale-back on a phone.
+
 ### 2026-12-22 (UI functions)
 - **Done, by role:** Scout (Reels & Repos) checked Dimitri's ten UI functions reel against Anna in `docs/design/ui-details.md`: 3 have, 4 to add, 1 for Design to try, 2 not needed. Backlog item 38.
 

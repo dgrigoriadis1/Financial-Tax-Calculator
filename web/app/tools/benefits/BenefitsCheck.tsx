@@ -12,11 +12,7 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { BENEFITS_CHECKED_ON, checkBenefits } from "@/lib/benefits/engine";
 import { MAX_CHILDREN } from "@/lib/profile/schema";
-
-const clampKids = (v: string) => {
-  const n = Math.floor(Number(v));
-  return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_CHILDREN) : 0;
-};
+import { CountStepper } from "@/components/CountStepper";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -80,30 +76,22 @@ export function BenefitsCheck({ t, locale }: { t: Dictionary; locale: Locale }) 
               />
             </label>
           )}
-          <label>
-            {b.childrenUnder6}
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={MAX_CHILDREN}
-              step={1}
-              value={household.childrenUnder6 || ""}
-              onChange={(e) => update({ household: { ...household, childrenUnder6: clampKids(e.target.value) } })}
-            />
-          </label>
-          <label>
-            {b.children6to17}
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={MAX_CHILDREN}
-              step={1}
-              value={household.children6to17 || ""}
-              onChange={(e) => update({ household: { ...household, children6to17: clampKids(e.target.value) } })}
-            />
-          </label>
+          <CountStepper
+            label={b.childrenUnder6}
+            value={household.childrenUnder6}
+            max={MAX_CHILDREN}
+            addLabel={t.ui.addOne}
+            takeLabel={t.ui.takeOne}
+            onChange={(n) => update({ household: { ...household, childrenUnder6: n } })}
+          />
+          <CountStepper
+            label={b.children6to17}
+            value={household.children6to17}
+            max={MAX_CHILDREN}
+            addLabel={t.ui.addOne}
+            takeLabel={t.ui.takeOne}
+            onChange={(n) => update({ household: { ...household, children6to17: n } })}
+          />
         </div>
       </fieldset>
 

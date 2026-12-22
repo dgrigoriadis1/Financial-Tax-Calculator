@@ -4,7 +4,7 @@ import { Card } from "@/components/Card";
 import { humanDate } from "@/lib/ui/dates";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { CopyButton } from "@/components/CopyButton";
+import { ShareButton } from "@/components/ShareButton";
 import { TableScroll } from "@/components/TableScroll";
 import { UndoToast } from "@/components/UndoToast";
 import Link from "next/link";
@@ -219,9 +219,9 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           {split.short && <p className="error">{fill(b.splitShort, { amount: money(-(split.lines.find((l) => l.id === "rest")?.amount ?? 0)) })}</p>}
           {split.paydaysOfRoom != null && <p className="muted">{fill(split.restTo === "debt" ? b.splitDebtPaid : b.splitRoom, { count: String(split.paydaysOfRoom) })}</p>}
           <p>
-            <CopyButton
-              label={b.splitCopy}
-              doneLabel={b.splitCopied}
+            <ShareButton
+              t={t}
+              title={b.splitHeading}
               text={split.lines
                 .map((l) => `${l.id === "rest" ? restLabel[split.restTo] : lineLabel[l.id]}: ${formatMoney(Math.max(0, l.amount), locale)}`)
                 .join("\n")}

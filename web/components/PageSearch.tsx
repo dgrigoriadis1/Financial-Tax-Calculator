@@ -4,6 +4,7 @@ import { Icon } from "./Icon";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useBackClose, useSwipeDown } from "@/lib/ui/sheet";
+import { usePageBehind } from "@/lib/ui/depth";
 
 export interface SearchPage {
   href: string;
@@ -54,6 +55,7 @@ export function PageSearch({
   };
   const hide = useCallback(() => dialog.current?.close(), []);
   useBackClose(open, hide);
+  usePageBehind(open);
   const swipe = useSwipeDown(hide);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
