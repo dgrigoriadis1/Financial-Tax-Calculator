@@ -13,6 +13,7 @@ import { useMyShared } from "@/lib/household/SharedProvider";
 import { draftDiffers, dropDraft, keepDraft, readDraft, type SharedDraft } from "@/lib/household/draft";
 import Link from "next/link";
 import { settle } from "@/lib/ui/safe";
+import { NETWORK, refusalMessage, type ActionRefusal, type ActionResult } from "@/lib/household/refusals";
 import { createHousehold, leaveHousehold, makeInvite, saveShared, setMemberCanEdit, setNickname, type Household, type SaveResult } from "./actions";
 import { typedAmount } from "@/lib/ui/money";
 
@@ -26,7 +27,9 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const router = useRouter();
   const { refresh } = useMyShared();
   const [pending, start] = useTransition();
-  const [status, setStatus] = useState<"idle" | "saved" | "error" | "conflict" | "lastEditor" | "removed" | "lookOnly" | "signedOut">("idle");
+  const [status, setStatus] = useState<"idle" | "saved" | "error" | "network" | "conflict" | "removed" | "lookOnly" | "signedOut">("idle");
+  // Why an action other than Save didn't happen, shown next to the part of the page it came from.
+  const [problem, setProblem] = useState<{ reason: ActionRefusal; where: "start" | "members" | "leave" } | null>(null);
   const [seen, setSeen] = useState(household?.updatedAt ?? "");
   const [nick, setNick] = useState(household?.members.find((m) => m.isMe)?.nickname ?? "");
   const [data, setData] = useState<SharedData | null>(household?.data ?? null);
@@ -51,10 +54,34 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const done = (ok: boolean) => {
     setStatus(ok ? "saved" : "error");
     if (ok) {
+      setProblem(null);
       refresh();
       router.refresh();
     }
   };
+  /** Shows the result of an action other than Save: done, or the plain reason it wasn't. */
+  const finish = (where: "start" | "members" | "leave", r: ActionResult) => {
+    if (r.ok) return done(true);
+    setStatus("idle");
+    setProblem({ reason: r.reason, where });
+    if (r.reason === "notMember") {
+      // Their own budget stops counting a share of a shared budget they're no longer in.
+      dropDraft();
+      refresh();
+    }
+  };
+  const problemNote = (where: "start" | "members" | "leave") =>
+    problem?.where === where && (
+      <div className="notice" role="alert">
+        <p>{refusalMessage(problem.reason, s)}</p>
+        {problem.reason === "signedOut" && <Link className="btn btn-small" href="/sign-in">{s.signInAgain}</Link>}
+        {problem.reason === "notMember" && where !== "start" && (
+          <button className="btn btn-small" type="button" onClick={() => window.location.reload()}>
+            {s.loadLatest}
+          </button>
+        )}
+      </div>
+    );
 
   useEffect(() => {
     if (!household || household.members.find((m) => m.isMe)?.canEdit === false) return;
@@ -70,7 +97,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
     const id = window.setTimeout(() => {
       setLeaving(false);
       dropDraft();
-      start(async () => done(await settle(leaveHousehold, false)));
+      start(async () => finish("leave", await settle<ActionResult>(leaveHousehold, NETWORK)));
     }, 6000);
     return () => window.clearTimeout(id);
     // Only the Leave press starts the wait; done and start don't change what it does.
@@ -89,11 +116,11 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
           </label>
         </div>
         <div className="btn-row">
-          <button className="btn" type="button" disabled={pending} onClick={() => start(async () => done(await settle(() => createHousehold(nick), false)))}>
+          <button className="btn" type="button" disabled={pending} onClick={() => start(async () => finish("start", await settle<ActionResult>(() => createHousehold(nick), NETWORK)))}>
             {s.start}
           </button>
         </div>
-        {status === "error" && <p className="error" role="alert">{s.error}</p>}
+        {problemNote("start")}
       </section>
     );
   }
@@ -120,9 +147,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const keepers = household.members.filter((m) => m.canEdit).map((m) => m.nickname || s.noNickname);
   const switchAccess = (memberId: string, allowed: boolean) =>
     start(async () => {
-      const r = await settle(() => setMemberCanEdit(memberId, allowed), "error" as const);
-      if (r === "lastEditor") return setStatus("lastEditor");
-      done(r === "ok");
+      finish("members", await settle<ActionResult>(() => setMemberCanEdit(memberId, allowed), NETWORK));
     });
 
   return (
@@ -185,13 +210,13 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
             <input type="text" maxLength={40} value={nick} onChange={(e) => setNick(e.target.value)} />
           </label>
           <div className="self-end">
-            <button className="btn secondary" type="button" disabled={pending} onClick={() => start(async () => done(await settle(() => setNickname(nick), false)))}>
+            <button className="btn secondary" type="button" disabled={pending} onClick={() => start(async () => finish("members", await settle<ActionResult>(() => setNickname(nick), NETWORK)))}>
               {s.saveNickname}
             </button>
           </div>
         </div>
 
-        {status === "lastEditor" && <p className="notice">{s.lastEditor}</p>}
+        {problemNote("members")}
         {!canEdit ? (
           <p className="notice">{fill(s.lookOnlyNote, { names: keepers.join(", ") })}</p>
         ) : household.members.length < MAX_MEMBERS ? (
@@ -203,9 +228,10 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await settle(makeInvite, null);
+                  const r = await settle<Awaited<ReturnType<typeof makeInvite>>>(makeInvite, NETWORK);
                   setCopied(false);
-                  if (!r) return setStatus("error");
+                  if (!r.ok) return finish("members", r);
+                  setProblem(null);
                   setInvite({ link: `${window.location.origin}/budget/shared/join?token=${r.token}`, expires: r.expires });
                 })
               }
@@ -374,7 +400,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await settle<SaveResult>(() => saveShared(data, seen), { ok: false, reason: "error" });
+                  const r = await settle<SaveResult>(() => saveShared(data, seen), { ok: false, reason: "network" });
                   if (r.ok) {
                     setSeen(r.updatedAt);
                     dropDraft();
@@ -396,6 +422,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         )}
         {status === "saved" && <p role="status">{s.saved}</p>}
         {status === "error" && <p className="error">{s.error}</p>}
+        {status === "network" && <p className="notice" role="alert">{s.saveNetwork}</p>}
         {(status === "conflict" || status === "lookOnly" || status === "removed") && (
           <div className="notice" role="alert">
             <p>{status === "conflict" ? s.conflict : status === "lookOnly" ? s.lookOnlyNow : s.removed}</p>
@@ -423,6 +450,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         >
           {s.leave}
         </button>
+        {problemNote("leave")}
         {leaving && (
           <div className="toast" role="status" aria-live="polite">
             <span>{s.leaving}</span>

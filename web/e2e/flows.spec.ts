@@ -699,3 +699,20 @@ test("feedback: a bot that fills the hidden field gets a normal answer, a person
   await expect(page.locator("#main").getByText(t.feedback.off)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("feedback: typed words survive a reload, and are dropped once sent", async ({ page }) => {
+  const errors = watchErrors(page);
+  const box = () => page.locator("#main form").getByLabel(t.feedback.message);
+  await page.goto("/feedback");
+  await box().fill("The budget page is great.\nOne idea: a yearly view.");
+  await page.reload();
+  await expect(box()).toHaveValue("The budget page is great.\nOne idea: a yearly view.");
+  // A send that answers "sent" drops the draft. CI has no database, so the hidden-field answer
+  // (which also says "sent") stands in for a real send here.
+  await page.locator('#main form input[name="website"]').fill("x", { force: true });
+  await page.locator("#main form").getByRole("button", { name: t.feedback.send }).click();
+  await expect(page.locator("#main").getByText(t.feedback.sent)).toBeVisible();
+  await page.goto("/feedback");
+  await expect(box()).toHaveValue("");
+  expect(errors).toEqual([]);
+});

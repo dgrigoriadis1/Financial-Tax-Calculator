@@ -17,8 +17,11 @@ import {
   type SaveRefusal,
   type SharedData,
 } from "@/lib/household/schema";
+import { memberRefusal, refusalFrom, refused, type ActionResult, type Refused } from "@/lib/household/refusals";
 import { getUser } from "@/lib/supabase/server";
 import { logEvent } from "@/lib/audit";
+
+type Db = NonNullable<Awaited<ReturnType<typeof getUser>>["supabase"]>;
 
 export interface Household {
   id: string;
@@ -55,26 +58,47 @@ export async function getMyShared(): Promise<MyShared | null> {
   return myShared(home.data, home.members.map((m) => m.userId), user.id);
 }
 
-export async function createHousehold(nickname: string): Promise<boolean> {
+/** The signed-in person's membership row, or null when they're in no shared budget. */
+async function membership(supabase: Db, userId: string): Promise<{ canEdit: boolean } | null> {
+  const { data } = await supabase.from("household_members").select("can_edit").eq("user_id", userId).maybeSingle();
+  return data ? { canEdit: data.can_edit !== false } : null;
+}
+
+/**
+ * Signs in, membership and (when `needsEdit`) the right to change the shared budget, checked
+ * before an action runs, so the page can say exactly why it didn't happen (lib/household/refusals.ts).
+ */
+async function ready(needsEdit = false): Promise<{ supabase: Db; userId: string } | Refused> {
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return false;
+  if (!supabase) return refused("error");
+  if (!user) return refused("signedOut");
+  const why = memberRefusal({ signedIn: true, member: await membership(supabase, user.id), needsEdit });
+  return why ? refused(why) : { supabase, userId: user.id };
+}
+
+export async function createHousehold(nickname: string): Promise<ActionResult> {
+  const { supabase, user } = await getUser();
+  if (!supabase) return refused("error");
+  if (!user) return refused("signedOut");
   const { error } = await supabase.rpc("create_household", { my_nickname: nicknameSchema.parse(String(nickname ?? "")) });
-  if (!error) await logEvent(supabase, "household_created");
-  return !error;
+  if (error) return refused(refusalFrom(error.message));
+  await logEvent(supabase, "household_created");
+  return { ok: true };
 }
 
 /** Makes a one-time invite link. The token is shown once; only its hash is stored. */
-export async function makeInvite(): Promise<{ token: string; expires: string } | null> {
-  const { supabase, user } = await getUser();
-  if (!supabase || !user) return null;
+export async function makeInvite(): Promise<{ ok: true; token: string; expires: string } | Refused> {
+  const can = await ready(true);
+  if ("ok" in can) return can;
   const token = newFeedToken();
-  const { data, error } = await supabase.rpc("create_household_invite", { raw_token: token });
-  if (error || typeof data !== "string") return null;
-  await logEvent(supabase, "invite_created");
-  return { token, expires: data };
+  const { data, error } = await can.supabase.rpc("create_household_invite", { raw_token: token });
+  if (error) return refused(refusalFrom(error.message));
+  if (typeof data !== "string") return refused("error");
+  await logEvent(can.supabase, "invite_created");
+  return { ok: true, token, expires: data };
 }
 
-export type SaveResult = { ok: true; updatedAt: string } | { ok: false; reason: SaveRefusal | "error" };
+export type SaveResult = { ok: true; updatedAt: string } | { ok: false; reason: SaveRefusal | "error" | "network" };
 
 /**
  * Saves the shared items, but only if nobody else saved since `seenUpdatedAt`,
@@ -106,62 +130,59 @@ export async function saveShared(raw: unknown, seenUpdatedAt: string): Promise<S
 }
 
 /** Lets a member change the shared items, or makes them look only. One person always keeps it up. */
-export async function setMemberCanEdit(memberId: string, allowed: boolean): Promise<"ok" | "lastEditor" | "error"> {
-  const { supabase, user } = await getUser();
-  if (!supabase || !user || !/^[0-9a-f-]{36}$/i.test(String(memberId ?? ""))) return "error";
-  const { error } = await supabase.rpc("set_member_can_edit", { member: memberId, allowed: allowed === true });
-  if (!error) {
-    await logEvent(supabase, "member_access_changed");
-    return "ok";
-  }
-  return /keep it up/.test(error.message) ? "lastEditor" : "error";
+export async function setMemberCanEdit(memberId: string, allowed: boolean): Promise<ActionResult> {
+  if (!/^[0-9a-f-]{36}$/i.test(String(memberId ?? ""))) return refused("error");
+  const can = await ready(true);
+  if ("ok" in can) return can;
+  const { error } = await can.supabase.rpc("set_member_can_edit", { member: memberId, allowed: allowed === true });
+  if (error) return refused(refusalFrom(error.message));
+  await logEvent(can.supabase, "member_access_changed");
+  return { ok: true };
 }
 
-export async function setNickname(nickname: string): Promise<boolean> {
-  const { supabase, user } = await getUser();
-  if (!supabase || !user) return false;
-  const { error } = await supabase
+export async function setNickname(nickname: string): Promise<ActionResult> {
+  const can = await ready();
+  if ("ok" in can) return can;
+  const { error } = await can.supabase
     .from("household_members")
     .update({ nickname: nicknameSchema.parse(String(nickname ?? "")) })
-    .eq("user_id", user.id);
-  return !error;
+    .eq("user_id", can.userId);
+  return error ? refused("error") : { ok: true };
 }
 
 /** Shares the signed-in member's own net worth totals with their household, or stops sharing (null). */
-export async function shareMyWorth(raw: unknown): Promise<boolean> {
-  const { supabase, user } = await getUser();
-  if (!supabase || !user) return false;
+export async function shareMyWorth(raw: unknown): Promise<ActionResult> {
   const worth = raw == null ? null : parseSharedWorth(raw);
-  if (raw != null && !worth) return false;
-  const { error } = await supabase.from("household_members").update({ shared_worth: worth }).eq("user_id", user.id);
-  if (!error) await logEvent(supabase, worth ? "worth_shared" : "worth_unshared");
-  return !error;
+  if (raw != null && !worth) return refused("error");
+  const can = await ready();
+  if ("ok" in can) return can;
+  const { error } = await can.supabase.from("household_members").update({ shared_worth: worth }).eq("user_id", can.userId);
+  if (error) return refused("error");
+  await logEvent(can.supabase, worth ? "worth_shared" : "worth_unshared");
+  return { ok: true };
 }
 
-export async function leaveHousehold(): Promise<boolean> {
+/** Leaving a shared budget you're already out of counts as done: that's what you wanted. */
+export async function leaveHousehold(): Promise<ActionResult> {
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return false;
+  if (!supabase) return refused("error");
+  if (!user) return refused("signedOut");
   const { error } = await supabase.rpc("leave_household");
-  if (!error) await logEvent(supabase, "household_left");
-  return !error;
+  if (error) return refused(refusalFrom(error.message));
+  await logEvent(supabase, "household_left");
+  return { ok: true };
 }
 
-export type JoinResult = "joined" | "invalid" | "already" | "full" | "error";
-
-export async function joinHousehold(token: string, nickname: string): Promise<JoinResult> {
+export async function joinHousehold(token: string, nickname: string): Promise<ActionResult> {
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return "error";
-  if (!INVITE_TOKEN.test(token)) return "invalid";
+  if (!supabase) return refused("error");
+  if (!user) return refused("signedOut");
+  if (!INVITE_TOKEN.test(token)) return refused("inviteUsed");
   const { error } = await supabase.rpc("join_household", { raw_token: token, my_nickname: nicknameSchema.parse(String(nickname ?? "")) });
   (await cookies()).delete(JOIN_COOKIE);
-  if (!error) {
-    await logEvent(supabase, "household_joined");
-    return "joined";
-  }
-  if (/already/.test(error.message)) return "already";
-  if (/full/.test(error.message)) return "full";
-  if (/invite not valid/.test(error.message)) return "invalid";
-  return "error";
+  if (error) return refused(refusalFrom(error.message));
+  await logEvent(supabase, "household_joined");
+  return { ok: true };
 }
 
 /** Signed out: keep the invite for one hour while the person signs in. */
