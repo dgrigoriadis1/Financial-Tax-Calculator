@@ -184,9 +184,9 @@ export function BrokerageCost({ t, locale }: { t: Dictionary; locale: Locale }) 
       <section aria-labelledby="brokerage-related-heading" className="space-below">
         <h2 id="brokerage-related-heading">{b.related}</h2>
         <ul>
-          <li><Link href="/net-worth">{t.fx.title}</Link></li>
-          <li><Link href="/check">{t.cash.title}</Link></li>
-          <li><Link href="/net-worth">{t.worth.feesTitle}</Link></li>
+          <li><Link href="/net-worth#currency-cost">{t.fx.title}</Link></li>
+          <li><Link href="/check#idle-cash">{t.cash.title}</Link></li>
+          <li><Link href="/net-worth#fees-check">{t.worth.feesTitle}</Link></li>
         </ul>
       </section>
 

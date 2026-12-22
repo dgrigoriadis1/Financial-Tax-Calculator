@@ -484,7 +484,7 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
           </button>
         )}
 
-        <h2 className="minor">{b.soonHeading}</h2>
+        <h2 className="minor" id="coming-up">{b.soonHeading}</h2>
         {soon.length === 0 ? (
           <p className="muted">{b.soonNone}</p>
         ) : (
@@ -509,7 +509,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
         {statements.length > 0 && (
           <p className="muted">
             {b.soonStatementNote}{" "}
-            <a href={UTILIZATION_SOURCE} target="_blank" rel="noopener noreferrer">{t.credit.source}</a>
+            <a href={UTILIZATION_SOURCE} target="_blank" rel="noopener noreferrer">{t.credit.source}</a>{" "}
+            <Link href="/tools/credit-score">{t.stacks.creditOpen}</Link>
           </p>
         )}
       </fieldset>

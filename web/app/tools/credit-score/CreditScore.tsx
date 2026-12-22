@@ -188,7 +188,7 @@ export function CreditScore({ t, locale }: { t: Dictionary; locale: Locale }) {
       <section aria-labelledby="credit-cards-heading" className="space-below">
         <h2 id="credit-cards-heading">{c.cardsHeading}</h2>
         <p className="muted">{c.cardsHint}</p>
-        <DebtsEditor t={t} locale={locale} />
+        <DebtsEditor t={t} locale={locale} creditLink={false} />
       </section>
 
       <Card as="section" className="space-below" aria-labelledby="credit-reports-heading">
@@ -241,6 +241,16 @@ export function CreditScore({ t, locale }: { t: Dictionary; locale: Locale }) {
           <button type="button" className="btn secondary" onClick={() => set({ score: 0, scoreFrom: "", scoreOn: "" })}>{c.clearScore}</button>
         )}
       </fieldset>
+
+      <section aria-labelledby="credit-related-heading" className="space-below">
+        <h2 id="credit-related-heading">{c.related}</h2>
+        <ul data-testid="credit-related">
+          <li><Link href="/budget#coming-up">{c.relatedTiming}</Link></li>
+          <li><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
+          <li><Link href="/tools/next-1000">{t.nav.next1000}</Link></li>
+          <li><Link href="/net-worth">{t.nav.netWorth}</Link></li>
+        </ul>
+      </section>
 
       <p className="muted">
         {fill(c.sources, { date: dateName(CREDIT_SOURCES.checkedOn) })}{" "}

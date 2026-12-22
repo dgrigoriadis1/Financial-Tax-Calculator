@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { humanDate } from "@/lib/ui/dates";
 import { useRef } from "react";
 import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
@@ -13,8 +14,11 @@ import { typedAmount } from "@/lib/ui/money";
 // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
 const num = typedAmount;
 
-/** The profile's cards and loans, shared by Next $1,000 and the net worth page. */
-export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en" | "fr" }) {
+/**
+ * The profile's cards and loans, shared by Next $1,000, the net worth page and the credit picture.
+ * `creditLink` adds a link to the credit picture under the card statement timing (off on that page itself).
+ */
+export function DebtsEditor({ t, locale = "en", creditLink = true }: { t: Dictionary; locale?: "en" | "fr"; creditLink?: boolean }) {
   const n = t.next;
   const { profile, update } = useProfile();
   const { debts } = profile;
@@ -83,6 +87,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
           </ul>
           {overall !== null && <p aria-live="polite" aria-atomic="true">{c.overall.replace("{pct}", String(overall))}</p>}
           <p className="muted">{c.why} <a href={UTILIZATION_SOURCE} target="_blank" rel="noopener noreferrer">{c.source}</a></p>
+          {creditLink && <p><Link href="/tools/credit-score">{t.stacks.creditOpen}</Link></p>}
         </div>
       )}
       {debts.length < MAX_DEBTS && (
