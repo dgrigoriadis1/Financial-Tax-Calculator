@@ -677,3 +677,22 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await expectNoAxeProblems(page);
   expect(errors).toEqual([]);
 });
+
+test("feedback: a bot that fills the hidden field gets a normal answer, a person gets the real one", async ({ page }) => {
+  const errors = watchErrors(page);
+  // Bot: fills the hidden trap and sends at once. It's told "sent" and nothing is saved.
+  await page.goto("/feedback");
+  const form = page.locator("#main form");
+  await form.getByLabel(t.feedback.message).fill("buy cheap pills");
+  await form.locator('input[name="website"]').fill("spam.example", { force: true });
+  await form.getByRole("button", { name: t.feedback.send }).click();
+  await expect(page.locator("#main").getByText(t.feedback.sent)).toBeVisible();
+
+  // Person: types, takes a moment, sends. In CI accounts are off, so the real answer is "off".
+  await page.goto("/feedback");
+  await page.locator("#main form").getByLabel(t.feedback.message).fill("The budget page is great");
+  await page.waitForTimeout(3000);
+  await page.locator("#main form").getByRole("button", { name: t.feedback.send }).click();
+  await expect(page.locator("#main").getByText(t.feedback.off)).toBeVisible();
+  expect(errors).toEqual([]);
+});

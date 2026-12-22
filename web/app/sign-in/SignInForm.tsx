@@ -39,6 +39,7 @@ function LinkForm({ t, onDifferent }: { t: Dictionary; onDifferent: () => void }
       </label>
       <button className="btn" type="submit" disabled={pending}>{t.auth.send}</button>
       {state.status === "error" && <p className="error" role="alert">{t.auth.error}</p>}
+      {state.status === "wait" && <p className="error" role="alert">{t.auth.wait}</p>}
     </form>
   );
 }

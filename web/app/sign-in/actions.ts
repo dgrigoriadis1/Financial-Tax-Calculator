@@ -2,10 +2,14 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
+import { sameOrigin, takeSlot, visitorKey } from "@/lib/security/limits";
 import { createClient } from "@/lib/supabase/server";
 
-/** `email` hands the address back after a failed send, so the person doesn't type it again, and names where a sent link went. */
-export type SignInState = { status: "idle" | "sent" | "error" | "off"; email?: string };
+/**
+ * `email` hands the address back after a failed send, so the person doesn't type it again, and names where a sent link went.
+ * `wait` means too many link requests from here in a short time.
+ */
+export type SignInState = { status: "idle" | "sent" | "error" | "off" | "wait"; email?: string };
 
 const emailSchema = z.string().trim().toLowerCase().email().max(254);
 
@@ -20,6 +24,10 @@ export async function requestMagicLink(_prev: SignInState, formData: FormData): 
     if (!email.success) return { status: "error", email: typed };
 
     const h = await headers();
+    if (!sameOrigin(h)) return { status: "error", email: typed };
+    // Per-visitor limit. Supabase limits sign-in by address too, but it sees Vercel's
+    // address for every request from this form, so one script could use up everyone's share.
+    if (!(await takeSlot(supabase, "sign_in", visitorKey(h)))) return { status: "wait", email: typed };
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
     const { error } = await supabase.auth.signInWithOtp({
       email: email.data,

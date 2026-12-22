@@ -1,5 +1,6 @@
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
+import { formStamp } from "@/lib/security/limits";
 import { FeedbackForm } from "./FeedbackForm";
 
 export default async function FeedbackPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
@@ -11,7 +12,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
     <>
       <h1>{t.feedback.title}</h1>
       <p className="muted"><RichText text={t.feedback.body} /></p>
-      <FeedbackForm t={t} page={page} />
+      <FeedbackForm t={t} page={page} shown={formStamp()} />
     </>
   );
 }
