@@ -3,17 +3,17 @@
   /* Colour roles, named as in the Stack Glass hand-off (design team, Dec 21, 2026): page, card, ink, quiet text,
      accent, good, owed and the five stack layers. Each look sets them (lib/ui/looks.ts, and the colour wheel in
      lib/ui/colourwheel.ts); these are the fallbacks. They meet WCAG AA on page and card (tests/contrast.test.ts). */
-  --page: #f7f3ee;
-  --card: #fffdf9;
+  --page: #F4F4F6;
+  --card: #FFFFFF;
   --ink: #1f2420;
   /* Quiet text: secondary lines, labels and source lines. */
   --muted: #5d6660;
   /* Headings, links and the one main button. */
   --accent: #1b3a2d;
   --accent-soft: #2c5442;
-  --line: #e2dbd1;
+  --line: #E3E3E8;
   --header-bg: #1b3a2d;
-  --header-ink: #f7f3ee;
+  --header-ink: #F4F4F6;
   --header-hover: #c9a24d;
   /* Small labels above a heading (sentence case). */
   --label-ink: #866722;
@@ -272,8 +272,8 @@ h3 { font-size: var(--text-h3); }
 .muted { color: var(--muted); }
 /* The slogan (Dimitri, Dec 21, 2026), on the first screen, the dashboard and the sign-in screen. */
 .slogan { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-md); font-weight: var(--weight-semibold); }
-/* Sentence case, no wide tracking (Dec 22 purge: uppercase tracked labels read as AI-made). */
-.eyebrow { font-size: var(--text-sm); color: var(--label-ink); font-weight: var(--weight-medium); }
+/* "Step 2 of 4": plain muted text, no label above a heading (AI slop sign 3, zero tolerance since Dec 22). */
+.step-count { font-size: var(--text-sm); color: var(--muted); }
 /* Figures in the same font as the words, digits lined up; red only for money owed (.owe, .error). */
 .num, .list li > strong, .months td { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 .lead { max-width: var(--measure-text); font-size: var(--text-h3); }

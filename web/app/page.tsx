@@ -43,7 +43,6 @@ export default async function HomePage() {
         </div>
         <OpeningHero o={t.opening} locale={locale} base={base} full={full} />
       </OpeningStage>
-      <p className="eyebrow">{t.home.eyebrow}</p>
       <h2>{t.home.heading}</h2>
       <p className="lead"><RichText text={t.home.lead} /></p>
       <FirstRunLink t={t} />

@@ -2232,7 +2232,7 @@ export const fr: Dictionary = {
     taxTitle: "Calculateur d'impôt",
     taxBody: "Estimez votre impôt fédéral et provincial de 2026 ou de 2025, y compris le travail autonome, le REER et le CELIAPP.",
     cardsTitle: "Optimiseur de cartes de crédit",
-    cardsBody: "Comparez les cartes canadiennes selon ce qu'elles valent vraiment pour vous.",
+    cardsBody: "Comparez les cartes canadiennes selon ce qu'elles valent pour vous.",
     comingSoon: "Bientôt",
   },
   tax: {
@@ -2420,7 +2420,7 @@ export const fr: Dictionary = {
     pictureSource: "Image de la carte : {issuer}",
     creditLead: "Les soldes et les limites de vos cartes comptent aussi dans votre portrait de crédit :",
     title: "Optimiseur de cartes de crédit",
-    intro: "Entrez vos dépenses d'un mois habituel. {anna} calcule ce que chaque carte vous rapporte vraiment, après ses frais. {anna} ne reçoit rien des émetteurs de cartes.",
+    intro: "Entrez vos dépenses d'un mois habituel. {anna} calcule ce que chaque carte vous rapporte, après ses frais. {anna} ne reçoit rien des émetteurs de cartes.",
     noData: "Les détails des cartes ne se sont pas chargés. Actualisez la page dans une minute; s'ils n'apparaissent toujours pas, le lien de commentaires en bas de page prévient l'équipe.",
     disclaimer: "Estimations à titre de comparaison seulement, et non des conseils financiers. La valeur des points est une estimation d'{anna}; les offres changent, alors vérifiez la page de l'émetteur avant de décider.",
     spendHeading: "Vos dépenses mensuelles",

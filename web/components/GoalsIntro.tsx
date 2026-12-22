@@ -138,7 +138,7 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
 
   return (
     <Card as="section" className="space-below" aria-labelledby="aims-step" data-aims={screen}>
-      {screen !== "done" && <p className="eyebrow flush-top">{fill(a.step, { n: String(at + 1), total: String(questions.length) })}</p>}
+      {screen !== "done" && <p className="step-count flush-top">{fill(a.step, { n: String(at + 1), total: String(questions.length) })}</p>}
 
       {screen === "want" && (
         <>

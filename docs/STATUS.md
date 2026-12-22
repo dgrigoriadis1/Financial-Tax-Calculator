@@ -125,6 +125,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (AI slop purge, zero tolerance, 3.65)
+- **Done, by role:** Builder applied R&R's audit (Dimitri's reel is the same 20 signs; zero now, not fewer than three) and Design step 14. The home page has no eyebrow over its heading; setup and goals step counters are plain muted text. The Classic look's cream page and card are now a neutral off-white (#F4F4F6) and white, with a neutral line, and the Transit look's warm grey is neutral too. French copy drops "vraiment". `tests/no-slop.test.ts` now fails on cream colours, eyebrow labels and "vraiment". `npm run check` passes.
+- **Next:** the Liquid looks keep their soft coloured light behind pages; Design left that for Dimitri.
+
 ### 2026-12-22 (AI slop purge in the app, 3.64)
 - **Done, by role:** Builder audited the app against the 20 signs (`.claude/skills/unslop/references/signs-20.md`) and `signs.md` after Dimitri's Dec 22 ask that none appear anywhere. Found and fixed: uppercase tracked labels (the home eyebrow, the setup and goals step counters, the opening phone's screen title) are now sentence case; the home page's four equal tool cards are a plain list; the home page's three buttons are now one primary and one secondary (Sign in already sits in the hero). Copy was clean (no arrows, dots between words, hype words, exclamation marks, greetings or two-word sentences). Design step 14 applied too: no middle dots between words or links anywhere in the app (profile lists, shared budget members, source lines, the look picker, the footer, whose links are now a spaced row), and French copy no longer says "vrai" or "réel". `tests/no-slop.test.ts` adds eight checks. `npm run check` passes.
 - **Next:** add the signs from Dimitri's Dec 22 reel once R&R shares its list, then audit and fix against them. Design bases and MVP videos are Design's and Video's.

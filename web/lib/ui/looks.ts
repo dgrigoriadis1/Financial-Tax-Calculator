@@ -161,10 +161,10 @@ const handoffLayers = (fills: string[], edges: string[], base: string) => ({
 
 export const LOOKS: Record<LookId, LookTokens> = {
   classic: {
-    dark: false, base: "#f7f3ee", card: "#fffdf9", ink: "#1f2420", muted: "#5d6660", accent: "#1b3a2d", accentSoft: "#2c5442",
-    line: "#e2dbd1", fieldBg: "#ffffff", fieldBorder: "#858a83", headerBg: "#1b3a2d", headerInk: "#f7f3ee", logo: "#c4634f",
+    dark: false, base: "#F4F4F6", card: "#FFFFFF", ink: "#1f2420", muted: "#5d6660", accent: "#1b3a2d", accentSoft: "#2c5442",
+    line: "#E3E3E8", fieldBg: "#ffffff", fieldBorder: "#858a83", headerBg: "#1b3a2d", headerInk: "#F4F4F6", logo: "#c4634f",
     headerHover: "#c9a24d", warn: "#a84f3c", gold: "#866722", noticeBg: "#fff6e6", noticeLine: "#ecd9ae",
-    ...stackLayers(["#1B3A2D", "#C9A24D", "#C4634F", "#8FA89A", "#FFFFFF"], "#f7f3ee", false, "#1f2420"),
+    ...stackLayers(["#1B3A2D", "#C9A24D", "#C4634F", "#8FA89A", "#FFFFFF"], "#F4F4F6", false, "#1f2420"),
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
@@ -221,9 +221,9 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   // Fun themes. Original colours, no logos or club, transit or game marks.
   transit: {
-    dark: false, base: "#F4F4F2",
+    dark: false, base: "#F4F5F7",
     pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, #F4F4F2",
-    card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#DADAD6", fieldBg: "#FFFFFF", fieldBorder: "#767676",
+    card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#E1E2E7", fieldBg: "#FFFFFF", fieldBorder: "#767676",
     headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
     ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false, "#1A1A1A"),
   },
