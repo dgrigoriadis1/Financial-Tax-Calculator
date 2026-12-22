@@ -159,6 +159,11 @@
   --tour-dim: rgba(20, 20, 20, 0.55);
   --tour-ring: 4px;
   --tour-ring-colour: #ffffff;
+  --tour-bg: #ffffff;
+  --tour-ink: var(--pill-ink);
+  --tour-muted: var(--pill-icon);
+  --tour-on-ink: #ffffff;
+  --radius-tour: 18px;
   --tour-tip-w: 310px;
   --tour-tip-wide: 360px;
   --tour-shadow: 0 16px 40px rgba(20, 20, 30, 0.28);
@@ -661,23 +666,23 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 }
 .tour-tip {
   position: fixed; z-index: calc(var(--z-tour) + 1); top: var(--tip-y); left: var(--tip-x); box-sizing: border-box;
-  width: min(var(--tour-tip-w), calc(100vw - 2 * var(--space-3))); padding: var(--space-4); border-radius: var(--radius-lg);
-  background: var(--pill-sheet-bg); color: var(--pill-ink); box-shadow: var(--tour-shadow); animation: tour-in var(--dur-tour) var(--ease);
+  width: min(var(--tour-tip-w), calc(100vw - 2 * var(--space-3))); padding: var(--space-4); border-radius: var(--radius-tour);
+  background: var(--tour-bg); color: var(--tour-ink); box-shadow: var(--tour-shadow); animation: tour-in var(--dur-tour) var(--ease);
 }
-@media (min-width: 821px) { .tour-tip { width: var(--tour-tip-wide); } }
+@media (min-width: 821px) { .tour-tip { width: min(var(--tour-tip-wide), calc(100vw - 2 * var(--space-3))); } }
 .tour-tip[data-placed="false"] { visibility: hidden; }
 .tour-tip::before { content: ""; position: absolute; left: var(--pointer-x); width: var(--tour-pointer); height: var(--tour-pointer); background: inherit; transform: translateX(-50%) rotate(45deg); }
 .tour-tip[data-side="below"]::before { top: calc(-1 * var(--tour-pointer) / 2); }
 .tour-tip[data-side="above"]::before { bottom: calc(-1 * var(--tour-pointer) / 2); }
 .tour-head { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
-.tour-title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--pill-ink); }
-.tour-count { margin: 0; flex: none; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--pill-icon); }
-.tour-body { position: relative; margin: var(--space-2) 0 var(--space-4); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-caption); color: var(--pill-icon); }
+.tour-title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--tour-ink); }
+.tour-count { margin: 0; flex: none; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--tour-muted); }
+.tour-body { position: relative; margin: var(--space-2) 0 var(--space-4); font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-caption); color: var(--tour-muted); }
 .tour-actions { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
-.tour-skip { min-height: var(--tap); padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2)); border: 0; background: none; font: inherit; font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--pill-ink); cursor: pointer; }
-.tour-hint { margin: 0; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--pill-icon); }
-.tour-next { flex: none; min-height: var(--tap); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); background: var(--pill-ink); color: var(--pill-icon-on); font: inherit; font-size: var(--text-md); font-weight: var(--weight-bold); cursor: pointer; }
-.tour-tip button:focus-visible { outline: var(--focus-width) solid var(--pill-ink); outline-offset: var(--focus-offset); }
+.tour-skip { min-height: var(--tap); padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2)); border: 0; background: none; font: inherit; font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--tour-ink); cursor: pointer; }
+.tour-hint { margin: 0; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--tour-muted); }
+.tour-next { flex: none; height: var(--tap); padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); background: var(--tour-ink); color: var(--tour-on-ink); font: inherit; font-size: var(--text-md); font-weight: var(--weight-bold); cursor: pointer; }
+.tour-tip button:focus-visible { outline: var(--focus-width) solid var(--tour-ink); outline-offset: var(--focus-offset); }
 @keyframes tour-in { from { opacity: 0; transform: translateY(var(--tour-lift)); } }
 
 /* Reduce motion: every transition above becomes a plain fade or nothing. */

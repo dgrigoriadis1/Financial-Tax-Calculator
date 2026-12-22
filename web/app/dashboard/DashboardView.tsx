@@ -453,13 +453,14 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
 
   return (
     <div>
-      {/* Right after setup: the quick tour first, then the goal questions (setup part 2). */}
-      <Tour t={t} />
+      {/* Right after setup: the quick tour first, then the goal questions (setup part 2). With no Budget stack on
+          Home, the tour leaves out its Budget tip and counts 1 of 3. */}
+      <Tour t={t} budget={shown.includes("budget")} />
       <GoalsIntro t={t} locale={locale} place="home" />
       <section aria-labelledby="stacks-heading">
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
-        {/* What the quick tour's first and last tips light up (components/Tour.tsx). */}
+        {/* The quick tour's first two tips light up the first stack and the Budget stack in here (components/Tour.tsx). */}
         <div data-tour="stacks">
         <div className="stacks-nav">
           <span className="stacks-layers" aria-hidden="true">
@@ -515,7 +516,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         )}
         <details className="add-menu">
           {/* The add-a-stack button: its plus turns into a close mark and the menu grows from it (transitions doc, row 5, plain). */}
-          <summary className="btn secondary btn-small btn-icon" data-tour="arrange">
+          <summary className="btn secondary btn-small btn-icon">
             <Icon name="plus" className="add-plus" />
             {st.arrange}
           </summary>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { createPortal } from "react-dom";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { TOUR_STEPS, TOUR_TARGETS, tourNext, tourShows, type TourStep } from "@/lib/profile/tour";
+import { TOUR_TARGETS, tourNext, tourShows, tourSteps, tourWide, type TourStep } from "@/lib/profile/tour";
 import { placeTip, TIP_MARGIN, type Box, type TipPlace } from "@/lib/ui/tour-place";
 
 /** The first element for a tip that's drawn on screen, or null. */
@@ -30,16 +30,19 @@ const pinned = (el: HTMLElement) => {
 
 /**
  * The quick tour after setup (Dimitri's idea 33, Dec 22, 2026: "showing a quick 30sec worth of where to tap,
- * what it means"; docs/design/onboarding.md and design hand-off step 9). Four tips on Home, one at a time:
- * your stacks, getting around (the floating pill on phones, the top menu on computers), adding or removing a
- * stack, and where numbers come from. Each tip has a short title, one line, "Tip 1 of 4", Next and Skip tour.
+ * what it means"). Design hand-off step 9 is the source of truth, over docs/design/onboarding.md where they
+ * differ. Four tips on Home, one at a time: the first stack (Your stacks), the Budget stack (What's left), the
+ * floating pill on phones or the top menu on computers (Get around), and the Profile tab, or the Profile link in
+ * the top menu on computers (Your profile). Each tip has a title, one line, "1 of 4" at the top right, Skip tour
+ * and Next; the last says Done, with "Replay any time in Settings" in place of Skip. When the Budget stack isn't
+ * on this person's Home (`budget` false), that tip is left out and the counter reads "1 of 3".
  *
  * It asks nothing and never blocks the app: the dim is a shadow that takes no taps, so the page and the lit
  * part stay usable (tapping the lit part moves to the next tip). Focus moves into the tip, Tab stays in it,
  * Escape skips, and the tip says which part is lit. Reduce motion swaps tips without movement. Skipping or
  * finishing stores `tour: "seen"` in the one profile, so it shows once on every device; Settings replays it.
  */
-export function Tour({ t }: { t: Dictionary }) {
+export function Tour({ t, budget = true }: { t: Dictionary; budget?: boolean }) {
   const c = t.tour;
   const { profile, ready, update } = useProfile();
   const open = ready && tourShows(profile.tour);
@@ -50,8 +53,9 @@ export function Tour({ t }: { t: Dictionary }) {
   const tip = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const ids = useId();
-  const step = TOUR_STEPS[at];
-  const last = at === TOUR_STEPS.length - 1;
+  const steps = tourSteps(budget);
+  const step = steps[Math.min(at, steps.length - 1)];
+  const last = at >= steps.length - 1;
 
   const close = useCallback(() => {
     update({ tour: "seen" });
@@ -60,10 +64,10 @@ export function Tour({ t }: { t: Dictionary }) {
     document.querySelector<HTMLElement>('[data-tour="stacks"] [tabindex="0"]')?.focus({ preventScroll: true });
   }, [update]);
   const advance = useCallback(() => {
-    const n = tourNext(at);
+    const n = tourNext(at, steps.length);
     if (n === "seen") close();
     else setAt(n);
-  }, [at, close]);
+  }, [at, steps.length, close]);
 
   const measure = useCallback(() => {
     if (!tip.current) return;
@@ -151,8 +155,7 @@ export function Tour({ t }: { t: Dictionary }) {
     }
   };
 
-  const wide = step === "nav" && target !== null && !target.classList.contains("tab-pill-bar");
-  const copy = c.steps[wide ? "navWide" : step];
+  const copy = c.steps[tourWide(step, target) ? (step === "nav" ? "navWide" : "profileWide") : step];
   const px = (n: number) => `${Math.round(n)}px`;
   const tipStyle = (
     place === null
@@ -181,7 +184,7 @@ export function Tour({ t }: { t: Dictionary }) {
       >
         <div className="tour-head">
           <h2 className="tour-title" id={`${ids}-title`}>{copy.title}</h2>
-          <p className="tour-count" id={`${ids}-count`}>{c.count.replace("{n}", String(at + 1)).replace("{total}", String(TOUR_STEPS.length))}</p>
+          <p className="tour-count" id={`${ids}-count`}>{c.count.replace("{n}", String(at + 1)).replace("{total}", String(steps.length))}</p>
         </div>
         <p className="tour-body" id={`${ids}-body`}>{copy.body}</p>
         <p className="visually-hidden" id={`${ids}-where`}>{c.pointing.replace("{name}", copy.name)}</p>

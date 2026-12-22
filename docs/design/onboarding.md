@@ -97,6 +97,7 @@ Same five rules: one question a screen, Skip and Back, "Goals: n of N", focus on
 Dimitri, on a reel about a walkthrough after sign-up: "This is a great idea for after people filling in their questions, showing a quick 30sec worth of where to tap, what it means, which is the end of the quickest way to onboard". Mockup: the "Quick tour" artboard on the onboarding canvas.
 
 - **When:** once, right after the setup questions, on the real home screen. About 30 seconds.
+- **Superseded by design hand-off step 9 (Dec 22, 2026), which is what is built:** Your stacks (first stack), What's left (Budget stack), Get around (pill, or top menu on computers), Your profile (Profile tab, or the top menu's Profile link); "1 of 4"; Settings "Replay the tour". The first ideas below are kept for the record.
 - **Four tips, one at a time,** each pointing at the real thing with the rest dimmed: 1 swipe between stacks, 2 the floating tab bar, 3 add or remove a stack, 4 where every number comes from (its source and date).
 - **Each tip:** a short title and one line, "Tip 1 of 4", Next and Skip tour. Skipping or finishing never shows it again; Settings has "Show the tour again".
 - **Built in Anna's own code,** a small component with no new library. TipKit is Apple's built-in version for a native iPhone app (SwiftUI, iOS 17 and later), so it goes on the iPhone checklist for later (`docs/IOS-LAUNCH.md`).
