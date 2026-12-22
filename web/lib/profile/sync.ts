@@ -15,7 +15,11 @@
  * "signedOut" is a failed save because the sign-in ended (docs/RESILIENCE.md case 7): the change
  * is kept the same way, and the page asks the person to sign in again instead of only retrying.
  */
-export type SyncState = "idle" | "saving" | "saved" | "failed" | "signedOut";
+/**
+ * "rolledBack" is a failed save whose only changes were optimistic taps (./optimistic.ts): they were
+ * put back as they were, nothing else waits, and Retry applies them again (docs/design/speed.md tip 2).
+ */
+export type SyncState = "idle" | "saving" | "saved" | "failed" | "signedOut" | "rolledBack";
 
 /** What a save answers. `reason` says why it was refused, when the server knows. */
 export type SaveAnswer = { ok: boolean; reason?: "signedOut" };
@@ -31,6 +35,12 @@ export interface SyncDeps<P> {
   isOnline: () => boolean;
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (id: unknown) => void;
+  /**
+   * Called when a save fails (not when the sign-in ended): puts optimistic changes back and answers
+   * what should still wait for the account, or null when nothing is left to save. Left out, the
+   * failed profile waits as it is.
+   */
+  rollback?: (sent: P) => { p: P } | null;
 }
 
 export interface Sync<P> {
@@ -57,6 +67,17 @@ export function createSync<P>(deps: SyncDeps<P>): Sync<P> {
   };
 
   const fail = (signedOut = false) => {
+    if (!signedOut && deps.rollback && waiting) {
+      const left = deps.rollback(waiting.p);
+      if (!left) {
+        // Only optimistic taps were waiting, and they're back as they were: nothing to save.
+        waiting = null;
+        deps.markUnsaved(false);
+        deps.onState("rolledBack");
+        return;
+      }
+      waiting = left;
+    }
     deps.onState(signedOut ? "signedOut" : "failed");
     // Try again by itself after a while; the connection coming back or Retry tries at once.
     schedule(RETRY_MS);

@@ -4,12 +4,17 @@ import { getUser } from "@/lib/supabase/server";
 import { EMPTY_PROFILE, hasDetails, parseProfile, type Profile } from "@/lib/profile/schema";
 import type { SaveAnswer } from "@/lib/profile/sync";
 
-/** The signed-in user's saved profile, or null when signed out or nothing is saved. */
+/**
+ * The signed-in user's saved profile, or null when signed out or nothing is saved. A read that
+ * fails throws, so the page keeps last time's figures and says when they were last updated
+ * (docs/design/speed.md tip 3) instead of treating the account as empty.
+ */
 export async function getSavedProfile(): Promise<Profile | null> {
   const { supabase, user } = await getUser();
   if (!supabase || !user) return null;
   const { data, error } = await supabase.from("profiles").select("details").eq("id", user.id).maybeSingle();
-  if (error || !data) return null;
+  if (error) throw new Error("The account's profile couldn't be read");
+  if (!data) return null;
   const profile = parseProfile(data.details);
   return hasDetails(profile) ? profile : null;
 }

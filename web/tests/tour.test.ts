@@ -147,7 +147,7 @@ describe("wired in", () => {
     const page = readFileSync(join(root, "app/settings/page.tsx"), "utf8");
     const display = page.slice(page.indexOf('id: "display"'), page.indexOf('id: "data"'));
     expect(display).toContain('{ id: "tour", label: s.tourLabel, detail: s.tourBody, action: <TourReplay label={s.tourReplay} /> }');
-    expect(readFileSync(join(root, "components/TourReplay.tsx"), "utf8")).toMatch(/update\(\{ tour: "due" \}\)[\s\S]*router\.push\("\/dashboard"\)/);
+    expect(readFileSync(join(root, "components/TourReplay.tsx"), "utf8")).toMatch(/update\(\{ tour: "due" \}(, \{ optimistic: true \})?\)[\s\S]*router\.push\("\/dashboard"\)/);
   });
 
   it("no new package: the tour is Anna's own code", () => {
