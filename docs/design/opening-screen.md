@@ -2,6 +2,8 @@
 
 From Dimitri, Dec 22, 2026, on a reel saying the first screen should show a little demo of what the app does: "I think it should be a phone screen faded behind the logo where it goes in a pretend loop or some of the most important and cool financial decisions so that people can see right away the utility of the app. And then behind the phone, I would like kind of like some live action B-roll of just people living their lives, somebody at the grocery store making an expense, somebody shopping with their friends, somebody going to the bank to speak to a financial advisor, just so I can also make a bit of realism and make it look enticing and that it's being used in the normal world".
 
+Built Dec 22 from design hand-off step 10, which replaces the composition below where they differ: logo above the phone, the phone screen never washed, and on a computer a turning five-layer stack instead of a phone (`components/opening/`, `lib/opening/`). Clips go in `web/lib/opening/footage.ts` with their licence links.
+
 Mockup: the "Opening screen" artboard on https://claude.ai/artifact/TJFVgJhVQQx5UMJ4aW7vCL (added Dec 22).
 
 ## Three layers, back to front
