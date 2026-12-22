@@ -91,3 +91,14 @@ Same five rules: one question a screen, Skip and Back, "Goals: n of N", focus on
 
 - Every tool page fills at least one screen (about 900 px on a computer, the full phone height). A thin page ends with "One quick question" (`components/QuickQuestion.tsx`): rows to tap, one plain reply, and a link to the page that adds the answer to the profile or a move to the field on the page that does. Picking sends nothing. Built on rate change, family, feedback ("While you're here") and capital gains before a file is loaded.
 - Finds and notices are facts about the person's own picture or readiness for their next decision, never a push to buy or switch: "Your card earns $X a year less than the top-ranked one for your spending", "Cards ranked for your spending". The no-affiliate line stays. `web/tests/profile-first.test.ts` guards it in both languages.
+
+## Quick tour after the setup questions (Dimitri, Dec 22, 2026)
+
+Dimitri, on a reel about a walkthrough after sign-up: "This is a great idea for after people filling in their questions, showing a quick 30sec worth of where to tap, what it means, which is the end of the quickest way to onboard". Mockup: the "Quick tour" artboard on the onboarding canvas.
+
+- **When:** once, right after the setup questions, on the real home screen. About 30 seconds.
+- **Four tips, one at a time,** each pointing at the real thing with the rest dimmed: 1 swipe between stacks, 2 the floating tab bar, 3 add or remove a stack, 4 where every number comes from (its source and date).
+- **Each tip:** a short title and one line, "Tip 1 of 4", Next and Skip tour. Skipping or finishing never shows it again; Settings has "Show the tour again".
+- **Built in Anna's own code,** a small component with no new library. TipKit is Apple's built-in version for a native iPhone app (SwiftUI, iOS 17 and later), so it goes on the iPhone checklist for later (`docs/IOS-LAUNCH.md`).
+- **Accessible:** focus moves into each tip, Escape skips, Tab stays inside the tip, the highlighted item keeps its own label, and Reduce motion makes tips appear without movement.
+- **Follows the five rules above:** no question in the tour, nothing asked, and it never blocks the person from using the app.

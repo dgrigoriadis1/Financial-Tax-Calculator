@@ -11,7 +11,7 @@ Anything that needs a new account, a paid membership or a submission to Apple wa
 | 3 | Keyword optimization (App Store search) | Later | Title, subtitle and keywords in both languages; the web version uses `seo-hreflang` (backlog item 22) |
 | 4 | Privacy policy | Have | "Your data" page (`web/app/data`), Law 25 notes in `docs/COMPLIANCE.md`; Apple's privacy questions ("nutrition label") filled from it |
 | 5 | Permission prompts | Not needed yet | Anna asks for no phone permission today. Any later one (notifications for reminders, camera for receipts) is asked in context, with a plain reason, only when the person uses that feature |
-| 6 | Onboarding flow | In progress | `docs/design/onboarding.md`: the five rules and the six-screen mockup; backlog items 29 to 31 |
+| 6 | Onboarding flow | In progress | `docs/design/onboarding.md`: the five rules, the six-screen mockup and the quick tour; backlog items 29 to 31. In a native app, the quick tour can use Apple's TipKit (SwiftUI, iOS 17 and later) |
 | 7 | Paywall design | Not needed yet | Anna is free (Dimitri, Dec 14). Freemium later; payment rules in `docs/SECURITY-LAUNCH.md` (P1 to P13) |
 | 8 | Restore purchases | Not needed yet | Required once there is any in-app purchase |
 | 9 | Subscription disclosures | Not needed yet | Price, length, renewal and how to cancel, before any subscription; cancel as easy as sign-up (P11) |
