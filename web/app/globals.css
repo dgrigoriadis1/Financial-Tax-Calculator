@@ -1021,3 +1021,12 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .credit-fact { margin: var(--space-1) 0 0; }
 
 
+
+/* Rainy day fund (idea 42): saved against the target as a bar, the target's parts, and the list of specific costs (one cost per block). */
+.rainy-progress { display: block; width: 100%; height: var(--space-3); margin: var(--space-2) 0; border: 0; border-radius: var(--radius-pill); overflow: hidden; appearance: none; background: var(--line); accent-color: var(--accent); }
+.rainy-progress::-webkit-progress-bar { background: var(--line); border-radius: var(--radius-pill); }
+.rainy-progress::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); }
+.rainy-progress::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
+.rainy-parts { margin: var(--space-1) 0; padding-left: var(--space-4); }
+.rainy-costs li { display: block; }
+.rainy-costs li > .btn { margin-top: var(--space-2); }

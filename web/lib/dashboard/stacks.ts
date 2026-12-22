@@ -6,9 +6,10 @@
  * show and in what order.
  */
 import type { Profile } from "../profile/schema";
+import { hasRainy } from "../rainy/schema";
 import { EMPTY_SETUP, familyFrom, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
 
-export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared", "credit", "brokerage"] as const;
+export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared", "credit", "brokerage", "rainy"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
 /**
@@ -89,6 +90,8 @@ export function relevantStacks(p: Profile): StackId[] {
   if (c && (c.late !== "" || c.oldestYears !== null || c.inquiries !== null || c.score > 0)) out.push("credit");
   // What your brokerage costs, once the person has named their brokerage or the cash left uninvested there.
   if (p.brokerage && (p.brokerage.id !== "" || p.brokerage.cash > 0)) out.push("brokerage");
+  // The rainy day fund (idea 42), once there's a fund goal or the person has set the fund their way.
+  if (p.goals.some((g) => g.kind === "emergency") || (p.rainyDay && hasRainy(p.rainyDay))) out.push("rainy");
   for (const id of housingStacks(setup)) if (!out.includes(id)) out.push(id);
   return out;
 }

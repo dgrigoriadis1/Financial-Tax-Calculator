@@ -41,6 +41,7 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
         ...(p.brokerage.cash > 0 ? [[t.brokerage.cash, p.brokerage.cash]] : []),
         ...TAX_RETURN_NUMBERS.filter((k) => p.taxReturn[k] > 0).map((k) => [t.fields[k], p.taxReturn[k]]),
         ...p.goals.map((g) => [t.goals.exportRow.split("{name}").join(g.name).split("{date}").join(g.date), g.target]),
+        ...p.rainyDay.costs.map((c) => [t.rainy.exportRow.split("{name}").join(c.name).split("{date}").join(c.date), c.amount]),
       ],
     },
     {
