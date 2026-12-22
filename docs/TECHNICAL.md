@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.32 (living document)**
+**Version 3.33 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -151,6 +151,40 @@ sources and when each set was last checked.
   work pension starts Pension, sharing costs starts Shared costs; Know where
   my money goes points to Budget, already on. Linked
   from the home page for people with an empty profile.
+- **Setup, part 2** (`components/GoalsIntro.tsx`, `lib/profile/aims.ts`;
+  design hand-off step 4, item 4): part 1 at `/start` is the same for
+  everyone. Once the person is in, Home shows one card, "Four quick
+  questions about your goals", with Answer them and Not now; it never blocks
+  the page. One question a screen, each skippable, focus on each heading:
+  what you want from Anna (the basics, everything in one place, every
+  dollar working harder), how far ahead you plan (1, 5 or 10 years), what's
+  on your mind next (a goal kind with an optional cost, or nothing big) and,
+  when there's a goal, how hard to push (Push hard or Land close, each with
+  its monthly amount). Answers go into the profile's new `aims` field as
+  they're given. Finish (`finishAims`) adds the goal on the person's mind if
+  they don't have one of that kind (its cost, the horizon out), sets the pace
+  on every goal, turns on Goals, and reorders the shown stacks for one of
+  three internal profiles (`pickKind`, `orderForKind`, `KIND_FIRST` in
+  `lib/dashboard/stacks.ts`): the pin stays first and nothing turned off
+  comes back. The internal profile is worked out from the answers each time;
+  it is never stored, shown or named. Settings has a card to answer again or
+  hide the questions from Home. Tests: `tests/aims.test.ts`,
+  `e2e/onboarding-part2.spec.ts`.
+- **One quick question** (`components/QuickQuestion.tsx`; design hand-off
+  step 4, item 5): thin pages end with one easy question so each fills at
+  least one screen (about 900 px on a computer, the full phone height). Each
+  answer says one plain thing and points to the page that adds it to the
+  profile, or moves to the field on the page that does; picking sends
+  nothing. On rate change, family, feedback and capital gains (before a file
+  is loaded; Yes there records investments in the profile's `setup`). A
+  browser test checks the footer starts below the first screen at 1440 by
+  900 and 390 by 844.
+- **Profile-first wording** (design hand-off step 4, item 6): finds on the
+  dashboard, the money check and the card optimizer are facts about the
+  person's own picture, never a push ("Your card earns $X a year less than
+  the top-ranked one" rather than "Switching to X"); the no-affiliate line
+  stays. `tests/profile-first.test.ts` fails on "switch to", "you should",
+  "we recommend" and their French forms in that copy.
 - **Card engine** (`lib/cards/`): yearly value of a card from monthly
   spending by category, after the annual fee, with earn caps, shared yearly
   caps, chosen categories, reachable welcome bonuses and perks weighted by
@@ -346,6 +380,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.33 | Setup part 2 (design hand-off step 4, items 4 to 6): four goal questions on Home after the first run (`components/GoalsIntro.tsx`, profile field `aims`, `lib/profile/aims.ts`), which add the goal to the budget, set the pace and order the home stacks for an internal profile never stored or shown (`orderForKind`); redo or hide from Settings. "One quick question" (`components/QuickQuestion.tsx`) on rate change, family, feedback and capital gains so each fills a screen. Card finds worded as facts about the person's own card ("earns $X a year less than the top-ranked one"). Tests: `tests/aims.test.ts`, `tests/profile-first.test.ts`, `e2e/onboarding-part2.spec.ts`. |
 | Dec 22, 2026 | 3.32 | The 18 not-AI-made checks (backlog item 25) and small transitions (item 28): `components/Icon.tsx`, `components/Card.tsx`, `components/StateLabel.tsx`, `lib/ui/dates.ts`; `/settings` groups your details, display, account, connections and your data (top bar link); `theme-color` follows the look (`lib/ui/prepaint.ts`); `interactiveWidget: "resizes-content"`; stacks can be pinned (`pinStack`, `pinned` in the profile's stack choices); number pop-in, state labels, icon swaps, plus reveal, stack fan, error shake (`aria-invalid`), menu grow, toast in and out, "Show the math" underline, drawn ticks, all with Reduce motion. Tests: `tests/craft-checks.test.ts`, `tests/transitions.test.ts` (jsdom; `tests/helpers/render.ts`, `@/` alias in `vitest.config.mts`), `e2e/craft.spec.ts`. |
 | Dec 22, 2026 | 3.31 | Security launch gaps (backlog item 26): per-visitor limits on sign-in links, feedback and check counts in a new function-only table (`supabase/migrations/20261222090000_request_slots.sql`, to apply), minimum fill time and origin check on feedback, origin check on sign-in, a calm "wait 10 minutes" message in English and French, COOP/CORP headers and `object-src 'none'`, 1 MB server action cap. `scripts/check-rls.mjs` accepts `-- anna:function-only` tables (row security on, no policies, no grants). Tests: `tests/security-limits.test.ts`, `supabase/tests/request-slots.sql`, a feedback bot-trap browser flow. |
 | Dec 21, 2026 | 3.30 | First run, step 3 part 2 (`step3-setup.md` section 2): four setup questions (credit card, household, investments or work pension, shared costs), one screen each, asked only when not already known, saved in the profile's new `setup` field; Pick a better credit card and Find benefits start their stacks. New stacks: Cards (`bestByCategory`), Benefits, Pension, Shared costs; setup answers make stacks relevant so switched-off ones stay suggestions. `tests/setup-stacks.test.ts`; browser flows walk the new screens in English and French with axe and 320 px. |

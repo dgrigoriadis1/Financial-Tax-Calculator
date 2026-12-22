@@ -15,6 +15,7 @@ import { RichText } from "@/components/RichText";
 import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
 import { Figure } from "@/components/Figure";
+import { GoalsIntro } from "@/components/GoalsIntro";
 import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
@@ -409,6 +410,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
 
   return (
     <div>
+      <GoalsIntro t={t} locale={locale} place="home" />
       <section aria-labelledby="stacks-heading">
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>

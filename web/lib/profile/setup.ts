@@ -39,3 +39,6 @@ export const hasFamily = (s: SetupAnswers) => s.family === "partner" || s.family
 export const hasInvestments = (s: SetupAnswers) => s.invest === "investments" || s.invest === "both";
 /** True when the answer says there are investments or a work pension. */
 export const plansRetirement = (s: SetupAnswers) => s.invest === "investments" || s.invest === "pension" || s.invest === "both";
+
+/** The answer after the person says they have investments: a work pension stays, as Both. */
+export const withInvestments = (s: SetupAnswers): SetupAnswers => ({ ...s, invest: s.invest === "pension" || s.invest === "both" ? "both" : "investments" });

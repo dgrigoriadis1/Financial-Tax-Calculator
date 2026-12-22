@@ -68,3 +68,24 @@ Built at `/start` (backlog item 30), after "What do you want help with?":
 | Your first look | The money check first, take-home a payday second (see Setup decisions); saving by email is a quiet option there |
 
 In the budget, Your goals edits the same goals and checks them against spending: above or under what the goals need, by how much, the everyday limit that keeps every goal on pace, and when each goal lands at today's spending. Spending is typed or applied from a statement; the canvas's live bank lines wait for Dimitri's yes on bank sync.
+
+## Part 2: after you're in (Dimitri, Dec 21, 2026; design hand-off step 4, item 4)
+
+Dimitri: "the on-boarding part needs to be realistic so there needs to be the same on-boarding for each person at the beginning. what we can do after is add a second portion of the on-boarding after you've entered into the platform where it asks more simple questions, again following the same format of not overloading the person, framing it about goals and what they want out of it". Canvas: page "Goals and planning", board "After setup: four quick questions about your goals".
+
+Part 1 is `/start` above, the same for everyone. Part 2 is a card on Home once the profile has something in it: "Four quick questions about your goals", with Answer them and Not now. It never blocks the page; Not now puts it away and Settings ("Your goal questions") brings it back or answers it again. Built in `components/GoalsIntro.tsx` and `lib/profile/aims.ts`.
+
+| Screen | What it does |
+| --- | --- |
+| What do you want from Anna most? | Rows: get the basics in order, see all my money in one place, make every dollar work harder, each with one line on what it means |
+| How far ahead are you planning? | About a year, about 5 years, 10 years or more |
+| What's on your mind next? | A goal kind (the same list as the first run) or nothing big right now; picking a kind they don't have yet shows an optional "What it costs", spread to the horizon |
+| How hard do you want to push? | Only when there's a goal: Push hard or Land close, each with what all their goals take a month |
+| Your plan | Each goal with its monthly amount and the total, which stack Home now starts with, then See my budget or Back to Home |
+
+Same five rules: one question a screen, Skip and Back, "Goals: n of N", focus on each heading, nothing pre-picked, no name. Answers go into the profile's `aims` field as they're given. Finish adds the goal (if they don't already have one of that kind), sets the pace on every goal, turns on Goals and puts first the stacks that fit one of three internal profiles (the strategy plan's archetypes). That profile is worked out from the answers each time and is never stored, shown or named; it only changes the order of stacks the person already has, keeps their pin first and never brings back a stack they turned off.
+
+## Full-screen tools and profile-first finds (design hand-off step 4, items 5 and 6)
+
+- Every tool page fills at least one screen (about 900 px on a computer, the full phone height). A thin page ends with "One quick question" (`components/QuickQuestion.tsx`): rows to tap, one plain reply, and a link to the page that adds the answer to the profile or a move to the field on the page that does. Picking sends nothing. Built on rate change, family, feedback ("While you're here") and capital gains before a file is loaded.
+- Finds and notices are facts about the person's own picture or readiness for their next decision, never a push to buy or switch: "Your card earns $X a year less than the top-ranked one for your spending", "Cards ranked for your spending". The no-affiliate line stays. `web/tests/profile-first.test.ts` guards it in both languages.

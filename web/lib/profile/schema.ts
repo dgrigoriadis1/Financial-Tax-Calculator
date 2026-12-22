@@ -20,6 +20,7 @@ import { LEAVE_PLANS, type LeavePlan } from "../family/leave";
 import { EMPTY_SETUP, parseSetup, type SetupAnswers } from "./setup";
 import { linkedSchema, withLinked, type Linked } from "./source";
 import { parseGoals, type Goal } from "../goals/schema";
+import { EMPTY_AIMS, parseAims, type Aims } from "./aims";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -84,6 +85,8 @@ export interface Profile {
   goals: Goal[];
   /** The first run's setup answers (cards, household, investments or pension, shared costs); each turns on its stacks. */
   setup: SetupAnswers;
+  /** Setup part 2's answers (what you want from Anna, horizon, what's next, pace) and whether it's done or put off (lib/profile/aims.ts). */
+  aims: Aims;
 }
 
 /** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
@@ -253,6 +256,7 @@ export const EMPTY_PROFILE: Profile = {
   leave: EMPTY_LEAVE,
   goals: [],
   setup: EMPTY_SETUP,
+  aims: EMPTY_AIMS,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -469,6 +473,7 @@ const profileSchema = z.object({
     .catch(EMPTY_LEAVE),
   goals: z.unknown().transform(parseGoals),
   setup: z.unknown().transform(parseSetup),
+  aims: z.unknown().transform(parseAims),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
