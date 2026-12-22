@@ -1,25 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { settle } from "@/lib/ui/safe";
-import { joinHousehold, type JoinResult } from "../actions";
+import { NETWORK, refusalMessage, type ActionResult } from "@/lib/household/refusals";
+import { joinHousehold } from "../actions";
 
 export function JoinForm({ t, token }: { t: Dictionary; token: string }) {
   const s = t.shared;
   const router = useRouter();
   const { refresh } = useMyShared();
   const [nick, setNick] = useState("");
-  const [result, setResult] = useState<JoinResult | null>(null);
+  const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
-  const message: Record<Exclude<JoinResult, "joined">, string> = {
-    invalid: s.joinInvalid,
-    already: s.joinAlready,
-    full: s.full,
-    error: s.error,
-  };
   return (
     <div>
       <div className="form-grid">
@@ -36,9 +32,9 @@ export function JoinForm({ t, token }: { t: Dictionary; token: string }) {
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const r = await settle<JoinResult>(() => joinHousehold(token, nick), "error");
+              const r = await settle<ActionResult>(() => joinHousehold(token, nick), NETWORK);
               setResult(r);
-              if (r === "joined") {
+              if (r.ok) {
                 refresh();
                 router.push("/budget/shared");
               }
@@ -48,7 +44,12 @@ export function JoinForm({ t, token }: { t: Dictionary; token: string }) {
           {s.join}
         </button>
       </div>
-      {result && result !== "joined" && <p className="error" role="alert">{message[result]}</p>}
+      {result && !result.ok && (
+        <div className="notice" role="alert">
+          <p>{refusalMessage(result.reason, s)}</p>
+          {result.reason === "signedOut" && <Link className="btn btn-small" href="/sign-in">{s.signInAgain}</Link>}
+        </div>
+      )}
     </div>
   );
 }

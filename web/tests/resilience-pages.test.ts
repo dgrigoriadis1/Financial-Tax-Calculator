@@ -13,11 +13,11 @@ const saveShared = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("../app/budget/shared/actions", () => ({
   saveShared: (...args: unknown[]) => saveShared(...args),
-  createHousehold: async () => true,
-  leaveHousehold: async () => true,
-  makeInvite: async () => null,
-  setMemberCanEdit: async () => "ok",
-  setNickname: async () => true,
+  createHousehold: async () => ({ ok: true }),
+  leaveHousehold: async () => ({ ok: true }),
+  makeInvite: async () => ({ ok: false, reason: "error" }),
+  setMemberCanEdit: async () => ({ ok: true }),
+  setNickname: async () => ({ ok: true }),
   getMyShared: async () => null,
 }));
 const sync = { state: "idle" as string };
