@@ -1,0 +1,99 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { MEDIA, layoutFor, openingFor, pillShows } from "../lib/ui/layout";
+import { contrast } from "../lib/ui/looks";
+
+// Which layout a screen gets (design hand-off step 10, Dec 22, 2026): "pill + two columns from 1024 px wide with
+// touch; a mouse and keyboard at that width gets the computer layout"; "iPad upright uses the phone layout with
+// wider margins".
+
+const css = readFileSync(join(__dirname, "../app/globals.css"), "utf8");
+const tokens = css.split("/* @end-tokens")[0];
+const token = (name: string) => tokens.match(new RegExp(`--${name}: ([^;]+);`))?.[1];
+/** The body of the first @media block with this query that contains `needle`. */
+const block = (query: string, needle: string) => {
+  let at = css.indexOf(`@media ${query} {`);
+  while (at >= 0) {
+    const end = css.indexOf("\n}", at);
+    const body = css.slice(at, end < 0 ? undefined : end);
+    if (body.includes(needle)) return body;
+    at = css.indexOf(`@media ${query} {`, at + 1);
+  }
+  return "";
+};
+
+describe("layout choice", () => {
+  it("phones, an iPad upright, an iPad sideways and a computer each get their layout", () => {
+    expect(layoutFor(320, true)).toBe("phone");
+    expect(layoutFor(390, true)).toBe("phone");
+    expect(layoutFor(820, false)).toBe("phone");
+    expect(layoutFor(820, true)).toBe("phone");
+    expect(layoutFor(834, true)).toBe("tablet"); // iPad upright
+    expect(layoutFor(1023, true)).toBe("tablet");
+    expect(layoutFor(1024, true)).toBe("wide-touch");
+    expect(layoutFor(1180, true)).toBe("wide-touch"); // iPad held sideways
+    expect(layoutFor(1366, true)).toBe("wide-touch");
+    expect(layoutFor(1024, false)).toBe("computer"); // a mouse and keyboard at that width
+    expect(layoutFor(834, false)).toBe("computer");
+    expect(layoutFor(1920, false)).toBe("computer");
+    expect(layoutFor(Number.NaN, false)).toBe("phone");
+  });
+
+  it("the pill shows everywhere but on a computer, and the phone opening on phones and an iPad upright", () => {
+    expect(["phone", "tablet", "wide-touch", "computer"].map((l) => pillShows(l as never))).toEqual([true, true, true, false]);
+    expect(["phone", "tablet", "wide-touch", "computer"].map((l) => openingFor(l as never))).toEqual(["phone", "phone", "hero", "hero"]);
+  });
+
+  it("the CSS uses the same media queries, word for word", () => {
+    expect(block(MEDIA.pill, ".tab-pill { display: block;")).not.toBe("");
+    expect(block(MEDIA.pill, ".toast {")).not.toBe("");
+    expect(block(MEDIA.phoneLike, ".site-header { position: static; }")).not.toBe("");
+    expect(block(MEDIA.phoneLike, ".opening {")).not.toBe("");
+    expect(block(MEDIA.wideTouch, ".stacks-index")).not.toBe("");
+    expect(block(MEDIA.tablet, ".wrap {")).not.toBe("");
+    // No rule still folds the top menu or shows the pill at 820 px alone.
+    expect(css).not.toMatch(/@media \(max-width: 820px\) \{\n {2}\.(site-header|tab-pill)/);
+  });
+
+  it("iPad sideways: the pill centred, 420 px wide, 24 px up; the stacks listed in a 360 px column, the tapped one open", () => {
+    expect(token("pill-wide")).toBe("420px");
+    expect(token("rail")).toBe("360px");
+    expect(token("pill-offset")).toBe("24px");
+    const wide = block(MEDIA.wideTouch, ".stacks-index");
+    expect(wide).toContain(".tab-pill { left: calc(50% - var(--pill-wide) / 2); right: auto; width: var(--pill-wide); }");
+    expect(wide).toContain("grid-template-columns: var(--rail) minmax(0, 1fr)");
+    expect(wide).toContain(".stacks-area .stacks > .stack:not([data-open]) { display: none; }");
+    const home = readFileSync(join(__dirname, "../app/dashboard/DashboardView.tsx"), "utf8");
+    expect(home).toMatch(/aria-pressed=\{id === openId\} aria-controls=\{`stack-\$\{id\}`\}/);
+    expect(home).toMatch(/data-open=\{id === openId \? "true" : undefined\}/);
+  });
+
+  it("iPad upright: the phone layout with wider margins", () => {
+    expect(block(MEDIA.tablet, ".wrap {")).toContain(".wrap { padding: 0 var(--space-8); }");
+  });
+});
+
+describe("the first screen's colours", () => {
+  it("white words, the lightened Anna red and the phone screen all keep 4.5:1", () => {
+    const bg = token("opening-bg")!;
+    expect(contrast(token("opening-ink")!, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("opening-anna")!, bg)).toBeGreaterThanOrEqual(4.5);
+    // The still's lightest stop, behind the words.
+    expect(contrast(token("opening-ink")!, "#2b2a2e")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("opening-anna")!, "#2b2a2e")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("opening-screen-ink")!, token("opening-screen-bg")!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("opening-screen-muted")!, token("opening-screen-bg")!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("opening-screen-anna")!, token("opening-screen-bg")!)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the logo is 44 px tall and the wash sits on the footage only, never over the phone", () => {
+    expect(token("opening-logo-h")).toBe("44px");
+    expect(css).toMatch(/\.opening-wash \{ background: var\(--opening-wash\); \}/);
+    const phone = readFileSync(join(__dirname, "../components/opening/OpeningPhone.tsx"), "utf8");
+    // The wash is the backdrop's last layer, inside the backdrop; the phone comes after the backdrop, on top.
+    expect(phone.indexOf('className="opening-wash"')).toBeLessThan(phone.indexOf("</div>\n  );\n}\n\nfunction CheckScreen"));
+    expect(phone.indexOf("<Backdrop")).toBeLessThan(phone.indexOf('className="opening-device"'));
+    expect(css).not.toMatch(/\.opening-(device|screen)[^{]*\{[^}]*(backdrop-filter|filter: blur)/);
+  });
+});

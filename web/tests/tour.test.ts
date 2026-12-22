@@ -137,7 +137,7 @@ describe("wired in", () => {
     expect(home.indexOf(tour)).toBeGreaterThan(-1);
     expect(home.indexOf(tour)).toBeLessThan(home.indexOf('<GoalsIntro t={t} locale={locale} place="home" />'));
     expect(home).toContain('data-tour="stacks"');
-    expect(home).toMatch(/<Card key=\{id\} className="stack" data-stack=\{id\}>/);
+    expect(home).toMatch(/<Card key=\{id\} [^>]*className="stack" data-stack=\{id\}/);
     // On computers the last tip lights up the Profile link in the top menu (hidden on phones, where the pill has it).
     expect(readFileSync(join(root, "components/SiteHeader.tsx"), "utf8")).toContain('<li className="in-pill"><Link href="/profile" data-tour="profile">{t.tabs.profile}</Link></li>');
     expect(readFileSync(join(root, "components/GoalsIntro.tsx"), "utf8")).toMatch(/place === "home" && screen === null && tourShows\(profile\.tour\)/);
