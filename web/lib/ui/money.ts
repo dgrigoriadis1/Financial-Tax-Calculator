@@ -60,3 +60,10 @@ export function moneyText(value: number, locale: Locale): string {
   if (!Number.isFinite(value) || value <= 0) return "";
   return new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 2, useGrouping: true }).format(value);
 }
+
+/** An amount that may have cents, like a weekly set-aside of $2.50: cents only when there are some. */
+export const formatMoneyCents = (n: number, locale: Locale) =>
+  new Intl.NumberFormat(numberLocale(locale), { style: "currency", currency: "CAD", minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n);
+
+/** A count with at most one decimal, like 2.5 months. */
+export const formatOneDecimal = (n: number, locale: Locale) => new Intl.NumberFormat(numberLocale(locale), { maximumFractionDigits: 1 }).format(n);

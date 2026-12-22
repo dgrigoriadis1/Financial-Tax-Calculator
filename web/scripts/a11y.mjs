@@ -25,6 +25,7 @@ const PAGES = [
   "/tools/brokerage-cost",
   "/tools/credit-cards",
   "/tools/credit-score",
+  "/tools/rainy-day",
   "/tools/rate-change",
   "/tools/savings-room",
   "/tools/tax-calculator",
