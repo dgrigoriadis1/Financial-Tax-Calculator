@@ -49,12 +49,15 @@ export async function expectNoAxeProblems(page: Page) {
   await page
     .waitForFunction(() => [...document.querySelectorAll(".header-title")].every((el) => ["0", "1"].includes(getComputedStyle(el).opacity)), undefined, { timeout: 5000 })
     .catch(() => {});
+  // Then freeze motion for the scan, so a fade that starts mid-scan is measured at its end state, as a person sees it once it settles.
+  const freeze = await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
   const violations = await page.evaluate(async () => {
     const w = window as unknown as { axe: { run: (ctx: Document, opts: object) => Promise<{ violations: { id: string; help: string; nodes: { target: string[] }[] }[] }> } };
     const r = await w.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
     return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")})`);
   });
+  await freeze.evaluate((el) => (el as Element).remove());
   expect(violations).toEqual([]);
 }
 
