@@ -134,7 +134,8 @@ test.describe("on a computer", () => {
     const link = stacks.locator('.stack a[href^="/"]').first();
     const href = (await link.getAttribute("href"))!;
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`${href.split("#")[0].replace(/[/.]/g, "\\$&")}`));
+    const path = href.split(/[?#]/)[0];
+    await expect.poll(() => new URL(page.url()).pathname).toBe(path);
     await expect(page.locator("h1").first()).toBeVisible();
     // Once it's done, nothing is left marked for the transition.
     await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute("data-vt"))).toBeNull();
