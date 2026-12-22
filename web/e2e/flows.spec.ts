@@ -23,7 +23,7 @@ test("money check: salary and spending give a result, then Was this useful?", as
   await expect(page.locator("#main").getByText(t.check.enterSomething)).toBeVisible();
   await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
   await page.locator("#main").getByLabel(t.check.income).fill("70000");
-  await page.getByLabel(t.check.rrsp).fill("5000");
+  await page.locator("#main").getByLabel(t.check.rrsp).fill("5000");
   await expect(page.locator("#main").getByText(t.check.enterSomething)).toBeHidden();
   await expect(page.getByRole("heading", { name: t.check.rrspTitle })).toBeVisible();
   await expect(page.getByRole("group", { name: t.usage.question })).toBeVisible();
@@ -86,7 +86,7 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
 test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {
   await page.goto("/check");
   await page.locator("#main").getByLabel(t.check.income).fill("60000");
-  await page.getByLabel(t.check.rrsp).fill("1000");
+  await page.locator("#main").getByLabel(t.check.rrsp).fill("1000");
   await page.getByLabel(t.cash.balance).fill("10000");
   await page.getByLabel(t.cash.chequingRate).fill("1.25");
   await page.getByLabel(t.cash.savingsRate).fill("3");
@@ -197,7 +197,7 @@ test("one salary change updates the tax calculator, budget and dashboard", async
   await page.goto("/check");
   await page.locator("#main").getByLabel(t.check.province).selectOption("ON");
   await page.locator("#main").getByLabel(t.check.income).fill("60000");
-  await page.getByLabel(t.check.rrsp).fill("3000");
+  await page.locator("#main").getByLabel(t.check.rrsp).fill("3000");
   const lower = await payOnBudget();
   expect(lower).toBeGreaterThan(0);
 

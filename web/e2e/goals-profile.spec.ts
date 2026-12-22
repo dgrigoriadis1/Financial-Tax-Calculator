@@ -271,6 +271,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
         await expect(page.getByRole("heading", { name: heading })).toBeFocused();
         if (heading === s.goalCostHeading) await page.getByRole("textbox", { name: `${g.target}: ${g.kinds.home}`, exact: true }).fill("123456789");
         if (heading === s.payHeading) await page.getByRole("textbox", { name: s.payLabel, exact: true }).fill("85000");
+        if (heading === s.housingHeading) console.log("DIAG", JSON.stringify(await page.evaluate(() => ({ url: location.pathname, h: document.activeElement?.textContent, radios: [...document.querySelectorAll("input[type=radio]")].map((r) => ({ id: r.getAttribute("aria-labelledby"), name: document.getElementById(r.getAttribute("aria-labelledby") ?? "")?.textContent, inMain: !!r.closest("#main"), box: JSON.stringify(r.getBoundingClientRect()), vis: getComputedStyle(r).visibility, disp: getComputedStyle(r).display })) }))));
         if (heading === s.housingHeading) await page.locator("#main").getByRole("radio", { name: s.housing.family, exact: true }).check();
         if (heading === s.investHeading) await page.getByRole("radio", { name: s.invest.both, exact: true }).check();
         await expectFitsWidth(page, 320);
