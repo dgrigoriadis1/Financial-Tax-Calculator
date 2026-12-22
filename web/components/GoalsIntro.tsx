@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Card } from "@/components/Card";
 import { ChoiceRow } from "@/components/ChoiceRow";
+import { GoalNoteInput } from "@/components/GoalNoteInput";
 import { newGoal } from "@/components/GoalsEditor";
 import { MoneyInput } from "@/components/MoneyInput";
 import { RichText } from "@/components/RichText";
@@ -31,6 +32,9 @@ type Screen = AimQuestion | "done";
  * brings it back). Answers go into the shared profile as they're given; Finish adds the goal on
  * their mind to the budget, sets the pace and puts the stacks that fit them first
  * (lib/profile/aims.ts). On Settings the same questions can be answered again or hidden.
+ * Goals are asked here, not in part 1 (design hand-off step 7, Dec 22, 2026), so where a goal is
+ * added this card also has the goal's write-in, "Explain your goal in a few words" (idea 29); the
+ * same note can be changed later in Your goals on /budget.
  */
 export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale; place: "home" | "settings" }) {
   const a = t.aims;
@@ -40,6 +44,7 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
   const money = useMasked((n: number) => formatMoney(n, locale));
   const [screen, setScreen] = useState<Screen | null>(null);
   const [cost, setCost] = useState(0);
+  const [note, setNote] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
@@ -50,7 +55,8 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
   const aims = profile.aims;
   const questions = aimQuestions(aims, profile.goals.length);
   const at = screen && screen !== "done" ? Math.max(0, questions.indexOf(screen)) : 0;
-  const makeGoal = (kind: GoalKind) => newGoal(t, today, kind);
+  // A goal added here carries the few words typed for it, if any.
+  const makeGoal = (kind: GoalKind) => ({ ...newGoal(t, today, kind), ...(note.trim() ? { note } : {}) });
   const shown = visibleStacks(profile.stacks, profile);
   // Who lives with you is no longer a first-run question, so the household in the profile answers it.
   const current = { goals: profile.goals, stacks: profile.stacks, setup: { ...profile.setup, family: profile.setup.family || familyFrom(profile.household) } };
@@ -71,6 +77,7 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
   const back = () => go(questions[Math.max(0, at - 1)]);
   const start = () => {
     setCost(0);
+    setNote("");
     go(questions[0]);
   };
 
@@ -177,6 +184,8 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
               <label htmlFor="aims-cost">{a.costLabel}</label>
               <MoneyInput id="aims-cost" locale={locale} value={cost} onChange={setCost} describedBy="aims-cost-hint" cappedNote={t.limits.amountCapped} />
               <p className="muted" id="aims-cost-hint"><RichText text={fill(a.costHint, { date: formatMonth(aimDate(today, aims.horizon), locale) })} /></p>
+              {/* Idea 29: the goal in a few words, another way to make it precise. */}
+              <GoalNoteInput id="aims-note" t={t} className="goal-note space-above" value={note} onChange={setNote} />
             </div>
           )}
           {nav(last)}

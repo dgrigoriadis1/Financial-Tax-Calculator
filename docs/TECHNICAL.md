@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.42 (living document)**
+**Version 3.45 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -123,12 +123,14 @@ sources and when each set was last checked.
   goals need, says whether spending is above or under and by how much, the
   everyday limit that keeps every goal on pace, and when each goal lands at
   today's spending. Spending is typed or applied from a statement; live
-  bank sync is not built. Edited on `/budget` and in the first run.
+  bank sync is not built. Edited on `/budget` and added in setup part 2.
 - **First run** (`/start`, `app/start/FirstRun.tsx`): one question a
-  screen, following the five onboarding rules in `docs/design/onboarding.md`:
-  what you want help with (up to three); a goal one detail at a time (kind,
-  cost, saved so far, date, pace, nothing pre-picked) and whether to add
-  another; province as rows to tap; yearly salary in a money field
+  screen, following the five onboarding rules in `docs/design/onboarding.md`.
+  It is the same for everyone and asks no goal questions (design hand-off
+  step 7, Dec 22, 2026): goals come after, in setup part 2 below, and goals
+  already in the profile are kept and keep Goals on in the plan. What you want
+  help with (up to three; it only adds the RRSP question or skips a setup
+  question already answered); province as rows to tap; yearly salary in a money field
   (`components/MoneyInput.tsx`: a text field with the number keypad,
   grouped as typed by `typedMoney` in `lib/ui/money.ts`); how often you're
   paid; your RRSP only if you asked about tax; four setup questions, each a
@@ -175,7 +177,10 @@ sources and when each set was last checked.
   `lib/dashboard/stacks.ts`): the pin stays first and nothing turned off
   comes back. The internal profile is worked out from the answers each time;
   it is never stored, shown or named. Settings has a card to answer again or
-  hide the questions from Home. Tests: `tests/aims.test.ts`,
+  hide the questions from Home. Where a goal is added (a kind picked that
+  they don't have yet), the cost sits with the goal's write-in, "Explain your
+  goal in a few words" (`components/GoalNoteInput.tsx`, idea 29), which the
+  new goal keeps as its `note`; Your goals on `/budget` edits it later. Tests: `tests/aims.test.ts`,
   `e2e/onboarding-part2.spec.ts`.
 - **One quick question** (`components/QuickQuestion.tsx`; design hand-off
   step 4, item 5): thin pages end with one easy question so each fills at
@@ -416,6 +421,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.45 | First setup without goals (design hand-off step 7, Dimitri Dec 21: the first setup is the same for everyone, goals come after): `/start` (`app/start/FirstRun.tsx`) drops the goal screens (kind, cost, saved, date, pace, "Add another goal?") and the plan's goal lines; it runs help, province, pay, how often you're paid, RRSP if asked, the four setup questions, plan, result. Goals already in a profile are kept (Goals stays on in the plan, Your goals on `/budget` shows them). The goal write-in (idea 29, `GoalNoteInput`) moves to setup part 2 (`components/GoalsIntro.tsx`), beside the cost where a goal is added, and stays in Your goals. Unused first-run goal strings removed from `dictionaries.ts`. Tests: `tests/first-run.test.ts`, `e2e/goals-profile.spec.ts`, `e2e/onboarding-part2.spec.ts`, `e2e/flows.spec.ts`. |
 | Dec 22, 2026 | 3.42 | Polish batch. Credit picture sources in `docs/SOURCES.md` (FCAC credit report and score basics, FCAC getting your report, TransUnion Canada credit score, Equifax Canada bands in English and French, free Equifax and TransUnion report pages; read Dec 22, 2026) and a French review of the `credit` and `creditScore` strings. Shared budget: every action other than Save returns `ActionResult` (`{ ok: true }` or `{ ok: false, reason }`) from `lib/household/refusals.ts`: `memberRefusal` checks sign-in, membership and (for invite links and who keeps it up) the right to change it before the call; `refusalFrom` reads the database's own refusals (`already in a household`, `household full`, `too many open invites`, `invite not valid`, `someone must keep it up`, `not in a household`); a call that throws in the browser settles as `network`; `refusalMessage` picks the sentence (new `shared` strings `actSignedOut`, `actNotMember`, `actLookOnly`, `actNetwork`, `saveNetwork`, `tooManyInvites`). Used by `SharedBudget.tsx` (shown next to the part of the page it came from, Sign in again for `signedOut`, draft dropped and Load the latest for `notMember`), `join/JoinForm.tsx` and `net-worth/HouseholdWorth.tsx`; `saveShared`'s dropped connection now says the changes are kept on this device. Leaving a shared budget you're already out of counts as done. Feedback draft: `lib/feedback/draft.ts` keeps the feedback box's text under `anna_feedback_draft` (allow-listed in `tests/one-profile.test.ts`), read back through `cleanMessage` and capped at 2000 characters; `FeedbackForm` is now a controlled field that restores it after a reload or failed send and drops it once the server answers `sent`. Tests: `tests/shared-refusals.test.ts`, `tests/feedback-draft.test.ts`, `tests/resilience-pages.test.ts`, `e2e/flows.spec.ts`. |
 | Dec 22, 2026 | 3.41 | Settings: account, sign-in and data (idea 30, Dimitri Dec 21: "settings, account creation, how data is kept, profile customization settings and the different sign-in options, all simple and easy to adapt"; design hand-off "Dec 22: ideas 29 and 30"). `/settings` is five groups of rows, one setting per row: Your account (email, saved estimates and activity, sign out, delete linking to `/account#delete-heading`; signed out, sign in or create an account), Ways to sign in, Notifications (reminders, `/budget#reminders`), Make it yours (look, stacks on Home, language), Your data (where it is kept, Your details, Excel download, connections, how Anna handles data). New `lib/settings/sign-in-methods.ts`: one list of ways to sign in that Settings and `/sign-in` read; only the email link is on, Google, Apple and passkey show "Not available yet". Switching a provider on (after its setup in Supabase) is one entry: the sign-in page then shows its "Continue with" button and `signInWithProvider` (`app/sign-in/actions.ts`) accepts only switched-on providers. `/sign-in` now says that a first sign-in creates the account and saves this device's details to it, and that an account with saved details brings them back instead (as `onSignInChoice` does). Excel download moved to `lib/export/download.ts`, shared by Your details and Settings. Tests: `tests/settings.test.ts`, `tests/craft-checks.test.ts`, `e2e/settings.spec.ts`, `e2e/craft.spec.ts`. |
 | Dec 22, 2026 | 3.40 | Credit picture (idea 28, Dimitri Dec 21): new `/tools/credit-score` (in the Tools list, page search, Profile and a new `credit` home stack) and `lib/credit/estimate.ts`. Profile field `credit` (`late`, `oldestYears`, `inquiries`, `score`, `scoreFrom`, `scoreOn`), read with `parseCredit`; cards and limits come from `debts` through `DebtsEditor`. Range 300 to 900 from five factors with Anna's own weights, the factor that weighs most in one sentence, Equifax Canada's bands, free Equifax and TransUnion report links, own score first when given. No bureau pull, no paid API. Sources read Dec 22, 2026: FCAC credit report and score basics (modified 2026-07-01), FCAC getting your report (2026-11-04), TransUnion Canada credit score (2026-10-19), Equifax Canada good score bands. Tests: `tests/credit-estimate.test.ts`, `e2e/credit-score.spec.ts`. |

@@ -610,7 +610,7 @@ test("parental leave: salary from the profile gives a month-by-month plan, and t
   expect(errors).toEqual([]);
 });
 
-test("first run: one question a screen, a goal one detail at a time, and it shows in the budget against your spending", async ({ page }) => {
+test("first run: one question a screen, no goal questions, and goals come after, on Home and in the budget", async ({ page }) => {
   const errors = watchErrors(page);
   const s = t.start;
   const g = t.goals;
@@ -624,26 +624,7 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await expectNoAxeProblems(page);
   await next();
 
-  await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
-  await page.getByRole("radio", { name: g.kinds.trip }).check();
-  await next();
-  await expect(page.getByRole("heading", { name: s.goalCostHeading })).toBeFocused();
-  await page.getByLabel(`${g.target}: ${g.kinds.trip}`).fill("6000");
-  await expect(page.getByLabel(`${g.target}: ${g.kinds.trip}`)).toHaveValue("6,000");
-  await next();
-  await page.getByRole("button", { name: s.skip, exact: true }).click();
-  await expect(page.getByRole("heading", { name: s.goalDateHeading })).toBeVisible();
-  await next();
-  await expect(page.getByRole("heading", { name: s.paceHeading })).toBeVisible();
-  const pushHard = page.getByRole("radio").first();
-  await expect(pushHard).not.toBeChecked();
-  await pushHard.check();
-  await expectNoAxeProblems(page);
-  await next();
-  await expect(page.getByRole("heading", { name: s.goalsHeading })).toBeVisible();
-  await expect(page.getByText(/^A trip: /)).toBeVisible();
-  await next();
-
+  // No goal screens (design hand-off step 7, Dec 22, 2026): province comes straight after help.
   // Province and pay schedule are skipped here; the salary goes in as typed.
   await expect(page.getByRole("heading", { name: s.provinceHeading })).toBeFocused();
   await page.getByRole("button", { name: s.skip, exact: true }).click();
@@ -658,10 +639,11 @@ test("first run: one question a screen, a goal one detail at a time, and it show
     await page.getByRole("button", { name: s.skip, exact: true }).click();
   }
   await expect(page.getByRole("heading", { name: s.planHeading })).toBeVisible();
-  for (const id of ["found", "pay", "budget", "profile", "goals"] as const) {
+  for (const id of ["found", "pay", "budget", "profile", "room"] as const) {
     await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
   }
-  for (const id of ["cards", "benefits", "pension", "shared"] as const) {
+  // No goal was asked for, so Goals isn't started yet.
+  for (const id of ["goals", "cards", "benefits", "pension", "shared"] as const) {
     await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toHaveCount(0);
   }
   await next();
@@ -672,11 +654,13 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await expect(page.getByText(/^\$[\d,]+ lands each payday$/)).toBeVisible();
   await expect(page.getByRole("link", { name: s.resultOpen })).toHaveAttribute("href", "/check");
   await expectNoAxeProblems(page);
+  // Goals come after, in part 2 on Home, and Your goals in the budget starts empty.
+  await page.goto("/dashboard");
+  await expect(page.locator("#main").getByRole("heading", { name: t.aims.cardTitle })).toBeVisible();
   await page.goto("/budget");
   await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();
-  await expect(page.getByLabel(g.target)).toHaveValue("6000");
-  await expect(page.getByLabel(new RegExp(`^${g.pace}`))).toHaveValue("aggressive");
-  await expect(page.getByRole("columnheader", { name: t.budget.colGoals, exact: true })).toBeVisible();
+  await expect(page.locator("#main").getByLabel(g.target)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: g.add })).toBeVisible();
   await expectNoAxeProblems(page);
   expect(errors).toEqual([]);
 });
