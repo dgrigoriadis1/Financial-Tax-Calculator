@@ -62,6 +62,7 @@ const FUNCTIONS: Record<string, string> = {
   set_member_can_edit: "shared budget",
   leave_household: "shared budget",
   join_household: "shared budget",
+  take_request_slot: "abuse limit on sign-in, feedback and counts: a hashed address kept under an hour, no profile data",
 };
 
 const found = (re: RegExp) =>

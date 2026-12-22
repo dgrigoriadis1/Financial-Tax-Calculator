@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
-**Version 3.30 (living document)**
-**Last updated:** December 21, 2026
+**Version 3.31 (living document)**
+**Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -264,6 +264,7 @@ sources and when each set was last checked.
 | `feedback` | Messages from the feedback form | Anyone can send; nobody can read it back through the app |
 | `reward_programs`, `cards`, `card_earn_rates`, `card_perks`, `card_cap_groups` | Verified card data with source link and check date | Public read-only; written only by reviewed SQL loads |
 | `card_data_changes` | Log of every card data change | No app access |
+| `request_slots` | Abuse limits: which form (sign-in, feedback, count), a hash of the visitor's address mixed with the day, and the time. No user id, email or address; rows deleted after an hour | Nobody through the API; only `public.take_request_slot` (security definer) adds and counts rows |
 
 Migrations are in `supabase/migrations/`, in date order (13 as of
 Dec 14, 2026).
@@ -273,7 +274,8 @@ Dec 14, 2026).
 - Sign-in by email link (Supabase OTP); Anna stores no passwords.
 - The browser only ever gets the Supabase publishable key. No service role key in the app.
 - Row-level security on every table, checked in CI.
-- Security headers in `web/next.config.ts`: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, camera/microphone/location turned off. Loosening the CSP needs the security role's sign-off.
+- Abuse limits on the forms anyone can send (`web/lib/security/limits.ts`, `docs/SECURITY-LAUNCH.md` items 10 and 14): a per-visitor limit held in the database so it works across serverless instances (`public.take_request_slot`: sign-in 5, feedback 3, counts 120 per visitor in 10 minutes), the insert triggers on `feedback` and `check_counts` for totals, a hidden trap field on sign-in and feedback, a minimum time before feedback can be sent, and a same-site origin check in both actions. The limit lets requests through if the database can't answer, so an outage never blocks a person.
+- Security headers in `web/next.config.ts`: Content-Security-Policy (with `object-src 'none'`), HSTS, X-Frame-Options DENY, nosniff, strict referrer policy, same-origin opener and resource policies, camera/microphone/location turned off; server actions capped at 1 MB a request. `web/tests/security-limits.test.ts` checks them. Loosening the CSP needs the security role's sign-off.
 - Anyone signed in can delete their account and all its data from My account; scheduled deletions run nightly under the retention rules (`docs/RETENTION.md`), both approved by Dimitri on Dec 20. The data page keeps a place for the person in charge of personal information (Law 25), left blank for now.
 - No personal financial data in logs. Opt-in only; nothing pre-ticked. Check counts are anonymous and off until the person turns them on. Statement files stay in the browser.
 - The calendar link is a long random secret; anyone with it can read that person's "Coming up" dates, so it can be reset.
@@ -344,6 +346,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.31 | Security launch gaps (backlog item 26): per-visitor limits on sign-in links, feedback and check counts in a new function-only table (`supabase/migrations/20261222090000_request_slots.sql`, to apply), minimum fill time and origin check on feedback, origin check on sign-in, a calm "wait 10 minutes" message in English and French, COOP/CORP headers and `object-src 'none'`, 1 MB server action cap. `scripts/check-rls.mjs` accepts `-- anna:function-only` tables (row security on, no policies, no grants). Tests: `tests/security-limits.test.ts`, `supabase/tests/request-slots.sql`, a feedback bot-trap browser flow. |
 | Dec 21, 2026 | 3.30 | First run, step 3 part 2 (`step3-setup.md` section 2): four setup questions (credit card, household, investments or work pension, shared costs), one screen each, asked only when not already known, saved in the profile's new `setup` field; Pick a better credit card and Find benefits start their stacks. New stacks: Cards (`bestByCategory`), Benefits, Pension, Shared costs; setup answers make stacks relevant so switched-off ones stay suggestions. `tests/setup-stacks.test.ts`; browser flows walk the new screens in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.29 | First run follows the five onboarding rules and the design team's setup decisions (backlog item 31, `step3-setup.md`): one question a screen, a goal one detail at a time, province rows, money fields with the number keypad (`components/MoneyInput.tsx`, `typedMoney`), pay schedule, RRSP when tax was picked, and a last look that leads with the money check's result and its sources, take-home second. Stacks: Take-home, Budget, Profile and Goals stacks; four always on (`DEFAULT_STACKS`); Goals and Savings room suggested. Figure source line as one plain sentence ("Entered by you in your profile", "Linked from <account>, updated today", "Worked out from your profile", `DERIVED`). `tests/first-run.test.ts`; browser flows walk every screen in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.28 | Tester pass: browser flows for the first run in English and French (goal with amount, date and pace, plan, first look, keep going, the budget's set-aside and goal-vs-spending line), the budget's goals card (pace and Undo), the five tools that keep figures in the profile (reload keeps values and results), a 320 px check of every first-run step (`e2e/goals-profile.spec.ts`). PR 156 leftovers: one table style, a save-failed message with Retry (`lib/profile/sync.ts`), short live regions, roomier check-in rows, "Use a different email" on sign-in. |

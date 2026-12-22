@@ -17,4 +17,5 @@ an email first, so it waits until Anna can send email.
 | Security log | 12 months, then deleted | Long enough to spot and look into a problem |
 | Feedback | 24 months, then deleted | Long enough to see patterns |
 | Anonymous check counts | Kept; no personal information | Not personal information |
+| Abuse limits (`request_slots`: a hash of the visitor's address mixed with the day) | Deleted after one hour by `public.take_request_slot` itself | Only needed for the 10-minute limit |
 | An account with no sign-in for 24 months | Email first, then delete 30 days later if there's no sign-in | Purpose is done |
