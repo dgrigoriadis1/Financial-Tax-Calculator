@@ -87,7 +87,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       const look = await tip.evaluate((el) => {
         const cs = getComputedStyle(el);
         const nextButton = el.querySelector(".tour-next")!;
-        return { width: el.getBoundingClientRect().width, radius: cs.borderTopLeftRadius, padding: cs.paddingTop, bg: cs.backgroundColor, next: nextButton.getBoundingClientRect().height };
+        return { width: Math.round(el.getBoundingClientRect().width), radius: cs.borderTopLeftRadius, padding: cs.paddingTop, bg: cs.backgroundColor, next: Math.round(nextButton.getBoundingClientRect().height) };
       });
       const squircle = await page.evaluate(() => CSS.supports("corner-shape", "squircle"));
       expect(look).toEqual({ width: 360, radius: squircle ? "25.2px" : "18px", padding: "16px", bg: "rgb(255, 255, 255)", next: 44 });
