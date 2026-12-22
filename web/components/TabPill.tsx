@@ -23,6 +23,17 @@ export function tabFor(pathname: string): TabId | null {
 }
 
 /**
+ * Pages with no tab bar (design check of PR 187, Dec 22, 2026): setup (/start), sign-in (/sign-in and the
+ * sign-in link's landing, /auth), and joining someone's shared budget from an invite (/budget/shared/join),
+ * with every page under them. Each is one focused flow with its own button to go on, and a tab bar invites
+ * people to leave halfway. The pill shows again from the first page after.
+ */
+const NO_PILL = ["/start", "/sign-in", "/auth", "/budget/shared/join"];
+export function pillHidden(pathname: string): boolean {
+  return NO_PILL.some((base) => pathname === base || pathname.startsWith(`${base}/`));
+}
+
+/**
  * The floating tab bar on phones (Dimitri, Dec 22, 2026: "This floating pill idea is pretty cool. It's not
  * connected to the bottom of the screen. This is obviously only for phones"; design hand-off step 6). A white
  * glass pill, 24 px above the bottom and 20 px from each side, with five icon-only tabs: Home, Budget, Money
@@ -63,6 +74,7 @@ export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "t
     };
   }, [open]);
 
+  if (pillHidden(pathname)) return null;
   const index = active ? TAB_IDS.indexOf(active) : -1;
   return (
     <nav className="tab-pill" aria-label={labels.label}>

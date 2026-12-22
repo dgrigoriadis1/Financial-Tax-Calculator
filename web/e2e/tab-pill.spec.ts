@@ -96,3 +96,18 @@ for (const locale of ["en", "fr"] as const) {
     });
   });
 }
+
+// Design check of PR 187 (Dec 22, 2026): no pill on setup, sign-in or joining a shared budget, where a tab bar
+// invites people to leave halfway; it shows again on the first page after.
+test("on a phone the pill is gone on /start, /sign-in and the shared budget's join page, and there on /dashboard", async ({ page, context, baseURL }) => {
+  const t = DICT.en;
+  await useLocale(context, "en", baseURL!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/start", "/sign-in", "/budget/shared/join"]) {
+    await page.goto(path);
+    await expect(page.locator("#main")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: t.tabs.label })).toHaveCount(0);
+  }
+  await page.goto("/dashboard");
+  await expect(page.getByRole("navigation", { name: t.tabs.label })).toBeVisible();
+});
