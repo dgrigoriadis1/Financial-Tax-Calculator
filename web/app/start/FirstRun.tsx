@@ -1,6 +1,7 @@
 "use client";
 
 import { Card } from "@/components/Card";
+import { ChoiceRow } from "@/components/ChoiceRow";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SignInForm } from "@/app/sign-in/SignInForm";
@@ -14,13 +15,13 @@ import { PAY_FREQUENCIES } from "@/lib/budget/schema";
 import { takeHome } from "@/lib/budget/takehome";
 import type { LoadedCard } from "@/lib/cards/load";
 import { runMoneyCheck } from "@/lib/check/engine";
-import { HELP_ANSWERS, MAX_HELP_ANSWERS, firstRunStacks, impliedSetup, setupQuestions, stacksFor, type HelpAnswer, type SetupContext, type SetupQuestion, type StackId } from "@/lib/dashboard/stacks";
+import { HELP_ANSWERS, MAX_HELP_ANSWERS, SETUP_QUESTIONS, firstRunStacks, impliedSetup, setupQuestions, stacksFor, type HelpAnswer, type SetupContext, type SetupQuestion, type StackId } from "@/lib/dashboard/stacks";
 import { MAX_GOAL_MONTHS, goalPlan, goalsMonthly } from "@/lib/goals/engine";
 import { GOAL_KINDS, MAX_GOALS, type Goal, type GoalKind, type GoalPace } from "@/lib/goals/schema";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useMyShared } from "@/lib/household/SharedProvider";
 import { useProfile } from "@/lib/profile/ProfileProvider";
-import { SETUP_CARDS, SETUP_FAMILY, SETUP_INVEST, SETUP_SHARES, type SetupAnswers } from "@/lib/profile/setup";
+import { SETUP_CARDS, SETUP_HOUSING, SETUP_INVEST, SETUP_SHARES, type SetupAnswers } from "@/lib/profile/setup";
 import { DERIVED } from "@/lib/profile/source";
 import { PROVINCES, PROVINCE_CODES } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, CURRENT_TAX_YEAR_READ_ON } from "@/lib/tax/years";
@@ -39,12 +40,15 @@ const FREQ_LABEL = { weekly: "freqWeekly", biweekly: "freqBiweekly", semimonthly
  * the design team's setup decisions of Dec 21, 2026). One question per screen: what you want help
  * with; a goal one detail at a time (kind, cost, saved, date, pace) and whether to add another;
  * province; salary; how often you're paid; your RRSP if you asked about tax; then the setup
- * questions that turn on stacks (credit card, household, investments or a work pension, shared
+ * questions that turn on stacks (credit card, rent or own, investments or a work pension, shared
  * costs), each asked only when the profile and help answers don't already answer it; your plan; then the
  * last look, which leads with the money check's result and shows take-home second. Every answer
  * goes into the shared profile as it's given; nothing is sent anywhere until the person signs in.
  * Skip and Back are on every screen, nothing is picked for the person, and focus moves to each
- * screen's heading.
+ * screen's heading. Each answer in a list carries a one-line hint under it saying what it means
+ * (Dimitri, Dec 21, 2026: "explain possible answers in very small under the question options").
+ * Who lives with you isn't asked here: it comes later, where it matters (Benefits, Family, the
+ * shared budget).
  */
 export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionary; locale: Locale; signedIn: boolean; canSave: boolean; cards: LoadedCard[] }) {
   const s = t.start;
@@ -63,16 +67,17 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
 
   const goals = profile.goals;
   const goal = goals.find((x) => x.id === editing) ?? null;
-  // What the profile held when the first run opened, so answering the household question here
-  // (which writes a partner into the profile) doesn't take its own screen away.
-  const [startedWith, setStartedWith] = useState<Pick<SetupContext, "currentCard" | "household"> | null>(null);
-  useEffect(() => {
-    if (ready && !startedWith) setStartedWith({ currentCard: profile.currentCard, household: profile.household });
-  }, [ready, startedWith, profile.currentCard, profile.household]);
-  const ctx: SetupContext = { answers, currentCard: startedWith?.currentCard ?? profile.currentCard, household: startedWith?.household ?? profile.household, inSharedBudget: shared !== null };
+  const ctx: SetupContext = {
+    answers,
+    currentCard: profile.currentCard,
+    household: profile.household,
+    inSharedBudget: shared !== null,
+    rentPaid: profile.home.rentPaid,
+    mortgage: profile.debts.some((d) => d.kind === "mortgage" && d.balance > 0),
+  };
   const asked = setupQuestions(ctx);
   // A question stays while it's on screen, even if a late answer (a shared budget loading) settles it.
-  const questions = (["cards", "family", "invest", "shares"] as const).filter((q) => asked.includes(q) || q === step);
+  const questions = SETUP_QUESTIONS.filter((q) => asked.includes(q) || q === step);
   const setup: SetupAnswers = { ...profile.setup, ...impliedSetup(ctx) };
   const answer = (change: Partial<SetupAnswers>) => update({ setup: { ...profile.setup, ...change } });
   const steps: Step[] = [
@@ -202,15 +207,18 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
             <div className="choice-list">
               {HELP_ANSWERS.map((a) => {
                 const on = answers.includes(a);
-                return row(
-                  a,
-                  <input
+                return (
+                  <ChoiceRow
+                    key={a}
                     type="checkbox"
+                    name="help"
+                    value={a}
                     checked={on}
                     disabled={!on && answers.length >= MAX_HELP_ANSWERS}
-                    onChange={(e) => setAnswers(e.target.checked ? [...answers, a] : answers.filter((x) => x !== a))}
-                  />,
-                  s.help[a],
+                    onChange={(checked) => setAnswers(checked ? [...answers, a] : answers.filter((x) => x !== a))}
+                    label={s.help[a]}
+                    hint={s.helpHelp[a]}
+                  />
                 );
               })}
             </div>
@@ -226,7 +234,9 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
           <fieldset>
             <legend className="muted"><RichText text={s.goalKindHint} /></legend>
             <div className="choice-list">
-              {GOAL_KINDS.map((k) => row(k, <input type="radio" name="goal-kind" checked={goal?.kind === k} onChange={() => pickKind(k)} />, g.kinds[k]))}
+              {GOAL_KINDS.map((k) => (
+                <ChoiceRow key={k} type="radio" name="goal-kind" value={k} checked={goal?.kind === k} onChange={() => pickKind(k)} label={g.kinds[k]} hint={g.kindsHelp[k]} />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: () => (goal ? go("goalCost") : skipKind()) }, skipKind)}
@@ -285,17 +295,18 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
           <fieldset>
             <legend className="muted"><RichText text={fill(s.paceHint, { goal: goal.name })} /></legend>
             <div className="choice-list">
-              {(["aggressive", "around"] as const).map((pace) =>
-                row(
-                  pace,
-                  <input type="radio" name="pace" checked={paceChosen.includes(goal.id) && goal.pace === pace} onChange={() => choosePace(pace)} />,
-                  <>
-                    <strong>{fill(pace === "aggressive" ? s.paceAggressive : s.paceAround, { amount: money(goalPlan(goal, today, pace).monthly) })}</strong>
-                    <br />
-                    <span className="muted">{pace === "aggressive" ? s.paceAggressiveHelp : s.paceAroundHelp}</span>
-                  </>,
-                ),
-              )}
+              {(["aggressive", "around"] as const).map((pace) => (
+                <ChoiceRow
+                  key={pace}
+                  type="radio"
+                  name="pace"
+                  value={pace}
+                  checked={paceChosen.includes(goal.id) && goal.pace === pace}
+                  onChange={() => choosePace(pace)}
+                  label={<strong>{fill(pace === "aggressive" ? s.paceAggressive : s.paceAround, { amount: money(goalPlan(goal, today, pace).monthly) })}</strong>}
+                  hint={pace === "aggressive" ? s.paceAggressiveHelp : s.paceAroundHelp}
+                />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}
@@ -350,9 +361,18 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
           <fieldset>
             <legend className="visually-hidden">{s.freqHeading}</legend>
             <div className="choice-list">
-              {PAY_FREQUENCIES.map((f) =>
-                row(f, <input type="radio" name="freq" checked={profile.budget.payFrequency === f} onChange={() => update({ budget: { ...profile.budget, payFrequency: f } })} />, t.budget[FREQ_LABEL[f]]),
-              )}
+              {PAY_FREQUENCIES.map((f) => (
+                <ChoiceRow
+                  key={f}
+                  type="radio"
+                  name="freq"
+                  value={f}
+                  checked={profile.budget.payFrequency === f}
+                  onChange={() => update({ budget: { ...profile.budget, payFrequency: f } })}
+                  label={t.budget[FREQ_LABEL[f]]}
+                  hint={s.freqHelp[f]}
+                />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}
@@ -374,31 +394,24 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
           <fieldset>
             <legend className="muted"><RichText text={s.cardsHint} /></legend>
             <div className="choice-list">
-              {SETUP_CARDS.map((v) => row(v, <input type="radio" name="setup-cards" checked={profile.setup.cards === v} onChange={() => answer({ cards: v })} />, s[v]))}
+              {SETUP_CARDS.map((v) => (
+                <ChoiceRow key={v} type="radio" name="setup-cards" value={v} checked={profile.setup.cards === v} onChange={() => answer({ cards: v })} label={s[v]} hint={s.cardsHelp[v]} />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}
         </>
       )}
 
-      {step === "family" && (
+      {step === "housing" && (
         <>
-          {title(s.familyHeading)}
+          {title(s.housingHeading)}
           <fieldset>
-            <legend className="muted">{s.familyHint}</legend>
+            <legend className="muted">{s.housingHint}</legend>
             <div className="choice-list">
-              {SETUP_FAMILY.map((v) =>
-                row(
-                  v,
-                  <input
-                    type="radio"
-                    name="setup-family"
-                    checked={profile.setup.family === v}
-                    onChange={() => update({ setup: { ...profile.setup, family: v }, household: { ...profile.household, partner: v === "partner" || v === "both" } })}
-                  />,
-                  s.family[v],
-                ),
-              )}
+              {SETUP_HOUSING.map((v) => (
+                <ChoiceRow key={v} type="radio" name="setup-housing" value={v} checked={profile.setup.housing === v} onChange={() => answer({ housing: v })} label={s.housing[v]} hint={s.housingHelp[v]} />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}
@@ -411,7 +424,9 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
           <fieldset>
             <legend className="muted"><RichText text={s.investHint} /></legend>
             <div className="choice-list">
-              {SETUP_INVEST.map((v) => row(v, <input type="radio" name="setup-invest" checked={profile.setup.invest === v} onChange={() => answer({ invest: v })} />, s.invest[v]))}
+              {SETUP_INVEST.map((v) => (
+                <ChoiceRow key={v} type="radio" name="setup-invest" value={v} checked={profile.setup.invest === v} onChange={() => answer({ invest: v })} label={s.invest[v]} hint={s.investHelp[v]} />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}
@@ -424,7 +439,9 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
           <fieldset>
             <legend className="muted">{s.sharesHint}</legend>
             <div className="choice-list">
-              {SETUP_SHARES.map((v) => row(v, <input type="radio" name="setup-shares" checked={profile.setup.shares === v} onChange={() => answer({ shares: v })} />, s[v]))}
+              {SETUP_SHARES.map((v) => (
+                <ChoiceRow key={v} type="radio" name="setup-shares" value={v} checked={profile.setup.shares === v} onChange={() => answer({ shares: v })} label={s[v]} hint={s.sharesHelp[v]} />
+              ))}
             </div>
           </fieldset>
           {nav({ label: s.next, onClick: forward })}

@@ -347,6 +347,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         );
       case "benefits": {
         const kidsMissing = (profile.setup.family === "kids" || profile.setup.family === "both") && profile.household.childrenUnder6 + profile.household.children6to17 === 0;
+        // Who lives with you is asked here, where it matters, not in the first run (Dimitri, Dec 21, 2026).
+        const householdMissing = !kidsMissing && profile.setup.family === "" && !profile.household.partner && profile.household.childrenUnder6 + profile.household.children6to17 === 0;
         return (
           <>
             <h3>{st.names.benefits}</h3>
@@ -364,6 +366,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                 <p>{st.benefitsKids}</p>
               </>
             )}
+            {householdMissing && <p className="muted">{st.benefitsHousehold}</p>}
             <Link href="/tools/benefits">{st.benefitsOpen}</Link>
           </>
         );

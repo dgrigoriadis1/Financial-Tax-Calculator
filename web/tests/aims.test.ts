@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { en, fr } from "../lib/i18n/dictionaries";
 import { EMPTY_STACKS, KIND_FIRST, orderForKind, type StackPrefs } from "../lib/dashboard/stacks";
@@ -122,5 +123,19 @@ describe("what the person sees", () => {
     expect(withInvestments({ ...EMPTY_SETUP, invest: "" }).invest).toBe("investments");
     expect(withInvestments({ ...EMPTY_SETUP, invest: "neither" }).invest).toBe("investments");
     expect(withInvestments({ ...EMPTY_SETUP, invest: "pension" }).invest).toBe("both");
+  });
+
+  it("every answer on the four questions has a small hint under it, in English and French (Dimitri, Dec 21, 2026)", () => {
+    const src = readFileSync(new URL("../components/GoalsIntro.tsx", import.meta.url), "utf8");
+    const rows = src.split("<ChoiceRow").slice(1);
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    expect(rows.every((row) => /hint=\{/.test(row))).toBe(true);
+    expect(src).not.toMatch(/className="choice"/);
+    for (const d of [en, fr]) {
+      expect(Object.keys(d.aims.horizonsHelp).sort()).toEqual(Object.keys(d.aims.horizons).sort());
+      expect(Object.keys(d.aims.wantHelp).sort()).toEqual(Object.keys(d.aims.wants).sort());
+      expect(Object.keys(d.goals.kindsHelp).sort()).toEqual(Object.keys(d.goals.kinds).sort());
+      expect(d.aims.nextNoneHelp).toBeTruthy();
+    }
   });
 });

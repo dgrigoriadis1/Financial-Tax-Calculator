@@ -650,7 +650,7 @@ test("first run: one question a screen, a goal one detail at a time, and it show
   await expect(page.getByRole("heading", { name: s.freqHeading })).toBeFocused();
   await page.getByRole("button", { name: s.skip, exact: true }).click();
   // The setup questions can each be skipped; a skipped one turns nothing on.
-  for (const heading of [s.cardsHeading, s.familyHeading, s.investHeading, s.sharesHeading]) {
+  for (const heading of [s.cardsHeading, s.housingHeading, s.investHeading, s.sharesHeading]) {
     await expect(page.getByRole("heading", { name: heading })).toBeFocused();
     await page.getByRole("button", { name: s.skip, exact: true }).click();
   }
