@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "./helpers";
 import { DEFAULT_STACKS, STACK_IDS } from "../lib/dashboard/stacks";
-import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors } from "./helpers";
+import { DICT, expectNoAxeProblems, plain, useLocale, waitForSettled, watchErrors } from "./helpers";
 
 const t = DICT.en;
 
@@ -486,6 +486,8 @@ test("stacks: drag a stack to the top", async ({ page }) => {
   await page.locator("#main summary", { hasText: st.arrange }).click();
   const items = page.locator("li[data-stack]");
   await items.first().scrollIntoViewIfNeeded();
+  // The arrange list grows open with an animation; read the boxes only once it has stopped moving.
+  await waitForSettled(page);
   const last = page.locator("li[data-stack]:has(.drag-handle)").last();
   const lastId = await last.getAttribute("data-stack");
   const from = await last.locator(".drag-handle").boundingBox();
