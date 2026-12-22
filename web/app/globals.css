@@ -174,7 +174,8 @@ h3 { font-size: var(--text-h3); }
 .space-above { margin-top: var(--space-4); }
 .space-below { margin-bottom: var(--gap-card); }
 .self-end { align-self: end; }
-.row-divider { border-bottom: 1px solid var(--line); padding-bottom: var(--space-3); margin-bottom: var(--space-3); }
+/* Fewer lines (design system check 8): spacing separates rows, so no divider line under them. */
+.row-divider { padding-bottom: var(--space-3); margin-bottom: var(--space-3); }
 .break-all { word-break: break-all; }
 .form-narrow, .form-mid { display: grid; gap: var(--gap-field); }
 .form-narrow { max-width: var(--measure-narrow); }
@@ -224,7 +225,7 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
 .btn.secondary { background: transparent; color: var(--accent); border: var(--line-strong) solid var(--accent); }
 .btn-small { min-height: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-md); }
-.useful { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.useful { margin-top: var(--space-8); }
 .checkbox { display: flex; flex-direction: row; gap: var(--space-2); align-items: center; font-weight: var(--weight-regular); }
 /* First run (docs/design/onboarding.md, rule 4): a short list as big rows you tap, a native radio or checkbox inside each one. */
 .choice-list { display: grid; gap: var(--space-2); }
@@ -244,8 +245,12 @@ fieldset:disabled input, fieldset:disabled select { background: var(--card); }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--gap-card); }
 /* Cards, stats and form groups take the look's surface: see-through glass with a light edge and soft shadow on Stack Glass. */
-.card { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: var(--pad-card); }
-.card h3 { margin-top: 0; }
+/* One card (design system check 11): components/Card.tsx, in two sizes. "sm" is a stat tile. */
+.card { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: var(--pad-card); min-width: 0; overflow-wrap: break-word; }
+.card.card-sm { padding: var(--space-4); }
+.card h2, .card h3 { margin-top: 0; text-wrap: balance; overflow-wrap: anywhere; }
+/* Inside a card the card already groups the rows, so a list drops its lines (check 8). */
+.card .list li { border-bottom: 0; }
 /* Dashboard stacks: a grid on wide screens, a swipe row on phones that scrolls inside its own box (layout rules, Dec 19). */
 .stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--gap-card); max-width: 100%; }
 .stacks-hint, .stacks-nav { display: none; }
@@ -271,12 +276,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: var
 .skip-link:focus { top: var(--space-3); }
 
 .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--stat-min), 1fr)); gap: var(--gap-card); }
-.stat { background: var(--surface, var(--card)); border: var(--card-border, 1px solid var(--line)); box-shadow: var(--card-shadow, none); border-radius: var(--radius); padding: var(--space-4); }
-.stat .label { font-size: var(--text-sm); color: var(--muted); }
+.card-sm .label { font-size: var(--text-sm); color: var(--muted); }
 /* Numbers: JetBrains Mono in the look's number colour, digits lined up. */
-.stat .value { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; font-size: var(--text-h3); color: var(--num); }
-.stat .value.small { font-size: var(--text-lg); }
-.stat .value.owe { color: var(--owed); }
+.card-sm .value { font-family: var(--font-num); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; font-size: var(--text-h3); color: var(--num); }
+.card-sm .value.small { font-size: var(--text-lg); }
+.card-sm .value.owe { color: var(--owed); }
 .notice { background: var(--notice-bg); border: 1px solid var(--notice-line); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--text-md); }
 /* A save to the account failed: the message and its Retry button, wrapping on a phone. */
 .sync-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-4) 0; }
@@ -346,7 +350,7 @@ h1.display { font-size: var(--text-display); }
 @media (max-width: 820px) {
   .site-header { position: static; }
   .header-title { display: none; }
-  .nav-toggle { display: inline-block; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: var(--space-2); }
   .site-nav .nav-list { display: none; }
   .site-nav.open { flex-basis: 100%; }
   .site-nav.open .nav-list { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0 var(--space-4); }
@@ -367,7 +371,7 @@ h1.display { font-size: var(--text-display); }
   body { background: var(--print-paper); color: var(--print-ink); }
   main, .wrap { max-width: none; padding: 0; margin: 0; }
   a { color: var(--print-ink); text-decoration: underline; }
-  fieldset, .card, .stat, .notice { break-inside: avoid; border-color: var(--print-line); background: var(--print-paper); }
+  fieldset, .card, .notice { break-inside: avoid; border-color: var(--print-line); background: var(--print-paper); }
   input, select, textarea { border: none; background: transparent; color: var(--print-ink); }
 }
 
@@ -471,3 +475,94 @@ li.dragging .drag-handle { cursor: grabbing; }
 .officer { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; }
 .officer dt { font-weight: var(--weight-semibold); }
 .officer dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---- The 18 not-AI-made checks (docs/design/system.md, backlog item 25) ---- */
+/* Check 2, one icon set: components/Icon.tsx, line icons in the text colour, sized to the text beside them. */
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.btn-icon, .with-icon { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+/* Check 5, one-line titles: page titles balance their lines; a stack's title stays on one line and ends in "…" if a phone is too narrow. */
+h1 { text-wrap: balance; }
+.stack > h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Check 9, names wrap: a long name breaks inside its box rather than pushing the page wider. */
+.list li > :first-child, .card-sm .label, .member-row > :first-child { overflow-wrap: anywhere; }
+/* Check 12, same crop: every picture in a set takes the card's own shape and is cropped the same way. */
+.card-slot img, .card-slot-shape img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); }
+/* Check 14, keyboard-safe: a field scrolled into view stops clear of the phone keyboard and the sticky top bar. */
+input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--space-4)) var(--space-16); }
+/* Check 15, grouped settings: /settings, one card per group. */
+.settings-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--gap-card); }
+.flush-bottom { margin-bottom: 0; }
+
+/* ---- Small transitions (docs/design/transitions.md, backlog item 28) ----
+   Only after a tap, type or hover; motion tokens only; transform and opacity only; Reduce motion turns each into a fade or nothing. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* Row 2, number pop-in: a figure that changed settles into place. Figures use tabular digits, so nothing beside it moves. */
+.figure-num[data-pop] { display: inline-block; animation: num-pop var(--dur-move) var(--ease); }
+@keyframes num-pop { from { opacity: 0.4; transform: translateY(calc(-1 * var(--space-1))); } to { opacity: 1; transform: none; } }
+/* Row 3, text state swaps: Save, Saving, Saved; Copy, Copied. */
+.state-label { display: inline-flex; align-items: center; gap: var(--space-2); }
+.state-label:not([data-state="idle"]) .state-text { display: inline-block; animation: swap-in var(--dur-move) var(--ease); }
+@keyframes swap-in { from { opacity: 0; transform: translateY(var(--space-1)); } to { opacity: 1; transform: none; } }
+/* Row 5, plus reveal (plain): the plus turns into a close mark and the menu grows from the button. */
+.add-menu { margin-top: var(--space-4); }
+.add-menu > summary { list-style: none; }
+.add-menu > summary::-webkit-details-marker { display: none; }
+.add-plus { transition: transform var(--dur-move) var(--ease); }
+.add-menu[open] .add-plus { transform: rotate(45deg); }
+.add-menu[open] .add-menu-body { transform-origin: top left; animation: menu-grow var(--dur-move) var(--ease); }
+/* Row 6, icon swap: two icons in one spot cross-fade (eye and eye closed, copy and check, menu and close). */
+.icon-swap { display: inline-grid; flex: none; }
+.icon-swap > .icon { grid-area: 1 / 1; transition: opacity var(--dur-press) var(--ease), transform var(--dur-press) var(--ease); }
+.icon-swap .icon-on { opacity: 0; transform: scale(0.6) rotate(-45deg); }
+.icon-swap[data-active="true"] .icon-off { opacity: 0; transform: scale(0.6) rotate(45deg); }
+.icon-swap[data-active="true"] .icon-on { opacity: 1; transform: none; }
+/* Row 7, success check: the tick draws itself once. */
+.success-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw var(--dur-sheet) var(--ease) forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+/* Row 9, card stack hover: the home stack's layers fan apart a little on hover or press, like the five-layer mark opening. */
+.home-stack-layers li { transition: transform var(--dur-move) var(--ease); }
+@media (hover: hover) { .home-stack-layers:hover li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); } }
+.home-stack-layers:active li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); }
+/* Row 10, error shake: the field that failed shakes once, turns the owed colour and says why (aria-invalid plus its message). */
+[aria-invalid="true"] { border-color: var(--owed); animation: field-shake var(--dur-sheet) var(--ease); }
+@keyframes field-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--space-1))); } 75% { transform: translateX(var(--space-1)); } }
+/* Row 16, dropdown menu morph: menus grow from the button that opened them. */
+@media (max-width: 820px) { .site-nav.open .nav-list { transform-origin: top right; animation: menu-grow var(--dur-move) var(--ease); } }
+dialog.page-search[open] { transform-origin: top center; animation: menu-grow var(--dur-move) var(--ease); }
+@keyframes menu-grow { from { opacity: 0; transform: scale(0.96) translateY(calc(-1 * var(--space-2))); } to { opacity: 1; transform: none; } }
+/* Row 17, toast: slides up when it opens, fades down when it closes (components/UndoToast.tsx). */
+.toast { animation: toast-in var(--dur-move) var(--ease); }
+.toast[data-state="closing"] { animation: toast-out var(--dur-move) var(--ease) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, var(--space-4)); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes toast-out { from { opacity: 1; transform: translateX(-50%); } to { opacity: 0; transform: translate(-50%, var(--space-2)); } }
+/* Row 18, pin (a like, adapted): pin a stack to the front; the pin fills in and settles once. */
+.stack { position: relative; }
+.stack > h3 { padding-right: calc(var(--tap) + var(--space-1)); }
+.pin-button { position: absolute; top: var(--space-2); right: var(--space-2); width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); cursor: pointer; }
+.pin-button:hover { color: var(--accent); }
+.pin-button[aria-pressed="true"] { color: var(--accent); }
+.pin-button[aria-pressed="true"] .icon path { fill: currentColor; }
+.pin-button[data-pop] .icon { animation: pin-pop var(--dur-move) var(--ease); }
+@keyframes pin-pop { from { transform: scale(0.7); } to { transform: none; } }
+/* Row 19, learn more: "Show the math" gets an underline that slides in on hover; no arrow (slop sign 1). */
+.learn-more { position: relative; }
+.learn-more::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--space-1) / 2); height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--dur-move) var(--ease); }
+summary:hover .learn-more::after, summary:focus-visible .learn-more::after, details[open] > summary .learn-more::after { transform: scaleX(1); }
+/* Row 20, a tick box's check draws itself. */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; flex: none; width: 1.25em; height: 1.25em; margin: 0; padding: 0; border: var(--line-strong) solid var(--field-border); border-radius: var(--radius-xs); background: var(--field-bg); cursor: pointer; }
+input[type="checkbox"]::before { content: ""; width: 0.65em; height: 0.35em; border-left: var(--line-2) solid var(--on-accent); border-bottom: var(--line-2) solid var(--on-accent); transform: translateY(-15%) rotate(-45deg); clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-move) var(--ease); }
+input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
+
+/* Reduce motion: every transition above becomes a plain fade or nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > .icon, .add-plus, .learn-more::after, input[type="checkbox"]::before, .home-stack-layers li { transition: none; }
+  .icon-swap .icon-on, .icon-swap[data-active="true"] .icon-off, .add-menu[open] .add-plus { transform: none; }
+  .home-stack-layers:hover li, .home-stack-layers:active li { transform: none; }
+  .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text, .add-menu[open] .add-menu-body, .site-nav.open .nav-list, dialog.page-search[open] { animation: fade-in var(--dur-move) linear; }
+  .pin-button[data-pop] .icon, [aria-invalid="true"] { animation: none; }
+  .success-check path { animation: none; stroke-dashoffset: 0; }
+  .toast { animation-name: fade-in; }
+  .toast[data-state="closing"] { animation-name: fade-out; }
+}

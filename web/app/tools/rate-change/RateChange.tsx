@@ -1,5 +1,7 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import Link from "next/link";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { RichText } from "@/components/RichText";
@@ -18,13 +20,13 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", minimumFractionDigits: 2 }).format(n / 100);
   const dateName = (d: string) =>
-    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+    humanDate(d, locale, { relative: false, withYear: true });
   const rose = RATE_CHANGE.change > 0;
 
   return (
     <div>
       <p className="muted"><RichText text={t.profile.sharedNote} /> <Link href="/profile">{t.profile.linkShort}</Link></p>
-      <section className="card space-below">
+      <Card as="section" className="space-below">
         <h2 className="flush-top">{r.latestHeading}</h2>
         <p>
           {fill(rose ? r.latestUp : r.latestDown, {
@@ -36,7 +38,7 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
           })}
         </p>
         <p className="muted">{fill(r.next, { date: dateName(RATE_CHANGE.nextAnnouncement) })}</p>
-      </section>
+      </Card>
 
       <fieldset>
         <legend>{r.debtHeading}</legend>

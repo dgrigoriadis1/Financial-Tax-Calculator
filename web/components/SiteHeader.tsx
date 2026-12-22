@@ -31,7 +31,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
             <li><Link href="/tools/benefits">{t.nav.benefits}</Link></li>
             <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>
             <li><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
-            <li><Link href="/profile">{t.nav.myDetails}</Link></li>
+            <li><Link href="/settings">{t.nav.settings}</Link></li>
             <li>
               <PageSearch
                 label={t.nav.search}
@@ -57,6 +57,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                   { href: "/connections", label: t.connections.title },
                   { href: "/tools/capital-gains", label: t.nav.capitalGains },
                   { href: "/summary", label: t.summary.link },
+                  { href: "/settings", label: t.nav.settings },
                   { href: "/profile", label: t.nav.myDetails },
                   { href: "/faq", label: t.nav.faq },
                   { href: "/data", label: t.nav.dataPage },
@@ -66,7 +67,6 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
             <li><HideAmountsToggle hideLabel={t.nav.hideAmounts} showLabel={t.nav.showAmounts} /></li>
             {signedIn ? (
               <>
-                <li><Link href="/account">{t.nav.account}</Link></li>
                 <li>
                   <form action={signOut}>
                     <button type="submit" className="link-button">{t.nav.signOut}</button>

@@ -2,11 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { IconSwap } from "./Icon";
 
 /**
  * On phones the site navigation folds behind a Menu button; on wider screens
  * the CSS keeps the list visible and hides the button. The menu closes after
- * moving to another page and when Escape is pressed.
+ * moving to another page and when Escape is pressed. The list grows from the
+ * button that opened it and the menu lines turn into a close mark (transitions
+ * doc, rows 6 and 16); with Reduce motion it simply appears.
  */
 export function NavToggle({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -34,6 +37,7 @@ export function NavToggle({ label, children }: { label: string; children: ReactN
         aria-controls="site-nav-list"
         onClick={() => setOpen((v) => !v)}
       >
+        <IconSwap off="menu" on="close" active={open} />
         {label}
       </button>
       {children}

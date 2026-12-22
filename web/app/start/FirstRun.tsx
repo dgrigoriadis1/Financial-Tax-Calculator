@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/Card";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SignInForm } from "@/app/sign-in/SignInForm";
@@ -500,10 +501,10 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
               <h3 id="finds-heading" className="visually-hidden"><RichText text={s.resultFindsLabel} /></h3>
               <ul className="finds" aria-labelledby="finds-heading">
                 {finds.map((f) => (
-                  <li key={f.key} className="card">
+                  <Card as="li" key={f.key}>
                     <p className="flush-top"><RichText text={f.line} /></p>
                     <p className="figure-source">{f.source}</p>
-                  </li>
+                  </Card>
                 ))}
               </ul>
               </>

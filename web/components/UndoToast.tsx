@@ -1,22 +1,43 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-/** "Removed X. Undo": shows for 8 seconds after something is removed, so a slip costs nothing. */
+/** How long the toast takes to fade out: the move token (globals.css), with room to spare if the animation never reports its end. */
+export const TOAST_CLOSE_MS = 260;
+
+/**
+ * "Removed X. Undo": shows for 8 seconds after something is removed, so a slip costs nothing.
+ * It slides up when it opens and fades down when it closes (transitions doc, row 17), with the
+ * move token; Reduce motion makes both a plain fade. Undo acts at once; only the toast leaves slowly.
+ */
 export function UndoToast({ message, undoLabel, onUndo, onDone }: { message: string; undoLabel: string; onUndo: () => void; onDone: () => void }) {
+  const [closing, setClosing] = useState(false);
+  const finished = useRef(false);
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    onDone();
+  }, [onDone]);
   useEffect(() => {
-    const id = window.setTimeout(onDone, 8000);
+    finished.current = false;
+    setClosing(false);
+    const id = window.setTimeout(() => setClosing(true), 8000);
     return () => window.clearTimeout(id);
-  }, [message, onDone]);
+  }, [message]);
+  useEffect(() => {
+    if (!closing) return;
+    const id = window.setTimeout(finish, TOAST_CLOSE_MS);
+    return () => window.clearTimeout(id);
+  }, [closing, finish]);
   return (
-    <div className="toast" role="status" aria-live="polite">
+    <div className="toast" role="status" aria-live="polite" data-state={closing ? "closing" : "open"} onAnimationEnd={() => closing && finish()}>
       <span>{message}</span>
       <button
         type="button"
         className="link-button"
         onClick={() => {
           onUndo();
-          onDone();
+          setClosing(true);
         }}
       >
         {undoLabel}

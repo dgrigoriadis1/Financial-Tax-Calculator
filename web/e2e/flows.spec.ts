@@ -281,7 +281,7 @@ test("capital gains: a brokerage file gives the ACB and gain, and nothing is sav
   await expect(row).toContainText("$400.00");
   await expect(row).toContainText("$200.00");
   await expect(page.getByText(g.foreignNote.replace("{count}", "1"))).toBeVisible();
-  await page.locator("summary", { hasText: g.salesHeading }).click();
+  await page.locator("#main summary", { hasText: g.salesHeading }).click();
   await expect(page.getByRole("cell", { name: "$3,600.00" })).toBeVisible();
   await expectNoAxeProblems(page);
   const saved = await page.evaluate(() => JSON.stringify(localStorage));
@@ -323,12 +323,12 @@ test("dashboard stacks: the four to start, a suggestion is added only with a tap
   await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeHidden();
   await page.getByRole("button", { name: st.add.replace("{name}", st.names.loan) }).click();
   await expect(stacks.getByRole("heading", { name: st.names.loan })).toBeVisible();
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   await page.getByRole("checkbox", { name: plain(st.names.budget) }).uncheck();
   await page.getByRole("button", { name: `${st.up}: ${st.names.loan}` }).click();
   await expectNoAxeProblems(page);
   await page.reload();
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   await expect(page.getByRole("checkbox", { name: plain(st.names.budget) })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: st.names.loan })).toBeChecked();
   await page.getByRole("checkbox", { name: st.names.loan }).uncheck();
@@ -393,7 +393,7 @@ test("undo: a removed card balance comes back, and stack suggestions can wait", 
   await page.goto("/tools/benefits");
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   await page.getByRole("button", { name: st.presetBudgeting }).click();
   await page.goto("/tools/benefits");
   await page.getByLabel(t.loan.payment).fill("300");
@@ -433,7 +433,7 @@ test("first screen: one layer per stack, and the shape grows when a stack is add
   await page.goto("/tools/benefits");
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
-  await page.locator("summary", { hasText: t.stacks.arrange }).click();
+  await page.locator("#main summary", { hasText: t.stacks.arrange }).click();
   await page.getByRole("button", { name: t.stacks.presetEverything }).click();
   await page.goto("/");
   await expect(layers).toHaveCount(STACK_IDS.length);
@@ -482,7 +482,7 @@ test("stacks: drag a stack to the top", async ({ page }) => {
   await page.getByLabel(t.benefits.income).fill("60000");
   await page.goto("/dashboard");
   await page.setViewportSize({ width: 1280, height: 1600 });
-  await page.locator("summary", { hasText: st.arrange }).click();
+  await page.locator("#main summary", { hasText: st.arrange }).click();
   const items = page.locator("li[data-stack]");
   await items.first().scrollIntoViewIfNeeded();
   const last = page.locator("li[data-stack]:has(.drag-handle)").last();

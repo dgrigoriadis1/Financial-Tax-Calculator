@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter_Tight, JetBrains_Mono, Unbounded } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -22,6 +22,10 @@ import "./globals.css";
 const headFont = Unbounded({ subsets: ["latin", "latin-ext"], variable: "--font-unbounded", display: "swap" });
 const bodyFont = Inter_Tight({ subsets: ["latin", "latin-ext"], variable: "--font-inter-tight", display: "swap" });
 const numFont = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-jetbrains-mono", display: "swap" });
+
+// Design system check 14, keyboard-safe: when a phone keyboard opens, the page shrinks to the space
+// above it instead of sliding under it, so the field being typed in and the button after it stay in view.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();

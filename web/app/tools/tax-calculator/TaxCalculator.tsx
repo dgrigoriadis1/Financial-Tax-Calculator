@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/Card";
 import { WasThisUseful } from "@/components/WasThisUseful";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
@@ -12,6 +13,8 @@ import { PROVINCES, PROVINCE_CODES, isProvinceCode } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, TAX_YEARS, isTaxYear } from "@/lib/tax/years";
 import { saveScenario, type SaveResult } from "./actions";
 import { settle } from "@/lib/ui/safe";
+import { humanDate, localToday } from "@/lib/ui/dates";
+import { StateLabel } from "@/components/StateLabel";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { taxFigureChange, taxInputsFrom } from "@/lib/profile/tax";
 
@@ -59,7 +62,7 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
   const onSave = () =>
     startTransition(async () => {
       // A name of only spaces gets the default name, so the save never fails on it.
-      const r = await settle<SaveResult>(() => saveScenario(name.trim() || `${province.name} ${new Date().toISOString().slice(0, 10)}`, inputs), { ok: false, reason: "error" });
+      const r = await settle<SaveResult>(() => saveScenario(name.trim() || `${province.name}, ${humanDate(localToday(), locale, { relative: false, withYear: true })}`, inputs), { ok: false, reason: "error" });
       setStatus(r.ok ? "saved" : r.reason === "signed_out" ? "signedOut" : "error");
     });
 
@@ -148,13 +151,13 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
       <section>
         <h2>{t.tax.results}</h2>
         <div className="results">
-          <div className="stat"><div className="label">{t.tax.totalTax}</div><Figure {...fig} amount={result.totalTax} /></div>
-          <div className="stat"><div className="label">{t.tax.federalBalance}</div>{balanceTile(result.federal.balance)}</div>
-          <div className="stat"><div className="label">{t.tax.provincialBalance}</div>{balanceTile(result.provincial.balance)}</div>
-          <div className="stat"><div className="label">{t.tax.combinedBalance}</div>{balanceTile(result.combinedBalance, true)}</div>
-          <div className="stat"><div className="label">{t.tax.taxableIncome}</div><Figure {...fig} amount={result.taxableIncome} /></div>
-          <div className="stat"><div className="label">{t.tax.effectiveRate}</div><Figure {...fig} text={pct(result.effectiveRate)} /></div>
-          <div className="stat"><div className="label">{t.tax.marginalRate}</div><Figure {...fig} text={pct(marginal.combined * 100)} /></div>
+          <Card size="sm"><div className="label">{t.tax.totalTax}</div><Figure {...fig} amount={result.totalTax} /></Card>
+          <Card size="sm"><div className="label">{t.tax.federalBalance}</div>{balanceTile(result.federal.balance)}</Card>
+          <Card size="sm"><div className="label">{t.tax.provincialBalance}</div>{balanceTile(result.provincial.balance)}</Card>
+          <Card size="sm"><div className="label">{t.tax.combinedBalance}</div>{balanceTile(result.combinedBalance, true)}</Card>
+          <Card size="sm"><div className="label">{t.tax.taxableIncome}</div><Figure {...fig} amount={result.taxableIncome} /></Card>
+          <Card size="sm"><div className="label">{t.tax.effectiveRate}</div><Figure {...fig} text={pct(result.effectiveRate)} /></Card>
+          <Card size="sm"><div className="label">{t.tax.marginalRate}</div><Figure {...fig} text={pct(marginal.combined * 100)} /></Card>
         </div>
         <p className="notice space-above">{t.tax.disclaimer}</p>
         <p className="notice">{t.tax.benefitsNote}</p>
@@ -165,8 +168,11 @@ export function TaxCalculator({ t, locale, signedIn }: { t: Dictionary; locale: 
               {t.tax.scenarioName}
               <input type="text" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
-            <button className="btn" type="button" onClick={onSave} disabled={pending}>{t.tax.save}</button>
-            {status === "saved" && <span role="status">{t.tax.saved}</span>}
+            {/* Save, Saving, Saved with a check (transitions doc, rows 3 and 7). */}
+            <button className="btn btn-icon" type="button" onClick={onSave} disabled={pending} data-state={pending ? "busy" : status === "saved" ? "done" : "idle"}>
+              <StateLabel state={pending ? "busy" : status === "saved" ? "done" : "idle"} idle={t.tax.save} busy={t.tax.saving} done={t.tax.savedShort} />
+            </button>
+            {status === "saved" && <span className="muted">{t.tax.saved}</span>}
             {status === "error" && <span className="error" role="alert">{t.auth.error}</span>}
             {status === "signedOut" && <Link href="/sign-in">{t.tax.signInToSave}</Link>}
           </div>

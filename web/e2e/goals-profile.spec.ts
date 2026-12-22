@@ -315,13 +315,13 @@ for (const locale of ["en", "fr"] as Locale[]) {
     test("savings room: the year you turned 18 stays after a reload, with the same room it works out", async ({ page }) => {
       const r = t.room;
       await page.goto("/tools/savings-room");
-      await page.locator("summary", { hasText: r.neverTfsa }).click();
+      await page.locator("#main summary", { hasText: r.neverTfsa }).click();
       await page.getByRole("spinbutton", { name: r.turned18 }).fill("2012");
       const use = page.getByRole("button", { name: lineRe(r.useThis, {}) });
       await expect(use).toBeVisible();
       const label = await use.innerText();
       await page.reload();
-      await page.locator("summary", { hasText: r.neverTfsa }).click();
+      await page.locator("#main summary", { hasText: r.neverTfsa }).click();
       await expect(page.getByRole("spinbutton", { name: r.turned18 })).toHaveValue("2012");
       await expect(page.getByRole("button", { name: label })).toBeVisible();
       await expectNoAxeProblems(page);
@@ -355,7 +355,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await page.getByLabel(l.start, { exact: true }).fill(start);
       await plan.selectOption("eiExtended");
       await page.getByRole("spinbutton", { name: l.parentalWeeks }).fill("50");
-      await page.locator("summary", { hasText: l.topUpHeading }).click();
+      await page.locator("#main summary", { hasText: l.topUpHeading }).click();
       await page.getByRole("spinbutton", { name: l.topUpPct }).fill("80");
       await page.getByRole("spinbutton", { name: l.topUpWeeks }).fill("12");
       const summary = page.locator("p.stat-value").first();
@@ -365,7 +365,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expect(page.getByLabel(l.start, { exact: true })).toHaveValue(start);
       await expect(plan).toHaveValue("eiExtended");
       await expect(page.getByRole("spinbutton", { name: l.parentalWeeks })).toHaveValue("50");
-      await page.locator("summary", { hasText: l.topUpHeading }).click();
+      await page.locator("#main summary", { hasText: l.topUpHeading }).click();
       await expect(page.getByRole("spinbutton", { name: l.topUpPct })).toHaveValue("80");
       await expect(page.getByRole("spinbutton", { name: l.topUpWeeks })).toHaveValue("12");
       await expect(summary).toHaveText(before, { useInnerText: true });

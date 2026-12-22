@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useRouter } from "next/navigation";
@@ -35,7 +36,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
-  const dateName = (iso: string) => new Intl.DateTimeFormat(fmt, { dateStyle: "long" }).format(new Date(iso));
+  const dateName = (iso: string) => humanDate(iso, locale, { relative: false, withYear: true });
   const num = (raw: string) => {
     const v = Number(raw);
     return Number.isFinite(v) && v > 0 ? v : 0;

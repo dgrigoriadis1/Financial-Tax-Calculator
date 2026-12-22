@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { formatDay, formatMoney, formatMonth } from "@/lib/ui/money";
@@ -11,6 +12,8 @@ import { PROVINCES } from "@/lib/tax/provinces";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { RichText } from "@/components/RichText";
+import { Card } from "@/components/Card";
+import { Icon } from "@/components/Icon";
 import { Figure } from "@/components/Figure";
 import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -26,7 +29,7 @@ import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 
 const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
-import { addStack, applyPreset, moveStack, moveStackTo, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
+import { addStack, applyPreset, moveStack, moveStackTo, pinStack, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
 import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
 import { withShared } from "@/lib/household/schema";
@@ -50,6 +53,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const shown = useMemo(() => visibleStacks(profile.stacks, profile), [profile]);
   const suggestions = useMemo(() => suggestedStacks(profile.stacks, profile, today), [profile, today]);
   const rowRef = useRef<HTMLDivElement>(null);
+  // The stack just pinned, so only its pin settles in (nothing moves on load).
+  const [justPinned, setJustPinned] = useState<StackId | null>(null);
   // Drag to reorder with a finger, mouse or pen; the arrow buttons stay for keyboards.
   const [dragging, setDragging] = useState<StackId | null>(null);
   // Which stack is in view on a phone, so its layer lights up next to the arrows.
@@ -93,7 +98,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const money = useMasked((n: number) => formatMoney(n, locale));
   // Headline figures, each with where it came from (components/Figure.tsx).
   const fig = { locale, labels: t.figure };
-  const dateName = (s: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
+  // Human dates (design system check 16): "Dec 21" in a sentence, "Today" or "Tomorrow" at the start of a coming-up line.
+  const dateName = (s: string) => humanDate(s, locale, { relative: false });
 
   if (!ready) return null;
   if (!hasDetails(profile)) {
@@ -413,15 +419,34 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             ))}
           </span>
           <span className="muted stacks-pos" aria-live="polite" aria-atomic="true">{st.position.replace("{n}", String(Math.min(current, shown.length - 1) + 1)).replace("{total}", String(shown.length))}</span>
-          <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}>←</button>
-          <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}>→</button>
+          <button type="button" className="btn secondary btn-small" onClick={() => slide(-1)} aria-label={st.prev}><Icon name="arrow-left" /></button>
+          <button type="button" className="btn secondary btn-small" onClick={() => slide(1)} aria-label={st.next}><Icon name="arrow-right" /></button>
         </div>
         <div className="stacks" ref={rowRef} onScroll={onRowScroll} role="region" aria-label={st.label} tabIndex={0}>
-          {shown.map((id) => (
-            <div key={id} className="card stack" data-stack={id}>
-              {stack(id)}
-            </div>
-          ))}
+          {shown.map((id) => {
+            const pinned = profile.stacks.pinned === id;
+            const pop = pinned && justPinned === id;
+            return (
+              <Card key={id} className="stack" data-stack={id}>
+                {/* Pin a stack to the front (transitions doc, row 18): the pin fills in and settles once. */}
+                <button
+                  type="button"
+                  className="pin-button"
+                  aria-pressed={pinned}
+                  aria-label={`${st.pin}: ${plain(st.names[id])}`}
+                  title={st.pin}
+                  data-pop={pop ? "true" : undefined}
+                  onClick={() => {
+                    setJustPinned(pinned ? null : id);
+                    setStacks(pinStack({ ...profile.stacks, order: shown, custom: true }, shown, id));
+                  }}
+                >
+                  <Icon name="pin" />
+                </button>
+                {stack(id)}
+              </Card>
+            );
+          })}
         </div>
         {suggestions.length > 0 && (
           <p className="muted">
@@ -438,8 +463,13 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             ))}
           </p>
         )}
-        <details>
-          <summary>{st.arrange}</summary>
+        <details className="add-menu">
+          {/* The add-a-stack button: its plus turns into a close mark and the menu grows from it (transitions doc, row 5, plain). */}
+          <summary className="btn secondary btn-small btn-icon">
+            <Icon name="plus" className="add-plus" />
+            {st.arrange}
+          </summary>
+          <div className="add-menu-body">
           <p className="muted">{st.arrangeHint}</p>
           <p>
             {st.presets}:{" "}
@@ -470,7 +500,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                       onPointerUp={() => setDragging(null)}
                       onPointerCancel={() => setDragging(null)}
                     >
-                      ⠿
+                      <Icon name="grip" />
                     </span>
                   )}
                   <label className="inline">
@@ -479,8 +509,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                   </label>
                   {on && (
                     <span>
-                      <button type="button" className="btn secondary" disabled={i === 0} aria-label={`${st.up}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, -1))}>↑</button>{" "}
-                      <button type="button" className="btn secondary" disabled={i === shown.length - 1} aria-label={`${st.down}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, 1))}>↓</button>
+                      <button type="button" className="btn secondary" disabled={i === 0} aria-label={`${st.up}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, -1))}><Icon name="arrow-up" /></button>{" "}
+                      <button type="button" className="btn secondary" disabled={i === shown.length - 1} aria-label={`${st.down}: ${plain(st.names[id])}`} onClick={() => setStacks(moveStack(profile.stacks, shown, id, 1))}><Icon name="arrow-down" /></button>
                     </span>
                   )}
                 </li>
@@ -488,6 +518,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             })}
           </ul>
           {profile.stacks.custom && <button type="button" className="btn secondary" onClick={() => setStacks(resetStacks())}>{st.reset}</button>}
+          </div>
         </details>
       </section>
 
@@ -523,7 +554,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             {dash.agenda.map((a) => (
               <li key={`${a.kind}-${a.name}-${a.card ?? ""}-${a.date}`}>
                 <span>
-                  {dateName(a.date)}: <Link href={a.href}>{agendaLabel(a)}</Link>
+                  {humanDate(a.date, locale)}: <Link href={a.href}>{agendaLabel(a)}</Link>
                 </span>
                 {a.amount > 0 && <strong>{money(a.amount)}</strong>}
               </li>

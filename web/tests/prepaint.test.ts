@@ -138,3 +138,50 @@ describe("script-safe JSON", () => {
     expect(prePaintScript()).not.toContain("</");
   });
 });
+
+// Design system check 13: the phone's status bar follows the look.
+describe("status bar colour", () => {
+  function runWithBar(store: Record<string, string>, headerBg: (look: string) => string, existing: boolean) {
+    const attrs: Record<string, string> = {};
+    const metas: Array<{ attrs: Record<string, string> }> = [];
+    const meta = () => {
+      const m = { attrs: {} as Record<string, string>, setAttribute(k: string, v: string) { this.attrs[k] = v; } };
+      metas.push(m);
+      return m;
+    };
+    const found = existing ? meta() : null;
+    const doc = {
+      documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; }, removeAttribute: (k: string) => { delete attrs[k]; } },
+      querySelector: (sel: string) => (sel === 'meta[name="theme-color"]' ? found ?? metas.find((m) => m.attrs.name === "theme-color") ?? null : null),
+      createElement: () => meta(),
+      head: { appendChild: () => {} },
+    };
+    const win: Record<string, unknown> = {
+      matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+      location: { pathname: "/profile" },
+      getComputedStyle: () => ({ getPropertyValue: (name: string) => (name === "--header-bg" ? ` ${headerBg(attrs["data-look"])} ` : "") }),
+    };
+    const ls = { getItem: (k: string) => (k in store ? store[k] : null) };
+    new Function("window", "document", "localStorage", prePaintScript())(win, doc, ls);
+    return { attrs, metas, win };
+  }
+  const colour = (look: string) => LOOKS[look as LookId].headerBg;
+
+  it("sets the theme-color to the look's top bar colour, adding the tag if the page has none", () => {
+    for (const id of ["glass", "night", "ember"] as LookId[]) {
+      const { metas } = runWithBar({ "anna-look": id }, colour, false);
+      expect(metas).toHaveLength(1);
+      expect(metas[0].attrs).toEqual({ name: "theme-color", content: LOOKS[id].headerBg });
+    }
+  });
+
+  it("updates the existing tag when the look changes", () => {
+    const store: Record<string, string> = { "anna-look": "glass" };
+    const { metas, win } = runWithBar(store, colour, true);
+    expect(metas[0].attrs.content).toBe(LOOKS.glass.headerBg);
+    store["anna-look"] = "night";
+    (win.annaApplyLook as () => void)();
+    expect(metas).toHaveLength(1);
+    expect(metas[0].attrs.content).toBe(LOOKS.night.headerBg);
+  });
+});

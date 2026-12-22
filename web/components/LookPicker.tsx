@@ -110,7 +110,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
   };
 
   return (
-    <fieldset>
+    <fieldset id="display">
       <legend>{l.heading}</legend>
       <p className="muted"><RichText text={l.hint} /></p>
       <div className="style-row" role="radiogroup" aria-label={l.style}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo } from "react";
@@ -50,7 +52,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => formatMoney(n, locale));
   const pctRate = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 100);
-  const dateLong = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateLong = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
   const num = (raw: string) => {
     const v = Number(raw);
@@ -159,7 +161,7 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
             )}
 
             <div className="cards">
-              <div className="card">
+              <Card>
                 <h3>{t.check.cardsTitle}</h3>
                 {!cardsPart.counted || !cardsPart.best ? (
                   <p className="muted"><RichText text={t.check.cardsSkipped} /></p>
@@ -170,13 +172,13 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                 )}
                 {cardsPart.counted && cardsPart.best && (
                   <details>
-                    <summary>{t.check.showMath}</summary>
+                    <summary><span className="learn-more">{t.check.showMath}</span></summary>
                     <p>{cardsPart.current.name ? fill(t.check.cardsMine, { amount: money(cardsPart.current.netAnnual) }) : t.check.cardsNoRewards}</p>
                     <p>
                       {fill(t.check.cardsBest, {
                         best: `${cardsPart.best.issuer} ${cardsPart.best.name}`,
                         amount: money(cardsPart.best.netAnnual),
-                        date: cardsPart.best.checkedOn,
+                        date: humanDate(cardsPart.best.checkedOn, locale, { relative: false, withYear: true }),
                       })}{" "}
                       <a href={cardsPart.best.sourceUrl} rel="noopener noreferrer" target="_blank">{t.check.source}</a>
                     </p>
@@ -186,9 +188,9 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                     <p className="muted"><RichText text={t.check.noAffiliate} /></p>
                   </details>
                 )}
-              </div>
+              </Card>
 
-              <div className="card">
+              <Card>
                 <h3>{t.check.rrspTitle}</h3>
                 {!rrspPart.counted ? (
                   <p className="muted">{t.check.rrspSkipped}</p>
@@ -196,14 +198,14 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                   <>
                     <p><strong>{fill(t.check.rrspLine, { contribution: money(rrspPart.contribution), amount: money(rrspPart.amount) })}</strong></p>
                     <details>
-                      <summary>{t.check.showMath}</summary>
+                      <summary><span className="learn-more">{t.check.showMath}</span></summary>
                       <p>{fill(t.check.rrspMath, { without: money(rrspPart.taxWithout), with: money(rrspPart.taxWith) })}</p>
                       <p className="muted">{t.check.rrspSource}</p>
                     </details>
                   </>
                 )}
-              </div>
-              <div className="card">
+              </Card>
+              <Card>
                 <h3>{t.worth.feesTitle}</h3>
                 {fees ? (
                   <>
@@ -214,8 +216,8 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                   <p className="muted">{t.worth.feesNone}</p>
                 )}
                 <Link href="/net-worth">{t.worth.feesOpen}</Link>
-              </div>
-              <div className="card">
+              </Card>
+              <Card>
                 <h3>{t.cash.title}</h3>
                 {cash ? (
                   <>
@@ -226,8 +228,8 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                 ) : (
                   <p className="muted">{t.cash.none}</p>
                 )}
-              </div>
-              <div className="card">
+              </Card>
+              <Card>
                 <h3>{t.next.dashTitle}</h3>
                 {next.top ? (
                   <>
@@ -240,13 +242,13 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
                   <p className="muted">{t.next.dashNone}</p>
                 )}
                 <Link href="/tools/next-1000">{t.next.dashOpen}</Link>
-              </div>
-              <div className="card">
+              </Card>
+              <Card>
                 <h3>{t.check.benefitsTitle}</h3>
                 <p>{benefitsMayGet > 0 ? fill(t.check.benefitsLine, { count: String(benefitsMayGet) }) : t.check.benefitsNone}</p>
                 <p className="muted">{t.check.benefitsNote}</p>
                 <Link href="/tools/benefits">{t.check.benefitsLink}</Link>
-              </div>
+              </Card>
             </div>
           </>
         )}

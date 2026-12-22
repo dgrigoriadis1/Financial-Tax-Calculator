@@ -1,5 +1,7 @@
 "use client";
 
+import { Card } from "@/components/Card";
+import { humanDate } from "@/lib/ui/dates";
 import { WasThisUseful } from "@/components/WasThisUseful";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useMemo, useState } from "react";
@@ -125,7 +127,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
         <p className="muted">{t.cards.enterSpend}</p>
       ) : (
         <section>
-          <div className="card">
+          <Card>
             <h2>{t.cards.gapHeading}</h2>
             {!gap.counted || !gap.best ? (
               <p className="muted"><RichText text={t.check.cardsSkipped} /></p>
@@ -141,7 +143,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
               </>
             )}
             <p className="muted"><RichText text={t.check.noAffiliate} /></p>
-          </div>
+          </Card>
           <h2>{t.cards.results}</h2>
           <ol className="results">
             {ranked.map(({ card, value, eligible }) => (
@@ -194,7 +196,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
                 )}
                 {card.stale && <p className="notice">{t.cards.staleNote}</p>}
                 <p className="muted">
-                  {t.cards.checkedOn} {card.checkedOn}
+                  {t.cards.checkedOn} {humanDate(card.checkedOn, locale, { relative: false })}
                   <span suppressHydrationWarning>{ago(card.checkedOn)}</span>.{" "}
                   <a href={card.sourceUrl} rel="noopener noreferrer" target="_blank">
                     {t.cards.source}

@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.31 (living document)**
+**Version 3.32 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -66,7 +66,7 @@ sending is off, so no email service is connected yet.
 | `web/lib/statement/` | CSV, OFX and QFX statement parsing and category sorting, in the browser |
 | `web/lib/calendar/`, `web/lib/reminders/` | Calendar feed builder; reminder digest (preview only, sending off) |
 | `web/lib/usage/`, `web/lib/feedback/` | Anonymous check counts and "Was this useful?"; feedback schema |
-| `web/lib/ui/`, `web/components/` | Shared interface pieces: hide amounts (masks money figures, remembered in the browser), page search (Ctrl+K / Cmd+K), copy buttons, Undo after removing a budget line, empty states and loading placeholders |
+| `web/lib/ui/`, `web/components/` | Shared interface pieces: hide amounts (masks money figures, remembered in the browser), page search (Ctrl+K / Cmd+K), copy buttons, Undo after removing a budget line, empty states and loading placeholders. The one icon set (`Icon.tsx`, `IconSwap`), the one card (`Card.tsx`, sizes md and sm), button labels that change with their state (`StateLabel.tsx`, with the success check) and human dates (`lib/ui/dates.ts`, `humanDate`): design system checks and transitions in `docs/design/system.md` and `docs/design/transitions.md` |
 | `web/lib/i18n/` | Every user-facing string in English and French (`dictionaries.ts`); a test fails if one language is missing |
 | `web/lib/supabase/` | Supabase clients (publishable key only) |
 | `web/tests/`, `web/e2e/` | Unit tests and parity fixtures; Playwright browser tests |
@@ -346,6 +346,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.32 | The 18 not-AI-made checks (backlog item 25) and small transitions (item 28): `components/Icon.tsx`, `components/Card.tsx`, `components/StateLabel.tsx`, `lib/ui/dates.ts`; `/settings` groups your details, display, account, connections and your data (top bar link); `theme-color` follows the look (`lib/ui/prepaint.ts`); `interactiveWidget: "resizes-content"`; stacks can be pinned (`pinStack`, `pinned` in the profile's stack choices); number pop-in, state labels, icon swaps, plus reveal, stack fan, error shake (`aria-invalid`), menu grow, toast in and out, "Show the math" underline, drawn ticks, all with Reduce motion. Tests: `tests/craft-checks.test.ts`, `tests/transitions.test.ts` (jsdom; `tests/helpers/render.ts`, `@/` alias in `vitest.config.mts`), `e2e/craft.spec.ts`. |
 | Dec 22, 2026 | 3.31 | Security launch gaps (backlog item 26): per-visitor limits on sign-in links, feedback and check counts in a new function-only table (`supabase/migrations/20261222090000_request_slots.sql`, to apply), minimum fill time and origin check on feedback, origin check on sign-in, a calm "wait 10 minutes" message in English and French, COOP/CORP headers and `object-src 'none'`, 1 MB server action cap. `scripts/check-rls.mjs` accepts `-- anna:function-only` tables (row security on, no policies, no grants). Tests: `tests/security-limits.test.ts`, `supabase/tests/request-slots.sql`, a feedback bot-trap browser flow. |
 | Dec 21, 2026 | 3.30 | First run, step 3 part 2 (`step3-setup.md` section 2): four setup questions (credit card, household, investments or work pension, shared costs), one screen each, asked only when not already known, saved in the profile's new `setup` field; Pick a better credit card and Find benefits start their stacks. New stacks: Cards (`bestByCategory`), Benefits, Pension, Shared costs; setup answers make stacks relevant so switched-off ones stay suggestions. `tests/setup-stacks.test.ts`; browser flows walk the new screens in English and French with axe and 320 px. |
 | Dec 21, 2026 | 3.29 | First run follows the five onboarding rules and the design team's setup decisions (backlog item 31, `step3-setup.md`): one question a screen, a goal one detail at a time, province rows, money fields with the number keypad (`components/MoneyInput.tsx`, `typedMoney`), pay schedule, RRSP when tax was picked, and a last look that leads with the money check's result and its sources, take-home second. Stacks: Take-home, Budget, Profile and Goals stacks; four always on (`DEFAULT_STACKS`); Goals and Savings room suggested. Figure source line as one plain sentence ("Entered by you in your profile", "Linked from <account>, updated today", "Worked out from your profile", `DERIVED`). `tests/first-run.test.ts`; browser flows walk every screen in English and French with axe and 320 px. |
