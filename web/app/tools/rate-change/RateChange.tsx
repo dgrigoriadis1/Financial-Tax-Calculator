@@ -5,6 +5,7 @@ import { Card } from "@/components/Card";
 import Link from "next/link";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { RichText } from "@/components/RichText";
+import { QuickQuestion } from "@/components/QuickQuestion";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { RATE_CHANGE, rateChangeCost } from "@/lib/rates/prime";
@@ -14,6 +15,7 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
   const r = t.rate;
+  const q = t.quick.rate;
   const { profile, update } = useProfile();
   const cost = rateChangeCost(profile.variableDebt);
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
@@ -45,6 +47,7 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
         <label>
           {r.debt}
           <input
+            id="variable-debt"
             type="number"
             inputMode="decimal"
             min={0}
@@ -74,6 +77,19 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
         {" · "}
         <a href={RATE_CHANGE.primeSource} rel="noopener noreferrer" target="_blank">{r.sourcePrime}</a>
       </p>
+
+      {/* A thin page ends with one easy question (design hand-off step 4, item 5). */}
+      <QuickQuestion
+        name="rate"
+        heading={t.quick.heading}
+        question={q.question}
+        note={q.note}
+        options={[
+          { id: "yes", label: q.options.yes, reply: q.replies.yes, focus: "variable-debt" },
+          { id: "no", label: q.options.no, reply: q.replies.no, href: "/tools/next-1000", link: q.links.no },
+          { id: "unsure", label: q.options.unsure, reply: q.replies.unsure, href: "/net-worth", link: q.links.unsure },
+        ]}
+      />
     </div>
   );
 }

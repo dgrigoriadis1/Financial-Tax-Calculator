@@ -235,3 +235,20 @@ export function setupQuestions(ctx: SetupContext): SetupQuestion[] {
   const known = impliedSetup(ctx);
   return SETUP_QUESTIONS.filter((q) => known[q] === undefined);
 }
+
+/**
+ * Setup part 2 (lib/profile/aims.ts): which stacks come first for each of the three internal
+ * profiles of who a person is. Only the order changes: a stack the person didn't have on isn't
+ * added, and the rest keep their order after these.
+ */
+export const KIND_FIRST: Record<"builder" | "starter" | "optimizer", StackId[]> = {
+  starter: ["budget", "pay", "goals", "found", "next", "loan", "benefits"],
+  builder: ["found", "goals", "budget", "room", "family", "shared", "worth"],
+  optimizer: ["worth", "room", "found", "gains", "guard", "pension", "cards"],
+};
+
+/** The shown stacks reordered for one internal profile: its first stacks in its order, then the rest as they were. */
+export function orderForKind(shown: readonly StackId[], kind: keyof typeof KIND_FIRST): StackId[] {
+  const first = KIND_FIRST[kind].filter((id) => shown.includes(id));
+  return [...new Set([...first, ...shown])];
+}

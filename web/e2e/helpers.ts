@@ -45,6 +45,10 @@ export async function useLocale(context: BrowserContext, locale: Locale, baseURL
 export async function expectNoAxeProblems(page: Page) {
   // Let fades finish first: axe measures colour as drawn, so text caught mid-fade (the header title after a scroll) reads as low contrast.
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), undefined, { timeout: 5000 }).catch(() => {});
+  // A scroll (a field moving into view) can start the header title's fade just after that check, so wait for it to settle too.
+  await page
+    .waitForFunction(() => [...document.querySelectorAll(".header-title")].every((el) => ["0", "1"].includes(getComputedStyle(el).opacity)), undefined, { timeout: 5000 })
+    .catch(() => {});
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
   const violations = await page.evaluate(async () => {
     const w = window as unknown as { axe: { run: (ctx: Document, opts: object) => Promise<{ violations: { id: string; help: string; nodes: { target: string[] }[] }[] }> } };

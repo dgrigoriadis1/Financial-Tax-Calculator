@@ -15,7 +15,7 @@ export function FeedbackForm({ t, page, shown }: { t: Dictionary; page: string; 
       <input type="hidden" name="shown" value={shown} />
       <label>
         {t.feedback.message}
-        <textarea name="message" required maxLength={2000} rows={6} defaultValue={state.message ?? ""} />
+        <textarea id="feedback-message" name="message" required maxLength={2000} rows={6} defaultValue={state.message ?? ""} />
       </label>
       <label className="visually-hidden" aria-hidden="true">
         Website

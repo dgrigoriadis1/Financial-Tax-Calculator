@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card } from "@/components/Card";
+import { GoalsIntro } from "@/components/GoalsIntro";
 import { RichText } from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 import { getUser } from "@/lib/supabase/server";
@@ -7,10 +8,11 @@ import { getUser } from "@/lib/supabase/server";
 /**
  * Settings in one grouped place (design system check 15, "group settings"): your details,
  * display, account, connections and your data, each a card with one line on what's in it and
- * one link to it. The top bar links here, so every setting is found the same way.
+ * one link to it. The top bar links here, so every setting is found the same way. Below them,
+ * the goal questions (setup part 2) can be answered again or hidden from Home.
  */
 export default async function SettingsPage() {
-  const { t } = await getDictionary();
+  const { t, locale } = await getDictionary();
   const { user } = await getUser();
   const s = t.settings;
   const groups = [
@@ -34,6 +36,10 @@ export default async function SettingsPage() {
             <p className="flush-bottom"><Link href={g.href}>{g.link}</Link></p>
           </Card>
         ))}
+      </div>
+      {/* Setup part 2: answer the goal questions again, or keep them off Home (components/GoalsIntro.tsx). */}
+      <div className="space-above">
+        <GoalsIntro t={t} locale={locale} place="settings" />
       </div>
     </>
   );
