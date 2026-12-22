@@ -34,6 +34,7 @@ Build every screen from the tokens and rules in `docs/design/system.md` (Dimitri
 
 Build small transitions only from `docs/design/transitions.md` (motion tokens, Reduce motion, only after a tap, type or hover).
 Follow `docs/design/speed.md` so Anna feels fast: skeletons not spinners, optimistic saves with rollback, saved data first, and saves or deletes only on a full tap.
+Check new screens against the small details in `docs/design/ui-details.md` (44 px tap areas on small icons, back closes sheets, Undo in place of confirm boxes).
 
 For motion, shadows, blur and edges use the Meng To skills in `docs/SKILLS.md` (Dec 21, 2026), inside the design-system tokens.
 
