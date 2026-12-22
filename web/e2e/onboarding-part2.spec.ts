@@ -88,7 +88,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await main.getByRole("button", { name: a.cardLater, exact: true }).click();
       await expect(main.getByRole("heading", { name: a.cardTitle })).toHaveCount(0);
       await page.reload();
-      await expect(page.getByRole("region", { name: t.stacks.label })).toBeVisible();
+      await expect(page.locator("#main .stacks .stack").first()).toBeVisible();
       await expect(page.locator("#main").getByRole("heading", { name: a.cardTitle })).toHaveCount(0);
       expect((await saved(page)).aims.state).toBe("dismissed");
 
