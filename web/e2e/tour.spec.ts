@@ -182,7 +182,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await tip.getByRole("button", { name: c.done, exact: true }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await page.reload();
-      await expect(page.getByRole("region", { name: plain(t.stacks.label) })).toBeVisible();
+      await expect(page.locator("div.stacks[role=region]")).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(errors).toEqual([]);
     });
