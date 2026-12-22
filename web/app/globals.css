@@ -168,6 +168,10 @@
   --tour-muted: var(--pill-icon);
   --tour-on-ink: #ffffff;
   --radius-tour: 18px;
+  /* The page behind an open sheet (design step 16, Dec 22): scaled from the top centre, rounded, dimmed. */
+  --behind-scale: 0.94;
+  --radius-behind: 32px;
+  --behind-scrim: rgb(20 20 20 / 0.4);
   /* Squircle corners read smaller than round ones at the same radius (design step 12). */
   --squircle-scale: 1.4;
   --radius-squircle: calc(var(--radius) * var(--squircle-scale));
@@ -760,18 +764,18 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* Ten UI functions (docs/design/ui-details.md, backlog 38), after a tap only. Row 5: a plus that stretches into a
    counter (minus, the number, plus) for counts people step through, and folds back to the plus at zero. */
 .stepper-field { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-3) 0; }
-.stepper { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--field-border); border-radius: var(--radius-pill); background: var(--field-bg); }
-.stepper-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
-.stepper-btn:disabled { color: var(--muted); cursor: default; }
-.stepper-value { min-width: var(--space-6); text-align: center; font-size: var(--text-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.stepper { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); }
+.stepper-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.stepper-btn:disabled { opacity: 0.5; cursor: default; }
+.stepper-value { min-width: var(--space-6); text-align: center; font-size: var(--text-lg); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
 .stepper[data-count="some"] > :not(:last-child) { animation: stepper-open var(--dur-move) var(--ease); }
 @keyframes stepper-open { from { opacity: 0; transform: scaleX(0.4); } }
 /* Row 6: a stack just added or pinned shrinks toward the Home tab once (lib/ui/fly.ts). */
 .fly-home { position: fixed; z-index: 40; border-radius: var(--radius-pill); background: var(--accent); pointer-events: none; }
 /* Row 7: under an open sheet (the Tools list, the page search) the page scales back slightly and dims. */
-#main { transform-origin: 50% var(--behind-y, 50%); transition: scale var(--dur-move) var(--ease); }
-html[data-sheet-open] #main { scale: 0.97; }
-body::after { content: ""; position: fixed; inset: 0; z-index: 24; background: var(--scrim); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-move) var(--ease), visibility var(--dur-move) allow-discrete; }
+#main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-move) var(--ease), border-radius var(--dur-move) var(--ease); }
+html[data-sheet-open] #main { scale: var(--behind-scale); border-radius: var(--radius-behind); overflow: clip; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 24; background: var(--behind-scrim); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-move) var(--ease), visibility var(--dur-move) allow-discrete; }
 html[data-sheet-open] body::after { opacity: 1; visibility: visible; }
 /* Row 8: the share button opens in place into Copy and Email on computers. */
 .share-open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); animation: fade-in var(--dur-move) var(--ease); }
@@ -1039,7 +1043,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .success-check path { animation: none; stroke-dashoffset: 0; }
   /* Ten UI functions: the counter appears without stretching, and the page only dims under a sheet. */
   .stepper[data-count="some"] > :not(:last-child) { animation: none; }
-  #main, html[data-sheet-open] #main { scale: none; transition: none; }
+  #main, html[data-sheet-open] #main { scale: none; border-radius: var(--radius-none); transition: none; }
   .toast { animation-name: fade-in; }
   .toast[data-state="closing"] { animation-name: fade-out; }
 }

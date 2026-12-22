@@ -5,7 +5,7 @@ import { IconSwap } from "./Icon";
 import { StateLabel } from "./StateLabel";
 
 /** Copies text to the clipboard and says so for a moment: the copy icon turns into a check and "Copy" into "Copied". */
-export function CopyButton({ text, label, doneLabel }: { text: string; label: string; doneLabel: string }) {
+export function CopyButton({ text, label, doneLabel, onCopied }: { text: string; label: string; doneLabel: string; onCopied?: () => void }) {
   const [done, setDone] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -13,6 +13,7 @@ export function CopyButton({ text, label, doneLabel }: { text: string; label: st
     try {
       await navigator.clipboard.writeText(text);
       setDone(true);
+      onCopied?.();
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setDone(false), 2000);
     } catch {
