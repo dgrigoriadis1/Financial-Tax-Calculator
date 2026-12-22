@@ -903,7 +903,8 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .hero-side { animation: none; }
   .hero-still { display: flex; }
   /* The full name at once, no movement: on a computer it sits in its own row above the words and the still stack. */
-  .logo-fold-svg, .logo-fold-svg .brand-rest, .logo-fold-svg .lockup-frame { animation: none; }
+  /* :nth-of-type(n) matches the frame rules above in specificity, so this later rule wins. */
+  .logo-fold-svg, .logo-fold-svg .brand-rest, .logo-fold-svg .lockup-frame:nth-of-type(n) { animation: none; }
   .opening { grid-template-areas: "name name" "words side"; }
   .hero-name { position: static; grid-area: name; justify-content: flex-start; animation: none; }
 }
