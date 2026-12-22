@@ -242,7 +242,7 @@ describe("the logo folds in from the stack, on the phone and the computer hero",
   it("Reduce motion shows the full name at once, with no movement, on both", () => {
     const reduce = css.slice(css.indexOf("/* Reduce motion: one still on the phone"));
     const block = reduce.slice(0, reduce.indexOf("\n}\n"));
-    expect(block).toContain(".logo-fold-svg, .logo-fold-svg .brand-rest, .logo-fold-svg .lockup-frame { animation: none; }");
+    expect(block).toContain(".logo-fold-svg, .logo-fold-svg .brand-rest, .logo-fold-svg .lockup-frame:nth-of-type(n) { animation: none; }");
     // The computer hero keeps the name on screen, in its own row, rather than hiding it.
     expect(block).toMatch(/\.hero-name \{ position: static;[^}]*animation: none; \}/);
     expect(block).not.toMatch(/\.hero-name[^{]*\{[^}]*display: none/);
