@@ -42,4 +42,9 @@ public, the team checks ElevenLabs' terms for that plan's use rights, or remakes
 | `paint-matchday.webp` | Matchday | ElevenLabs, Dec 19, 2026, faded to 12% |
 | `paint-arcade.webp` | Arcade | ElevenLabs, Dec 20, 2026, faded to 13% |
 | `paint-skyline.webp` | Downtown Skyscraper | ElevenLabs, Dec 19, 2026, faded to 25% |
+| `paint-hockey.webp` | Hockey Rink | ElevenLabs, Dec 21, 2026, faded to 26% |
+| `paint-library.webp` | Library | ElevenLabs, Dec 21, 2026, faded to 20% |
+| `paint-spree.webp` | Shopping Spree | ElevenLabs, Dec 21, 2026, faded to 24% |
+| `paint-cabane.webp` | Sugar Shack | ElevenLabs, Dec 22, 2026 |
+| `garden.svg` | Garden | Drawn in code (design team); a painting can replace it |
 

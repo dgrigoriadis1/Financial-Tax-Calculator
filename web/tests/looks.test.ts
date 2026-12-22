@@ -107,10 +107,12 @@ describe("look backgrounds follow the design pack", () => {
       expect(LOOKS[id].pageBg).toContain(BG[id]);
       expect(files).toContain(`${id}.svg`);
     }
-    for (const id of ["transit", "matchday", "arcade", "skyline"] as const) {
+    for (const id of ["transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane"] as const) {
       expect(LOOKS[id].pageBg).toContain(BG[id]);
       expect(files).toContain(`paint-${id}.webp`);
     }
+    expect(LOOKS.garden.pageBg).toContain(BG.garden);
+    expect(files).toContain("garden.svg");
     expect(LOOKS.classic.pageBg).toBeUndefined();
   });
   it("each background ends on the look's own page colour or a tone of it, so text contrast holds where the image fades", () => {

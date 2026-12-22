@@ -125,6 +125,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (five more fun looks from the design, 3.67)
+- **Done, by role:** Builder brought the five fun looks that were only in the design into the app: Hockey Rink, Library, Shopping Spree, Sugar Shack and Garden, each with the design's colours and stack layers and its faded painting (Garden has the design's planted rows until a painting is made). They use Manrope like every other look; the design's display fonts are left out (one font everywhere, and Instrument Serif is an AI slop sign). Every text and layer pair passes WCAG AA. `npm run check` passes.
+- **Next:** Design checks the five in the app; Garden can get a painting later.
+
 ### 2026-12-22 (look backgrounds as in the design, 3.66)
 - **Done, by role:** Builder put the design pack's backgrounds into the app (Dimitri, Dec 22: the in-app backgrounds follow the design; the fun looks show the ElevenLabs paintings, not plain colours). Each main look has its faint motif (Stack Glass drafting lines, Stack Ice frost, Stack Liquid light through water, Stack Night street grid, Stack Ember heat contours), and Transit, Matchday, Arcade and Downtown Skyscraper show their faded paintings. Stack Liquid keeps its soft coloured light (his answer, Dec 22); the other looks' glows are gone. `npm run check` passes.
 - **Next:** the fun looks still only in the design (Hockey Rink, Library, Shopping Spree, Sugar Shack, Garden) come into the app with their tokens and paintings. Before launch, check ElevenLabs' free-plan terms for the paintings (docs/CREDITS.md).
