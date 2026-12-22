@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import { useRef } from "react";
 import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -31,7 +32,7 @@ export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en"
   const c = t.credit;
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const today = new Date().toISOString().slice(0, 10);
-  const dateName = (iso: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const dateName = (iso: string) => humanDate(iso, locale, { relative: false });
   const cards = debts.filter((d) => d.kind === "card" && (d.limit ?? 0) > 0);
   const overall = overallUtilization(debts.filter((d) => d.kind === "card" || d.kind === "line"));
   return (

@@ -20,6 +20,7 @@ const PAGES = [
   "/budget/shared",
   "/budget/shared/join",
   "/profile",
+  "/settings",
   "/tools/benefits",
   "/tools/credit-cards",
   "/tools/rate-change",

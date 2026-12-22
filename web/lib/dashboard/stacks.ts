@@ -28,6 +28,8 @@ export interface StackPrefs {
   custom: boolean;
   /** Suggestions the person said Not now to, with the day they may come back (YYYY-MM-DD). */
   snoozed: Partial<Record<StackId, string>>;
+  /** The stack the person pinned to the front (transitions doc, row 18: a pin, not a like). It stays first until unpinned or moved. */
+  pinned?: StackId;
 }
 
 /** Not now hides a suggestion for this many days (Dimitri, Dec 19). */
@@ -56,7 +58,8 @@ export function parseStacks(raw: unknown): StackPrefs {
       if (isStackId(k) && typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) snoozed[k] = v;
     }
   }
-  return { order, hidden, custom, snoozed };
+  const pinned = isStackId(r.pinned) && order.includes(r.pinned) ? r.pinned : undefined;
+  return pinned ? { order, hidden, custom, snoozed, pinned } : { order, hidden, custom, snoozed };
 }
 
 /** Which stacks would have something real to show for this person. */
@@ -86,7 +89,18 @@ export function relevantStacks(p: Profile): StackId[] {
 
 /** The stacks to show, in order: exactly the person's own list. Nothing is added without a tap. */
 export function visibleStacks(prefs: StackPrefs, _p?: Profile): StackId[] {
-  return prefs.order;
+  const pin = prefs.pinned;
+  return pin && prefs.order.includes(pin) ? [pin, ...prefs.order.filter((id) => id !== pin)] : prefs.order;
+}
+
+/** A pin keeps a stack first; moving something above it, or moving it, lets it go. */
+const keepPin = (prefs: StackPrefs, order: StackId[]): StackId | undefined => (prefs.pinned && order[0] === prefs.pinned ? prefs.pinned : undefined);
+
+/** Pins a stack to the front, or unpins it if it's the pinned one (it then stays where it is). */
+export function pinStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
+  if (!shown.includes(id)) return prefs;
+  if (prefs.pinned === id) return { ...prefs, order: shown, pinned: undefined, custom: true };
+  return { ...prefs, order: [id, ...shown.filter((s) => s !== id)], pinned: id, custom: true };
 }
 
 /** Hidden or never-added stacks that would have something to show, to suggest adding; Not now keeps one away until its date. */
@@ -104,7 +118,7 @@ export function snoozeStack(prefs: StackPrefs, id: StackId, today: string): Stac
 export function applyPreset(prefs: StackPrefs, preset: keyof typeof PRESETS): StackPrefs {
   const order = [...PRESETS[preset]];
   // A preset only sets what shows; it doesn't count as turning the rest off, so Anna can still suggest them.
-  return { ...prefs, order, hidden: [], custom: true };
+  return { ...prefs, order, hidden: [], custom: true, pinned: undefined };
 }
 
 export function addStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
@@ -112,7 +126,8 @@ export function addStack(prefs: StackPrefs, shown: StackId[], id: StackId): Stac
 }
 
 export function removeStack(prefs: StackPrefs, shown: StackId[], id: StackId): StackPrefs {
-  return { ...prefs, order: shown.filter((s) => s !== id), hidden: prefs.hidden.includes(id) ? prefs.hidden : [...prefs.hidden, id], custom: true };
+  const order = shown.filter((s) => s !== id);
+  return { ...prefs, order, hidden: prefs.hidden.includes(id) ? prefs.hidden : [...prefs.hidden, id], custom: true, pinned: keepPin(prefs, order) };
 }
 
 export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: -1 | 1): StackPrefs {
@@ -121,7 +136,7 @@ export function moveStack(prefs: StackPrefs, shown: StackId[], id: StackId, by: 
   if (i < 0 || j < 0 || j >= shown.length) return prefs;
   const order = [...shown];
   [order[i], order[j]] = [order[j], order[i]];
-  return { ...prefs, order, custom: true };
+  return { ...prefs, order, custom: true, pinned: keepPin(prefs, order) };
 }
 
 /** Drag to reorder: puts a shown stack at a new place in the list. */
@@ -130,7 +145,7 @@ export function moveStackTo(prefs: StackPrefs, shown: StackId[], id: StackId, to
   if (i < 0 || to < 0 || to >= shown.length || to === i) return prefs;
   const order = shown.filter((s) => s !== id);
   order.splice(to, 0, id);
-  return { ...prefs, order, custom: true };
+  return { ...prefs, order, custom: true, pinned: keepPin(prefs, order) };
 }
 
 export function resetStacks(): StackPrefs {

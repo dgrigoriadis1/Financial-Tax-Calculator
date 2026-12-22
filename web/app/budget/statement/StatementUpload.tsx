@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import { useMemo, useState } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const dateName = (d: string) =>
-    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+    humanDate(d, locale, { relative: false, withYear: true });
 
   const onFile = async (file: File | undefined) => {
     setError(null);
@@ -63,7 +64,8 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
         <p className="muted"><RichText text={s.privacy} /></p>
         <label>
           {s.fileLabel}
-          <input type="file" accept=".csv,.ofx,.qfx,text/csv,application/x-ofx" onChange={(e) => onFile(e.target.files?.[0])} />
+          {/* A file that can't be read marks the field (transitions doc, row 10): it shakes once and points to the message. */}
+          <input type="file" accept=".csv,.ofx,.qfx,text/csv,application/x-ofx" aria-invalid={error ? true : undefined} aria-describedby={error ? "statement-error" : undefined} onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         <p className="muted">{s.howTo}</p>
       </fieldset>
@@ -77,7 +79,7 @@ export function StatementUpload({ t, locale }: { t: Dictionary; locale: Locale }
         </p>
       )}
 
-      {error && <p className="error" role="alert"><RichText text={error} /></p>}
+      {error && <p className="error" role="alert" id="statement-error"><RichText text={error} /></p>}
 
       {summary && result && (
         <section>

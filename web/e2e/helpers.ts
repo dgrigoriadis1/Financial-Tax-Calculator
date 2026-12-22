@@ -20,6 +20,7 @@ export const PAGES = [
   "/data",
   "/summary",
   "/profile",
+  "/settings",
   "/tools/benefits",
   "/tools/capital-gains",
   "/tools/credit-cards",

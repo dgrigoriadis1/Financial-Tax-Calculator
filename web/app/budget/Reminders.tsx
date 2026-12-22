@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/Card";
 import { useMemo } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { RichText } from "@/components/RichText";
@@ -66,15 +67,15 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
       </div>
       <p className="muted">{r.notSending}</p>
       {reminders.weekly && (
-        <div className="card">
+        <Card>
           <h3 className="flush-top">{r.previewHeading}: {r.subject}</h3>
           {lines.map((line, i) => (
             <p key={i}>{line}</p>
           ))}
-        </div>
+        </Card>
       )}
       {reminders.headsUpDays > 0 && digest.headsUps.length > 0 && (
-        <div className="card">
+        <Card>
           <h3 className="flush-top">{r.headsUpPreview}</h3>
           <ul className="list">
             {digest.headsUps.map((a, i) => (
@@ -84,7 +85,7 @@ export function Reminders({ t, locale }: { t: Dictionary; locale: Locale }) {
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
     </section>
   );

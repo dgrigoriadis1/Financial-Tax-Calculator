@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useRef, type ReactNode } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { sourceText, type FigureSource } from "@/lib/profile/source";
@@ -45,7 +45,10 @@ interface Props {
 
 export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p", live = false }: Props) {
   const money = useMasked((n: number) => formatMoney(n, locale));
-  const figure = <span className="figure-num">{text ?? `${sign}${money(amount ?? 0)}`}</span>;
+  const shown = text ?? `${sign}${money(amount ?? 0)}`;
+  const pops = usePopCount(shown);
+  // A new value pops in (transitions doc, row 2): the span is drawn again, so its short animation runs once.
+  const figure = <span key={pops} className="figure-num" data-pop={pops > 0 ? "true" : undefined}>{shown}</span>;
   let content: ReactNode = figure;
   if (line) {
     const parts = fill(line, vars).split("{amount}");
@@ -64,4 +67,18 @@ export function Figure({ locale, labels, source, amount, text, line, vars = {}, 
       <p className="figure-source">{sourceText(labels, source, locale, source.kind === "typed" || source.kind === "derived" ? undefined : todayIso())}</p>
     </div>
   );
+}
+
+/**
+ * How many times a shown value has changed since the figure first appeared: 0 on first paint, so
+ * nothing moves on load (slop sign 19), then one more for each change the person causes.
+ */
+export function usePopCount(value: string): number {
+  const last = useRef(value);
+  const count = useRef(0);
+  if (last.current !== value) {
+    last.current = value;
+    count.current += 1;
+  }
+  return count.current;
 }

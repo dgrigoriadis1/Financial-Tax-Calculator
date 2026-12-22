@@ -44,26 +44,25 @@ The builder builds to it, design prep reviews against it, and the tester checks 
 
 ## 18 checks so Anna doesn't look AI-made (from Dimitri's Dec 21, 2026 reel)
 
-Dimitri: "Design hacks that should be used let me know which ones we have and which ones we should add". Status as checked in the code on Dec 21, 2026. Every screen meets all 18; the ones marked "add" are in backlog item 25.
+Dimitri: "Design hacks that should be used let me know which ones we have and which ones we should add". Status as checked in the code on Dec 21, 2026, and built on Dec 22, 2026 (backlog item 25): every row is now Have. `web/tests/craft-checks.test.ts` holds the ones a unit test can check; `web/e2e/craft.spec.ts` checks the rest in a real browser.
 
-| # | Check | Status Dec 21 | Rule at Anna |
+| # | Check | Status Dec 22 | Rule at Anna, and where it lives |
 | --- | --- | --- | --- |
 | 1 | Left-align text | Have (one centred rule in the CSS) | Body text and lists left-aligned; centre only short empty states |
-| 2 | One icon set | Add | Pick one line icon set with the look; no mixing styles or emoji |
-| 3 | Real names and pictures | Partly | Real card and bank names already; card pictures wait on issuer permission, placeholders keep the card's shape |
-| 4 | Colour comes last | Add | Build each screen in greys first, then apply the look's colours |
-| 5 | One-line titles | Add | Page and card titles fit one line at phone width |
-| 6 | Short labels | Add | Buttons and tabs: one to three words |
+| 2 | One icon set | Have | `components/Icon.tsx`: one line set on a 24 by 24 grid, 1.75 stroke, round ends, in the text colour (arrows, grip, plus, close, menu, check, copy, eye, eye closed, chevron, pin, search). No text arrows, dingbats or emoji stand in for an icon; the test fails on any, and on an `<svg>` outside the icon set, the logo and the net worth chart |
+| 3 | Real names and pictures | Have (names); pictures wait on issuers | Real card and bank names. Card pictures still wait on each issuer's permission; until then the card-shaped slot keeps the card's shape and name (`card-slot` on `/tools/credit-cards`) |
+| 4 | Colour comes last | Have | Screens are built from the token roles in greys and the look adds its colours: no colour is set outside the token block or a look (`tests/design-tokens.test.ts`, `lib/ui/looks.ts`) |
+| 5 | One-line titles | Have | A stack's title is 22 characters at most in both languages and stays on one line (`.stack > h3`, ellipsis only if a phone is narrower still); page titles balance their lines (`h1 { text-wrap: balance }`). Two long stack names were shortened: Contribution guard, Student loan (Plafonds de cotisation, Prêt étudiant) |
+| 6 | Short labels | Have | Buttons and button links: one to three words, not counting small words like "the" or "de", in English and French; the test reads every button whose label is one dictionary string. "Start your free check" and "See the full check" were shortened |
 | 7 | Equal spacing | Have (tokens, Dec 21) | Spacing only from the token scale |
-| 8 | Fewer lines | Add | Remove dividers and borders that spacing already does |
-| 9 | Names wrap | Partly | Long names wrap or truncate cleanly, never overflow (no horizontal scroll) |
+| 8 | Fewer lines | Have | Rows inside a card, the "Was this useful?" block and row dividers use space, not lines; tables and the footer keep their hairlines |
+| 9 | Names wrap | Have | Cards, their titles, list names, tile labels and shared-budget names break inside their box (`overflow-wrap`, `min-width: 0`); the browser tests check there's no sideways scroll at 320 px |
 | 10 | No gradients | Have (none in the CSS) | Keep it that way unless the chosen look calls for one |
-| 11 | One card style | Partly (several card classes) | One card component with size variants |
-| 12 | Same crop | Partly (card slots share a shape) | Every image in a set uses the same ratio and crop |
-| 13 | Status bar | Partly (manifest colour only) | Status bar and browser bar colour follow the active look |
-| 14 | Keyboard-safe | Partly (number keyboards set) | Inputs stay visible above the keyboard; the main button isn't hidden by it |
-| 15 | Group settings | Add | Profile, account, connections and display settings in one grouped Settings area |
-| 16 | Human dates | Partly | "Today", "Tomorrow", "Dec 21"; never 2026-12-21 on screen |
+| 11 | One card style | Have | `components/Card.tsx`, sizes `md` (a section or stack) and `sm` (a stat tile), one `.card` rule in `globals.css`; the old `.stat` class is gone and the test fails if a page builds a card from its own class |
+| 12 | Same crop | Have | Every picture in a set sits in the card-shaped slot (ratio 1.586) and is cropped the same way (`object-fit: cover`); the test fails on a picture outside a slot |
+| 13 | Status bar | Have | The phone's status bar and the browser bar take the look's top bar colour (`theme-color`, set by `lib/ui/prepaint.ts` before paint and after every change of look) |
+| 14 | Keyboard-safe | Have | The page shrinks above a phone keyboard (`interactiveWidget: "resizes-content"` in `app/layout.tsx`) and a field scrolls into view clear of the keyboard and the top bar (`scroll-margin-block` on fields); number keypads stay as set |
+| 15 | Group settings | Have | `/settings`: your details, display, account, connections and your data, one card each; the top bar's Settings link replaces "Your details" and "My account" |
+| 16 | Human dates | Have | `lib/ui/dates.ts` (`humanDate`): "Today", "Tomorrow", "Yesterday" at the start of a coming-up line, "Dec 21" within the year, "Dec 21, 2027" outside it, in both languages. Saved tax estimates are named "Ontario, Dec 22, 2026", and older names like "Ontario 2026-12-21" show as human dates on `/account`. Every day date goes through it, and the browser test fails on a raw 2026-12-21 on any page |
 | 17 | Pressed states | Have (press styles exist) | Every control has a pressed state (120 ms) |
 | 18 | Real app icon | Have (the stacked-layers mark, not a letter) | Keep the mark; final icon comes with the logo redesign |
-

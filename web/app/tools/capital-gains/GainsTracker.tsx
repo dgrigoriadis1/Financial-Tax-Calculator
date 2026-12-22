@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { RichText } from "@/components/RichText";
@@ -21,7 +22,7 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v));
   const units = (v: number) => new Intl.NumberFormat(fmt, { maximumFractionDigits: 4 }).format(v);
-  const day = (d: string) => new Intl.DateTimeFormat(fmt, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const day = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
   const onFile = async (file?: File) => {
     setError(null);
@@ -59,13 +60,14 @@ export function GainsTracker({ t, locale }: { t: Dictionary; locale: Locale }) {
         <p className="muted">{g.privacy}</p>
         <label>
           {g.fileLabel}
-          <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
+          {/* A file that can't be read marks the field (transitions doc, row 10): it shakes once and points to the message. */}
+          <input type="file" accept=".csv,text/csv" aria-invalid={error ? true : undefined} aria-describedby={error ? "gains-error" : undefined} onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         <p className="muted">{g.templateHint}</p>
         <button type="button" className="btn secondary" onClick={downloadTemplate}>{g.template}</button>
       </fieldset>
 
-      {error && <p className="error" role="alert"><RichText text={error} /></p>}
+      {error && <p className="error" role="alert" id="gains-error"><RichText text={error} /></p>}
 
       {parsed && (
         <section>

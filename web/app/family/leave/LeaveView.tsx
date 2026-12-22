@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import Link from "next/link";
 import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
@@ -78,7 +79,7 @@ export function LeaveView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 0 }).format(n);
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+    humanDate(iso, locale, { relative: false, withYear: true });
   const monthName = (m: string) =>
     new Intl.DateTimeFormat(fmt, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`));
 

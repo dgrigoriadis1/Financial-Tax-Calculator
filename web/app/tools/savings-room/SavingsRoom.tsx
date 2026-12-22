@@ -1,5 +1,7 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
+import { Card } from "@/components/Card";
 import { useMemo } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import Link from "next/link";
@@ -44,7 +46,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
-  const dateName = (d: string) => new Intl.DateTimeFormat(fmt, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
+  const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
   const num = (raw: string) => {
     const v = Number(raw);
     return Number.isFinite(v) && v > 0 ? v : 0;
@@ -111,7 +113,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
       </fieldset>
 
       <section className="cards">
-        <div className="card">
+        <Card>
           <h2 className="minor">{r.rrspTitle}</h2>
           {result.rrsp.deadline && result.rrsp.taxYear != null ? (
             <p>{fill(r.rrspDeadline, { year: String(result.rrsp.taxYear), date: dateName(result.rrsp.deadline), days: String(result.rrsp.daysLeft) })}</p>
@@ -127,18 +129,18 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
           ) : (
             <p className="muted">{r.rrspEnter}</p>
           )}
-        </div>
+        </Card>
 
-        <div className="card">
+        <Card>
           <h2 className="minor">{r.tfsaTitle}</h2>
           {tfsaRoom > 0 ? <p><strong>{fill(r.tfsaRoomLine, { room: money(tfsaRoom) })}</strong></p> : <p className="muted">{r.tfsaEnter}</p>}
           {result.tfsa.nextDate && tfsaRoom > 0 && (
             <p>{fill(r.tfsaNext, { date: dateName(result.tfsa.nextDate), amount: money(result.tfsa.nextIncrease), after: money(result.tfsa.roomAfter) })}</p>
           )}
           <p className="muted">{r.tfsaNote}</p>
-        </div>
+        </Card>
 
-        <div className="card">
+        <Card>
           <h2 className="minor">{r.fhsaTitle}</h2>
           {result.fhsa.contribution > 0 && income > 0 ? (
             <>
@@ -149,7 +151,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
             <p className="muted">{r.fhsaEnter}</p>
           )}
           <p className="muted">{r.fhsaNote}</p>
-        </div>
+        </Card>
       </section>
 
       <p className="muted">{r.eachSeparately}</p>

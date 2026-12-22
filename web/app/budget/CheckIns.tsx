@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/Card";
 import { RichText } from "@/components/RichText";
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -47,7 +48,7 @@ export function CheckIns({
   };
 
   return (
-    <section className="card space-below" aria-labelledby="check-ins">
+    <Card as="section" className="space-below" aria-labelledby="check-ins">
       <h2 id="check-ins" className="flush-top">{b.checkInHeading}</h2>
       <p className="muted"><RichText text={b.checkInIntro} /></p>
       <ul className="list checkin-list">
@@ -77,6 +78,6 @@ export function CheckIns({
       </ul>
       <p className="muted">{b.checkInNote}</p>
       <p className="visually-hidden" role="status">{done}</p>
-    </section>
+    </Card>
   );
 }

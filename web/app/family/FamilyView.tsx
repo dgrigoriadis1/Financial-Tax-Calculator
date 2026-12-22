@@ -1,5 +1,6 @@
 "use client";
 
+import { humanDate } from "@/lib/ui/dates";
 import Link from "next/link";
 import { useMemo } from "react";
 import { RichText } from "@/components/RichText";
@@ -24,7 +25,7 @@ export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Loc
   const money = useMasked((n: number) =>
     new Intl.NumberFormat(locale === "fr" ? "fr-CA" : "en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale === "fr" ? "fr-CA" : "en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+    humanDate(iso, locale, { relative: false, withYear: true });
 
   return (
     <>

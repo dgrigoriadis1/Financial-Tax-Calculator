@@ -1,6 +1,7 @@
 import { RichText } from "@/components/RichText";
 import { mapAccounts, sampleProvider, spendingFrom } from "@/lib/connections/engine";
 import { getDictionary } from "@/lib/i18n/server";
+import { humanDate } from "@/lib/ui/dates";
 
 /**
  * Connected accounts. No real bank or brokerage is connected yet; this page
@@ -36,7 +37,7 @@ export default async function ConnectionsPage() {
       <h3>{c.spending}</h3>
       <ul className="list">
         {spend.map((s, i) => (
-          <li key={i}>{s.description}, {s.date}: {money.format(s.amount)}</li>
+          <li key={i}>{s.description}, {humanDate(s.date, locale, { relative: false })}: {money.format(s.amount)}</li>
         ))}
       </ul>
       <h3>{c.left}</h3>

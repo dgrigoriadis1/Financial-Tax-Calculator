@@ -1,3 +1,4 @@
+import { Card } from "@/components/Card";
 import Link from "next/link";
 import { FirstRunLink } from "@/components/FirstRunLink";
 import { HomeStack } from "@/components/HomeStack";
@@ -20,26 +21,26 @@ export default async function HomePage() {
       <HomeStack t={t} />
       <h2>{t.home.toolsHeading}</h2>
       <div className="cards">
-        <div className="card">
+        <Card>
           <h3>{t.nav.budget}</h3>
           <p><RichText text={t.budget.intro} /></p>
           <Link href="/budget">{t.budget.title}</Link>
-        </div>
-        <div className="card">
+        </Card>
+        <Card>
           <h3>{t.nav.savingsRoom}</h3>
           <p><RichText text={t.room.intro} /></p>
           <Link href="/tools/savings-room">{t.room.title}</Link>
-        </div>
-        <div className="card">
+        </Card>
+        <Card>
           <h3>{t.home.taxTitle}</h3>
           <p>{t.home.taxBody}</p>
           <Link href="/tools/tax-calculator">{t.home.ctaTax}</Link>
-        </div>
-        <div className="card">
+        </Card>
+        <Card>
           <h3>{t.home.cardsTitle}</h3>
           <p>{t.home.cardsBody}</p>
           <Link href="/tools/credit-cards">{t.home.ctaCards}</Link>
-        </div>
+        </Card>
       </div>
     </>
   );
