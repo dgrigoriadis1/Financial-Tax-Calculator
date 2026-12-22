@@ -22,10 +22,25 @@ import { buildPlan } from "../budget/engine";
 import type { MonthlySpend } from "../cards/engine";
 import { plusMonths } from "../goals/engine";
 import { MAX_GOALS, type Goal } from "../goals/schema";
+import type { Asset, AssetKind } from "../networth/engine";
 import type { Profile } from "../profile/schema";
+import { sourceOf, type FigureSource } from "../profile/source";
 import { ESSENTIAL_SPEND, FCAC_MONTHS, WEEKS_PER_YEAR, type RainyCost, type RainyDay } from "./schema";
 
 export * from "./schema";
+
+/**
+ * Accounts the fund can sit in (design hand-off step 13, "Where it sits"): cash and accounts the
+ * person can draw from without tax or a home purchase attached. RRSP and FHSA are left out (a
+ * withdrawal is taxed or tied to buying a home), and so are a home, a car and crypto.
+ */
+export const FUND_ACCOUNT_KINDS: readonly AssetKind[] = ["savings", "chequing", "tfsa", "nonRegistered", "other"];
+
+/** The profile's accounts the fund can sit in, with a name to pick them by. */
+export const fundAccounts = (assets: Asset[]): Asset[] => assets.filter((a) => FUND_ACCOUNT_KINDS.includes(a.kind) && a.name !== "");
+
+/** The account the fund sits in, when the person picked one that is still in the profile. */
+export const heldAccount = (assets: Asset[], heldIn: string): Asset | undefined => (heldIn ? fundAccounts(assets).find((a) => a.name === heldIn) : undefined);
 
 /** The person's rainy day fund goal: their first goal of kind "emergency". */
 export const findFund = (goals: Goal[]): Goal | undefined => goals.find((g) => g.kind === "emergency");
@@ -47,7 +62,7 @@ export interface RainyInput {
   spend: MonthlySpend;
   /** A month of take-home pay (0 when not known). */
   payMonthly: number;
-  /** Saved so far: the fund goal's saved amount. */
+  /** Saved so far: the account it sits in, or else the fund goal's saved amount. */
   saved: number;
   today: string;
 }
@@ -56,7 +71,7 @@ export interface RainyResult {
   costs: { all: number; essential: number };
   /** The monthly cost the target counts, by the person's base. */
   baseMonthly: number;
-  /** The part from the chosen way (months, a share of costs or income); 0 for "costs". */
+  /** The part from the chosen way (months, a share of costs or income, a set amount); 0 for "costs". */
   fromMethod: number;
   /** Listed costs still ahead (this month or later). */
   fromCosts: number;
@@ -92,7 +107,9 @@ export function rainyDay(input: RainyInput): RainyResult {
         ? (baseMonthly * 12 * s.pct) / 100
         : s.method === "income"
           ? (Math.max(0, payMonthly) * 12 * s.pct) / 100
-          : 0;
+          : s.method === "amount"
+            ? Math.max(0, s.amount)
+            : 0;
   const thisMonth = today.slice(0, 7);
   const upcoming = s.costs.filter((c) => c.amount > 0 && c.date >= thisMonth).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const fromCosts = round2(upcoming.reduce((sum, c) => sum + c.amount, 0));
@@ -135,16 +152,23 @@ export function rainyDay(input: RainyInput): RainyResult {
  * take-home pay from the living budget (the same plan the budget page shows), and the fund goal's
  * saved amount.
  */
-export function rainyFromProfile(p: Profile, today: string): RainyResult {
+export function rainyFromProfile(p: Profile, today: string): RainyFromProfile {
   const month = buildPlan({ province: p.province, income: p.income, spend: p.spend, budget: p.budget }, today, 1).months[0];
-  return rainyDay({
+  const held = heldAccount(p.assets, p.rainyDay.heldIn);
+  const result = rainyDay({
     settings: p.rainyDay,
     regular: month?.regular ?? 0,
     spend: p.spend,
     payMonthly: month?.pay ?? 0,
-    saved: findFund(p.goals)?.saved ?? 0,
+    saved: held ? held.value : (findFund(p.goals)?.saved ?? 0),
     today,
   });
+  return { ...result, held: held ? { name: held.name, source: sourceOf([held]) } : null };
+}
+
+export interface RainyFromProfile extends RainyResult {
+  /** The account the saved figure follows, and where its value came from; null when typed on the fund. */
+  held: { name: string; source: FigureSource } | null;
 }
 
 /**

@@ -83,12 +83,14 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expectNoAxeProblems(page);
 
       // Step 9's look on a computer: a 360 px white card with 18 px corners and a 44 px ink Next pill.
+      // Where the browser draws squircle corners (design step 12), the radius is 1.4 times larger so it reads the same.
       const look = await tip.evaluate((el) => {
         const cs = getComputedStyle(el);
         const nextButton = el.querySelector(".tour-next")!;
-        return { width: el.getBoundingClientRect().width, radius: cs.borderTopLeftRadius, padding: cs.paddingTop, bg: cs.backgroundColor, next: nextButton.getBoundingClientRect().height };
+        return { width: Math.round(el.getBoundingClientRect().width), radius: cs.borderTopLeftRadius, padding: cs.paddingTop, bg: cs.backgroundColor, next: Math.round(nextButton.getBoundingClientRect().height) };
       });
-      expect(look).toEqual({ width: 360, radius: "18px", padding: "16px", bg: "rgb(255, 255, 255)", next: 44 });
+      const squircle = await page.evaluate(() => CSS.supports("corner-shape", "squircle"));
+      expect(look).toEqual({ width: 360, radius: squircle ? "25.2px" : "18px", padding: "16px", bg: "rgb(255, 255, 255)", next: 44 });
       // The counter sits at the top right, across from the title.
       const [titleBox, countBox] = [await tip.locator(".tour-title").boundingBox(), await tip.locator(".tour-count").boundingBox()];
       expect(countBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);

@@ -19,7 +19,7 @@ import { Icon } from "@/components/Icon";
 import { Figure } from "@/components/Figure";
 import { GoalsIntro } from "@/components/GoalsIntro";
 import { Tour } from "@/components/Tour";
-import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
+import { debtsSource, DERIVED, sourceText, TYPED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
 import { todayIso } from "@/lib/budget/engine";
@@ -470,14 +470,21 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         return (
           <>
             <h3>{st.names.rainy}</h3>
-            {rainy.coverMonths !== null ? (
+            {rainy.saved > 0 || rainy.target > 0 ? (
               <>
-                <p className="stat-value">{rainy.coverMonths === 1 ? st.rainyCoverOne : fill(st.rainyCover, { months: months1(rainy.coverMonths) })}</p>
-                <p className="figure-source">{t.figure.derived}</p>
-                {rainy.target > 0 && <p className="muted">{fill(st.rainySaved, { saved: money(rainy.saved), target: money(rainy.target) })}</p>}
+                {/* Design step 13: the amount saved as the figure, how long it lasts, and a thin bar to the target with no warning tone. */}
+                <p className="stat-value" data-testid="stack-rainy-saved">{money(rainy.saved)}</p>
+                {rainy.coverMonths !== null && <p>{rainy.coverMonths === 1 ? st.rainyCoverOne : fill(st.rainyCover, { months: months1(rainy.coverMonths) })}</p>}
+                {rainy.target > 0 && (
+                  <>
+                    <progress className="rainy-progress rainy-progress-thin" max={100} value={rainy.progress} aria-label={fill(st.rainySaved, { saved: money(rainy.saved), target: money(rainy.target) })} />
+                    <p className="muted">{fill(st.rainySaved, { saved: money(rainy.saved), target: money(rainy.target) })}</p>
+                  </>
+                )}
+                <p className="figure-source">{sourceText(t.figure, rainy.held ? rainy.held.source : TYPED, locale, today)}</p>
               </>
             ) : (
-              <p className="muted">{st.rainyNone}</p>
+              <p className="muted">{rainy.coverMonths === null ? st.rainyNone : st.rainyStart}</p>
             )}
             {profile.rainyDay.weekly > 0 && <p className="muted">{fill(st.rainyWeekly, { weekly: money2(profile.rainyDay.weekly), year: money(rainy.weeklyYear) })}</p>}
             <Link href="/tools/rainy-day">{st.rainyOpen}</Link>

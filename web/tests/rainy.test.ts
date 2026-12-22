@@ -7,7 +7,10 @@ import {
   FCAC_MONTHS,
   FCAC_WEEKLY,
   findFund,
+  FUND_ACCOUNT_KINDS,
+  fundAccounts,
   hasRainy,
+  heldAccount,
   monthlyCosts,
   parseRainy,
   RAINY_SOURCES,
@@ -36,7 +39,7 @@ describe("rainy day fund: the default comes from FCAC", () => {
   });
 
   it("starts at 3 months of all monthly costs, 25% of a year for the shares and $5 a week", () => {
-    expect(EMPTY_RAINY).toEqual({ method: "months", months: 3, base: "all", pct: 25, weekly: 5, costs: [] });
+    expect(EMPTY_RAINY).toEqual({ method: "months", months: 3, base: "all", pct: 25, weekly: 5, costs: [], amount: 0, heldIn: "" });
     expect(hasRainy(EMPTY_RAINY)).toBe(false);
   });
 });
@@ -104,7 +107,7 @@ describe("rainy day fund: stored settings", () => {
     expect(parseRainy(undefined)).toEqual(EMPTY_RAINY);
     expect(parseRainy("nope")).toEqual(EMPTY_RAINY);
     const r = parseRainy({ method: "weird", months: 99, pct: -4, weekly: "10", base: "essential", costs: [{ id: "x1", name: "Car", amount: "800", date: "2027-02" }, { id: "BAD!", name: "x", amount: 1, date: "2027-02" }, { id: "y", amount: 5, date: "2027-13" }] });
-    expect(r).toEqual({ method: "months", months: 24, base: "essential", pct: 1, weekly: 10, costs: [{ id: "x1", name: "Car", amount: 800, date: "2027-02" }] });
+    expect(r).toEqual({ method: "months", months: 24, base: "essential", pct: 1, weekly: 10, costs: [{ id: "x1", name: "Car", amount: 800, date: "2027-02" }], amount: 0, heldIn: "" });
   });
 
   it("profiles saved before the fund load with the default", () => {
@@ -145,6 +148,49 @@ describe("rainy day fund: one living profile", () => {
     expect(r.fcac?.incomeLow).toBeGreaterThan(0);
     expect(relevantStacks(p)).toContain("rainy");
     expect(relevantStacks(EMPTY_PROFILE)).not.toContain("rainy");
+  });
+});
+
+describe("rainy day fund: design step 13 (a set amount, where it sits)", () => {
+  const goal = (kind: Goal["kind"], extra: Partial<Goal> = {}): Goal => ({ id: kind, name: kind, kind, target: 5000, saved: 1000, date: "2027-12", pace: "around", ...extra });
+  const asset = (kind: string, name: string, value: number, extra: object = {}) => ({ kind, name, value, feePct: 0, accountFee: 0, interest: 0, eligDiv: 0, nonEligDiv: 0, stocksPct: 0, ...extra });
+  it("a set amount is the target, plus any costs ahead", () => {
+    expect(base({ method: "amount", amount: 7500 }).target).toBe(7500);
+    expect(base({ method: "amount", amount: 7500, costs: [{ id: "car", name: "Car", amount: 900, date: "2027-03" }] }).target).toBe(8400);
+    expect(base({ method: "amount", amount: 0 }).target).toBe(0);
+    expect(base({ method: "amount", amount: 0 }).needs).toBeNull();
+  });
+  it("stores the amount and the account name, cleaned, and old profiles load with none", () => {
+    expect(parseRainy({ method: "amount", amount: "2500.25", heldIn: "EQ savings" })).toMatchObject({ method: "amount", amount: 2500.25, heldIn: "EQ savings" });
+    expect(parseRainy({ heldIn: 42 }).heldIn).toBe("");
+    expect(parseRainy({ method: "months" })).toMatchObject({ amount: 0, heldIn: "" });
+    expect(parseRainy({ amount: -5 }).amount).toBe(0);
+  });
+  it("only cash and accounts drawn without tax or a home purchase can hold the fund", () => {
+    expect(FUND_ACCOUNT_KINDS).not.toContain("rrsp");
+    expect(FUND_ACCOUNT_KINDS).not.toContain("fhsa");
+    const assets = [asset("savings", "EQ savings", 6000), asset("rrsp", "RRSP", 20000), asset("home", "Condo", 400000), asset("tfsa", "", 100)];
+    expect(fundAccounts(assets as never).map((a) => a.name)).toEqual(["EQ savings"]);
+    expect(heldAccount(assets as never, "EQ savings")?.value).toBe(6000);
+    expect(heldAccount(assets as never, "RRSP")).toBeUndefined();
+    expect(heldAccount(assets as never, "")).toBeUndefined();
+  });
+  it("the saved figure follows the account it sits in, with that account's source; else the goal", () => {
+    const p = parseProfile({
+      ...EMPTY_PROFILE,
+      spend: { grocery: 400 },
+      budget: { ...EMPTY_PROFILE.budget, bills: [{ id: "rent", name: "Rent", amount: 1600, every: "month", day: 1, month: 1 }] },
+      goals: [goal("emergency", { saved: 1000 })],
+      assets: [asset("savings", "EQ savings", 5000)],
+      rainyDay: { ...EMPTY_RAINY, heldIn: "EQ savings" },
+    });
+    const r = rainyFromProfile(p, TODAY);
+    expect(r.saved).toBe(5000);
+    expect(r.coverMonths).toBe(2.5);
+    expect(r.held).toEqual({ name: "EQ savings", source: { kind: "typed" } });
+    const gone = rainyFromProfile({ ...p, assets: [] }, TODAY);
+    expect(gone.saved).toBe(1000);
+    expect(gone.held).toBeNull();
   });
 });
 
