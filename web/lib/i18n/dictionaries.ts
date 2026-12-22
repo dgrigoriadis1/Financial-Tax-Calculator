@@ -100,6 +100,11 @@ export const en = {
     tagline: "{anna} works only for you: no affiliate links, no product sales.",
     nfa: "Not financial advice. {anna} gives estimates and education, not personal recommendations.",
     rights: "Made in Canada.",
+    // Credit for the opening's background clips (docs/CREDITS.md). Pexels gives no model releases, so the line says
+    // plainly that the people shown have nothing to do with Anna.
+    footage: "Background footage:",
+    footageLink: "Pexels",
+    footageNote: "The people in it are not connected to {anna} and don't endorse it.",
   },
   home: {
     eyebrow: "Free money check",
@@ -2039,6 +2044,9 @@ export const fr: Dictionary = {
     tagline: "{anna} travaille uniquement pour vous : aucun lien d'affiliation, aucune vente de produits.",
     nfa: "Ceci n'est pas un conseil financier. {anna} offre des estimations et de l'information, pas des recommandations personnelles.",
     rights: "Fait au Canada.",
+    footage: "Vidéos d'arrière-plan :",
+    footageLink: "Pexels",
+    footageNote: "Les personnes qu'on y voit n'ont aucun lien avec {anna} et ne l'appuient pas.",
   },
   home: {
     eyebrow: "Bilan d'argent gratuit",

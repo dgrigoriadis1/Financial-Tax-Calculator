@@ -98,18 +98,28 @@ for (const locale of ["en", "fr"] as const) {
       }
     });
 
-    test("one background, the same footage slot and wash, behind the phone opening and the computer hero", async ({ page }) => {
-      for (const [width, height] of [[390, 844], [1280, 800]] as const) {
+    test("one background, the same still, loop and wash, behind the phone opening and the computer hero", async ({ page }) => {
+      for (const [width, height, shape] of [[390, 844, "phone-portrait-720x1280"], [1280, 800, "wide-1280x720"]] as const) {
         await page.setViewportSize({ width, height });
         await page.goto("/");
         const backdrop = page.locator(".opening > .opening-backdrop");
         await expect(backdrop, `${width}`).toHaveCount(1);
         await expect(backdrop).toBeVisible();
         await expect(backdrop.locator(".opening-wash")).toBeVisible();
-        // No footage ships yet: the still placeholder, and no video.
-        await expect(backdrop.locator(".opening-still")).toBeVisible();
-        await expect(page.locator("video")).toHaveCount(0);
+        // The still shows first, upright or wide to fit the screen.
+        const poster = backdrop.locator("img.opening-poster");
+        await expect(poster).toBeVisible();
+        expect(await poster.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain(`opening-poster-${shape}`);
         await expect(page.locator(".opening")).toHaveCSS("color", "rgb(255, 255, 255)");
+
+        // Then the loop: muted, inline, looped, with the still as its poster, never with sound.
+        const video = page.locator("video.opening-clip");
+        await expect(video).toHaveCount(1, { timeout: 8000 });
+        const v = await video.evaluate((el: HTMLVideoElement) => ({ src: el.getAttribute("src"), muted: el.muted, mutedAttr: el.hasAttribute("muted"), inline: el.hasAttribute("playsinline"), loop: el.loop, autoplay: el.autoplay, poster: el.getAttribute("poster"), controls: el.controls }));
+        expect(v).toMatchObject({ muted: true, mutedAttr: true, inline: true, loop: true, autoplay: true, controls: false });
+        expect(v.src).toContain(`opening-loop-${shape}.mp4`);
+        expect(v.poster).toContain(`opening-poster-${shape}.jpg`);
+        await expect(backdrop).toHaveAttribute("aria-hidden", "true");
       }
       // The phone screen itself stays clear of the wash.
       await page.setViewportSize({ width: 390, height: 844 });
@@ -117,14 +127,68 @@ for (const locale of ["en", "fr"] as const) {
       await expect(page.locator(".opening-screen")).toHaveCSS("background-color", "rgb(255, 255, 255)");
     });
 
-    test("on a phone the screen changes with each cut, about every 3 s: Payday, then Money check", async ({ page }) => {
+    test("motion budget: one thing moves on its own at a time; the phone screen changes on the footage's cuts, or the phone hovers where it can't play", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/");
+      const opening = page.locator(".opening");
       const device = page.locator(".opening-device");
+      await expect(opening).toHaveAttribute("data-motion", "intro");
       await expect(device).toHaveAttribute("data-screen", "payday");
-      await expect(device).toHaveAttribute("data-screen", "check", { timeout: 6000 });
-      await expect(device.locator('[data-page="check"]')).toBeVisible();
-      await expect(device.locator('[data-page="check"] .opening-screen-big')).toContainText("$");
+      // After the intro, either the footage plays (and the screen follows its cuts) or it can't (and the phone hovers).
+      await expect(opening).toHaveAttribute("data-motion", /^(footage|hover)$/, { timeout: 10000 });
+      const motion = await opening.getAttribute("data-motion");
+      /** Animations running on their own inside the first screen, by what they move. */
+      const running = () =>
+        page.evaluate(() =>
+          document
+            .getAnimations()
+            .filter((a) => a.playState === "running" && (a.effect as KeyframeEffect | null)?.getTiming().iterations === Infinity)
+            .map((a) => (a.effect as KeyframeEffect).target as Element | null)
+            .filter((el): el is Element => Boolean(el?.closest(".opening")))
+            .map((el) => el.getAttribute("class")),
+        );
+      if (motion === "footage") {
+        await expect(device).toHaveAttribute("data-screen", "check", { timeout: 6000 });
+        await expect(device.locator('[data-page="check"] .opening-screen-big')).toContainText("$");
+        expect(await running()).toEqual([]);
+      } else {
+        await page.waitForTimeout(3200);
+        await expect(device).toHaveAttribute("data-screen", "payday");
+        expect(await running()).toEqual(["opening-device"]);
+      }
+      // A tap anywhere stops it on the still.
+      await page.mouse.click(5, 5);
+      await expect(opening).toHaveAttribute("data-motion", "none");
+      await expect(page.locator("video")).toHaveCount(0);
+      expect(await running()).toEqual([]);
+
+      // On a computer nothing in the hero moves by itself: the stack waits for a drag, a scroll or an arrow key.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("/");
+      await expect(opening).toHaveAttribute("data-motion", /^(footage|none)$/, { timeout: 10000 });
+      const stack = page.getByRole("group", { name: plain(o.stackLabel) });
+      const turn = await stack.getAttribute("data-turn");
+      await page.waitForTimeout(1500);
+      await expect(stack).toHaveAttribute("data-turn", turn!);
+      await expect(stack).toHaveAttribute("data-fan", "0.00");
+      expect(await running()).toEqual([]);
+    });
+
+    test("the website hero's top bar is a slim glass pill: the logo, at most four links and Sign in", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto("/");
+      const nav = page.locator(".site-header .nav-list");
+      const links = nav.locator("a:visible");
+      const names = (await links.allInnerTexts()).map((x) => x.trim());
+      expect(names).toContain(t.nav.signIn);
+      expect(names.filter((n) => n !== t.nav.signIn).length).toBeLessThanOrEqual(4);
+      await expect(page.locator(".site-header .logo")).toBeVisible();
+      const row = page.locator(".site-header .header-row");
+      const radius = Number.parseFloat(await row.evaluate((el) => getComputedStyle(el).borderTopLeftRadius));
+      expect(radius).toBeGreaterThanOrEqual(((await row.boundingBox())!.height / 2) - 1);
+      // Every other page keeps the full menu.
+      await page.goto("/faq");
+      expect(await page.locator(".site-header .nav-list a:visible").count()).toBeGreaterThan(5);
     });
 
     test("Reduce motion and data saver keep one still, the phone on Payday", async ({ page, context }) => {
@@ -136,6 +200,8 @@ for (const locale of ["en", "fr"] as const) {
       await expect(device).toHaveAttribute("data-screen", "payday");
       await expect(device.locator('[data-page="check"]')).toBeHidden();
       await expect(page.locator("video")).toHaveCount(0);
+      await expect(page.locator("img.opening-poster")).toBeVisible();
+      await expect(page.locator(".opening")).toHaveAttribute("data-motion", "none");
       // The full name at once, nothing moving.
       expect(await logoAt(page, ".opening-logo", 0)).toMatchObject({ running: 0, a: 1, block: 0, rest: 1 });
       await expectNoAxeProblems(page);
@@ -146,6 +212,9 @@ for (const locale of ["en", "fr"] as const) {
       await page.goto("/");
       await page.waitForTimeout(3600);
       await expect(device).toHaveAttribute("data-screen", "payday");
+      await expect(page.locator("video")).toHaveCount(0);
+      await expect(page.locator("img.opening-poster")).toBeVisible();
+      await expect(page.locator(".opening")).toHaveAttribute("data-motion", "none");
     });
 
     test("on a computer: no phone; the slogan low on the left at 56 px; arrow keys, drag and scroll turn and open the stack", async ({ page }) => {

@@ -9,7 +9,7 @@ import { RichText } from "@/components/RichText";
 import { todayIso } from "@/lib/budget/engine";
 import { loadCards } from "@/lib/cards/load";
 import { getDictionary } from "@/lib/i18n/server";
-import { OPENING_CLIPS, OPENING_POSTER } from "@/lib/opening/footage";
+import { OPENING_FOOTAGE } from "@/lib/opening/footage";
 import { SAMPLE_PERSON, sampleFigures } from "@/lib/opening/sample";
 import { formatMoney } from "@/lib/ui/money";
 import { NameLockupSvg } from "@/components/BrandMark";
@@ -31,7 +31,7 @@ export default async function HomePage() {
           the name large, the words low on the left and the stack on the right. Both sit on the same footage and
           wash (OpeningStage), and both logos start as the stack and fold into the name. Start works from the
           first paint. */}
-      <OpeningStage clips={OPENING_CLIPS} poster={OPENING_POSTER} labelledBy="opening-slogan">
+      <OpeningStage footage={OPENING_FOOTAGE} labelledBy="opening-slogan">
         <OpeningPhone o={t.opening} locale={locale} base={base} full={full} />
         <div className="hero-name" aria-hidden="true"><NameLockupSvg className="hero-name-svg logo-fold-svg" /></div>
         <div className="opening-words">

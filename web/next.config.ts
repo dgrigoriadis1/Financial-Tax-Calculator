@@ -30,6 +30,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The first images (the opening's stills) have landed, so AVIF is on (docs/design/speed.md, tip 7), WebP as the fallback.
+  images: { formats: ["image/avif", "image/webp"] },
   experimental: {
     // Largest request a form or save may send. The biggest real one (a full profile) is far smaller.
     serverActions: { bodySizeLimit: "1mb" },

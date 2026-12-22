@@ -182,8 +182,11 @@
   --opening-still: radial-gradient(120% 70% at 50% 35%, #2b2a2e 0%, #18181b 55%, #0e0e10 100%);
   /* Dimitri, Dec 22, 9:41 AM: "have the background video faded a bit more". A stronger wash plus a vignette, and the
      footage itself drawn at 60%, so the logo, the phone and the words stand out. The phone screen is never under it. */
-  --opening-wash: radial-gradient(130% 90% at 50% 40%, rgba(14, 14, 16, 0) 40%, rgba(14, 14, 16, 0.55) 100%), linear-gradient(180deg, rgba(14, 14, 16, 0.78) 0%, rgba(14, 14, 16, 0.62) 45%, rgba(14, 14, 16, 0.86) 100%);
+  /* The Video thread's wash for its loops (web-opening/README.md, Dec 22): 50 to 80% of #080814, darker at the top and
+     bottom, and the footage at saturate(.8). */
+  --opening-wash: radial-gradient(130% 90% at 50% 40%, rgba(8, 8, 20, 0) 40%, rgba(8, 8, 20, 0.55) 100%), linear-gradient(180deg, rgba(8, 8, 20, 0.8) 0%, rgba(8, 8, 20, 0.6) 45%, rgba(8, 8, 20, 0.8) 100%);
   --opening-footage-opacity: 0.6;
+  --opening-footage-filter: saturate(0.8);
   --opening-ink: #ffffff;
   /* Quiet text and hairlines on the dark opening (the computer hero's hint, labels and lines). */
   --opening-muted: #c7c7cd;
@@ -203,6 +206,11 @@
   --opening-bezel: 6px;
   --opening-device-edge: #050506;
   --opening-device-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  /* The phone's hover (hand-off step 10): up 6 px and back over 3 s, the shadow a little tighter at the top. Under the
+     motion budget (lib/opening/motion.ts) it runs only where the footage can't play. */
+  --opening-hover: 6px;
+  --opening-hover-dur: 3s;
+  --opening-device-shadow-up: 0 30px 56px rgba(0, 0, 0, 0.4);
   --opening-screen-bg: #ffffff;
   --opening-screen-ink: #141414;
   --opening-screen-muted: #5a5a62;
@@ -312,6 +320,7 @@ h3 { font-size: var(--text-h3); }
 main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wrap: break-word; }
 
 .site-footer { border-top: 1px solid var(--line); padding: var(--space-8) 0 var(--space-12); font-size: var(--text-md); }
+.footage-credit { font-size: var(--text-sm); color: var(--muted); }
 .nfa { font-weight: var(--weight-semibold); }
 
 .btn { display: inline-block; min-height: var(--tap); padding: var(--space-3) var(--space-6); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); text-decoration: none; border: 0; font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
@@ -462,6 +471,24 @@ h1.display { font-size: var(--text-display); }
   .site-nav .nav-list { display: none; }
   .site-nav.open { flex-basis: 100%; }
   .site-nav.open .nav-list { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0 var(--space-4); }
+}
+
+/* The website hero's top bar (R&R backlog 37, from Dimitri's Dec 22 hero reel): on the first screen, wherever the
+   computer hero shows (lib/ui/layout.ts, MEDIA.hero), the bar slims to a floating glass pill like the phone's tab bar:
+   the logo, four links, Sign in (or Sign out), plus the search button and the language switch, which are buttons. The
+   rest stays one tap away on every other page. Same one header (components/SiteHeader.tsx), marked .hero-bar. */
+@media (min-width: 1024px), (min-width: 821px) and (pointer: fine) {
+  body:has(main .opening) .site-header {
+    background: transparent; border-bottom: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    padding: var(--space-3) var(--gutter) 0; --header-ink: var(--pill-ink); --header-hover: var(--pill-icon); --logo-top: var(--pill-ink);
+  }
+  body:has(main .opening) .site-header .header-row {
+    min-height: var(--pill-height); padding: var(--pill-pad-y) var(--space-6); border-radius: var(--radius-pill);
+    background: var(--pill-bg); border: 1px solid var(--pill-edge); box-shadow: var(--pill-shadow); color: var(--pill-ink);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(160%); backdrop-filter: blur(var(--blur)) saturate(160%);
+  }
+  body:has(main .opening) .site-nav .nav-list > li:not(.hero-bar) { display: none; }
+  body:has(main .opening) .header-title { display: none; }
 }
 
 /* The floating tab bar (components/TabPill.tsx; design hand-off step 6): phones only, at the width where the top
@@ -891,6 +918,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .btn.opening-signin, .btn.opening-signin:hover { display: inline-flex; align-items: center; border: 0; background: transparent; color: var(--opening-ink); box-shadow: none; text-decoration: underline; }
   .btn.opening-start:focus-visible, .btn.opening-signin:focus-visible { outline: var(--focus-width) solid var(--opening-ink); outline-offset: var(--focus-offset); }
   .opening-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .opening-poster { background-image: var(--poster-blur-phone); }
 }
 /* One background for both arrangements (components/opening/OpeningStage.tsx): the still first, the clip once allowed,
    then the wash over the footage only. */
@@ -898,7 +926,16 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .opening-still, .opening-wash { position: absolute; inset: 0; }
 .opening-still { background: var(--opening-still); }
 .opening-wash { background: var(--opening-wash); }
-.opening-poster, .opening-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--opening-footage-opacity); }
+.opening-poster, .opening-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--opening-footage-opacity); filter: var(--opening-footage-filter); }
+/* The still's tiny blurred copy sits behind it while it loads (speed.md tip 4); the phone's upright one in the phone layout below. */
+.opening-poster { background: var(--poster-blur-wide) center / cover no-repeat; }
+/* Motion budget (lib/opening/motion.ts, backlog 37): the section names the one thing moving on its own (data-motion), and
+   only that one moves. The phone hovers only when it's its turn, which is only where the footage can't play. */
+.opening[data-motion="hover"] .opening-device { animation: device-hover var(--opening-hover-dur) ease-in-out infinite; }
+@keyframes device-hover {
+  0%, 100% { transform: none; box-shadow: var(--opening-device-shadow); }
+  50% { transform: translateY(calc(-1 * var(--opening-hover))); box-shadow: var(--opening-device-shadow-up); }
+}
 .opening-logo { display: block; color: var(--opening-ink); --logo-top: var(--opening-ink); }
 .opening-logo-svg { display: block; width: var(--opening-logo-w); height: auto; aspect-ratio: 318 / 97; overflow: visible; }
 .opening-device {
@@ -923,6 +960,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 @media (prefers-reduced-motion: reduce) {
   .opening-screen-page { transition: none; }
   .opening-clip, .opening-screen-page[data-page="check"] { display: none; }
+  .opening-device { animation: none; }
   .opening-device .opening-screen-page[data-page="payday"] { opacity: 1; visibility: visible; }
   .hero-stage, .hero-view { display: none; }
   .hero-side { animation: none; }

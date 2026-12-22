@@ -2,7 +2,7 @@
 
 From Dimitri, Dec 22, 2026, on a reel saying the first screen should show a little demo of what the app does: "I think it should be a phone screen faded behind the logo where it goes in a pretend loop or some of the most important and cool financial decisions so that people can see right away the utility of the app. And then behind the phone, I would like kind of like some live action B-roll of just people living their lives, somebody at the grocery store making an expense, somebody shopping with their friends, somebody going to the bank to speak to a financial advisor, just so I can also make a bit of realism and make it look enticing and that it's being used in the normal world".
 
-Built Dec 22 from design hand-off step 10, which replaces the composition below where they differ: logo above the phone, the phone screen never washed, and on a computer a turning five-layer stack instead of a phone (`components/opening/`, `lib/opening/`). Clips go in `web/lib/opening/footage.ts` with their licence links.
+Built Dec 22 from design hand-off step 10, which replaces the composition below where they differ: logo above the phone, the phone screen never washed, and on a computer a turning five-layer stack instead of a phone (`components/opening/`, `lib/opening/`). Clips go in `web/lib/opening/footage.ts` with their licence links. Since Dec 22 (3.58) the Video thread's two Pexels loops are in (`web/public/opening/`, credits in `docs/CREDITS.md` and the footer).
 
 Mockup: the "Opening screen" artboard on https://claude.ai/artifact/TJFVgJhVQQx5UMJ4aW7vCL (added Dec 22).
 
@@ -38,3 +38,8 @@ The reel shows two heroes, each starting as a plain block layout (header, image 
 | 6 | Motion that is "just enough" (Dimitri) | Mostly have | Motion budget: the footage moves slowly, the phone hovers a few pixels, and the stack turns only when someone drags or scrolls over it. Only one thing moves on its own at a time, nothing spins by itself, and Reduce motion shows a still picture. |
 
 Skipped: the script headline font (one-font rule, Dec 21) and brand props in photos (footage rule).
+
+### How Build applied rows 5 and 6 (Dec 22, 3.58)
+
+- **Top bar (row 5):** wherever the computer hero shows (`MEDIA.hero`), the one site header turns into the tab bar's glass pill on the first screen: the logo, four links (Dashboard, Money check, Budget, Credit cards) and Sign in (or Sign out). The search button (with its ⌘K / Ctrl K shortcut) and the language switch stay too; they are buttons, not links, and hiding them would break the shortcut and French on Home. Every other page keeps the full menu.
+- **Motion budget (row 6), the simplest rule:** `web/lib/opening/motion.ts` picks the one thing allowed to move on its own and the section carries it as `data-motion`; CSS lets only that one run. In order: Reduce motion, data saver or a slow connection, nothing; first the intro (the logo folding in; on a computer the name stepping aside); a tap anywhere stops everything; then the footage loop, with the phone screen changing only on its cuts (one loop, one beat); the phone's few-px hover runs only where the footage can't play (autoplay blocked, as in an iPhone's Low Power Mode, a browser that can't play it, or not started within 4 s), and its screen then stays on Payday. This replaces hand-off step 10's "the phone hovers while the footage plays" and "the stack turns slowly on its own": the stack turns only on drag, scroll or arrow keys, and nothing spins by itself.

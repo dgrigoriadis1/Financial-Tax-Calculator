@@ -40,4 +40,6 @@ export const MEDIA = {
   wideTouch: "(min-width: 1024px) and (pointer: coarse)",
   /** An iPad upright: the phone layout with wider margins. */
   tablet: "(min-width: 821px) and (max-width: 1023px) and (pointer: coarse)",
+  /** Where the computer hero shows (a computer, or an iPad sideways): its top bar turns into the slim glass pill (backlog 37). */
+  hero: "(min-width: 1024px), (min-width: 821px) and (pointer: fine)",
 } as const;

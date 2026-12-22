@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, click, render } from "./helpers/render";
@@ -10,7 +10,8 @@ import type { Card } from "../lib/cards/engine";
 import { cardPart, rrspPart } from "../lib/check/engine";
 import { goalPlan } from "../lib/goals/engine";
 import { en, fr } from "../lib/i18n/dictionaries";
-import { CUT_MS, OPENING_CLIPS, footageMayRun, screenFor } from "../lib/opening/footage";
+import { CUT_MS, FOOTAGE_CLIPS, OPENING_FOOTAGE, PEXELS_LICENCE, cutAt, footageMayRun, loopFor, screenFor } from "../lib/opening/footage";
+import { FOOTAGE_WAIT_MS, INTRO_MS, footageWanted, screenMayChange, selfMotion, type FootageState } from "../lib/opening/motion";
 import { FAN_STEP, HERO_LAYERS, TURN_STEP, clampFan, fanStep, turnStep, wheelFan } from "../lib/opening/hero";
 import { SAMPLE_PERSON, SAMPLE_PURCHASE, sampleFigures, sampleGoalDate, type SampleFigures } from "../lib/opening/sample";
 
@@ -105,24 +106,128 @@ describe("the hero stack's steps", () => {
   });
 });
 
-describe("the phone's footage slot", () => {
-  it("cuts about every 3 s, the phone showing Payday then Money check", () => {
-    expect(CUT_MS).toBe(3000);
+describe("the footage loops", () => {
+  const root = join(__dirname, "..");
+
+  it("cut every 2.8 s, three clips to an 8.4 s loop, the phone showing Payday then Money check", () => {
+    expect(CUT_MS).toBe(2800);
+    for (const loop of Object.values(OPENING_FOOTAGE)) expect(loop.durationMs).toBe(3 * CUT_MS);
+    expect([0, 1, 2.79, 2.8, 5.6, 8.39, 9, -1, Number.NaN].map((t) => cutAt(t))).toEqual([0, 0, 0, 1, 2, 2, 2, 0, 0]);
     expect([0, 1, 2, 3].map(screenFor)).toEqual(["payday", "check", "payday", "check"]);
   });
 
-  it("Reduce motion or data saver keeps one still", () => {
+  it("upright on phones and an iPad upright, wide on the computer hero: each file, its size and its still are in public/", () => {
+    expect(loopFor(true)).toBe(OPENING_FOOTAGE.phone);
+    expect(loopFor(false)).toBe(OPENING_FOOTAGE.wide);
+    expect(OPENING_FOOTAGE.phone).toMatchObject({ src: "/opening/opening-loop-phone-portrait-720x1280.mp4", width: 720, height: 1280, type: "video/mp4" });
+    expect(OPENING_FOOTAGE.wide).toMatchObject({ src: "/opening/opening-loop-wide-1280x720.mp4", width: 1280, height: 720, type: "video/mp4" });
+    for (const loop of Object.values(OPENING_FOOTAGE)) {
+      // Muted loops under 2 MB (opening-screen.md: "Fast"), and the still the same shape as the clip.
+      expect(statSync(join(root, "public", loop.src)).size).toBeLessThan(2 * 1024 * 1024);
+      expect(statSync(join(root, "public", loop.poster.src)).size).toBeLessThan(200 * 1024);
+      expect(loop.poster.width / loop.poster.height).toBeCloseTo(loop.width / loop.height);
+      expect(loop.poster.blur).toMatch(/^data:image\/jpeg;base64,/);
+      expect(loop.poster.blur.length).toBeLessThan(1000);
+    }
+  });
+
+  it("every clip carries its Pexels page and the licence page, checked Dec 22, 2026, and docs/CREDITS.md lists each", () => {
+    expect(FOOTAGE_CLIPS.map((c) => c.id)).toEqual(["8421355", "8345809", "7645744"]);
+    const credits = readFileSync(join(root, "../docs/CREDITS.md"), "utf8");
+    expect(credits).toContain(PEXELS_LICENCE);
+    expect(readFileSync(join(root, "../docs/SOURCES.md"), "utf8")).toContain("docs/CREDITS.md");
+    for (const loop of Object.values(OPENING_FOOTAGE)) expect(loop.clips).toBe(FOOTAGE_CLIPS);
+    for (const c of FOOTAGE_CLIPS) {
+      expect(c.source).toBe(`https://www.pexels.com/video/${c.id}/`);
+      expect(c.licence).toBe("https://www.pexels.com/license/");
+      expect(c.checkedOn).toBe("2026-12-22");
+      expect(credits).toContain(c.source);
+    }
+  });
+
+  it("the footer credits Pexels in English and French, and says the people shown aren't connected to Anna", () => {
+    for (const d of [en, fr]) {
+      expect(d.footer.footageLink).toBe("Pexels");
+      expect(d.footer.footage.length).toBeGreaterThan(0);
+      expect(d.footer.footageNote).toContain("{anna}");
+    }
+    expect(en.footer.footageNote).toMatch(/not connected/);
+    expect(fr.footer.footageNote).toMatch(/aucun lien/);
+    const footer = readFileSync(join(root, "components/SiteFooter.tsx"), "utf8");
+    expect(footer).toContain("href={PEXELS_LICENCE}");
+    expect(footer).toContain("t.footer.footageNote");
+  });
+
+  it("Reduce motion, data saver or a slow connection keeps one still", () => {
     expect(footageMayRun({ reduceMotion: false, saveData: false })).toBe(true);
     expect(footageMayRun({ reduceMotion: true, saveData: false })).toBe(false);
     expect(footageMayRun({ reduceMotion: false, saveData: true })).toBe(false);
+    expect(footageMayRun({ reduceMotion: false, saveData: false, slow: true })).toBe(false);
+  });
+});
+
+describe("the motion budget: one thing moves on its own at a time", () => {
+  const css = readFileSync(join(__dirname, "../app/globals.css"), "utf8");
+  const token = (name: string) => css.match(new RegExp(`--${name}: ([^;]+);`))?.[1].trim();
+  const base = { still: false, introDone: true, stopped: false, footage: "playing" as FootageState, phone: true };
+
+  it("intro first, then the footage; a tap stops everything; Reduce motion or data saver, nothing", () => {
+    expect(selfMotion({ ...base, introDone: false })).toBe("intro");
+    expect(selfMotion(base)).toBe("footage");
+    expect(selfMotion({ ...base, stopped: true })).toBe("none");
+    expect(selfMotion({ ...base, still: true })).toBe("none");
+    expect(selfMotion({ ...base, still: true, introDone: false })).toBe("none");
+    expect(footageWanted({ still: false, introDone: false, stopped: false })).toBe(false);
+    expect(footageWanted({ still: false, introDone: true, stopped: false })).toBe(true);
+    expect(footageWanted({ still: true, introDone: true, stopped: false })).toBe(false);
+    expect(footageWanted({ still: false, introDone: true, stopped: true })).toBe(false);
   });
 
-  it("no clip ships without its licence: none yet, and any added later carries its source and licence pages", () => {
-    for (const c of OPENING_CLIPS) {
-      expect(c.licence).toMatch(/^https:\/\//);
-      expect(c.source).toBeTruthy();
-      expect(c.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    }
+  it("the phone hovers only where the footage can't play, never beside it; the computer hero has no phone, so nothing", () => {
+    expect(selfMotion({ ...base, footage: "loading" })).toBe("none");
+    expect(selfMotion({ ...base, footage: "failed" })).toBe("hover");
+    expect(selfMotion({ ...base, footage: "failed", phone: false })).toBe("none");
+    expect(selfMotion({ ...base, footage: "off" })).toBe("none");
+    expect(FOOTAGE_WAIT_MS).toBeGreaterThan(INTRO_MS);
+  });
+
+  it("the phone screen changes only on the footage's cuts", () => {
+    expect((["none", "intro", "footage", "hover"] as const).filter(screenMayChange)).toEqual(["footage"]);
+  });
+
+  it("the intro's length matches the CSS: the hero's name step-aside, with the phone's fold and the stack's entrance inside it", () => {
+    const ms = (name: string) => Number(token(name)!.replace("ms", ""));
+    expect(ms("hero-intro")).toBe(INTRO_MS);
+    expect(ms("logo-fold")).toBeLessThanOrEqual(INTRO_MS);
+    expect(ms("hero-intro-late") + ms("dur-sheet")).toBeLessThanOrEqual(INTRO_MS);
+  });
+
+  it("the hover runs only when the section names it, a few px over 3 s, and Reduce motion stops it", () => {
+    const rules = [...css.matchAll(/([^{}]+)\{[^{}]*animation: device-hover/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim());
+    expect(rules).toEqual(['.opening[data-motion="hover"] .opening-device']);
+    expect(token("opening-hover")).toBe("6px");
+    expect(token("opening-hover-dur")).toBe("3s");
+    const reduce = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce) {\n  .opening-screen-page"));
+    expect(reduce.slice(0, reduce.indexOf("\n}\n"))).toContain(".opening-device { animation: none; }");
+  });
+
+  it("nothing in the hero turns by itself: the stack's turn comes only from drag, scroll or arrow keys", () => {
+    const hero = readFileSync(join(__dirname, "../components/opening/OpeningHero.tsx"), "utf8");
+    expect(hero).not.toMatch(/setInterval|requestAnimationFrame\(\s*(?:spin|turn)|setTimeout\([^)]*setTurn/);
+    expect(css).not.toMatch(/\.hero-(stack|slab|layer)[^{]*\{[^}]*animation:[^}]*infinite/);
+    expect(css).not.toMatch(/animation:[^;]*(spin|rotate)[^;]*infinite/);
+  });
+
+  it("the wash follows the Video README: 50 to 80% of #080814, darker top and bottom, the footage at saturate(.8)", () => {
+    const wash = token("opening-wash")!;
+    const linear = wash.slice(wash.indexOf("linear-gradient"));
+    const alphas = [...linear.matchAll(/rgba\(8, 8, 20, ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    expect(alphas).toHaveLength(3);
+    for (const a of alphas) expect(a >= 0.5 && a <= 0.8).toBe(true);
+    expect(alphas[0]).toBeGreaterThan(alphas[1]);
+    expect(alphas[2]).toBeGreaterThan(alphas[1]);
+    expect(token("opening-footage-filter")).toBe("saturate(0.8)");
+    expect(css).toMatch(/\.opening-poster, \.opening-clip \{[^}]*filter: var\(--opening-footage-filter\)/);
   });
 });
 
@@ -259,50 +364,114 @@ describe("one background behind the phone opening and the computer hero", () => 
   it("the page draws one stage with the one footage list; the phone and the hero draw no backdrop of their own", () => {
     const page = readFileSync(join(root, "app/page.tsx"), "utf8");
     expect(page.match(/<OpeningStage /g)).toHaveLength(1);
-    expect(page).toContain("<OpeningStage clips={OPENING_CLIPS} poster={OPENING_POSTER}");
+    expect(page).toContain("<OpeningStage footage={OPENING_FOOTAGE}");
     expect(page.indexOf("<OpeningStage")).toBeLessThan(page.indexOf("<OpeningPhone"));
     expect(page.indexOf("<OpeningHero")).toBeLessThan(page.indexOf("</OpeningStage>"));
     for (const f of ["components/opening/OpeningPhone.tsx", "components/opening/OpeningHero.tsx"]) {
       const src = readFileSync(join(root, f), "utf8");
-      expect(src, f).not.toMatch(/opening-backdrop|<video|OPENING_CLIPS/);
+      expect(src, f).not.toMatch(/opening-backdrop|<video|OPENING_FOOTAGE/);
     }
-  });
-
-  it("no video or image file ships yet: the still placeholder stands in", () => {
-    expect(OPENING_CLIPS).toEqual([]);
   });
 });
 
 describe("the stage in a page", () => {
+  const play = vi.fn(() => Promise.resolve());
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.useRealTimers();
+    play.mockClear();
   });
 
-  const clip = { src: "/opening/test.mp4", type: "video/mp4" as const, source: "test", licence: "https://example.test/licence", checkedOn: "2026-12-22" };
-
-  async function mount(reduce: boolean) {
+  async function mount({ reduce = false, phone = true, saveData = false } = {}) {
+    vi.useFakeTimers();
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
-      value: (q: string) => ({ matches: q.includes("reduced-motion") ? reduce : q.includes("max-width: 820px"), media: q, addEventListener() {}, removeEventListener() {} }),
+      value: (q: string) => ({ matches: q.includes("reduced-motion") ? reduce : q.includes("max-width: 820px") ? phone : false, media: q, addEventListener() {}, removeEventListener() {} }),
     });
+    Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData } });
+    Object.defineProperty(HTMLMediaElement.prototype, "play", { configurable: true, value: play });
     const { OpeningStage } = await import("../components/opening/OpeningStage");
-    const r = render(OpeningStage, { clips: [clip], poster: null, labelledBy: "x", children: null });
+    const r = render(OpeningStage, { footage: OPENING_FOOTAGE, labelledBy: "x", children: null });
     await act(async () => {});
     return r;
   }
+  const section = (r: { container: HTMLElement }) => r.container.querySelector(".opening")!;
+  const video = (r: { container: HTMLElement }) => r.container.querySelector("video");
 
-  it("shows the still first, then the clip once the page has loaded, under one wash", async () => {
-    const r = await mount(false);
-    const backdrops = r.container.querySelectorAll(".opening > .opening-backdrop");
-    expect(backdrops).toHaveLength(1);
-    expect(r.container.querySelector(".opening-still")).not.toBeNull();
+  it("shows the still first, with no video, under one wash; the poster picks upright or wide by screen, with width and height", async () => {
+    const r = await mount();
+    expect(r.container.querySelectorAll(".opening > .opening-backdrop")).toHaveLength(1);
     expect(r.container.querySelector(".opening-backdrop > .opening-wash:last-child")).not.toBeNull();
-    expect(r.container.querySelector("video")?.getAttribute("src")).toBe("/opening/test.mp4");
+    expect(video(r)).toBeNull();
+    expect(section(r).getAttribute("data-motion")).toBe("intro");
+    const source = r.container.querySelector("picture > source")!;
+    expect(source.getAttribute("media")).toBe("(max-width: 820px), (max-width: 1023px) and (pointer: coarse)");
+    expect(source.getAttribute("srcset")).toContain("opening-poster-phone-portrait-720x1280.jpg");
+    expect([source.getAttribute("width"), source.getAttribute("height")]).toEqual(["720", "1280"]);
+    const img = r.container.querySelector("picture > img.opening-poster")!;
+    expect(img.getAttribute("src")).toContain("opening-poster-wide-1280x720.jpg");
+    expect([img.getAttribute("width"), img.getAttribute("height"), img.getAttribute("alt")]).toEqual(["1280", "720", ""]);
+    expect(img.getAttribute("fetchpriority")).toBe("high");
   });
 
-  it("Reduce motion keeps the still: no clip", async () => {
-    const r = await mount(true);
-    expect(r.container.querySelector(".opening-still")).not.toBeNull();
-    expect(r.container.querySelector("video")).toBeNull();
+  it("after the intro: the upright loop, muted, inline, looped, with its still as poster; the phone screen moves with its cuts", async () => {
+    const r = await mount();
+    await act(async () => {
+      vi.advanceTimersByTime(INTRO_MS);
+    });
+    const v = video(r)!;
+    expect(v.getAttribute("src")).toBe(OPENING_FOOTAGE.phone.src);
+    expect(v.muted).toBe(true);
+    expect(v.hasAttribute("muted")).toBe(true);
+    expect(v.hasAttribute("playsinline")).toBe(true);
+    expect(v.loop).toBe(true);
+    expect(v.autoplay).toBe(true);
+    expect(v.getAttribute("poster")).toBe(OPENING_FOOTAGE.phone.poster.src);
+    expect([v.getAttribute("width"), v.getAttribute("height")]).toEqual(["720", "1280"]);
+    expect(play).toHaveBeenCalled();
+    expect(section(r).getAttribute("data-motion")).toBe("none");
+    await act(async () => {
+      v.dispatchEvent(new Event("playing"));
+    });
+    expect(section(r).getAttribute("data-motion")).toBe("footage");
+  });
+
+  it("where the footage can't play in time, the phone hovers instead, and nothing else moves", async () => {
+    const r = await mount();
+    await act(async () => {
+      vi.advanceTimersByTime(INTRO_MS);
+    });
+    expect(video(r)).not.toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(FOOTAGE_WAIT_MS);
+    });
+    expect(section(r).getAttribute("data-motion")).toBe("hover");
+  });
+
+  it("the computer hero gets the wide loop, and a tap anywhere stops it on the still", async () => {
+    const r = await mount({ phone: false });
+    await act(async () => {
+      vi.advanceTimersByTime(INTRO_MS);
+    });
+    expect(video(r)?.getAttribute("src")).toBe(OPENING_FOOTAGE.wide.src);
+    await act(async () => {
+      window.dispatchEvent(new Event("pointerdown"));
+    });
+    expect(video(r)).toBeNull();
+    expect(section(r).getAttribute("data-motion")).toBe("none");
+  });
+
+  it("Reduce motion or data saver keeps the still: no video, nothing moving", async () => {
+    for (const opts of [{ reduce: true }, { saveData: true }]) {
+      const r = await mount(opts);
+      await act(async () => {
+        vi.advanceTimersByTime(INTRO_MS + FOOTAGE_WAIT_MS);
+      });
+      expect(r.container.querySelector("img.opening-poster")).not.toBeNull();
+      expect(video(r)).toBeNull();
+      expect(section(r).getAttribute("data-motion")).toBe("none");
+      document.body.innerHTML = "";
+      vi.useRealTimers();
+    }
   });
 });

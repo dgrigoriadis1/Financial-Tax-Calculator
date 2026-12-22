@@ -25,6 +25,8 @@ Credit cards: only the issuer's own product page for that card (fees, income req
 
 Also official for non-tax figures: Finance Canada and provincial budgets, the Bank of Canada (policy rate, exchange rates), Statistics Canada (inflation), and banks' and card issuers' own published rates and fees. Reputable news only tells you something changed; confirm it on the official page.
 
+Media credits (photos and clips Anna shows, with their licences): `docs/CREDITS.md`. The opening's background footage is from Pexels, under the Pexels licence (https://www.pexels.com/license/, checked Dec 22, 2026): clips 8421355, 8345809 and 7645744.
+
 ## When each set was last checked
 
 | Set | Last checked | Re-check when |
