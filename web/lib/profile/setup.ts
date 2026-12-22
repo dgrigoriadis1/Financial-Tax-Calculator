@@ -13,6 +13,8 @@
  * answers saved before the change still read, and is worked out from the household otherwise.
  */
 
+import { z } from "zod";
+
 export const SETUP_CARDS = ["yes", "no"] as const;
 export const SETUP_FAMILY = ["alone", "partner", "kids", "both"] as const;
 /** Rent, own with a mortgage, own with no mortgage, or live with family. */
@@ -35,12 +37,26 @@ export interface SetupAnswers {
 
 export const EMPTY_SETUP: SetupAnswers = { cards: "", family: "", housing: "", invest: "", shares: "" };
 
-const pick = <T extends string>(list: readonly T[], v: unknown): T | "" => (typeof v === "string" && (list as readonly string[]).includes(v) ? (v as T) : "");
+const answer = <T extends readonly [string, ...string[]]>(list: T) => z.enum(list).or(z.literal("")).catch("");
+// Anything unknown, from an older build or a bad save, reads as not answered rather than failing the profile.
+const SetupSchema = z
+  .object({
+    cards: answer(SETUP_CARDS),
+    family: answer(SETUP_FAMILY),
+    housing: answer(SETUP_HOUSING),
+    invest: answer(SETUP_INVEST),
+    shares: answer(SETUP_SHARES),
+  })
+  .catch(EMPTY_SETUP);
 
-/** Reads stored answers safely: anything unknown reads as not answered. */
+/**
+ * Reads stored answers safely: anything unknown reads as not answered. The home answer keeps the
+ * four values PR 186 stored (rent, mortgage, owned, family), so answers saved before the Dec 22
+ * wording change still read as they were.
+ */
 export function parseSetup(raw: unknown): SetupAnswers {
-  const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  return { cards: pick(SETUP_CARDS, r.cards), family: pick(SETUP_FAMILY, r.family), housing: pick(SETUP_HOUSING, r.housing), invest: pick(SETUP_INVEST, r.invest), shares: pick(SETUP_SHARES, r.shares) };
+  const r = raw && typeof raw === "object" ? raw : {};
+  return { ...EMPTY_SETUP, ...SetupSchema.parse({ ...EMPTY_SETUP, ...r }) };
 }
 
 /** The household answer the profile's household already gives: a partner, children, both, or nothing known. */

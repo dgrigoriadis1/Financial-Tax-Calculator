@@ -21,6 +21,12 @@ const PATHS = {
   "chevron-down": "M6 9l6 6 6-6",
   pin: "M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  // The floating tab bar's five tabs (design hand-off step 6, Dec 22, 2026), drawn on the same grid and stroke.
+  home: "M4 10.5L12 4l8 6.5M6 9v11h12V9M10 20v-5.5h4V20",
+  wallet: "M4 7.5A1.5 1.5 0 0 1 5.5 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 8l12-4v2M16.5 13h.01",
+  "check-circle": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 12.5l2.5 2.5 4.5-5",
+  grid: "M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z",
+  person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0",
 } as const;
 
 export type IconName = keyof typeof PATHS;

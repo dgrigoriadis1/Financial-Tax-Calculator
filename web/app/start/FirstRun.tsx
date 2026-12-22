@@ -395,7 +395,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
             <legend className="muted"><RichText text={s.cardsHint} /></legend>
             <div className="choice-list">
               {SETUP_CARDS.map((v) => (
-                <ChoiceRow key={v} type="radio" name="setup-cards" value={v} checked={profile.setup.cards === v} onChange={() => answer({ cards: v })} label={s[v]} hint={s.cardsHelp[v]} />
+                <ChoiceRow key={v} type="radio" name="setup-cards" value={v} checked={profile.setup.cards === v} onChange={() => answer({ cards: v })} label={s[v]} hint={<RichText text={s.cardsHelp[v]} />} />
               ))}
             </div>
           </fieldset>
@@ -410,7 +410,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
             <legend className="muted">{s.housingHint}</legend>
             <div className="choice-list">
               {SETUP_HOUSING.map((v) => (
-                <ChoiceRow key={v} type="radio" name="setup-housing" value={v} checked={profile.setup.housing === v} onChange={() => answer({ housing: v })} label={s.housing[v]} hint={s.housingHelp[v]} />
+                <ChoiceRow key={v} type="radio" name="setup-housing" value={v} checked={profile.setup.housing === v} onChange={() => answer({ housing: v })} label={s.housing[v]} hint={<RichText text={s.housingHelp[v]} />} />
               ))}
             </div>
           </fieldset>
@@ -425,7 +425,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
             <legend className="muted"><RichText text={s.investHint} /></legend>
             <div className="choice-list">
               {SETUP_INVEST.map((v) => (
-                <ChoiceRow key={v} type="radio" name="setup-invest" value={v} checked={profile.setup.invest === v} onChange={() => answer({ invest: v })} label={s.invest[v]} hint={s.investHelp[v]} />
+                <ChoiceRow key={v} type="radio" name="setup-invest" value={v} checked={profile.setup.invest === v} onChange={() => answer({ invest: v })} label={s.invest[v]} hint={<RichText text={s.investHelp[v]} />} />
               ))}
             </div>
           </fieldset>
@@ -440,7 +440,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
             <legend className="muted">{s.sharesHint}</legend>
             <div className="choice-list">
               {SETUP_SHARES.map((v) => (
-                <ChoiceRow key={v} type="radio" name="setup-shares" value={v} checked={profile.setup.shares === v} onChange={() => answer({ shares: v })} label={s[v]} hint={s.sharesHelp[v]} />
+                <ChoiceRow key={v} type="radio" name="setup-shares" value={v} checked={profile.setup.shares === v} onChange={() => answer({ shares: v })} label={s[v]} hint={<RichText text={s.sharesHelp[v]} />} />
               ))}
             </div>
           </fieldset>
