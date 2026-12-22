@@ -157,6 +157,15 @@ describe("inline styles in pages and components use the design tokens", () => {
   it("no fonts, font sizes or weights", () => {
     expect(styles.filter((s) => /\b(fontFamily|fontSize|fontWeight|font)\s*:/.test(s.text)).map((s) => `${s.where}  ${s.text}`)).toEqual([]);
   });
+  // Cross-device check, Dec 22, 2026: SVG text scales with its drawing, so a fixed size in a chart reads as 7 px on a
+  // phone and 14 px on a laptop. Words and figures in a drawing are HTML text on the type scale (the logo's lockup aside).
+  it("no fixed font sizes or weights on SVG text", () => {
+    const bad = tsx.flatMap((f) => {
+      const src = readFileSync(f, "utf8");
+      return [...src.matchAll(/\bfont(Size|Weight)=\{\s*\d/g)].map((m) => `${rel(f)}:${src.slice(0, m.index).split("\n").length}`);
+    });
+    expect(bad).toEqual([]);
+  });
   it("no fixed durations", () => {
     expect(styles.filter((s) => /\d\s*m?s\b|\}m?s\b/.test(s.text)).map((s) => `${s.where}  ${s.text}`)).toEqual([]);
   });
