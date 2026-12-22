@@ -12,7 +12,7 @@ import { logoInkFor } from "./brand";
 
 export const MAIN_LOOK_IDS = ["glass", "ice", "classic", "liquid", "night", "ember"] as const;
 /** Optional playful skins (design direction, Dec 19): Montreal Transit, Matchday, Arcade, Downtown Skyscraper. */
-export const FUN_LOOK_IDS = ["transit", "matchday", "arcade", "skyline"] as const;
+export const FUN_LOOK_IDS = ["transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane", "garden"] as const;
 export const LOOK_IDS = [...MAIN_LOOK_IDS, ...FUN_LOOK_IDS] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 export const DEFAULT_LOOK: LookId = "glass";
@@ -31,6 +31,7 @@ export const LOOK_PARTNER: Record<LookId, LookId> = {
   glass: "night", night: "glass", ice: "liquid", liquid: "ice", classic: "ember", ember: "classic",
   // A fun theme is one look, so it stays as it is.
   transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
+  hockey: "hockey", library: "library", spree: "spree", cabane: "cabane", garden: "garden",
 };
 
 /** The shape style, separate from colour (design direction, Dec 19): soft layers by default, or Stack Bold's outlines and hard shadows. */
@@ -176,7 +177,25 @@ export const BG = {
   matchday: "url('/looks/paint-matchday.webp') center top / max(100%, 1000px) auto no-repeat",
   arcade: "url('/looks/paint-arcade.webp') center top / max(100%, 1000px) auto no-repeat",
   skyline: "url('/looks/paint-skyline.webp') center bottom / max(100%, 1000px) auto no-repeat",
+  hockey: "url('/looks/paint-hockey.webp') center top / max(100%, 1000px) auto no-repeat",
+  library: "url('/looks/paint-library.webp') center top / max(100%, 1000px) auto no-repeat",
+  spree: "url('/looks/paint-spree.webp') center top / max(100%, 1000px) auto no-repeat",
+  cabane: "url('/looks/paint-cabane.webp') center top / max(100%, 1000px) auto no-repeat",
+  garden: "url('/looks/garden.svg') center bottom / max(100%, 1100px) auto no-repeat",
 } as const;
+
+/** A fun look built on Stack Glass's parts (glass cards, white top bar), with the design pack's colours (themes6.py). */
+function funLook(d: { base: string; bg: string; ink: string; muted: string; line: string; accent: string; surface: string; colours: string[] }): LookTokens {
+  return {
+    dark: false, base: d.base, pageBg: d.bg, card: "#FFFFFF", ink: d.ink, muted: d.muted, accent: d.accent, accentSoft: d.ink, line: d.line,
+    fieldBg: "#FFFFFF", fieldBorder: "#767676", headerBg: "#FFFFFF", headerInk: d.ink, logo: "#B5513C", headerHover: d.accent,
+    warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4", onAccent: "#FFFFFF", good: "#2E6B3C",
+    surface: d.surface, cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
+    barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)", sheet: "#FFFFFF", headerGlass: "rgba(255,255,255,0.88)", radius: 18,
+    // The design's layer colours, made see-through over the page just enough for the text to read (as every look's stack).
+    ...stackLayers(d.colours, d.base, false, d.ink),
+  };
+}
 
 export const LOOKS: Record<LookId, LookTokens> = {
   classic: {
@@ -265,6 +284,18 @@ export const LOOKS: Record<LookId, LookTokens> = {
     headerBg: "#1A2232", headerInk: "#F2F5FA", logo: "#FF8F7A", headerHover: "#FFC857", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2618", noticeLine: "#5A4A28",
     ...stackLayers(["#FFC857", "#FF8F7A", "#7FB3FF", "#B8C2D4", "#F2F5FA"], "#0E1420", true, "#F2F5FA"),
   },
+  // Five fun looks from the design pack (themes6.py, Dimitri's ideas, Dec 20), in Manrope like every look:
+  // Stack Glass's glass cards, the design's colours and layers, and their faded backgrounds.
+  hockey: funLook({ base: "#F4F8FB", bg: `${BG.hockey}, linear-gradient(180deg, #F4F8FB 0%, #E9F0F6 100%)`, ink: "#0E1C2E", muted: "#3E4C5E", line: "#D3DEE8", accent: "#C8102E", surface: "rgba(255,255,255,0.78)",
+    colours: ["#0E1C2E", "#184080", "#C8102E", "#96BEE1", "#FFFFFF"] }),
+  library: funLook({ base: "#F1F1F4", bg: `${BG.library}, #F1F1F4`, ink: "#2A1F17", muted: "#5B4B3E", line: "#DCDCE2", accent: "#2F4A3A", surface: "rgba(255,255,255,0.82)",
+    colours: ["#7A2E2A", "#2F4A3A", "#24345C", "#C4963C", "#E6C878"] }),
+  spree: funLook({ base: "#FBF0EE", bg: `${BG.spree}, #FBF0EE`, ink: "#231A1E", muted: "#5A4A50", line: "#EBD9D9", accent: "#231A1E", surface: "rgba(255,255,255,0.80)",
+    colours: ["#231A1E", "#F096AA", "#96D2BE", "#BEAAEB", "#FAE18C"] }),
+  cabane: funLook({ base: "#F4F4F6", bg: `${BG.cabane}, #F4F4F6`, ink: "#2B1A10", muted: "#5E4636", line: "#DCDCE2", accent: "#A4441C", surface: "rgba(255,255,255,0.84)",
+    colours: ["#965F32", "#BE8246", "#D7A55F", "#EBC37D", "#C86E1E"] }),
+  garden: funLook({ base: "#EEF2E6", bg: `${BG.garden}, #EEF2E6`, ink: "#1E2A1C", muted: "#4A5746", line: "#D6DFCB", accent: "#2F5A27", surface: "rgba(255,255,250,0.80)",
+    colours: ["#5F4632", "#826446", "#6E9650", "#96C364", "#F0C85A"] }),
 };
 
 /**
