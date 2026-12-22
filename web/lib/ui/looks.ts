@@ -207,7 +207,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
     dark: false, base: "#ECEBF0", pageBg: `${BG.glass}, #ECEBF0`, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
-    accent: "#141414", accentSoft: "#38363F", line: "#D2CFC8", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
+    accent: "#141414", accentSoft: "#38363F", line: "#D2D2D9", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
     logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
     onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: "rgba(255,255,255,0.62)", cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
@@ -219,11 +219,11 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   ice: {
-    dark: false, base: "#EEF4FD", pageBg: `${BG.ice}, linear-gradient(160deg, #F3F8FF 0%, #E3EEFB 100%)`,
+    dark: false, base: "#EEF2F8", pageBg: `${BG.ice}, #EEF2F8`,
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
     headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
     headerGlass: "rgba(255,255,255,0.88)",
-    ...stackLayers(["#BFD7FF", "#A6E3F5", "#D2E9FF", "#9CC3FF", "#FFFFFF"], "#EEF4FD", false, "#0B2545"),
+    ...stackLayers(["#BFD7FF", "#A6E3F5", "#D2E9FF", "#9CC3FF", "#FFFFFF"], "#EEF2F8", false, "#0B2545"),
   },
   liquid: {
     dark: true, base: "#1A1033",
@@ -265,25 +265,26 @@ export const LOOKS: Record<LookId, LookTokens> = {
     headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
     ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false, "#1A1A1A"),
   },
+  // Design step 15: Matchday is the dark pitch at dusk, the painting over the mown stripes (backgrounds.json).
   matchday: {
-    dark: false, base: "#EEF5EC", pageBg: `${BG.matchday}, #EEF5EC`,
-    card: "#FFFFFF", ink: "#10240F", muted: "#3E5240", accent: "#1E6B2E", accentSoft: "#17562A", line: "#CFE0CB", fieldBg: "#FFFFFF", fieldBorder: "#6E8570",
-    headerBg: "#1E6B2E", headerInk: "#FFFFFF", logo: "#FFD27A", headerHover: "#FFE08A", warn: "#9C3A20", gold: "#6B5410", noticeBg: "#FFF7DD", noticeLine: "#E6D49A",
-    ...stackLayers(["#1E6B2E", "#7BB661", "#FFD27A", "#9CC9E8", "#FFFFFF"], "#EEF5EC", false, "#10240F"),
+    dark: true, base: "#0E2F22",
+    pageBg: `${BG.matchday}, repeating-linear-gradient(90deg, #0E2F22 0px, #0E2F22 120px, #0C2A1E 120px, #0C2A1E 240px)`,
+    card: "#0F3324", ink: "#F4F1E6", muted: "#C4CDB8", accent: "#FFC233", accentSoft: "#FFD266", line: "#2E6049", fieldBg: "#0C2A1E", fieldBorder: "#8FA89A",
+    headerBg: "#08140F", headerInk: "#F4F1E6", logo: "#FF8F7A", headerHover: "#FFC233", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#1E3A2A", noticeLine: "#4A7A5E",
+    onAccent: "#1A1300", good: "#9BE08A", sheet: "#154230",
+    ...stackLayers(["#FFC233", "#F4F1E6", "#5FA37A", "#9CC9E8", "#FF8F7A"], "#0E2F22", true, "#F4F1E6"),
   },
   arcade: {
-    dark: true, base: "#0D0B1E",
-    pageBg: `${BG.arcade}, #0D0B1E`,
-    card: "#1A1733", ink: "#F5F3FF", muted: "#C9C4E8", accent: "#5CF2D6", accentSoft: "#8AF7E4", line: "#3A3566", fieldBg: "#120F28", fieldBorder: "#8C86C0",
-    headerBg: "#1A1733", headerInk: "#F5F3FF", logo: "#FF7AD9", headerHover: "#FFE66D", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2440", noticeLine: "#544A80",
-    ...stackLayers(["#5CF2D6", "#FF7AD9", "#FFE66D", "#8C86C0", "#F5F3FF"], "#0D0B1E", true, "#F5F3FF"),
+    dark: true, base: "#130F2A",
+    pageBg: `${BG.arcade}, #130F2A`,
+    card: "#1C1740", ink: "#F4F1FF", muted: "#C9C2F0", accent: "#3AF2FF", accentSoft: "#8AF7FF", line: "#3E3590", fieldBg: "#120F28", fieldBorder: "#8C86C0",
+    headerBg: "#1C1740", headerInk: "#F4F1FF", logo: "#FF7AD9", headerHover: "#FFE45E", warn: "#FF9C8A", gold: "#FFE45E", noticeBg: "#2A2363", noticeLine: "#544A9A",
+    onAccent: "#0A0820", sheet: "#2A2363",
+    ...stackLayers(["#3AF2FF", "#FF4FD8", "#FFE45E", "#7CFF6B", "#F4F1FF"], "#130F2A", true, "#F4F1FF"),
   },
-  skyline: {
-    dark: true, base: "#0E1420", pageBg: `${BG.skyline}, linear-gradient(180deg, #0E1420 0%, #1B2436 100%)`,
-    card: "#1A2232", ink: "#F2F5FA", muted: "#B8C2D4", accent: "#FFC857", accentSoft: "#FFD98A", line: "#2F3A50", fieldBg: "#121A28", fieldBorder: "#8592AA",
-    headerBg: "#1A2232", headerInk: "#F2F5FA", logo: "#FF8F7A", headerHover: "#FFC857", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2618", noticeLine: "#5A4A28",
-    ...stackLayers(["#FFC857", "#FF8F7A", "#7FB3FF", "#B8C2D4", "#F2F5FA"], "#0E1420", true, "#F2F5FA"),
-  },
+  // Design step 15: Downtown Skyscraper is a light winter sky, the painting rising from the bottom (backgrounds.json).
+  skyline: funLook({ base: "#F4F5F7", bg: `${BG.skyline}, linear-gradient(180deg, #CFE3FA 0%, #E8F1FC 45%, #F4F5F7 100%)`, ink: "#0F2236", muted: "#3B4D61", line: "#C9D5E3", accent: "#0F2236", surface: "rgba(255,255,255,0.70)",
+    colours: ["#3C5A82", "#5073A0", "#6E96C3", "#96BEE1", "#FFCE6E"] }),
   // Five fun looks from the design pack (themes6.py, Dimitri's ideas, Dec 20), in Manrope like every look:
   // Stack Glass's glass cards, the design's colours and layers, and their faded backgrounds.
   hockey: funLook({ base: "#F4F8FB", bg: `${BG.hockey}, linear-gradient(180deg, #F4F8FB 0%, #E9F0F6 100%)`, ink: "#0E1C2E", muted: "#3E4C5E", line: "#D3DEE8", accent: "#C8102E", surface: "rgba(255,255,255,0.78)",

@@ -125,6 +125,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (look backgrounds to Design step 15, 3.68)
+- **Done, by role:** Builder matched every look's background and colours to Design's step 15 file. Matchday is now the dark pitch at dusk and Downtown Skyscraper the light winter sky, so each painting sits on the page it was faded for; Arcade, Stack Ice and Stack Glass take the file's colours. The file also lists soft glows for Ember, Ice and Arcade; those are left out because Dimitri kept glows on the Liquid looks only, and Design has been asked. `npm run check` passes.
+
 ### 2026-12-22 (five more fun looks from the design, 3.67)
 - **Done, by role:** Builder brought the five fun looks that were only in the design into the app: Hockey Rink, Library, Shopping Spree, Sugar Shack and Garden, each with the design's colours and stack layers and its faded painting (Garden has the design's planted rows until a painting is made). They use Manrope like every other look; the design's display fonts are left out (one font everywhere, and Instrument Serif is an AI slop sign). Every text and layer pair passes WCAG AA. `npm run check` passes.
 - **Next:** Design checks the five in the app; Garden can get a painting later.
