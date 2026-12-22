@@ -335,6 +335,8 @@ h3 { font-size: var(--text-h3); }
 main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wrap: break-word; }
 
 .site-footer { border-top: 1px solid var(--line); padding: var(--space-8) 0 var(--space-12); font-size: var(--text-md); }
+/* Footer links as a row with space between them, not dots (AI slop sign 2). */
+.footer-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); list-style: none; padding: 0; margin: 0 0 var(--space-4); }
 .footage-credit { font-size: var(--text-sm); color: var(--muted); }
 .nfa { font-weight: var(--weight-semibold); }
 

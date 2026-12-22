@@ -159,7 +159,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
         <a href={LIMITS_SOURCE} rel="noopener noreferrer" target="_blank">{r.sourceLimits}</a>
         {", "}
         <a href={DATES_SOURCE} rel="noopener noreferrer" target="_blank">{r.sourceDates}</a>
-        {" · "}
+        {", "}
         <a href={FHSA_SOURCE} rel="noopener noreferrer" target="_blank">{r.sourceFhsa}</a>
       </p>
     </div>

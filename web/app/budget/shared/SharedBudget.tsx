@@ -188,7 +188,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               <span>
                 {m.nickname || s.noNickname}
                 {m.isMe && <span className="muted"> ({s.you})</span>}
-                <span className="muted"> · {m.canEdit ? s.canEdit : s.lookOnly}</span>
+                <span className="muted">, {m.canEdit ? s.canEdit : s.lookOnly}</span>
               </span>
               {canEdit && (
                 <button

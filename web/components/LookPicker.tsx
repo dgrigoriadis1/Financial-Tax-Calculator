@@ -128,7 +128,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
             <input type="radio" name="look" value={id} checked={look === id} onChange={() => choose(id)} />
             <Swatch tok={LOOKS[id]} />
             <span className="look-name">{l.names[id]}</span>
-            <span className="look-mode">{LOOKS[id].dark ? l.dark : l.light}{id === DEFAULT_LOOK ? ` · ${l.default}` : ""}</span>
+            <span className="look-mode">{LOOKS[id].dark ? l.dark : l.light}{id === DEFAULT_LOOK ? `, ${l.default}` : ""}</span>
           </label>
         ))}
         <label className="look-option">
