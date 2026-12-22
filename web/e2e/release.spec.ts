@@ -122,8 +122,10 @@ for (const locale of LOCALES) {
       // CI runs with no database: the same as Supabase being down for a signed-out visitor.
       for (const path of ["/budget/shared", "/budget/shared/join", "/sign-in", "/feedback"]) await opensWhole(page, path, errors);
       await page.goto("/check");
+      // The money check works out entirely in the browser, so it still answers.
       await page.locator("#main").getByLabel(t.check.income).fill("82000");
-      await expect(page.getByRole("heading", { name: t.check.rrspTitle })).toBeVisible();
+      await page.locator("#main").getByLabel(t.check.rrsp).fill("5000");
+      await expect(page.locator("#main").getByRole("heading", { name: t.check.rrspTitle })).toBeVisible();
       expect(errors).toEqual([]);
     });
 
