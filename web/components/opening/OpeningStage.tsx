@@ -1,38 +1,109 @@
 "use client";
 
-import Image from "next/image";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { CUT_MS, footageMayRun, type OpeningClip, type OpeningPoster } from "@/lib/opening/footage";
+import { getImageProps } from "next/image";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { cutAt, footageMayRun, loopFor, type FootageShape, type OpeningLoop } from "@/lib/opening/footage";
+import { FOOTAGE_WAIT_MS, INTRO_MS, footageWanted, screenMayChange, selfMotion, type FootageState } from "@/lib/opening/motion";
 import { MEDIA } from "@/lib/ui/layout";
 
-/** Reduce motion, data saver (the Save-Data hint) or prefers-reduced-data: one still, nothing moves. */
+/** Reduce motion, data saver (the Save-Data hint or prefers-reduced-data) or a slow connection: one still, nothing moves. */
 export function stillOnly(): boolean {
   if (typeof window === "undefined") return true;
   const mq = (q: string) => typeof window.matchMedia === "function" && window.matchMedia(q).matches;
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return !footageMayRun({ reduceMotion: mq("(prefers-reduced-motion: reduce)"), saveData: conn?.saveData === true || mq("(prefers-reduced-data: reduce)") });
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !footageMayRun({
+    reduceMotion: mq("(prefers-reduced-motion: reduce)"),
+    saveData: conn?.saveData === true || mq("(prefers-reduced-data: reduce)"),
+    slow: conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g",
+  });
 }
 
 /** The current cut, shared with the phone so its screen changes with the footage. Stopped means the still. */
 const CutContext = createContext<{ cut: number; stopped: boolean }>({ cut: 0, stopped: true });
 export const useOpeningCut = () => useContext(CutContext);
 
+type Footage = Readonly<Record<FootageShape, OpeningLoop>>;
+
 /**
- * The background slot: a still first (the poster, or a token-coloured placeholder until the Video thread
- * supplies footage), then, once the page has loaded and only when motion and data allow it, the clip for the
- * current cut. Clips load lazily and never hold up Start. The wash sits over the footage only. Decoration,
- * so it's hidden from screen readers.
+ * The still: the loop's first frame, upright on phones and an iPad upright, wide elsewhere (a <picture>, so each
+ * screen downloads only its own). Through next/image for the right size, with a tiny blurred copy behind it while it
+ * loads (speed.md tips 4 and 7). Fetched early; width and height keep its shape, so nothing shifts.
  */
-export function OpeningBackdrop({ clips, poster, cut, live }: { clips: OpeningClip[]; poster: OpeningPoster | null; cut: number; live: boolean }) {
-  const clip = live && clips.length > 0 ? clips[cut % clips.length] : null;
+function OpeningPosterPicture({ footage }: { footage: Footage }) {
+  const common = { alt: "", sizes: "100vw" };
+  const phone = footage.phone.poster;
+  const wide = footage.wide.poster;
+  const {
+    props: { srcSet: phoneSet },
+  } = getImageProps({ ...common, src: phone.src, width: phone.width, height: phone.height });
+  const { props: wideProps } = getImageProps({ ...common, src: wide.src, width: wide.width, height: wide.height, loading: "eager", fetchPriority: "high" });
+  const blurs = { "--poster-blur-phone": `url("${phone.blur}")`, "--poster-blur-wide": `url("${wide.blur}")` } as CSSProperties;
   return (
-    <div className="opening-backdrop" aria-hidden="true" data-live={clip ? "true" : undefined}>
-      {poster ? (
-        <Image className="opening-poster" src={poster.src} alt="" fill sizes="100vw" preload placeholder={poster.blur ? "blur" : "empty"} blurDataURL={poster.blur} />
-      ) : (
-        <div className="opening-still" />
+    <picture className="opening-poster-frame" style={blurs}>
+      <source media={MEDIA.phoneLike} srcSet={phoneSet} sizes="100vw" width={phone.width} height={phone.height} />
+      {/* next/image's own props (getImageProps), with alt="" because the still is decoration. */}
+      <img {...wideProps} alt="" className="opening-poster" />
+    </picture>
+  );
+}
+
+/**
+ * The background slot: the still first, then, once the intro has finished and the page has loaded, and only when
+ * motion and data allow it, the loop for this screen's shape (autoplay, muted, looped, inline, never any sound). It
+ * isn't in the page until then, so it never holds up the first paint or Start. The wash sits over the footage only.
+ * Decoration, so it's hidden from screen readers.
+ */
+export function OpeningBackdrop({
+  footage,
+  loop,
+  onState,
+  onCut,
+}: {
+  footage: Footage;
+  loop: OpeningLoop | null;
+  onState: (s: FootageState) => void;
+  onCut: (cut: number) => void;
+}) {
+  // React sets `muted` as a property only; set the attribute too, so every browser (iOS above all) allows autoplay.
+  const start = useCallback(
+    (v: HTMLVideoElement | null) => {
+      if (!v) return;
+      v.defaultMuted = true;
+      v.muted = true;
+      v.setAttribute("muted", "");
+      try {
+        const p = v.play() as Promise<void> | undefined;
+        p?.catch?.(() => onState("failed"));
+      } catch {
+        onState("failed");
+      }
+    },
+    [onState],
+  );
+  return (
+    <div className="opening-backdrop" aria-hidden="true" data-live={loop ? "true" : undefined}>
+      <OpeningPosterPicture footage={footage} />
+      {loop && (
+        <video
+          key={loop.src}
+          ref={start}
+          className="opening-clip"
+          src={loop.src}
+          width={loop.width}
+          height={loop.height}
+          poster={loop.poster.src}
+          muted
+          playsInline
+          autoPlay
+          loop
+          preload="auto"
+          disablePictureInPicture
+          tabIndex={-1}
+          onPlaying={() => onState("playing")}
+          onError={() => onState("failed")}
+          onTimeUpdate={(e) => onCut(cutAt(e.currentTarget.currentTime, loop.durationMs))}
+        />
       )}
-      {clip && <video key={clip.src} className="opening-clip" src={clip.src} muted playsInline autoPlay loop preload="auto" poster={poster?.src} />}
       <div className="opening-wash" />
     </div>
   );
@@ -40,19 +111,24 @@ export function OpeningBackdrop({ clips, poster, cut, live }: { clips: OpeningCl
 
 /**
  * The first screen's section, with one background behind both arrangements (Dimitri, Dec 22, 2026, 9:41 AM: "the
- * same background B roll on the website and the actual hero page of the app"): the same footage list
- * (lib/opening/footage.ts) and the same wash behind the phone opening and the computer hero.
+ * same background B roll on the website and the actual hero page of the app"): the same clips (lib/opening/footage.ts)
+ * and the same wash behind the phone opening and the computer hero, upright or wide to fit the screen.
  *
- * Cuts tick every 3 s once the page has loaded, only where something changes (the phone's screen, or clips to
- * play), and only when Reduce motion and data saver allow it. A tap anywhere stops the loop on the still.
+ * Motion follows the budget in lib/opening/motion.ts (R&R backlog 37): one thing moves on its own at a time. The
+ * section carries it as data-motion (intro, footage, hover or none) and the CSS lets only that one move. A tap
+ * anywhere stops the loop on the still.
  */
-export function OpeningStage({ clips, poster, labelledBy, children }: { clips: OpeningClip[]; poster: OpeningPoster | null; labelledBy: string; children: ReactNode }) {
-  const [cut, setCut] = useState(0);
-  const [live, setLive] = useState(false);
-  const [stopped, setStopped] = useState(false);
+export function OpeningStage({ footage, labelledBy, children }: { footage: Footage; labelledBy: string; children: ReactNode }) {
   const [phone, setPhone] = useState(false);
+  const [still, setStill] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [state, setState] = useState<FootageState>("off");
+  const [cut, setCut] = useState(0);
+  const lastCut = useRef(0);
 
   useEffect(() => {
+    setStill(stillOnly());
     if (typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia(MEDIA.phoneLike);
     const sync = () => setPhone(mq.matches);
@@ -61,16 +137,12 @@ export function OpeningStage({ clips, poster, labelledBy, children }: { clips: O
     return () => mq.removeEventListener?.("change", sync);
   }, []);
 
+  // The intro runs from the first paint; the footage waits for it to finish and for the page to load.
   useEffect(() => {
-    if (stopped || stillOnly() || (!phone && clips.length === 0)) return;
+    const t0 = performance.now();
     let timer = 0;
-    const tick = () => {
-      if (document.visibilityState === "visible") setCut((c) => c + 1);
-    };
-    // Footage and cuts start after the page has loaded, so nothing competes with the first paint or Start.
     const begin = () => {
-      setLive(true);
-      timer = window.setInterval(tick, CUT_MS);
+      timer = window.setTimeout(() => setIntroDone(true), Math.max(0, INTRO_MS - (performance.now() - t0)));
     };
     const stop = () => setStopped(true);
     window.addEventListener("pointerdown", stop, { once: true });
@@ -79,14 +151,40 @@ export function OpeningStage({ clips, poster, labelledBy, children }: { clips: O
     return () => {
       window.removeEventListener("load", begin);
       window.removeEventListener("pointerdown", stop);
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
-  }, [phone, stopped, clips.length]);
+  }, []);
+
+  const loop = footageWanted({ still, introDone, stopped }) ? loopFor(phone) : null;
+  const src = loop?.src ?? null;
+
+  // A new loop (the first start, or the screen turned) starts loading; if it hasn't played in time, it counts as unable to.
+  // A layout effect, so "loading" is set in the same commit, before a blocked play() can report "failed".
+  useLayoutEffect(() => {
+    lastCut.current = 0;
+    setCut(0);
+    if (!src) {
+      setState("off");
+      return;
+    }
+    setState("loading");
+    const timer = window.setTimeout(() => setState((s) => (s === "loading" ? "failed" : s)), FOOTAGE_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [src]);
+
+  const onCut = useCallback((i: number) => {
+    if (i === lastCut.current) return;
+    lastCut.current = i;
+    setCut((c) => c + 1);
+  }, []);
+
+  const motion = selfMotion({ still, introDone, stopped, footage: state, phone });
+  const moving = screenMayChange(motion);
 
   return (
-    <section className="opening" aria-labelledby={labelledBy}>
-      <OpeningBackdrop clips={clips} poster={poster} cut={cut} live={live && !stopped} />
-      <CutContext.Provider value={{ cut: stopped ? 0 : cut, stopped }}>{children}</CutContext.Provider>
+    <section className="opening" aria-labelledby={labelledBy} data-motion={motion}>
+      <OpeningBackdrop footage={footage} loop={loop} onState={setState} onCut={onCut} />
+      <CutContext.Provider value={{ cut: moving ? cut : 0, stopped: !moving }}>{children}</CutContext.Provider>
     </section>
   );
 }

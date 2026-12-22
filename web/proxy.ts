@@ -21,6 +21,7 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// Static files skip it, the opening's video loops too (a player asks for a clip in several range requests, and none needs a session).
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)"],
 };

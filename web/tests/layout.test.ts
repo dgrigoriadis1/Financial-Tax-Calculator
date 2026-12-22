@@ -52,8 +52,29 @@ describe("layout choice", () => {
     expect(block(MEDIA.phoneLike, ".opening {")).not.toBe("");
     expect(block(MEDIA.wideTouch, ".stacks-index")).not.toBe("");
     expect(block(MEDIA.tablet, ".wrap {")).not.toBe("");
+    expect(block(MEDIA.hero, "body:has(main .opening) .site-header {")).not.toBe("");
     // No rule still folds the top menu or shows the pill at 820 px alone.
     expect(css).not.toMatch(/@media \(max-width: 820px\) \{\n {2}\.(site-header|tab-pill)/);
+  });
+
+  it("the website hero's top bar is a slim glass pill: the logo, at most four links, Sign in, like the tab bar (backlog 37)", () => {
+    // MEDIA.hero is exactly where the computer hero shows: everything but the phone layout.
+    for (const [w, coarse] of [[1280, false], [900, false], [1180, true], [834, true], [390, true], [700, false]] as const) {
+      const fine = !coarse;
+      const matches = w >= 1024 || (w >= 821 && fine);
+      expect(matches, `${w} ${coarse}`).toBe(openingFor(layoutFor(w, coarse)) === "hero");
+    }
+    const bar = block(MEDIA.hero, "body:has(main .opening) .site-header {");
+    for (const part of ["background: var(--pill-bg)", "border: 1px solid var(--pill-edge)", "box-shadow: var(--pill-shadow)", "border-radius: var(--radius-pill)", "backdrop-filter: blur(var(--blur))"]) {
+      expect(bar, part).toContain(part);
+    }
+    expect(bar).toContain(".site-nav .nav-list > li:not(.hero-bar) { display: none; }");
+    const header = readFileSync(join(__dirname, "../components/SiteHeader.tsx"), "utf8");
+    const kept = [...header.matchAll(/<li className="[^"]*hero-bar[^"]*">\s*(<Link href="([^"]+)"|<PageSearch|<form action=\{(\w+)\})/g)];
+    const links = kept.filter((m) => m[2]).map((m) => m[2]);
+    expect(links.filter((h) => h !== "/sign-in")).toHaveLength(4);
+    expect(links).toContain("/sign-in");
+    expect(kept.filter((m) => m[3]).map((m) => m[3]).sort()).toEqual(["setLocale", "signOut"]);
   });
 
   it("iPad sideways: the pill centred, 420 px wide, 24 px up; the stacks listed in a 360 px column, the tapped one open", () => {

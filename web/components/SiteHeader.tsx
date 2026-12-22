@@ -14,6 +14,10 @@ import { HideAmountsToggle } from "@/lib/ui/HideAmounts";
  * (components/TabPill.tsx) carries Dashboard, Budget, Money check and Profile, so the Menu
  * hides those four ("in-pill") and keeps the rest: settings, search, hide amounts,
  * sign in or out and the language.
+ *
+ * On the first screen's computer hero the same bar slims to a glass pill (R&R backlog 37): only the items marked
+ * .hero-bar show there, which is four links (Dashboard, Money check, Budget, Credit cards), Sign in or out, and two
+ * buttons, search and the language (app/globals.css, MEDIA.hero). Keep it to four links.
  */
 export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
   return (
@@ -27,17 +31,17 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         <HeaderTitle />
         <NavToggle label={t.nav.menu}>
           <ul className="nav-list" id="site-nav-list">
-            <li className="in-pill"><Link href="/dashboard">{t.nav.dashboard}</Link></li>
-            <li className="in-pill"><Link href="/check">{t.nav.moneyCheck}</Link></li>
-            <li className="in-pill"><Link href="/budget">{t.nav.budget}</Link></li>
+            <li className="in-pill hero-bar"><Link href="/dashboard">{t.nav.dashboard}</Link></li>
+            <li className="in-pill hero-bar"><Link href="/check">{t.nav.moneyCheck}</Link></li>
+            <li className="in-pill hero-bar"><Link href="/budget">{t.nav.budget}</Link></li>
             {/* Profile, as on the phone's tab bar; the quick tour's last tip lights it up on computers (design step 9). */}
             <li className="in-pill"><Link href="/profile" data-tour="profile">{t.tabs.profile}</Link></li>
             <li><Link href="/tools/savings-room">{t.nav.savingsRoom}</Link></li>
             <li><Link href="/tools/benefits">{t.nav.benefits}</Link></li>
             <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>
-            <li><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
+            <li className="hero-bar"><Link href="/tools/credit-cards">{t.nav.creditCards}</Link></li>
             <li><Link href="/settings">{t.nav.settings}</Link></li>
-            <li>
+            <li className="hero-bar">
               <PageSearch
                 label={t.nav.search}
                 placeholder={t.nav.searchPlaceholder}
@@ -75,16 +79,16 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
             <li><HideAmountsToggle hideLabel={t.nav.hideAmounts} showLabel={t.nav.showAmounts} /></li>
             {signedIn ? (
               <>
-                <li>
+                <li className="hero-bar">
                   <form action={signOut}>
                     <button type="submit" className="link-button">{t.nav.signOut}</button>
                   </form>
                 </li>
               </>
             ) : (
-              <li><Link href="/sign-in">{t.nav.signIn}</Link></li>
+              <li className="hero-bar"><Link href="/sign-in">{t.nav.signIn}</Link></li>
             )}
-            <li>
+            <li className="hero-bar">
               <form action={setLocale}>
                 <input type="hidden" name="locale" value={locale === "en" ? "fr" : "en"} />
                 <button type="submit" className="link-button" lang={locale === "en" ? "fr" : "en"}>
