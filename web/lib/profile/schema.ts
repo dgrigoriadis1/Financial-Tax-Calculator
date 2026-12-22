@@ -21,6 +21,7 @@ import { EMPTY_SETUP, parseSetup, type SetupAnswers } from "./setup";
 import { linkedSchema, withLinked, type Linked } from "./source";
 import { parseGoals, type Goal } from "../goals/schema";
 import { EMPTY_AIMS, parseAims, type Aims } from "./aims";
+import { cleanText } from "../security/text";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -281,7 +282,7 @@ const worthPointSchema = z.object({
     .number()
     .refine(Number.isFinite)
     .transform((n) => Math.max(-MAX_AMOUNT, Math.min(MAX_AMOUNT, Math.round(n * 100) / 100))),
-  note: z.string().catch("").transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 60)),
+  note: z.unknown().transform((s) => cleanText(s, 60)),
 });
 
 /** A whole or decimal number from 0 to max; a missing value takes the default. */
@@ -360,7 +361,7 @@ const profileSchema = z.object({
     .array(
       z.object({
         kind: z.enum(ASSET_KINDS).catch("other"),
-        name: z.string().catch("").transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 40)),
+        name: z.unknown().transform((s) => cleanText(s, 40)),
         value: amount,
         feePct: z.unknown().transform((raw) => {
           const n = Number(raw);
@@ -421,7 +422,7 @@ const profileSchema = z.object({
             .map((raw) =>
               z
                 .object({
-                  name: z.string().catch("").transform((v) => v.replace(/[<>]/g, "").trim().slice(0, 40)),
+                  name: z.unknown().transform((v) => cleanText(v, 40)),
                   lifetimeIn: amount,
                   yearIn: amount,
                   age: z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 40) : 0)),

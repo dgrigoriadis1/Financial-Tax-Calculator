@@ -10,8 +10,11 @@ import { addMonths, todayIso } from "@/lib/budget/engine";
 import { BILL_EVERY, MAX_ITEMS, PLANNED_KINDS, newId, type Bill, type BillEvery, type Planned, type PlannedKind } from "@/lib/budget/schema";
 import { MAX_MEMBERS, customSplitAddsUp, myShared, type SharedData } from "@/lib/household/schema";
 import { useMyShared } from "@/lib/household/SharedProvider";
+import { draftDiffers, dropDraft, keepDraft, readDraft, type SharedDraft } from "@/lib/household/draft";
+import Link from "next/link";
 import { settle } from "@/lib/ui/safe";
 import { createHousehold, leaveHousehold, makeInvite, saveShared, setMemberCanEdit, setNickname, type Household, type SaveResult } from "./actions";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -23,7 +26,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const router = useRouter();
   const { refresh } = useMyShared();
   const [pending, start] = useTransition();
-  const [status, setStatus] = useState<"idle" | "saved" | "error" | "conflict" | "lastEditor">("idle");
+  const [status, setStatus] = useState<"idle" | "saved" | "error" | "conflict" | "lastEditor" | "removed" | "lookOnly" | "signedOut">("idle");
   const [seen, setSeen] = useState(household?.updatedAt ?? "");
   const [nick, setNick] = useState(household?.members.find((m) => m.isMe)?.nickname ?? "");
   const [data, setData] = useState<SharedData | null>(household?.data ?? null);
@@ -31,16 +34,16 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const [copied, setCopied] = useState(false);
   // Leaving waits 6 seconds with an Undo, instead of an "Are you sure?" box (design direction, Dec 19).
   const [leaving, setLeaving] = useState(false);
+  // Changes from an earlier visit that never got saved (a closed tab, a sign-in that ended), offered back.
+  const [offer, setOffer] = useState<SharedDraft | null>(null);
   const today = useMemo(() => todayIso(), []);
 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
   const dateName = (iso: string) => humanDate(iso, locale, { relative: false, withYear: true });
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
   const everyLabel: Record<BillEvery, string> = { week: b.everyWeek, "2weeks": b.every2weeks, month: b.everyMonth, quarter: b.everyQuarter, year: b.everyYear };
   const kindLabel: Record<PlannedKind, string> = { gift: b.kindGift, birthday: b.kindBirthday, trip: b.kindTrip, outing: b.kindOuting, other: b.kindOther };
   const monthNames = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(fmt, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, i, 1))));
@@ -54,9 +57,19 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   };
 
   useEffect(() => {
+    if (!household || household.members.find((m) => m.isMe)?.canEdit === false) return;
+    const draft = readDraft(household.id);
+    if (draftDiffers(draft, household.data)) setOffer(draft);
+    else dropDraft();
+    // Read once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (!leaving) return;
     const id = window.setTimeout(() => {
       setLeaving(false);
+      dropDraft();
       start(async () => done(await settle(leaveHousehold, false)));
     }, 6000);
     return () => window.clearTimeout(id);
@@ -91,7 +104,15 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const splitOk = data.split === "equal" || customSplitAddsUp(data, memberIds);
   const change = (next: Partial<SharedData>) => {
     setStatus("idle");
-    setData({ ...data, ...next });
+    setOffer(null);
+    const changed = { ...data, ...next };
+    setData(changed);
+    // Kept on this device until saved, so a closed tab or an ended sign-in loses nothing.
+    keepDraft({ householdId: household.id, seen, data: changed });
+  };
+  const loadLatest = () => {
+    dropDraft();
+    window.location.reload();
   };
   const setBill = (id: string, c: Partial<Bill>) => change({ bills: data.bills.map((x) => (x.id === id ? { ...x, ...c } : x)) });
   const setPlanned = (id: string, c: Partial<Planned>) => change({ planned: data.planned.map((x) => (x.id === id ? { ...x, ...c } : x)) });
@@ -106,6 +127,34 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
 
   return (
     <div>
+      {offer && canEdit && (
+        <div className="notice" role="status">
+          <p>{s.draftBack}</p>
+          <div className="btn-row">
+            <button
+              className="btn btn-small"
+              type="button"
+              onClick={() => {
+                setData(offer.data);
+                setSeen(offer.seen);
+                setOffer(null);
+              }}
+            >
+              {s.draftRestore}
+            </button>
+            <button
+              className="btn btn-small secondary"
+              type="button"
+              onClick={() => {
+                dropDraft();
+                setOffer(null);
+              }}
+            >
+              {s.draftDiscard}
+            </button>
+          </div>
+        </div>
+      )}
       <section>
         <h2>{s.membersHeading}</h2>
         <ul>
@@ -328,9 +377,15 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
                   const r = await settle<SaveResult>(() => saveShared(data, seen), { ok: false, reason: "error" });
                   if (r.ok) {
                     setSeen(r.updatedAt);
+                    dropDraft();
                     return done(true);
                   }
-                  if (r.reason === "conflict") return setStatus("conflict");
+                  if (r.reason === "removed") {
+                    // Their own budget stops counting a share of this one.
+                    dropDraft();
+                    refresh();
+                  }
+                  if (r.reason !== "error") return setStatus(r.reason);
                   done(false);
                 })
               }
@@ -341,12 +396,18 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
         )}
         {status === "saved" && <p role="status">{s.saved}</p>}
         {status === "error" && <p className="error">{s.error}</p>}
-        {status === "conflict" && (
-          <div className="notice">
-            <p>{s.conflict}</p>
-            <button className="btn btn-small" type="button" onClick={() => window.location.reload()}>
+        {(status === "conflict" || status === "lookOnly" || status === "removed") && (
+          <div className="notice" role="alert">
+            <p>{status === "conflict" ? s.conflict : status === "lookOnly" ? s.lookOnlyNow : s.removed}</p>
+            <button className="btn btn-small" type="button" onClick={loadLatest}>
               {s.loadLatest}
             </button>
+          </div>
+        )}
+        {status === "signedOut" && (
+          <div className="notice" role="alert">
+            <p>{s.signedOut}</p>
+            <Link className="btn btn-small" href="/sign-in">{s.signInAgain}</Link>
           </div>
         )}
       </section>

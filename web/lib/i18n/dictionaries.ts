@@ -12,6 +12,9 @@ export const en = {
     // Dimitri, Dec 21, 2026: "for now just put “Offering a helping hand, wherever the stack takes you”".
     slogan: "Offering a helping hand, wherever the stack takes you",
   },
+  limits: {
+    amountCapped: "Amounts go up to $100,000,000, so this one stops there.",
+  },
   nav: {
     skip: "Skip to content",
     home: "Home",
@@ -183,6 +186,8 @@ export const en = {
   sync: {
     failed: "Couldn't save to your account just now. Your change is kept on this device and will be saved when the connection is back.",
     retry: "Retry",
+    signedOut: "Your sign-in has ended. Your changes are kept on this device and will be saved to your account once you sign in again.",
+    signInAgain: "Sign in again",
   },
   shared: {
     title: "Shared budget",
@@ -230,6 +235,13 @@ export const en = {
     countedNoteLookOnly: "Your share counts in your own budget. Ask the person who keeps it up if something needs to change.",
     conflict: "Someone else saved the shared budget after you opened this page, so your changes weren't saved. Load the latest version, then make your changes again.",
     loadLatest: "Load the latest version",
+    removed: "You no longer have access to this shared budget, so your changes weren't saved. Your own budget isn't affected.",
+    lookOnlyNow: "You can now only look at this shared budget, so your changes weren't saved. Load the latest version to see it as it is.",
+    signedOut: "Your sign-in has ended. Your changes are kept on this device; sign in again and they'll be here to save.",
+    signInAgain: "Sign in again",
+    draftBack: "You have changes from your last visit that weren't saved.",
+    draftRestore: "Bring them back",
+    draftDiscard: "Discard them",
     joinTitle: "Join a shared budget",
     joinBody: "Someone invited you to share costs and plans in {anna}. Your own budget stays private.",
     joinInvalid: "This invite link isn't valid. It may have been used already or expired; ask for a new one.",
@@ -1669,6 +1681,9 @@ export const fr: Dictionary = {
   brand: {
     slogan: "Un coup de main, où que la pile vous mène",
   },
+  limits: {
+    amountCapped: "Les montants vont jusqu'à 100 000 000 $, donc celui-ci s'arrête là.",
+  },
   nav: {
     skip: "Aller au contenu",
     home: "Accueil",
@@ -1840,6 +1855,8 @@ export const fr: Dictionary = {
   sync: {
     failed: "Impossible d'enregistrer dans votre compte pour l'instant. Votre changement est gardé sur cet appareil et sera enregistré quand la connexion reviendra.",
     retry: "Réessayer",
+    signedOut: "Votre session a pris fin. Vos changements sont gardés sur cet appareil et seront enregistrés dans votre compte quand vous vous reconnecterez.",
+    signInAgain: "Se reconnecter",
   },
   shared: {
     title: "Budget partagé",
@@ -1887,6 +1904,13 @@ export const fr: Dictionary = {
     countedNoteLookOnly: "Votre part compte dans votre budget. Demandez à la personne qui le tient à jour si quelque chose doit changer.",
     conflict: "Quelqu'un d'autre a enregistré le budget partagé après que vous avez ouvert cette page, donc vos changements n'ont pas été enregistrés. Chargez la dernière version, puis refaites vos changements.",
     loadLatest: "Charger la dernière version",
+    removed: "Vous n'avez plus accès à ce budget partagé, donc vos changements n'ont pas été enregistrés. Votre propre budget n'est pas touché.",
+    lookOnlyNow: "Vous pouvez maintenant seulement consulter ce budget partagé, donc vos changements n'ont pas été enregistrés. Chargez la dernière version pour le voir tel qu'il est.",
+    signedOut: "Votre session a pris fin. Vos changements sont gardés sur cet appareil; reconnectez-vous et ils seront là pour être enregistrés.",
+    signInAgain: "Se reconnecter",
+    draftBack: "Vous avez des changements de votre dernière visite qui n'ont pas été enregistrés.",
+    draftRestore: "Les ramener",
+    draftDiscard: "Les supprimer",
     joinTitle: "Rejoindre un budget partagé",
     joinBody: "Quelqu'un vous invite à partager des dépenses et des projets dans {anna}. Votre propre budget reste privé.",
     joinInvalid: "Ce lien d'invitation n'est pas valide. Il a peut-être déjà servi ou expiré; demandez-en un nouveau.",

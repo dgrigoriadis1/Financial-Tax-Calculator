@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { cleanMessage } from "../security/text";
 
 /** What the feedback form may send. Validated on the server before saving. */
 export const feedbackSchema = z
   .object({
-    message: z.string().trim().min(1).max(2000),
+    // Invisible characters and half emoji are dropped first (docs/RESILIENCE.md case 13).
+    message: z.string().transform(cleanMessage).pipe(z.string().min(1).max(2000)),
     page: z
       .string()
       .trim()

@@ -12,14 +12,13 @@ import { MAX_RESP_CHILDREN, type GuardLog, type RespChild } from "@/lib/profile/
 import { todayIso } from "@/lib/budget/engine";
 import { RRSP_DEADLINE } from "@/lib/room/limits";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-const num = (raw: string) => {
-  const v = Number(raw);
-  return Number.isFinite(v) && v > 0 ? v : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 export function AccountGuard({ t, locale }: { t: Dictionary; locale: Locale }) {
   const g = t.guard;

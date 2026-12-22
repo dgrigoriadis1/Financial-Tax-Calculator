@@ -79,7 +79,7 @@ export function ProfileProvider({ children, signedIn, userId = "" }: { children:
       onState: (state) => {
         setSyncState(state);
         if (state === "saved") setSynced(true);
-        if (state === "failed") setSynced(false);
+        if (state === "failed" || state === "signedOut") setSynced(false);
       },
       markUnsaved: (unsaved) => markUnsaved(userId, unsaved),
       isOnline: () => typeof navigator === "undefined" || navigator.onLine !== false,

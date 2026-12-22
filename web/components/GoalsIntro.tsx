@@ -182,7 +182,7 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
           {next !== "" && next !== "none" && !has && (
             <div className="form-narrow space-above">
               <label htmlFor="aims-cost">{a.costLabel}</label>
-              <MoneyInput id="aims-cost" locale={locale} value={cost} onChange={setCost} describedBy="aims-cost-hint" />
+              <MoneyInput id="aims-cost" locale={locale} value={cost} onChange={setCost} describedBy="aims-cost-hint" cappedNote={t.limits.amountCapped} />
               <p className="muted" id="aims-cost-hint"><RichText text={fill(a.costHint, { date: formatMonth(aimDate(today, aims.horizon), locale) })} /></p>
             </div>
           )}

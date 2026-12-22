@@ -11,8 +11,10 @@ import {
   nicknameSchema,
   parseShared,
   parseSharedWorth,
+  saveRefusal,
   type Member,
   type MyShared,
+  type SaveRefusal,
   type SharedData,
 } from "@/lib/household/schema";
 import { getUser } from "@/lib/supabase/server";
@@ -72,19 +74,21 @@ export async function makeInvite(): Promise<{ token: string; expires: string } |
   return { token, expires: data };
 }
 
-export type SaveResult = { ok: true; updatedAt: string } | { ok: false; reason: "conflict" | "lookOnly" | "error" };
+export type SaveResult = { ok: true; updatedAt: string } | { ok: false; reason: SaveRefusal | "error" };
 
 /**
  * Saves the shared items, but only if nobody else saved since `seenUpdatedAt`,
- * so one person's save never quietly wipes out another's.
+ * so one person's save never quietly wipes out another's. A person removed from the
+ * shared budget, or made look-only, while their page was open is refused with that reason,
+ * and nothing is half saved (docs/RESILIENCE.md case 12).
  */
 export async function saveShared(raw: unknown, seenUpdatedAt: string): Promise<SaveResult> {
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return { ok: false, reason: "error" };
+  if (!supabase) return { ok: false, reason: "error" };
+  if (!user) return { ok: false, reason: "signedOut" };
   const home = await getHousehold();
-  if (!home) return { ok: false, reason: "error" };
-  if (!home.members.find((m) => m.isMe)?.canEdit) return { ok: false, reason: "lookOnly" };
-  if (String(seenUpdatedAt ?? "") !== home.updatedAt) return { ok: false, reason: "conflict" };
+  const refused = saveRefusal({ signedIn: true, home, seenUpdatedAt });
+  if (refused || !home) return { ok: false, reason: refused ?? "removed" };
   const data = cleanForSave(raw, home.members.map((m) => m.userId));
   const { data: rows, error } = await supabase
     .from("households")
@@ -93,7 +97,11 @@ export async function saveShared(raw: unknown, seenUpdatedAt: string): Promise<S
     .eq("updated_at", home.updatedAt)
     .select("updated_at");
   if (error) return { ok: false, reason: "error" };
-  if (!rows || rows.length === 0) return { ok: false, reason: "conflict" };
+  if (!rows || rows.length === 0) {
+    // Nothing was written: someone saved first, or access changed in between. Say which.
+    const now = await getHousehold();
+    return { ok: false, reason: saveRefusal({ signedIn: true, home: now, seenUpdatedAt: "" }) ?? "conflict" };
+  }
   return { ok: true, updatedAt: String(rows[0].updated_at) };
 }
 

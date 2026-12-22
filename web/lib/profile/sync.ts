@@ -11,13 +11,20 @@
  * Pure logic with the timers and the save passed in, so it's tested without a browser.
  */
 
-export type SyncState = "idle" | "saving" | "saved" | "failed";
+/**
+ * "signedOut" is a failed save because the sign-in ended (docs/RESILIENCE.md case 7): the change
+ * is kept the same way, and the page asks the person to sign in again instead of only retrying.
+ */
+export type SyncState = "idle" | "saving" | "saved" | "failed" | "signedOut";
+
+/** What a save answers. `reason` says why it was refused, when the server knows. */
+export type SaveAnswer = { ok: boolean; reason?: "signedOut" };
 
 export const SAVE_DELAY_MS = 800;
 export const RETRY_MS = 30_000;
 
 export interface SyncDeps<P> {
-  save: (p: P) => Promise<{ ok: boolean }>;
+  save: (p: P) => Promise<SaveAnswer>;
   onState: (s: SyncState) => void;
   /** Marks this device as holding changes the account doesn't have yet (true) or not (false). */
   markUnsaved: (unsaved: boolean) => void;
@@ -49,8 +56,8 @@ export function createSync<P>(deps: SyncDeps<P>): Sync<P> {
     }, ms);
   };
 
-  const fail = () => {
-    deps.onState("failed");
+  const fail = (signedOut = false) => {
+    deps.onState(signedOut ? "signedOut" : "failed");
     // Try again by itself after a while; the connection coming back or Retry tries at once.
     schedule(RETRY_MS);
   };
@@ -69,8 +76,11 @@ export function createSync<P>(deps: SyncDeps<P>): Sync<P> {
     running = true;
     deps.onState("saving");
     let ok = false;
+    let signedOut = false;
     try {
-      ok = (await deps.save(p)).ok;
+      const answer = await deps.save(p);
+      ok = answer.ok;
+      signedOut = !ok && answer.reason === "signedOut";
     } catch {
       ok = false;
     }
@@ -90,7 +100,7 @@ export function createSync<P>(deps: SyncDeps<P>): Sync<P> {
       deps.markUnsaved(false);
       deps.onState("saved");
     } else {
-      fail();
+      fail(signedOut);
     }
   }
 

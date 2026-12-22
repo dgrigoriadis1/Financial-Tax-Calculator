@@ -3,6 +3,7 @@
  * on read, item by item, so one bad entry never wipes the rest.
  */
 import { z } from "zod";
+import { cleanText } from "../security/text";
 
 export const PAY_FREQUENCIES = ["weekly", "biweekly", "semimonthly", "monthly"] as const;
 export type PayFrequency = (typeof PAY_FREQUENCIES)[number];
@@ -91,7 +92,7 @@ export const EMPTY_BUDGET: Budget = {
 
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_AMOUNT) : 0));
 const id = z.string().regex(/^[a-z0-9]{1,16}$/);
-const name = z.string().transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 60));
+const name = z.string().transform((s) => cleanText(s, 60));
 const isoDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
 const isoMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const intIn = (lo: number, hi: number, fallback: number) =>

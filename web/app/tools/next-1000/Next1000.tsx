@@ -12,6 +12,7 @@ import { compareNext, NEXT_CHECKED_ON, optionLabel, type NextOption } from "@/li
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -31,10 +32,8 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
   const pct = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(v / 100);
   const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
 
   const title = (o: NextOption) => optionLabel(o, debts, n, pct);
   const over = (o: NextOption) => {

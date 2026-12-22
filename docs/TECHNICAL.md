@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.34 (living document)**
+**Version 3.35 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -277,7 +277,26 @@ sources and when each set was last checked.
   button, and tries again on its own every 30 seconds and when the connection
   comes back. A browser key `anna_profile_unsaved` (the account's id) marks
   changes that never reached the account, so the next visit sends them up
-  instead of taking the older account copy. `tests/sync.test.ts`.
+  instead of taking the older account copy. `tests/sync.test.ts`. When the
+  sign-in ended (the save answers `signedOut`), the notice asks to sign in
+  again instead, and the kept change is sent up once they do.
+- **Release cases 12 to 14** (`docs/RESILIENCE.md`, backlog item 27):
+  every typed name, note and nickname goes through one cleaner,
+  `lib/security/text.ts` (`cleanText`, `cleanMessage` for feedback):
+  pasted paragraphs become one line, control characters, direction marks
+  and half emoji are dropped, and the length limit never cuts an emoji in
+  half (before this, an emoji cut by the limit made Postgres refuse every
+  later profile save). One space at the end is kept, so names typed word
+  by word keep their spaces. Plain number fields share `typedAmount`
+  (`lib/ui/money.ts`), held at $100,000,000; the money field holds the
+  same limit and says so (`limits.amountCapped`). The shared budget's save
+  says why it was refused (`saveRefusal` in `lib/household/schema.ts`:
+  signed out, removed, look-only, someone saved first) and keeps unsaved
+  changes on this device (`lib/household/draft.ts`, key
+  `anna_shared_draft`) until saved, offering them back on the next visit.
+  Tests: `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`
+  (jsdom), `e2e/resilience.spec.ts`, and the release test
+  `e2e/release.spec.ts`, whose live-site items show as skipped.
 - **Screen reader announcements**: only the one short result line is live
   (`aria-live` with `aria-atomic`, `Figure`'s `live`), never a whole panel;
   `tests/live-regions.test.ts`.
@@ -380,6 +399,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.35 | Release test cases 12 to 14 (backlog item 27): one text cleaner for every saved name (`lib/security/text.ts`), capped number fields (`typedAmount`, money field note), the shared budget's refusal reasons and on-device draft (`saveRefusal`, `lib/household/draft.ts`), the profile save's "sign in again" state (`signedOut`), the slogan on the first screen of `/start`, and the browser release test (`e2e/release.spec.ts`). Fixes found on the way: names typed word by word lost their spaces; an emoji cut by a length limit blocked every later save. Tests: `tests/resilience-cases.test.ts`, `tests/resilience-pages.test.ts`, `e2e/resilience.spec.ts`. |
 | Dec 22, 2026 | 3.34 | Setup part 2 (design hand-off step 4, items 4 to 6): four goal questions on Home after the first run (`components/GoalsIntro.tsx`, profile field `aims`, `lib/profile/aims.ts`), which add the goal to the budget, set the pace and order the home stacks for an internal profile never stored or shown (`orderForKind`); redo or hide from Settings. "One quick question" (`components/QuickQuestion.tsx`) on rate change, family, feedback and capital gains so each fills a screen. Card finds worded as facts about the person's own card ("earns $X a year less than the top-ranked one"). Tests: `tests/aims.test.ts`, `tests/profile-first.test.ts`, `e2e/onboarding-part2.spec.ts`. |
 | Dec 22, 2026 | 3.33 | One font, logo baseline and slogan (design hand-off step 4, items 1 to 3): Manrope via `next/font/google` replaces Unbounded, Inter Tight and JetBrains Mono for words and numbers; the name logo is one SVG (`NameLockupSvg`, `LOCKUP`) with the A's bottom bars on the letters' baseline, morph and on-dark rule unchanged; slogan "Offering a helping hand, wherever the stack takes you" / "Un coup de main, où que la pile vous mène" (`brand.slogan`). Tests: `tests/design-tokens.test.ts` (one font, tabular figures), `tests/brand.test.ts` (baseline), `e2e/craft.spec.ts` (computed font on title, text, input, figure and logo). |
 | Dec 22, 2026 | 3.32 | The 18 not-AI-made checks (backlog item 25) and small transitions (item 28): `components/Icon.tsx`, `components/Card.tsx`, `components/StateLabel.tsx`, `lib/ui/dates.ts`; `/settings` groups your details, display, account, connections and your data (top bar link); `theme-color` follows the look (`lib/ui/prepaint.ts`); `interactiveWidget: "resizes-content"`; stacks can be pinned (`pinStack`, `pinned` in the profile's stack choices); number pop-in, state labels, icon swaps, plus reveal, stack fan, error shake (`aria-invalid`), menu grow, toast in and out, "Show the math" underline, drawn ticks, all with Reduce motion. Tests: `tests/craft-checks.test.ts`, `tests/transitions.test.ts` (jsdom; `tests/helpers/render.ts`, `@/` alias in `vitest.config.mts`), `e2e/craft.spec.ts`. |

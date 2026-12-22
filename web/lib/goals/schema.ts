@@ -5,6 +5,7 @@
  * wipes the rest, and profiles saved before goals existed load with none.
  */
 import { z } from "zod";
+import { cleanText } from "../security/text";
 
 export const GOAL_KINDS = ["trip", "emergency", "home", "car", "debt", "retire", "other"] as const;
 export type GoalKind = (typeof GOAL_KINDS)[number];
@@ -37,7 +38,7 @@ const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) &
 
 const goalSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{1,16}$/),
-  name: z.string().catch("").transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 60)),
+  name: z.unknown().transform((s) => cleanText(s, 60)),
   kind: z.enum(GOAL_KINDS).catch("other"),
   target: amount,
   saved: amount,
