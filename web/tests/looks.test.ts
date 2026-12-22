@@ -24,7 +24,7 @@ describe("looks", () => {
 
   it("Stack Glass matches the design hand-off (tokens.css, Dec 21)", () => {
     expect(LOOKS.glass).toMatchObject({
-      base: "#ECEBF0", ink: "#141414", muted: "#4A4A47", line: "#D2CFC8", accent: "#141414", onAccent: "#FFFFFF",
+      base: "#ECEBF0", ink: "#141414", muted: "#4A4A47", line: "#D2D2D9", accent: "#141414", onAccent: "#FFFFFF",
       good: "#2E6B3C", surface: "rgba(255,255,255,0.62)", sheet: "#F6F5F9", radius: 18,
       cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
       barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)",
@@ -115,10 +115,10 @@ describe("look backgrounds follow the design pack", () => {
     expect(files).toContain("garden.svg");
     expect(LOOKS.classic.pageBg).toBeUndefined();
   });
-  it("each background ends on the look's own page colour or a tone of it, so text contrast holds where the image fades", () => {
+  it("each background carries the look's own page colour, so text contrast holds where the image fades", () => {
     for (const id of LOOK_IDS) {
       const bg = LOOKS[id].pageBg;
-      if (bg) expect(bg).toMatch(/(#[0-9A-Fa-f]{6}|linear-gradient\(160deg, #[0-9A-Fa-f]{6} 0%, #[0-9A-Fa-f]{6} 100%\)|linear-gradient\(180deg, #[0-9A-Fa-f]{6} 0%, #[0-9A-Fa-f]{6} 100%\))$/);
+      if (bg) expect(bg.toUpperCase()).toContain(LOOKS[id].base.toUpperCase());
     }
   });
   it("only Stack Liquid keeps a soft coloured light (radial gradient) behind the page", () => {
