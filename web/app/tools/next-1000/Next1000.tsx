@@ -127,7 +127,7 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
       <p className="muted">
         {fill(n.sources, { date: dateName(NEXT_CHECKED_ON) })}{" "}
         <a href={CGEB_LAW.lawSource} rel="noopener noreferrer" target="_blank">{n.lawGst}</a>
-        {" · "}
+        {", "}
         <a href={CWB_RATES.lawSource} rel="noopener noreferrer" target="_blank">{n.lawCwb}</a>
       </p>
     </div>

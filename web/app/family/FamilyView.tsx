@@ -89,7 +89,7 @@ export function FamilyView({ t, locale, signedIn }: { t: Dictionary; locale: Loc
             )}
             <p className="muted"><RichText text={f.sharedInBudget} /></p>
             <p>
-              <Link href="/budget/shared">{f.sharedOpen}</Link> · <Link href="/net-worth">{f.worthOpen}</Link>
+              <Link href="/budget/shared">{f.sharedOpen}</Link>, <Link href="/net-worth">{f.worthOpen}</Link>
             </p>
           </>
         )}

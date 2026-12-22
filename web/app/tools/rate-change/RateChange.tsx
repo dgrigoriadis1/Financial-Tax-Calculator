@@ -74,7 +74,7 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
       <p className="muted">
         {fill(r.sources, { date: dateName(RATE_CHANGE.checkedOn) })}{" "}
         <a href={RATE_CHANGE.bankOfCanadaSource} rel="noopener noreferrer" target="_blank">{r.sourceBoc}</a>
-        {" · "}
+        {", "}
         <a href={RATE_CHANGE.primeSource} rel="noopener noreferrer" target="_blank">{r.sourcePrime}</a>
       </p>
 

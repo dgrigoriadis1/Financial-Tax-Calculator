@@ -69,7 +69,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
     kids > 0 && fill(t.profile.householdChildren, { count: String(kids) }),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
   const travel = { no: t.cards.travelNo, sometimes: t.cards.travelSometimes, often: t.cards.travelOften }[profile.travel];
 
   return (
@@ -82,7 +82,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dt>{t.profile.rrsp}</dt>
         <dd>{profile.rrsp > 0 ? money(profile.rrsp) : t.profile.notSet}</dd>
         <dt>{t.profile.spend}</dt>
-        <dd>{spendLines.length > 0 ? spendLines.join(" · ") : t.profile.notSet}</dd>
+        <dd>{spendLines.length > 0 ? spendLines.join(", ") : t.profile.notSet}</dd>
         <dt>{t.profile.currentCard}</dt>
         <dd>{card}</dd>
         <dt>{t.profile.travel}</dt>
@@ -147,7 +147,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         </dd>
         <dt>{t.profile.roomRow}</dt>
         <dd>
-          {roomLines.length > 0 ? roomLines.join(" · ") : t.profile.notSet} <Link href="/tools/savings-room">{t.profile.openTool}</Link>
+          {roomLines.length > 0 ? roomLines.join(", ") : t.profile.notSet} <Link href="/tools/savings-room">{t.profile.openTool}</Link>
         </dd>
       </dl>
       <p className="muted">

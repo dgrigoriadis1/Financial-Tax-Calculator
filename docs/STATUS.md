@@ -125,6 +125,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (AI slop purge in the app, 3.64)
+- **Done, by role:** Builder audited the app against the 20 signs (`.claude/skills/unslop/references/signs-20.md`) and `signs.md` after Dimitri's Dec 22 ask that none appear anywhere. Found and fixed: uppercase tracked labels (the home eyebrow, the setup and goals step counters, the opening phone's screen title) are now sentence case; the home page's four equal tool cards are a plain list; the home page's three buttons are now one primary and one secondary (Sign in already sits in the hero). Copy was clean (no arrows, dots between words, hype words, exclamation marks, greetings or two-word sentences). Design step 14 applied too: no middle dots between words or links anywhere in the app (profile lists, shared budget members, source lines, the look picker, the footer, whose links are now a spaced row), and French copy no longer says "vrai" or "réel". `tests/no-slop.test.ts` adds eight checks. `npm run check` passes.
+- **Next:** add the signs from Dimitri's Dec 22 reel once R&R shares its list, then audit and fix against them. Design bases and MVP videos are Design's and Video's.
+
 ### 2026-12-22 (AI slop purge)
 - **Done, by role:** Scout (Reels & Repos) set the 20 AI slop signs to zero tolerance in `.claude/skills/unslop/references/signs-20.md` after Dimitri's purge request, covering the app, design canvases, mockups and videos (eyebrows, cream backgrounds, numbered captions, glows and mono labels now none). Findings sent to Build, Design and Video.
 
