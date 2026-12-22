@@ -198,3 +198,111 @@ describe("the hero in a page", () => {
     expect(links).toEqual(["/check", "/budget", "/budget", "/tools/credit-cards", "/budget"]);
   });
 });
+
+// Dimitri, Dec 22, 2026, 9:41 AM: "have it start just w the stacks and then the full name populate and fold in as a
+// fade ... the same background B roll on the website and the actual hero page of the app too".
+describe("the logo folds in from the stack, on the phone and the computer hero", () => {
+  const root = join(__dirname, "..");
+  const css = readFileSync(join(root, "app/globals.css"), "utf8");
+  const frames = (name: string) => css.match(new RegExp(`@keyframes ${name} \\{([^\\n]*)\\}\\n`))?.[1] ?? "";
+  const opacityAt = (name: string, stop: string) => {
+    const body = frames(name);
+    const hit = [...body.matchAll(/([\d%, ]+)\{ ([^}]*)\}/g)].find((m) => m[1].split(",").map((x) => x.trim()).includes(stop));
+    return Number(hit?.[2].match(/opacity: ([\d.]+)/)?.[1]);
+  };
+
+  it("starts as the five-layer stack alone, then the A and the rest of the name fade in", () => {
+    // The lockup's fourth frame is the block (the last morph frame); the first is the stacked A.
+    expect(opacityAt("logo-f4", "0%")).toBe(1);
+    expect(opacityAt("logo-f1", "0%")).toBe(0);
+    expect(opacityAt("logo-rest", "0%")).toBe(0);
+    expect(opacityAt("logo-f4", "100%")).toBe(0);
+    expect(opacityAt("logo-f1", "100%")).toBe(1);
+    expect(opacityAt("logo-rest", "100%")).toBe(1);
+    // The stack starts centred, then slides into the A's place beside "nna".
+    expect(frames("logo-slide")).toContain("translateX(var(--logo-fold-centre))");
+    expect(frames("logo-slide")).toMatch(/100% \{ transform: none; \}/);
+  });
+
+  it("takes 600 to 900 ms with an ease-out curve, once", () => {
+    const ms = Number(css.match(/--logo-fold: (\d+)ms;/)?.[1]);
+    expect(ms).toBeGreaterThanOrEqual(600);
+    expect(ms).toBeLessThanOrEqual(900);
+    expect(css).toMatch(/\.logo-fold-svg \{ animation: logo-slide var\(--logo-fold\) var\(--logo-fold-ease\) both; \}/);
+    expect(css).not.toMatch(/logo-(slide|rest|f\d) [^;]*infinite/);
+  });
+
+  it("both logos use the fold: the phone opening's and the computer hero's", () => {
+    const phone = readFileSync(join(root, "components/opening/OpeningPhone.tsx"), "utf8");
+    const page = readFileSync(join(root, "app/page.tsx"), "utf8");
+    expect(phone).toContain('<NameLockupSvg className="opening-logo-svg logo-fold-svg" />');
+    expect(page).toContain('<NameLockupSvg className="hero-name-svg logo-fold-svg" />');
+  });
+
+  it("Reduce motion shows the full name at once, with no movement, on both", () => {
+    const reduce = css.slice(css.indexOf("/* Reduce motion: one still on the phone"));
+    const block = reduce.slice(0, reduce.indexOf("\n}\n"));
+    expect(block).toContain(".logo-fold-svg, .logo-fold-svg .brand-rest, .logo-fold-svg .lockup-frame { animation: none; }");
+    // The computer hero keeps the name on screen, in its own row, rather than hiding it.
+    expect(block).toMatch(/\.hero-name \{ position: static;[^}]*animation: none; \}/);
+    expect(block).not.toMatch(/\.hero-name[^{]*\{[^}]*display: none/);
+  });
+
+  it("the lockup's A keeps the letters' baseline: the fold moves the whole drawing, never the A against the letters", () => {
+    expect(css).toMatch(/\.logo-fold-svg \.brand-rest \{[^}]*transform-origin: left bottom/);
+  });
+});
+
+describe("one background behind the phone opening and the computer hero", () => {
+  const root = join(__dirname, "..");
+
+  it("the page draws one stage with the one footage list; the phone and the hero draw no backdrop of their own", () => {
+    const page = readFileSync(join(root, "app/page.tsx"), "utf8");
+    expect(page.match(/<OpeningStage /g)).toHaveLength(1);
+    expect(page).toContain("<OpeningStage clips={OPENING_CLIPS} poster={OPENING_POSTER}");
+    expect(page.indexOf("<OpeningStage")).toBeLessThan(page.indexOf("<OpeningPhone"));
+    expect(page.indexOf("<OpeningHero")).toBeLessThan(page.indexOf("</OpeningStage>"));
+    for (const f of ["components/opening/OpeningPhone.tsx", "components/opening/OpeningHero.tsx"]) {
+      const src = readFileSync(join(root, f), "utf8");
+      expect(src, f).not.toMatch(/opening-backdrop|<video|OPENING_CLIPS/);
+    }
+  });
+
+  it("no video or image file ships yet: the still placeholder stands in", () => {
+    expect(OPENING_CLIPS).toEqual([]);
+  });
+});
+
+describe("the stage in a page", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const clip = { src: "/opening/test.mp4", type: "video/mp4" as const, source: "test", licence: "https://example.test/licence", checkedOn: "2026-12-22" };
+
+  async function mount(reduce: boolean) {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (q: string) => ({ matches: q.includes("reduced-motion") ? reduce : q.includes("max-width: 820px"), media: q, addEventListener() {}, removeEventListener() {} }),
+    });
+    const { OpeningStage } = await import("../components/opening/OpeningStage");
+    const r = render(OpeningStage, { clips: [clip], poster: null, labelledBy: "x", children: null });
+    await act(async () => {});
+    return r;
+  }
+
+  it("shows the still first, then the clip once the page has loaded, under one wash", async () => {
+    const r = await mount(false);
+    const backdrops = r.container.querySelectorAll(".opening > .opening-backdrop");
+    expect(backdrops).toHaveLength(1);
+    expect(r.container.querySelector(".opening-still")).not.toBeNull();
+    expect(r.container.querySelector(".opening-backdrop > .opening-wash:last-child")).not.toBeNull();
+    expect(r.container.querySelector("video")?.getAttribute("src")).toBe("/opening/test.mp4");
+  });
+
+  it("Reduce motion keeps the still: no clip", async () => {
+    const r = await mount(true);
+    expect(r.container.querySelector(".opening-still")).not.toBeNull();
+    expect(r.container.querySelector("video")).toBeNull();
+  });
+});

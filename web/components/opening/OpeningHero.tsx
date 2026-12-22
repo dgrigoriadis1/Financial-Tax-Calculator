@@ -7,7 +7,7 @@ import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { HERO_LAYERS, clampFan, fanStep, turnStep, wheelFan, type HeroLayer } from "@/lib/opening/hero";
 import { SAMPLE_PERSON, SAMPLE_PURCHASE, type SampleFigures } from "@/lib/opening/sample";
-import { LOGO_COLOURS, LOGO_INK, shade } from "@/lib/ui/brand";
+import { LOGO_COLOURS, LOGO_INK_ON_DARK, shade } from "@/lib/ui/brand";
 import { formatDay, formatMoney, formatMonth } from "@/lib/ui/money";
 
 type Copy = Dictionary["opening"];
@@ -17,9 +17,9 @@ const plain = (text: string) => text.split("{anna}").join("Anna");
 /** Where each layer's real tool lives, for the Reduce motion list. */
 const TOOL_HREF: Record<HeroLayer, string> = { check: "/check", payday: "/budget", budget: "/budget", cards: "/tools/credit-cards", goals: "/budget" };
 
-/** Layer colours, top to bottom: the logo's ink on top, then its four colours (never two the same in one stack). */
-const LAYER_FILL: Record<HeroLayer, string> = { check: LOGO_INK, payday: LOGO_COLOURS[3], budget: LOGO_COLOURS[2], cards: LOGO_COLOURS[1], goals: LOGO_COLOURS[0] };
-const LAYER_EDGE: Record<HeroLayer, string> = { check: shade(LOGO_INK, 0.5), payday: shade(LOGO_COLOURS[3], 0.8), budget: shade(LOGO_COLOURS[2], 0.8), cards: shade(LOGO_COLOURS[1], 0.8), goals: shade(LOGO_COLOURS[0], 0.8) };
+/** Layer colours, top to bottom: the logo's on-dark top bar (the hero sits on the footage), then its four colours (never two the same in one stack). */
+const LAYER_FILL: Record<HeroLayer, string> = { check: LOGO_INK_ON_DARK, payday: LOGO_COLOURS[3], budget: LOGO_COLOURS[2], cards: LOGO_COLOURS[1], goals: LOGO_COLOURS[0] };
+const LAYER_EDGE: Record<HeroLayer, string> = { check: shade(LOGO_INK_ON_DARK, 0.72), payday: shade(LOGO_COLOURS[3], 0.8), budget: shade(LOGO_COLOURS[2], 0.8), cards: shade(LOGO_COLOURS[1], 0.8), goals: shade(LOGO_COLOURS[0], 0.8) };
 
 /** The money check total waits for the card data; everything else is on the first paint. */
 function CheckTotal({ full, locale }: { full: Promise<SampleFigures>; locale: Locale }) {
@@ -97,8 +97,8 @@ function ViewLines({ id, o, base, full, locale }: { id: HeroLayer; o: Copy; base
 }
 
 /**
- * The computer website hero's stack (design hand-off step 10, Dec 22, 2026). No phone anywhere: "anna" large
- * and centred (app/page.tsx), the stacked A lifts out and becomes this five-layer stack on the right, the
+ * The computer website hero's stack (design hand-off step 10, Dec 22, 2026). No phone anywhere: the name logo
+ * folds in from the stack, large and centred (app/page.tsx), then steps aside for this five-layer stack on the right, the
  * slogan low on the left with Start and "I already use Anna" under it (shared with the phone opening).
  * Drag, scroll or the arrow keys turn the stack and fan its layers apart; each layer names its part with a sample figure for one made-up person, worked out by Anna's
  * engines. A layer opens into that tool's sample screen with "Make my own" and "Back to the stack".

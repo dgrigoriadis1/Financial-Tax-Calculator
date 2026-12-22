@@ -4,6 +4,7 @@ import { FirstRunLink } from "@/components/FirstRunLink";
 import { HomeStack } from "@/components/HomeStack";
 import { OpeningHero } from "@/components/opening/OpeningHero";
 import { OpeningPhone } from "@/components/opening/OpeningPhone";
+import { OpeningStage } from "@/components/opening/OpeningStage";
 import { RichText } from "@/components/RichText";
 import { todayIso } from "@/lib/budget/engine";
 import { loadCards } from "@/lib/cards/load";
@@ -27,10 +28,12 @@ export default async function HomePage() {
     <>
       {/* The first screen (design hand-off step 10). One section, two arrangements (globals.css, lib/ui/layout.ts):
           on phones and an iPad upright, the logo, the phone, then the words; elsewhere the computer hero, with
-          "anna" large, the words low on the left and the stack on the right. Start works from the first paint. */}
-      <section className="opening" aria-labelledby="opening-slogan">
-        <OpeningPhone o={t.opening} locale={locale} base={base} full={full} clips={OPENING_CLIPS} poster={OPENING_POSTER} />
-        <div className="hero-name" aria-hidden="true"><NameLockupSvg className="hero-name-svg" /></div>
+          the name large, the words low on the left and the stack on the right. Both sit on the same footage and
+          wash (OpeningStage), and both logos start as the stack and fold into the name. Start works from the
+          first paint. */}
+      <OpeningStage clips={OPENING_CLIPS} poster={OPENING_POSTER} labelledBy="opening-slogan">
+        <OpeningPhone o={t.opening} locale={locale} base={base} full={full} />
+        <div className="hero-name" aria-hidden="true"><NameLockupSvg className="hero-name-svg logo-fold-svg" /></div>
         <div className="opening-words">
           <h1 id="opening-slogan" className="opening-slogan">{t.brand.slogan}</h1>
           <div className="opening-actions">
@@ -40,7 +43,7 @@ export default async function HomePage() {
           <p className="opening-who"><RichText text={t.opening.sampleWho.split("{income}").join(formatMoney(SAMPLE_PERSON.income, locale))} /></p>
         </div>
         <OpeningHero o={t.opening} locale={locale} base={base} full={full} />
-      </section>
+      </OpeningStage>
       <p className="eyebrow">{t.home.eyebrow}</p>
       <h2>{t.home.heading}</h2>
       <p className="lead"><RichText text={t.home.lead} /></p>

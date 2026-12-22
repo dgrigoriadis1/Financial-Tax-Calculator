@@ -87,13 +87,31 @@ describe("the first screen's colours", () => {
     expect(contrast(token("opening-screen-anna")!, token("opening-screen-bg")!)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("the logo is 44 px tall and the wash sits on the footage only, never over the phone", () => {
-    expect(token("opening-logo-h")).toBe("44px");
+  it("the hero's quiet text keeps 4.5:1 on the dark opening too", () => {
+    expect(contrast(token("opening-muted")!, token("opening-bg")!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("opening-muted")!, "#2b2a2e")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the logo is about 60% of a phone's width, and the wash sits on the footage only, never over the phone", () => {
+    // Dimitri, Dec 22, 9:41 AM: "Bigger logo"; capped by height so everything still fits one screen.
+    expect(token("opening-logo-w")).toBe("min(60vw, 300px, 28svh)");
+    expect(css).toMatch(/\.opening-logo-svg \{[^}]*width: var\(--opening-logo-w\)/);
     expect(css).toMatch(/\.opening-wash \{ background: var\(--opening-wash\); \}/);
-    const phone = readFileSync(join(__dirname, "../components/opening/OpeningPhone.tsx"), "utf8");
-    // The wash is the backdrop's last layer, inside the backdrop; the phone comes after the backdrop, on top.
-    expect(phone.indexOf('className="opening-wash"')).toBeLessThan(phone.indexOf("</div>\n  );\n}\n\nfunction CheckScreen"));
-    expect(phone.indexOf("<Backdrop")).toBeLessThan(phone.indexOf('className="opening-device"'));
+    const stage = readFileSync(join(__dirname, "../components/opening/OpeningStage.tsx"), "utf8");
+    // The wash is the backdrop's last layer, inside the backdrop; the section's content comes after the backdrop, on top.
+    expect(stage.indexOf('className="opening-wash"')).toBeGreaterThan(stage.indexOf('className="opening-clip"'));
+    expect(stage.indexOf("<OpeningBackdrop")).toBeLessThan(stage.indexOf("{children}"));
     expect(css).not.toMatch(/\.opening-(device|screen)[^{]*\{[^}]*(backdrop-filter|filter: blur)/);
+  });
+
+  it("the footage is faded more: a stronger wash (at least 60% dark everywhere) and the footage itself at 60%", () => {
+    const wash = token("opening-wash")!;
+    const linear = wash.slice(wash.indexOf("linear-gradient"));
+    const alphas = [...linear.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].map((m) => Number(m[1]));
+    expect(alphas.length).toBe(3);
+    for (const a of alphas) expect(a).toBeGreaterThanOrEqual(0.6);
+    expect(wash).toContain("radial-gradient");
+    expect(token("opening-footage-opacity")).toBe("0.6");
+    expect(css).toMatch(/\.opening-poster, \.opening-clip \{[^}]*opacity: var\(--opening-footage-opacity\)/);
   });
 });

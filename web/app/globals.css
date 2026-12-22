@@ -176,11 +176,25 @@
      blurred. On a computer: the hero, "anna" large, then the five-layer stack on the right. */
   --opening-bg: #141414;
   --opening-still: radial-gradient(120% 70% at 50% 35%, #2b2a2e 0%, #18181b 55%, #0e0e10 100%);
-  --opening-wash: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.2) 45%, rgba(0, 0, 0, 0.65) 100%);
+  /* Dimitri, Dec 22, 9:41 AM: "have the background video faded a bit more". A stronger wash plus a vignette, and the
+     footage itself drawn at 60%, so the logo, the phone and the words stand out. The phone screen is never under it. */
+  --opening-wash: radial-gradient(130% 90% at 50% 40%, rgba(14, 14, 16, 0) 40%, rgba(14, 14, 16, 0.55) 100%), linear-gradient(180deg, rgba(14, 14, 16, 0.78) 0%, rgba(14, 14, 16, 0.62) 45%, rgba(14, 14, 16, 0.86) 100%);
+  --opening-footage-opacity: 0.6;
   --opening-ink: #ffffff;
+  /* Quiet text and hairlines on the dark opening (the computer hero's hint, labels and lines). */
+  --opening-muted: #c7c7cd;
+  --opening-line: rgba(255, 255, 255, 0.24);
   /* The word Anna on the dark opening: Anna red, lightened to keep 4.5:1 on the wash (tests/layout.test.ts). */
   --opening-anna: #f0a08e;
-  --opening-logo-h: 44px;
+  /* Dimitri, Dec 22, 9:41 AM: "Bigger logo". The name logo is about 60% of a 390 px phone's width (234 px, 72 px tall),
+     capped by the screen's height so the phone, the slogan and Start still fit one screen. */
+  --opening-logo-w: min(60vw, 300px, 28svh);
+  /* The logo's opening move (same note): the five-layer stack alone, centred, then it folds into the A of "Anna" as
+     "nna" fades in beside it. Once, on load; ease-out. Reduce motion shows the full name at once. */
+  --logo-fold: 900ms;
+  --logo-fold-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* How far the lockup starts to the right so the stack alone sits in the middle: half the width of "nna" (104 of 318 units). */
+  --logo-fold-centre: 32.7%;
   --opening-device-h: min(40svh, 380px);
   --opening-bezel: 6px;
   --opening-device-edge: #050506;
@@ -188,7 +202,10 @@
   --opening-screen-bg: #ffffff;
   --opening-screen-ink: #141414;
   --opening-screen-muted: #5a5a62;
+  --opening-screen-line: #e4e4e8;
   --opening-screen-anna: #a84f3c;
+  /* Square corners where the opening runs edge to edge (phones). */
+  --radius-none: 0;
   --radius-device: 32px;
   --radius-screen: 26px;
   --hero-name-h: 160px;
@@ -201,8 +218,8 @@
   --hero-tilt: 58deg;
   --hero-perspective: 900px;
   --hero-still-w: 220px;
-  --hero-intro: 1400ms;
-  --hero-intro-late: 900ms;
+  --hero-intro: 1900ms;
+  --hero-intro-late: 1300ms;
   /* An iPad held sideways (lib/ui/layout.ts): the pill centred and 420 px wide, the stacks list 360 px. */
   --pill-wide: 420px;
   --rail: 360px;
@@ -750,8 +767,15 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
    wash, the white logo, the phone, then the words, with Start above the floating pill. */
 .opening {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "words side";
-  gap: var(--space-8); align-items: end; overflow-x: clip;
-  min-height: calc(100svh - var(--bar-height) - 2 * var(--space-12)); margin-bottom: var(--space-12);
+  gap: var(--space-8); align-items: end; overflow: clip; isolation: isolate;
+  min-height: calc(100svh - var(--bar-height) - 2 * var(--space-12)); margin-bottom: var(--space-12); padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  /* The same footage and wash as the phone opening (Dimitri, Dec 22, 9:41 AM: "the same background B roll on the website
+     and the actual hero page of the app"), so the hero's words, links and lines turn light over it. */
+  background: var(--opening-bg); color: var(--opening-ink);
+  --ink: var(--opening-ink); --num: var(--opening-ink); --muted: var(--opening-muted); --line: var(--opening-line);
+  --accent: var(--opening-ink); --on-accent: var(--opening-bg); --focus: var(--opening-ink);
+  --anna-red-text: var(--opening-anna); --logo-top: var(--opening-ink);
 }
 .opening-art { display: none; }
 .opening-words { grid-area: words; position: relative; padding-bottom: var(--space-8); }
@@ -759,20 +783,26 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .opening-actions { display: flex; flex-wrap: wrap; gap: var(--gap-button); }
 .opening-who { margin: var(--space-4) 0 0; max-width: var(--measure-form); font-size: var(--text-sm); color: var(--muted); }
 
-/* The computer hero. The intro runs once on load, by time, never on scroll. */
+.logo-fold-svg { animation: logo-slide var(--logo-fold) var(--logo-fold-ease) both; }
+.logo-fold-svg .brand-rest { transform-box: fill-box; transform-origin: left bottom; animation: logo-rest var(--logo-fold) var(--logo-fold-ease) both; }
+.logo-fold-svg .lockup-frame:nth-of-type(1) { animation: logo-f1 var(--logo-fold) linear both; }
+.logo-fold-svg .lockup-frame:nth-of-type(2) { animation: logo-f2 var(--logo-fold) linear both; }
+.logo-fold-svg .lockup-frame:nth-of-type(3) { animation: logo-f3 var(--logo-fold) linear both; }
+.logo-fold-svg .lockup-frame:nth-of-type(4) { animation: logo-f4 var(--logo-fold) linear both; }
+/* The stack alone and centred for the first third, then it folds back through the morph frames into the stacked A
+   (block, morph-2, morph-1, the A) while "nna" fades in and unfolds beside it. The A's bars keep the letters' baseline. */
+@keyframes logo-slide { 0%, 30% { transform: translateX(var(--logo-fold-centre)); } 100% { transform: none; } }
+@keyframes logo-rest { 0%, 35% { opacity: 0; transform: translateX(-20%) scaleX(0.3); } 100% { opacity: 1; transform: none; } }
+@keyframes logo-f4 { 0%, 35% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes logo-f3 { 0%, 35% { opacity: 0; } 55% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@keyframes logo-f2 { 0%, 55% { opacity: 0; } 70% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes logo-f1 { 0%, 70% { opacity: 0; } 85%, 100% { opacity: 1; } }
+
+/* The computer hero. The intro runs once on load, by time, never on scroll: the logo folds in (above), holds, then
+   steps aside for the stack on the right. */
 .hero-name { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: var(--ink); animation: hero-name var(--hero-intro) var(--ease) forwards; }
 .hero-name-svg { height: var(--hero-name-h); width: auto; max-width: 100%; aspect-ratio: 318 / 97; overflow: visible; }
-.hero-name .brand-rest { animation: hero-rest var(--hero-intro) var(--ease) forwards; }
-.hero-name .lockup-frame:nth-of-type(1) { animation: hero-f1 var(--hero-intro) linear forwards; }
-.hero-name .lockup-frame:nth-of-type(2) { animation: hero-f2 var(--hero-intro) linear forwards; }
-.hero-name .lockup-frame:nth-of-type(3) { animation: hero-f3 var(--hero-intro) linear forwards; }
-.hero-name .lockup-frame:nth-of-type(4) { animation: hero-f4 var(--hero-intro) linear forwards; }
-@keyframes hero-name { 0%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(25%) scale(0.6); visibility: hidden; } }
-@keyframes hero-rest { 0%, 15% { opacity: 1; } 40%, 100% { opacity: 0; } }
-@keyframes hero-f1 { 0%, 25% { opacity: 1; } 35%, 100% { opacity: 0; } }
-@keyframes hero-f2 { 0%, 25% { opacity: 0; } 35% { opacity: 1; } 45%, 100% { opacity: 0; } }
-@keyframes hero-f3 { 0%, 35% { opacity: 0; } 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
-@keyframes hero-f4 { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
+@keyframes hero-name { 0%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(25%) scale(0.6); visibility: hidden; } }
 @keyframes hero-in { from { opacity: 0; transform: translateY(var(--space-4)); } }
 .hero-side { grid-area: side; position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-width: 0; animation: hero-in var(--dur-sheet) var(--ease) var(--hero-intro-late) both; }
 .hero-stage { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -825,8 +855,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .opening {
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--space-4); isolation: isolate; overflow: hidden;
     margin: calc(-1 * var(--space-12)) calc(-1 * var(--gutter)) var(--space-8); padding: var(--space-6) var(--gutter) calc(var(--pill-clearance) + env(safe-area-inset-bottom));
-    min-height: calc(100svh - var(--bar-height)); background: var(--opening-bg); color: var(--opening-ink); text-align: center;
-    --anna-red-text: var(--opening-anna);
+    min-height: calc(100svh - var(--bar-height)); border-radius: var(--radius-none); text-align: center;
   }
   .hero-name, .hero-side { display: none; }
   .opening-art { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
@@ -838,13 +867,15 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .btn.opening-start:focus-visible, .btn.opening-signin:focus-visible { outline: var(--focus-width) solid var(--opening-ink); outline-offset: var(--focus-offset); }
   .opening-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* One background for both arrangements (components/opening/OpeningStage.tsx): the still first, the clip once allowed,
+   then the wash over the footage only. */
 .opening-backdrop { position: absolute; inset: 0; z-index: -1; }
 .opening-still, .opening-wash { position: absolute; inset: 0; }
 .opening-still { background: var(--opening-still); }
 .opening-wash { background: var(--opening-wash); }
-.opening-poster, .opening-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.opening-poster, .opening-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--opening-footage-opacity); }
 .opening-logo { display: block; color: var(--opening-ink); --logo-top: var(--opening-ink); }
-.opening-logo-svg { display: block; height: var(--opening-logo-h); width: auto; aspect-ratio: 318 / 97; overflow: visible; }
+.opening-logo-svg { display: block; width: var(--opening-logo-w); height: auto; aspect-ratio: 318 / 97; overflow: visible; }
 .opening-device {
   flex: none; height: var(--opening-device-h); aspect-ratio: 9 / 19; max-width: 100%; padding: var(--opening-bezel);
   border-radius: var(--radius-device); background: var(--opening-device-edge); box-shadow: var(--opening-device-shadow);
@@ -852,6 +883,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .opening-screen {
   position: relative; height: 100%; overflow: hidden; border-radius: var(--radius-screen); text-align: left;
   background: var(--opening-screen-bg); color: var(--opening-screen-ink); --anna-red-text: var(--opening-screen-anna);
+  --ink: var(--opening-screen-ink); --num: var(--opening-screen-ink); --muted: var(--opening-screen-muted); --line: var(--opening-screen-line);
 }
 .opening-screen-tag { position: absolute; top: var(--space-3); right: var(--space-3); margin: 0; padding: 0 var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--opening-screen-muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--opening-screen-muted); }
 .opening-screen-page { position: absolute; top: var(--space-12); left: var(--space-3); right: var(--space-3); }
@@ -867,9 +899,13 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .opening-screen-page { transition: none; }
   .opening-clip, .opening-screen-page[data-page="check"] { display: none; }
   .opening-device .opening-screen-page[data-page="payday"] { opacity: 1; visibility: visible; }
-  .hero-name, .hero-stage, .hero-view { display: none; }
+  .hero-stage, .hero-view { display: none; }
   .hero-side { animation: none; }
   .hero-still { display: flex; }
+  /* The full name at once, no movement: on a computer it sits in its own row above the words and the still stack. */
+  .logo-fold-svg, .logo-fold-svg .brand-rest, .logo-fold-svg .lockup-frame { animation: none; }
+  .opening { grid-template-areas: "name name" "words side"; }
+  .hero-name { position: static; grid-area: name; justify-content: flex-start; animation: none; }
 }
 
 /* Reduce motion: every transition above becomes a plain fade or nothing. */

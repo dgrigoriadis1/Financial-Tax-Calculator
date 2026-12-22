@@ -14,6 +14,31 @@ async function seedIncome(page: Page) {
 }
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+/**
+ * The logo's fold at a given moment (Dimitri, Dec 22, 9:41 AM: "start just w the stacks and then the full name
+ * populate and fold in as a fade"): pauses the logo's animations at `ms` and reads the stacked A, the block and
+ * the rest of the name. `scope` picks the phone's logo or the computer hero's.
+ */
+async function logoAt(page: Page, scope: string, ms: number) {
+  return page.evaluate(
+    ([scope, ms]) => {
+      const svg = document.querySelector(`${scope} .logo-fold-svg`)!;
+      const running = document.getAnimations().filter((a) => {
+        const t = (a.effect as KeyframeEffect | null)?.target as Element | null;
+        return Boolean(t && (t === svg || svg.contains(t)));
+      });
+      for (const a of running) {
+        a.pause();
+        a.currentTime = ms;
+      }
+      const op = (el: Element) => Number(getComputedStyle(el).opacity);
+      const frames = [...svg.querySelectorAll(".lockup-frame")];
+      return { running: running.length, a: op(frames[0]), block: op(frames[3]), rest: op(svg.querySelector(".brand-rest")!) };
+    },
+    [scope, ms] as const,
+  );
+}
+
 for (const locale of ["en", "fr"] as const) {
   const t = DICT[locale];
   const o = t.opening;
@@ -39,9 +64,10 @@ for (const locale of ["en", "fr"] as const) {
       // No computer hero on a phone.
       await expect(page.locator(".hero-side")).toBeHidden();
 
-      // Top to bottom: logo (44 px tall), phone, slogan, Start; Start clear of the floating pill.
+      // Top to bottom: logo (about 60% of the screen's width), phone, slogan, Start; Start clear of the floating pill.
       const [l, d, s, st, pill] = [await box(page, ".opening-logo-svg"), await box(page, ".opening-device"), await slogan.boundingBox(), await start.boundingBox(), await box(page, ".tab-pill-bar")];
-      expect(Math.round(l.height)).toBe(44);
+      expect(Math.abs(l.width - 0.6 * 390)).toBeLessThanOrEqual(2);
+      expect(st!.y + st!.height).toBeLessThanOrEqual(844);
       expect(l.y + l.height).toBeLessThanOrEqual(d.y);
       expect(d.y + d.height).toBeLessThanOrEqual(s!.y);
       expect(s!.y + s!.height).toBeLessThanOrEqual(st!.y);
@@ -58,6 +84,37 @@ for (const locale of ["en", "fr"] as const) {
       await start.click();
       await expect(page).toHaveURL(/\/start$/);
       expect(errors).toEqual([]);
+    });
+
+    test("the logo starts as the stack alone, then the name fades and folds in, on the phone and on the computer", async ({ page }) => {
+      for (const [width, height, scope] of [[390, 844, ".opening-logo"], [1280, 800, ".hero-name"]] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/");
+        const start = await logoAt(page, scope, 0);
+        expect(start.running, scope).toBeGreaterThan(0);
+        expect(start, scope).toMatchObject({ a: 0, block: 1, rest: 0 });
+        const end = await logoAt(page, scope, 900);
+        expect(end, scope).toMatchObject({ a: 1, block: 0, rest: 1 });
+      }
+    });
+
+    test("one background, the same footage slot and wash, behind the phone opening and the computer hero", async ({ page }) => {
+      for (const [width, height] of [[390, 844], [1280, 800]] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/");
+        const backdrop = page.locator(".opening > .opening-backdrop");
+        await expect(backdrop, `${width}`).toHaveCount(1);
+        await expect(backdrop).toBeVisible();
+        await expect(backdrop.locator(".opening-wash")).toBeVisible();
+        // No footage ships yet: the still placeholder, and no video.
+        await expect(backdrop.locator(".opening-still")).toBeVisible();
+        await expect(page.locator("video")).toHaveCount(0);
+        await expect(page.locator(".opening")).toHaveCSS("color", "rgb(255, 255, 255)");
+      }
+      // The phone screen itself stays clear of the wash.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/");
+      await expect(page.locator(".opening-screen")).toHaveCSS("background-color", "rgb(255, 255, 255)");
     });
 
     test("on a phone the screen changes with each cut, about every 3 s: Payday, then Money check", async ({ page }) => {
@@ -79,6 +136,8 @@ for (const locale of ["en", "fr"] as const) {
       await expect(device).toHaveAttribute("data-screen", "payday");
       await expect(device.locator('[data-page="check"]')).toBeHidden();
       await expect(page.locator("video")).toHaveCount(0);
+      // The full name at once, nothing moving.
+      expect(await logoAt(page, ".opening-logo", 0)).toMatchObject({ running: 0, a: 1, block: 0, rest: 1 });
       await expectNoAxeProblems(page);
 
       // Data saver, with motion allowed: still one still.
@@ -171,7 +230,9 @@ for (const locale of ["en", "fr"] as const) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
       await expect(page.getByRole("group", { name: plain(o.stackLabel) })).toBeHidden();
-      await expect(page.locator(".hero-name")).toBeHidden();
+      // The full name shows at once, still, above the words.
+      await expect(page.locator(".hero-name")).toBeVisible();
+      expect(await logoAt(page, ".hero-name", 0)).toMatchObject({ running: 0, a: 1, block: 0, rest: 1 });
       const list = page.getByRole("list", { name: plain(o.stillLabel) });
       await expect(list).toBeVisible();
       await expect(list.getByRole("link")).toHaveCount(5);
