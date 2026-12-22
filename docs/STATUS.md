@@ -125,6 +125,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-22 (look backgrounds as in the design, 3.66)
+- **Done, by role:** Builder put the design pack's backgrounds into the app (Dimitri, Dec 22: the in-app backgrounds follow the design; the fun looks show the ElevenLabs paintings, not plain colours). Each main look has its faint motif (Stack Glass drafting lines, Stack Ice frost, Stack Liquid light through water, Stack Night street grid, Stack Ember heat contours), and Transit, Matchday, Arcade and Downtown Skyscraper show their faded paintings. Stack Liquid keeps its soft coloured light (his answer, Dec 22); the other looks' glows are gone. `npm run check` passes.
+- **Next:** the fun looks still only in the design (Hockey Rink, Library, Shopping Spree, Sugar Shack, Garden) come into the app with their tokens and paintings. Before launch, check ElevenLabs' free-plan terms for the paintings (docs/CREDITS.md).
+
 ### 2026-12-22 (AI slop purge, zero tolerance, 3.65)
 - **Done, by role:** Builder applied R&R's audit (Dimitri's reel is the same 20 signs; zero now, not fewer than three) and Design step 14. The home page has no eyebrow over its heading; setup and goals step counters are plain muted text. The Classic look's cream page and card are now a neutral off-white (#F4F4F6) and white, with a neutral line, and the Transit look's warm grey is neutral too. French copy drops "vraiment". `tests/no-slop.test.ts` now fails on cream colours, eyebrow labels and "vraiment". `npm run check` passes.
 - **Next:** the Liquid looks keep their soft coloured light behind pages; Design left that for Dimitri.

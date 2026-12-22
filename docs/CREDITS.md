@@ -26,3 +26,20 @@ people shown are not connected to Anna.
 | `opening-loop-wide-1280x720.mp4` | 8.4 s, 1.2 MB | Computer hero and an iPad sideways |
 | `opening-poster-phone-portrait-720x1280.jpg` | 104 KB | First frame, upright: shown first, and alone under Reduce motion or data saver |
 | `opening-poster-wide-1280x720.jpg` | 124 KB | First frame, wide: the same |
+
+## Look backgrounds (`web/public/looks/`)
+
+From the design pack (`anna-design/generator/motifs.py`), Dec 22, 2026. The main looks' motifs are drawn in code by
+the design team (SVG, no outside source). The fun looks' backgrounds are paintings the design thread made with
+ElevenLabs image generation (gpt-image-2.5-sunburst) on Dec 19 and 20, 2026, then faded (colour pulled back, low
+opacity, edges dissolving into the page) with `fade.py`. They were made on ElevenLabs' free plan: before Anna goes
+public, the team checks ElevenLabs' terms for that plan's use rights, or remakes them on a plan whose terms allow it.
+
+| File | Look | Made |
+| --- | --- | --- |
+| `glass.svg`, `ice.svg`, `liquid.svg`, `night.svg`, `ember.svg` | Stack Glass, Stack Ice, Stack Liquid, Stack Night, Stack Ember | Drawn in code (design team) |
+| `paint-transit.webp` | Montreal Transit | ElevenLabs, Dec 19, 2026, faded to 24% |
+| `paint-matchday.webp` | Matchday | ElevenLabs, Dec 19, 2026, faded to 12% |
+| `paint-arcade.webp` | Arcade | ElevenLabs, Dec 20, 2026, faded to 13% |
+| `paint-skyline.webp` | Downtown Skyscraper | ElevenLabs, Dec 19, 2026, faded to 25% |
+
