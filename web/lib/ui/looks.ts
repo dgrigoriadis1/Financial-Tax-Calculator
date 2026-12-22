@@ -159,6 +159,25 @@ const handoffLayers = (fills: string[], edges: string[], base: string) => ({
   layerEdges: edges.map((c) => over(c, base)),
 });
 
+/**
+ * Each look's own background, from the design pack (anna-design/generator/motifs.py; Dimitri, Dec 22:
+ * the backgrounds in the app follow the design). Main looks get a faint motif drawn as an SVG; the fun
+ * looks get their faded paintings, made with ElevenLabs on the design thread and faded in fade.py
+ * (docs/CREDITS.md). Files live in public/looks/ so the look CSS stays small. Stack Liquid keeps its soft
+ * coloured light (Dimitri, Dec 22: "Keep it"), the one exception to slop sign 11.
+ */
+export const BG = {
+  glass: "url('/looks/glass.svg') 0 0 / 140px 81px repeat",
+  ice: "url('/looks/ice.svg') center top / 1600px auto no-repeat",
+  liquid: "url('/looks/liquid.svg') center top / 1600px auto no-repeat",
+  night: "url('/looks/night.svg') center top / 1600px auto no-repeat",
+  ember: "url('/looks/ember.svg') left bottom / 1600px auto no-repeat",
+  transit: "url('/looks/paint-transit.webp') center top / max(100%, 1000px) auto no-repeat",
+  matchday: "url('/looks/paint-matchday.webp') center top / max(100%, 1000px) auto no-repeat",
+  arcade: "url('/looks/paint-arcade.webp') center top / max(100%, 1000px) auto no-repeat",
+  skyline: "url('/looks/paint-skyline.webp') center bottom / max(100%, 1000px) auto no-repeat",
+} as const;
+
 export const LOOKS: Record<LookId, LookTokens> = {
   classic: {
     dark: false, base: "#F4F4F6", card: "#FFFFFF", ink: "#1f2420", muted: "#5d6660", accent: "#1b3a2d", accentSoft: "#2c5442",
@@ -168,7 +187,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
-    dark: false, base: "#ECEBF0", card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
+    dark: false, base: "#ECEBF0", pageBg: `${BG.glass}, #ECEBF0`, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
     accent: "#141414", accentSoft: "#38363F", line: "#D2CFC8", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
     logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
     onAccent: "#FFFFFF", good: "#2E6B3C",
@@ -181,7 +200,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   ice: {
-    dark: false, base: "#EEF4FD", pageBg: "radial-gradient(420px 380px at 85% 0%, rgba(120,190,255,0.45), transparent 65%), linear-gradient(160deg, #F3F8FF 0%, #E3EEFB 100%)",
+    dark: false, base: "#EEF4FD", pageBg: `${BG.ice}, linear-gradient(160deg, #F3F8FF 0%, #E3EEFB 100%)`,
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
     headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
     headerGlass: "rgba(255,255,255,0.88)",
@@ -189,7 +208,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   liquid: {
     dark: true, base: "#1A1033",
-    pageBg: "radial-gradient(420px 380px at 15% 0%, rgba(255,95,160,0.35), transparent 65%), radial-gradient(420px 380px at 95% 30%, rgba(60,140,255,0.35), transparent 65%), linear-gradient(160deg, #1A1033 0%, #0B1630 100%)",
+    pageBg: `${BG.liquid}, ` + "radial-gradient(420px 380px at 15% 0%, rgba(255,95,160,0.35), transparent 65%), radial-gradient(420px 380px at 95% 30%, rgba(60,140,255,0.35), transparent 65%), linear-gradient(160deg, #1A1033 0%, #0B1630 100%)",
     card: "#2A2148", ink: "#FFFFFF", muted: "#E2DEF0", accent: "#FFFFFF", accentSoft: "#E2DEF0", line: "#463B6E", fieldBg: "#1F173D", fieldBorder: "#9C93C4",
     headerBg: "#2A2148", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFBE3C", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2A3A", noticeLine: "#6A5070",
     // The first screen (design hand-off, Dec 21, 2026: first_screen_StackLiquid). The page keeps the softer glows above:
@@ -205,7 +224,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   night: {
-    dark: true, base: "#101014", pageBg: "radial-gradient(400px 300px at 50% 100%, rgba(150,130,255,0.20), transparent 70%), #101014",
+    dark: true, base: "#101014", pageBg: `${BG.night}, #101014`,
     card: "#1C1C24", ink: "#F4F3F7", muted: "#B9B7C4", accent: "#F4F3F7", accentSoft: "#D8D6E0", line: "#34343F", fieldBg: "#14141A", fieldBorder: "#8A889A",
     headerBg: "#1C1C24", headerInk: "#F4F3F7", logo: "#FF8F7A", headerHover: "#C9BCFF", warn: "#FF9C8A", gold: "#E8C46A", noticeBg: "#2A2418", noticeLine: "#5A4A28",
     headerGlass: "rgba(22,22,28,0.86)",
@@ -213,7 +232,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   ember: {
     dark: true, base: "#1C0F0A",
-    pageBg: "radial-gradient(420px 380px at 20% 100%, rgba(255,110,50,0.30), transparent 65%), radial-gradient(380px 320px at 90% 10%, rgba(255,190,90,0.18), transparent 65%), linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)",
+    pageBg: `${BG.ember}, linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)`,
     card: "#2C1A12", ink: "#FFF4EC", muted: "#E6CDBE", accent: "#FFB25A", accentSoft: "#FFC47F", line: "#4A2E20", fieldBg: "#22130D", fieldBorder: "#A07A62",
     headerBg: "#2C1A12", headerInk: "#FFF4EC", logo: "#FF8F7A", headerHover: "#FFB25A", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2416", noticeLine: "#6A4428",
     headerGlass: "rgba(34,18,12,0.86)",
@@ -222,26 +241,26 @@ export const LOOKS: Record<LookId, LookTokens> = {
   // Fun themes. Original colours, no logos or club, transit or game marks.
   transit: {
     dark: false, base: "#F4F5F7",
-    pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, #F4F4F2",
+    pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, " + `${BG.transit}, #F4F5F7`,
     card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#E1E2E7", fieldBg: "#FFFFFF", fieldBorder: "#767676",
     headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
     ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false, "#1A1A1A"),
   },
   matchday: {
-    dark: false, base: "#EEF5EC", pageBg: "repeating-linear-gradient(90deg, #EEF5EC 0 64px, #E5EFE2 64px 128px)",
+    dark: false, base: "#EEF5EC", pageBg: `${BG.matchday}, #EEF5EC`,
     card: "#FFFFFF", ink: "#10240F", muted: "#3E5240", accent: "#1E6B2E", accentSoft: "#17562A", line: "#CFE0CB", fieldBg: "#FFFFFF", fieldBorder: "#6E8570",
     headerBg: "#1E6B2E", headerInk: "#FFFFFF", logo: "#FFD27A", headerHover: "#FFE08A", warn: "#9C3A20", gold: "#6B5410", noticeBg: "#FFF7DD", noticeLine: "#E6D49A",
     ...stackLayers(["#1E6B2E", "#7BB661", "#FFD27A", "#9CC9E8", "#FFFFFF"], "#EEF5EC", false, "#10240F"),
   },
   arcade: {
     dark: true, base: "#0D0B1E",
-    pageBg: "linear-gradient(rgba(92,242,214,0.06) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(255,122,217,0.06) 1px, transparent 1px) 0 0 / 24px 24px, #0D0B1E",
+    pageBg: `${BG.arcade}, #0D0B1E`,
     card: "#1A1733", ink: "#F5F3FF", muted: "#C9C4E8", accent: "#5CF2D6", accentSoft: "#8AF7E4", line: "#3A3566", fieldBg: "#120F28", fieldBorder: "#8C86C0",
     headerBg: "#1A1733", headerInk: "#F5F3FF", logo: "#FF7AD9", headerHover: "#FFE66D", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2440", noticeLine: "#544A80",
     ...stackLayers(["#5CF2D6", "#FF7AD9", "#FFE66D", "#8C86C0", "#F5F3FF"], "#0D0B1E", true, "#F5F3FF"),
   },
   skyline: {
-    dark: true, base: "#0E1420", pageBg: "linear-gradient(180deg, #0E1420 0%, #1B2436 100%)",
+    dark: true, base: "#0E1420", pageBg: `${BG.skyline}, linear-gradient(180deg, #0E1420 0%, #1B2436 100%)`,
     card: "#1A2232", ink: "#F2F5FA", muted: "#B8C2D4", accent: "#FFC857", accentSoft: "#FFD98A", line: "#2F3A50", fieldBg: "#121A28", fieldBorder: "#8592AA",
     headerBg: "#1A2232", headerInk: "#F2F5FA", logo: "#FF8F7A", headerHover: "#FFC857", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#2A2618", noticeLine: "#5A4A28",
     ...stackLayers(["#FFC857", "#FF8F7A", "#7FB3FF", "#B8C2D4", "#F2F5FA"], "#0E1420", true, "#F2F5FA"),

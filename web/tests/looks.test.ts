@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { contrast, DEFAULT_LOOK, isLookId, LOOK_IDS, lookExtraVars, lookPairs, LOOKS, looksCss, mix, nameOnLayers, over } from "../lib/ui/looks";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { BG, contrast, DEFAULT_LOOK, isLookId, LOOK_IDS, lookExtraVars, lookPairs, LOOKS, looksCss, mix, nameOnLayers, over } from "../lib/ui/looks";
 
 describe("looks", () => {
   it("Stack Glass is the default and it's light (Dimitri, Dec 19)", () => {
@@ -27,8 +29,9 @@ describe("looks", () => {
       cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
       barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)",
     });
-    // The hand-off's page is one flat colour; no decorative gradient.
-    expect(LOOKS.glass.pageBg).toBeUndefined();
+    // The page is its flat colour under the design canvas's faint drafting lines (motifs.py blueprint); no gradient.
+    expect(LOOKS.glass.pageBg).toBe(`${BG.glass}, #ECEBF0`);
+    expect(LOOKS.glass.pageBg).not.toMatch(/gradient/);
     // Layer 1 is rgba(170,150,255,0.55) laid over #ECEBF0.
     expect(LOOKS.glass.layers[0]).toBe(over("rgba(170,150,255,0.55)", "#ECEBF0"));
     const v = lookExtraVars(LOOKS.glass);
@@ -92,5 +95,31 @@ describe("looks", () => {
     expect(isLookId("ember")).toBe(true);
     expect(isLookId("matchday")).toBe(true);
     expect(isLookId("bold")).toBe(false);
+  });
+});
+
+// Dimitri, Dec 22: the backgrounds in the app follow the design (motifs and the ElevenLabs paintings),
+// and Stack Liquid keeps its soft coloured light, the only look that does.
+describe("look backgrounds follow the design pack", () => {
+  const files = readdirSync(join(__dirname, "../public/looks"));
+  it("every main look but Classic has its motif, and every fun look its painting, as a file in public/looks", () => {
+    for (const id of ["glass", "ice", "liquid", "night", "ember"] as const) {
+      expect(LOOKS[id].pageBg).toContain(BG[id]);
+      expect(files).toContain(`${id}.svg`);
+    }
+    for (const id of ["transit", "matchday", "arcade", "skyline"] as const) {
+      expect(LOOKS[id].pageBg).toContain(BG[id]);
+      expect(files).toContain(`paint-${id}.webp`);
+    }
+    expect(LOOKS.classic.pageBg).toBeUndefined();
+  });
+  it("each background ends on the look's own page colour or a tone of it, so text contrast holds where the image fades", () => {
+    for (const id of LOOK_IDS) {
+      const bg = LOOKS[id].pageBg;
+      if (bg) expect(bg).toMatch(/(#[0-9A-Fa-f]{6}|linear-gradient\(160deg, #[0-9A-Fa-f]{6} 0%, #[0-9A-Fa-f]{6} 100%\)|linear-gradient\(180deg, #[0-9A-Fa-f]{6} 0%, #[0-9A-Fa-f]{6} 100%\))$/);
+    }
+  });
+  it("only Stack Liquid keeps a soft coloured light (radial gradient) behind the page", () => {
+    expect(LOOK_IDS.filter((id) => /radial-gradient/.test(LOOKS[id].pageBg ?? ""))).toEqual(["liquid"]);
   });
 });
