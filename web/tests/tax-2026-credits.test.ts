@@ -9,6 +9,14 @@ describe("2026 credits checked against official pages", () => {
     expect(quebecWorkPremium(12620, 12620, 2025)).toBeCloseTo(1185.52, 2);
   });
 
+  // Finances Québec, 2027 parameters (Table 3, read Dec 22, 2026): up to
+  // $1,244.91, reduced above $13,132; it no longer carries the 2026 figures.
+  it("uses the 2027 Québec work premium", () => {
+    expect(quebecWorkPremium(13132, 13132, 2027)).toBeCloseTo(1244.91, 2);
+    expect(quebecWorkPremium(13132, 14132, 2027)).toBeCloseTo(1244.91 - 100, 2);
+    expect(quebecWorkPremium(2400, 2400, 2027)).toBe(0);
+  });
+
   // Manitoba: up to $625 for 2026, $575 for 2025.
   it("uses Manitoba's 2026 renters credit", () => {
     const base = { ...EMPTY_INPUTS, province: "MB" as const, employment: 30000, provCredits: { rent: 9000 } };

@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sameOrigin, takeSlot, visitorKey } from "@/lib/security/limits";
-import { oauthMethod } from "@/lib/settings/sign-in-methods";
+import { oauthMethod, providerRedirect } from "@/lib/settings/sign-in-methods";
+import { supabaseUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -35,8 +36,10 @@ export async function requestMagicLink(_prev: SignInState, formData: FormData): 
       email: email.data,
       options: { emailRedirectTo: `${origin}/auth/callback` },
     });
-    // Same answer whether or not the address has an account, so nobody can probe for members.
-    return error && error.status !== 429 ? { status: "error", email: typed } : { status: "sent", email: email.data };
+    // Same answer whether or not the address has an account, so nobody can probe for members. That
+    // includes "signup_disabled", which Supabase gives only for an address with no account if new
+    // accounts are ever switched off there.
+    return error && error.status !== 429 && error.code !== "signup_disabled" ? { status: "error", email: typed } : { status: "sent", email: email.data };
   } catch {
     // Sign-in service unreachable or waking up: say so and keep the address.
     return { status: "error", email: typed };
@@ -47,16 +50,27 @@ export async function requestMagicLink(_prev: SignInState, formData: FormData): 
  * Starts a sign-in with a provider such as Google or Apple, only if lib/settings/sign-in-methods.ts
  * has it switched on. None is today, so every call goes back to the sign-in page. The provider
  * returns to /auth/callback, which finishes it like an email link.
+ *
+ * Security review, Dec 22, 2026 (docs/SECURITY-LAUNCH.md): the method must be switched on; the
+ * request must come from a page on this site, with its Origin header; it takes a sign-in slot like
+ * the email link, so a script can't use it to hammer Supabase; and the only place it sends anyone
+ * is the authorize address Supabase gave back for that provider (`providerRedirect`).
  */
 export async function signInWithProvider(formData: FormData): Promise<void> {
-  const method = oauthMethod(String(formData.get("method") ?? ""));
-  const supabase = method ? await createClient().catch(() => null) : null;
+  const method = oauthMethod(String(formData.get("method") ?? "").slice(0, 32));
+  if (!method) redirect(PROVIDER_FAILED);
   const h = await headers();
-  if (!method || !supabase || !sameOrigin(h)) redirect("/sign-in?link=provider");
+  if (!sameOrigin(h, true)) redirect(PROVIDER_FAILED);
+  const supabase = await createClient().catch(() => null);
+  if (!supabase) redirect(PROVIDER_FAILED);
+  if (!(await takeSlot(supabase, "sign_in", visitorKey(h)))) redirect("/sign-in?link=wait");
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const { data, error } = await supabase.auth
-    .signInWithOAuth({ provider: method.provider, options: { redirectTo: `${origin}/auth/callback` } })
+    .signInWithOAuth({ provider: method.provider, options: { redirectTo: `${origin}/auth/callback`, skipBrowserRedirect: true } })
     .catch(() => ({ data: { url: null }, error: true }));
-  if (error || !data.url) redirect("/sign-in?link=provider");
-  redirect(data.url);
+  const target = error ? null : providerRedirect(data?.url, supabaseUrl, method.provider);
+  if (!target) redirect(PROVIDER_FAILED);
+  redirect(target);
 }
+
+const PROVIDER_FAILED = "/sign-in?link=provider";

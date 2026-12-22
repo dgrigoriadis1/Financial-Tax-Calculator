@@ -27,6 +27,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <>
           {link === "expired" && <p className="notice" role="status">{t.auth.linkExpired}</p>}
           {link === "provider" && <p className="notice" role="status">{t.auth.providerFailed}</p>}
+          {link === "wait" && <p className="notice" role="status">{t.auth.wait}</p>}
           {emailAvailable() && (
             <>
               <p className="muted">{t.auth.body}</p>

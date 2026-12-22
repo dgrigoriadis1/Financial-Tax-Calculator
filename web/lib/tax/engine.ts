@@ -269,12 +269,17 @@ export const QC_WORK_PREMIUM = { exclusion: 2400, rate: 0.116, max: 1185.52, thr
  * System for 2026, Nov 2025): first $2,400 excluded, up to $1,207.33 for a
  * person living alone, reduced above $12,808 of family income; 11.6% is the
  * rate that reaches that maximum at that threshold, and the 10% reduction is
- * carried from 2025. 2027 isn't in the calculator; it carries 2026.
+ * carried from 2025. 2027 (Finances Québec, Parameters of the Personal Income
+ * Tax System for 2027, Table 3, read Dec 22, 2026, which also repeats the 2026
+ * figures): first $2,400 still excluded, up to $1,244.91, reduced above
+ * $13,132; ($13,132 - $2,400) x 11.6% = $1,244.91, so the rate is unchanged.
+ * Until Dec 22, 2026 Anna carried the 2026 figures into 2027.
+ * https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTEN_IncomeTax2027.pdf
  */
 export const QC_WORK_PREMIUM_BY_YEAR: Record<TaxYear, typeof QC_WORK_PREMIUM> = {
   2025: QC_WORK_PREMIUM,
   2026: { exclusion: 2400, rate: 0.116, max: 1207.33, threshold: 12808, reduction: 0.1 },
-  2027: { exclusion: 2400, rate: 0.116, max: 1207.33, threshold: 12808, reduction: 0.1 },
+  2027: { exclusion: 2400, rate: 0.116, max: 1244.91, threshold: 13132, reduction: 0.1 },
 };
 
 export function quebecWorkPremium(workIncome: number, familyIncome: number, year: TaxYear = DEFAULT_TAX_YEAR): number {
@@ -292,7 +297,7 @@ export function quebecWorkPremium(workIncome: number, familyIncome: number, year
  */
 export const MB_RENTERS_CREDIT_MAX = 575;
 
-/** By tax year: $575 for 2025, $625 for 2026 (same Manitoba page). 2027 carries 2026. */
+/** By tax year: $575 for 2025, $625 for 2026 (same Manitoba page, re-read Dec 22, 2026, which announces no 2027 change). 2027 carries 2026. */
 export const MB_RENTERS_BY_YEAR: Record<TaxYear, number> = { 2025: 575, 2026: 625, 2027: 625 };
 
 /** Income where the last bracket starts. */

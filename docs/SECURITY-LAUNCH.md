@@ -43,6 +43,16 @@ Settings only Dimitri can change, or that need his yes. Each is a yes/no or a fe
 | D8 | Backups | Pick option 1 or 2 under "Backups and alerts" | Item 20 |
 
 
+## Review, Dec 22, 2026: provider sign-in and shared-budget refusals
+
+Tester and security pass (TECHNICAL 3.44). Tests: `web/tests/sign-in-security.test.ts`, `web/tests/shared-security.test.ts`, `web/e2e/phone-sweep.spec.ts`.
+
+- **Provider sign-in (`signInWithProvider`), fixed.** Refused every method unless `available` is true (good; all are off today). Gaps fixed: it followed whatever address Supabase's client returned, now only `<Supabase URL>/auth/v1/authorize?provider=<that provider>` over https (`providerRedirect`), so it can't become an open redirect; it allowed a post with no Origin, now the Origin must be there and match (`sameOrigin(h, true)`); it had no rate limit, now it takes a sign-in slot like the email link and sends people to `/sign-in?link=wait` ("wait 10 minutes") when they're used up.
+- **Email link, hardened.** Supabase's `signup_disabled` answer (only given for an address with no account, if new accounts were ever switched off) now gets the same "sent" as every other address, so the form can't be used to check who has an account.
+- **Shared-budget refusals, no leak found.** A made-up, used or expired invite gets the same sentence as a malformed one; changing access for someone outside your own shared budget is a plain error; someone in no shared budget only learns that they're in none. Invites go by link, never by email, so no message can reveal whether an address has an account.
+- **Invite codes, fixed.** The database checks every code (hash, unused, not expired). The server action tested only the code's text form, so a list holding a valid-looking code passed the shape check; it now accepts text only (same for member ids and the remembered invite).
+- **Drafts on the device, fixed.** The shared-budget draft holds only the budget id, the saved time and the cleaned shared items: no invite code, email or session. Deleting the account now also removes it and the feedback draft. Accepted as designed: after a plain sign-out both stay on the device (as Your details do) so an ended sign-in loses nothing; another account on the same device never sees them in the app.
+
 ## Backups and alerts
 
 Checked Dec 21, 2026 against Supabase's backups page (https://supabase.com/docs/guides/platform/backups): Supabase backs up Pro, Team and Enterprise projects daily (Pro keeps 7 days). Free projects get no automatic backup; Supabase recommends a regular `supabase db dump` kept somewhere else.
