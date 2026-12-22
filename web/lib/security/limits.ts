@@ -36,11 +36,13 @@ export function visitorKey(h: Headers, now: Date = new Date()): string {
  * refuses server actions from another site; this repeats the check where it
  * matters most, so a change in the framework can't quietly drop it. A missing
  * Origin (an old browser, or a plain form post some browsers send without one)
- * is allowed: the other limits still apply.
+ * is allowed: the other limits still apply. `requireOrigin` refuses a missing Origin too, for
+ * actions that send the person to another site (a provider sign-in), where every browser that can
+ * run Anna sends one.
  */
-export function sameOrigin(h: Headers): boolean {
+export function sameOrigin(h: Headers, requireOrigin = false): boolean {
   const origin = h.get("origin");
-  if (!origin) return true;
+  if (!origin) return !requireOrigin;
   const host = h.get("x-forwarded-host") ?? h.get("host");
   if (!host) return false;
   try {

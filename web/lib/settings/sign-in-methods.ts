@@ -14,7 +14,7 @@
  */
 export type SignInMethodId = "email" | "google" | "apple" | "passkey";
 
-type OAuthProvider = "google" | "apple";
+export type OAuthProvider = "google" | "apple";
 
 export type SignInMethod =
   | { id: "email"; kind: "email"; available: boolean }
@@ -49,4 +49,25 @@ export function oauthMethods(methods: readonly SignInMethod[] = SIGN_IN_METHODS)
 /** The switched-on provider sign-in with this id, or null. The server checks every request with this. */
 export function oauthMethod(id: string, methods: readonly SignInMethod[] = SIGN_IN_METHODS) {
   return oauthMethods(methods).find((m) => m.id === id) ?? null;
+}
+
+/**
+ * The address to send a person to after asking Supabase to start a provider sign-in, or null when
+ * it isn't one we trust. `signInWithOAuth` builds `<Supabase URL>/auth/v1/authorize?provider=...`;
+ * anything else (another host, another path, another provider, plain http on a live site) is
+ * refused, so this action can never be used to bounce someone to a site of an attacker's choosing.
+ */
+export function providerRedirect(url: unknown, supabaseUrl: string, provider: OAuthProvider): string | null {
+  if (typeof url !== "string" || url.length > 4096) return null;
+  try {
+    const base = new URL(supabaseUrl);
+    const target = new URL(url);
+    if (base.protocol !== "https:" || target.protocol !== "https:") return null;
+    if (target.origin !== base.origin || target.username || target.password) return null;
+    if (target.pathname !== "/auth/v1/authorize") return null;
+    if (target.searchParams.get("provider") !== provider) return null;
+    return target.href;
+  } catch {
+    return null;
+  }
 }
