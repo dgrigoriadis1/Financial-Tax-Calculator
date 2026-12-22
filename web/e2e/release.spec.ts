@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers";
 import { DICT, PAGES, useLocale, watchErrors, type Locale } from "./helpers";
 
 // The release test (docs/RESILIENCE.md, "Release test"; backlog item 27; Dimitri, Dec 21, 2026:

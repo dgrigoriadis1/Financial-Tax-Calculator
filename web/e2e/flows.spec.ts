@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { DEFAULT_STACKS, STACK_IDS } from "../lib/dashboard/stacks";
 import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors } from "./helpers";
 

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./helpers";
 import { DICT, expectNoAxeProblems, plain, useLocale, watchErrors, type Locale } from "./helpers";
 
 // Setup part 2 and full-screen tools (Dimitri, Dec 21, 2026; design hand-off step 4, items 4 to 6):

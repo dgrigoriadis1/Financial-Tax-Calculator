@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test } from "./helpers";
 import { LOOK_IDS } from "../lib/ui/looks";
 import { PAGES, expectNoAxeProblems, useLocale } from "./helpers";
 

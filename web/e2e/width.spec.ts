@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./helpers";
 import { PAGES, useLocale } from "./helpers";
 
 // Design direction, Dec 19: never a horizontal scroll, on any device width.
