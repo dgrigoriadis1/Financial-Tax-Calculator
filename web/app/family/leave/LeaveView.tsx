@@ -20,14 +20,13 @@ import {
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-const num = (v: string) => {
-  const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 /** Parental leave pay planner: month-by-month take-home on leave and what to set aside before it. */
 export function LeaveView({ t, locale }: { t: Dictionary; locale: Locale }) {

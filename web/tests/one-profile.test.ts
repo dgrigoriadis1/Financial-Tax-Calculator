@@ -31,6 +31,7 @@ const BROWSER_STORAGE: Record<string, string> = {
   "components/LookPicker.tsx": "look and colour preferences, not money",
   "lib/ui/HideAmounts.tsx": "the hide-amounts switch, not money",
   "components/WasThisUseful.tsx": "which tools were already counted this visit (sessionStorage), no amounts",
+  "lib/household/draft.ts": "unsaved shared-budget changes, kept on this device only until saved (docs/RESILIENCE.md cases 12 and 14)",
 };
 
 /** Files allowed to set cookies, and why. */

@@ -15,6 +15,7 @@ import { MAX_ASSETS, type AssetKind, type Asset } from "../networth/engine";
 import { MAX_DEBTS, type Debt, type DebtKind, type Profile } from "../profile/schema";
 import type { Transaction } from "../statement/parse";
 import { toLinked, withLinked } from "../profile/source";
+import { cleanText } from "../security/text";
 
 export const ACCOUNT_TYPES = [
   "chequing", "savings", "tfsa", "rrsp", "fhsa", "resp", "investment", "crypto",
@@ -77,7 +78,7 @@ export interface Mapped {
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const clean = (s: string) => s.replace(/[<>]/g, "").trim().slice(0, 40);
+const clean = (s: string) => cleanText(s, 40);
 const money = (n: number) => (Number.isFinite(n) ? r2(Math.abs(n)) : 0);
 
 /**
@@ -147,7 +148,7 @@ export function spendingFrom(transactions: ProviderTransaction[], ownAccountName
   return transactions
     .filter((t) => t.currency.toUpperCase() === "CAD" && t.amount < 0 && /^\d{4}-\d{2}-\d{2}$/.test(t.date))
     .filter((t) => !own.some((n) => t.description.toLowerCase().includes(n)))
-    .map((t) => ({ date: t.date, description: t.description.replace(/[<>]/g, "").trim().slice(0, 80), amount: r2(-t.amount) }));
+    .map((t) => ({ date: t.date, description: cleanText(t.description, 80), amount: r2(-t.amount) }));
 }
 
 /** A sample with made-up accounts and purchases, to test the layer end to end. Never real data. */

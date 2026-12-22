@@ -8,6 +8,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { TableScroll } from "@/components/TableScroll";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -26,10 +27,8 @@ export function CurrencyCost({ t, locale }: { t: Dictionary; locale: Locale }) {
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
   const pct = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(v / 100);
   const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
   const ownPct = own.trim() === "" ? undefined : Number(own.replace(",", "."));
   const rows = useMemo(() => compareFx(yearly, size, ownPct), [yearly, size, ownPct]);
 

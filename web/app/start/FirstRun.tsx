@@ -194,6 +194,8 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
 
       {step === "help" && (
         <>
+          {/* The slogan on the first screen (Dimitri, Dec 21, 2026: "for now just put “Offering a helping hand, wherever the stack takes you”"). */}
+          <p className="slogan">{t.brand.slogan}</p>
           {title(s.helpHeading)}
           <fieldset>
             <legend className="muted">{s.helpHint}</legend>
@@ -235,7 +237,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
         <>
           {title(s.goalCostHeading, "goal-cost-hint", <RichText text={fill(s.goalCostHint, { goal: goal.name })} />)}
           <label htmlFor="goal-cost">{`${g.target}: ${goal.name}`}</label>
-          <MoneyInput id="goal-cost" locale={locale} value={goal.target} onChange={(n) => setGoal(goal.id, { target: n })} describedBy="goal-cost-hint" />
+          <MoneyInput id="goal-cost" locale={locale} value={goal.target} onChange={(n) => setGoal(goal.id, { target: n })} describedBy="goal-cost-hint" cappedNote={t.limits.amountCapped} />
           {nav({ label: s.next, onClick: forward })}
         </>
       )}
@@ -244,7 +246,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
         <>
           {title(s.goalSavedHeading, "goal-saved-hint", <RichText text={s.goalSavedHint} />)}
           <label htmlFor="goal-saved">{`${g.saved}: ${goal.name}`}</label>
-          <MoneyInput id="goal-saved" locale={locale} value={goal.saved} onChange={(n) => setGoal(goal.id, { saved: n })} describedBy="goal-saved-hint" />
+          <MoneyInput id="goal-saved" locale={locale} value={goal.saved} onChange={(n) => setGoal(goal.id, { saved: n })} describedBy="goal-saved-hint" cappedNote={t.limits.amountCapped} />
           {nav({ label: s.next, onClick: forward })}
         </>
       )}
@@ -337,7 +339,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
         <>
           {title(s.payHeading, "pay-hint", <RichText text={s.payHint} />)}
           <label htmlFor="pay">{s.payLabel}</label>
-          <MoneyInput id="pay" locale={locale} value={profile.income} onChange={(n) => update({ income: n })} describedBy="pay-hint" />
+          <MoneyInput id="pay" locale={locale} value={profile.income} onChange={(n) => update({ income: n })} describedBy="pay-hint" cappedNote={t.limits.amountCapped} />
           {nav({ label: s.next, onClick: forward })}
         </>
       )}
@@ -361,7 +363,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
         <>
           {title(s.rrspHeading, "rrsp-hint", <RichText text={s.rrspHint} />)}
           <label htmlFor="rrsp">{s.rrspLabel}</label>
-          <MoneyInput id="rrsp" locale={locale} value={profile.rrsp} onChange={(n) => update({ rrsp: n })} describedBy="rrsp-hint" />
+          <MoneyInput id="rrsp" locale={locale} value={profile.rrsp} onChange={(n) => update({ rrsp: n })} describedBy="rrsp-hint" cappedNote={t.limits.amountCapped} />
           {nav({ label: s.next, onClick: forward })}
         </>
       )}

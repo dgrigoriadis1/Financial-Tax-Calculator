@@ -32,6 +32,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Statement upload `/budget/statement` | statement file | Never stored, by design | Kept: only the monthly totals the person applies go to profile `spend` |
 | Statement upload | categories changed by merchant | Profile (`merchantCategories`) | Already in the profile |
 | Shared budget `/budget/shared` | household costs, members, nicknames, invites | `households`, `household_members` tables | Kept separate: several people, each with their own row rules (RLS); not one person's profile |
+| Shared budget, unsaved changes (Dec 22) | the shared items typed since the last Save | This browser only (`anna_shared_draft`, `lib/household/draft.ts`) | Kept: a draft of someone else's shared data, dropped once saved, discarded or access ends; offered back after a close or reload (docs/RESILIENCE.md cases 12 and 14) |
 | Calendar feed | private feed token | `calendar_feeds` table | Kept separate: a secret link, not a figure |
 | Net worth `/net-worth` | accounts, target mix, monthly history | Profile (`assets`, `targetMix`, `worthHistory`) | Already in the profile |
 | Net worth | "where new money goes" amount, a past month being typed | Component state | Kept: a what-if and a form draft |

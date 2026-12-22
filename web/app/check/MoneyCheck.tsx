@@ -9,7 +9,7 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
 import { DERIVED } from "@/lib/profile/source";
-import { formatMoney } from "@/lib/ui/money";
+import { formatMoney, typedAmount } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { SpendCategory } from "@/lib/cards/engine";
 import type { LoadedCard } from "@/lib/cards/load";
@@ -54,10 +54,8 @@ export function MoneyCheck({ t, locale, cards }: { t: Dictionary; locale: Locale
   const pctRate = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 100);
   const dateLong = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
 
   return (
     <div>

@@ -15,6 +15,7 @@ import { buildPlan, todayIso, hasPay } from "@/lib/budget/engine";
 import { hasBudget } from "@/lib/budget/schema";
 import { runRoom, tfsaRoomNeverContributed } from "@/lib/room/engine";
 import { CHECKED_ON, DATES_SOURCE, FHSA_SOURCE, LIMITS_SOURCE } from "@/lib/room/limits";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -47,10 +48,8 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
   const money = useMasked((n: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n));
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 1 }).format(n);
   const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
   const budgetLine = (cover: number) =>
     monthlyLeftover > 0 ? (
       <p>{fill(r.budgetCover, { monthly: money(monthlyLeftover), cover: money(cover) })}</p>

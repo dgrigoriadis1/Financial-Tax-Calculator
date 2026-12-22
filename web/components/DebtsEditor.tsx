@@ -8,11 +8,10 @@ import { useProfile } from "@/lib/profile/ProfileProvider";
 import { withLinked } from "@/lib/profile/source";
 import { DEBT_KINDS, MAX_DEBTS, type Debt, type DebtKind } from "@/lib/profile/schema";
 import { nextStatementDate, overallUtilization, utilization, UTILIZATION_SOURCE } from "@/lib/credit/engine";
+import { typedAmount } from "@/lib/ui/money";
 
-const num = (raw: string) => {
-  const v = Number(raw);
-  return Number.isFinite(v) && v > 0 ? v : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 /** The profile's cards and loans, shared by Next $1,000 and the net worth page. */
 export function DebtsEditor({ t, locale = "en" }: { t: Dictionary; locale?: "en" | "fr" }) {

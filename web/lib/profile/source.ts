@@ -10,6 +10,7 @@
 import { z } from "zod";
 import type { Dictionary, Locale } from "../i18n/dictionaries";
 import { formatDay } from "../ui/money";
+import { cleanText } from "../security/text";
 
 export interface Linked {
   /** The account's name at the provider, like "RBC chequing". */
@@ -23,7 +24,7 @@ const AT = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{
 /** Reads a stored mark; anything malformed is dropped, so an old or edited profile still loads. */
 export const linkedSchema = z
   .object({
-    from: z.string().transform((s) => s.replace(/[<>]/g, "").trim().slice(0, 40)),
+    from: z.string().transform((s) => cleanText(s, 40)),
     at: z.string().regex(AT),
   })
   .refine((l) => l.from !== "")

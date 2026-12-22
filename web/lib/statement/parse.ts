@@ -10,6 +10,7 @@
  * spending amount in each row rather than expecting one layout.
  */
 import { SPEND_CATEGORIES, type MonthlySpend, type SpendCategory } from "../cards/engine";
+import { cleanText } from "../security/text";
 
 export const MAX_FILE_BYTES = 2_000_000;
 export const MAX_ROWS = 5000;
@@ -245,13 +246,13 @@ export function categorize(description: string): SpendCategory {
 
 /** A merchant name for grouping: digits, store numbers and extra spaces removed. */
 export function merchantKey(description: string): string {
-  return description
+  const key = description
     .toUpperCase()
     .replace(/#\s*\d+|\b\d{3,}\b|\*+\S*/g, " ")
     .replace(/\b(QC|ON|BC|AB|MB|SK|NS|NB|PE|NL|CA|CAN)\b\s*$/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 40);
+    .trim();
+  return cleanText(key, 40);
 }
 
 export interface Merchant {
@@ -318,7 +319,8 @@ export function monthlyByCategory(summary: StatementSummary): MonthlySpend {
 export const MAX_REMEMBERED = 100;
 
 /** A merchant name as remembered: what merchantKey makes, never the "other merchants" row. */
-export const isRememberableMerchant = (key: string) => key.length > 0 && key.length <= 40 && key !== "…" && key !== "?" && !/[<>]/.test(key);
+// A key must already be clean text (no invisible characters or half emoji), so a saved profile never holds one the database refuses.
+export const isRememberableMerchant = (key: string) => key.length > 0 && key.length <= 160 && key !== "…" && key !== "?" && !/[<>]/.test(key) && cleanText(key, 40) === key;
 
 /**
  * The category choices to keep after a statement is applied: earlier ones,

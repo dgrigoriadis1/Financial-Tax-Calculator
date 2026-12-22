@@ -8,6 +8,7 @@ import { breakEven, CPP, cppTotal, OAS, PENSIONS_CHECKED_ON, QPP_SOURCE, timingT
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { TableScroll } from "@/components/TableScroll";
+import { typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -26,10 +27,8 @@ export function PensionTiming({ t, locale }: { t: Dictionary; locale: Locale }) 
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
   const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
 
   const result = useMemo(() => timingTable({ cppAt65, yearsInCanada: years, otherIncome: other, untilAge: until }), [cppAt65, years, other, until]);
   // The age the table counts to: the engine keeps it between 71 and 105, so the words match the table while someone types.

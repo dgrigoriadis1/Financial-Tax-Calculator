@@ -11,7 +11,7 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
 import { DERIVED } from "@/lib/profile/source";
-import { formatMoney } from "@/lib/ui/money";
+import { formatMoney, typedAmount } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { SPEND_CATEGORIES } from "@/lib/cards/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -86,10 +86,8 @@ export function LivingBudget({ t, locale }: { t: Dictionary; locale: Locale }) {
   const dateName = (d: string) => humanDate(d, locale, { relative: false });
   const dateLong = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
   const pct = (n: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 0 }).format(n);
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
 
   const setBudget = (change: Partial<Budget>) => update({ budget: { ...budget, ...change } });
   const setBill = (id: string, change: Partial<Bill>) => setBudget({ bills: budget.bills.map((x) => (x.id === id ? { ...x, ...change } : x)) });

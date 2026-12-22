@@ -8,7 +8,7 @@ import { reinsert, UndoToast, useUndo } from "@/components/UndoToast";
 import { RichText } from "@/components/RichText";
 import { Figure } from "@/components/Figure";
 import { TYPED, worthSource } from "@/lib/profile/source";
-import { formatMoney } from "@/lib/ui/money";
+import { formatMoney, typedAmount } from "@/lib/ui/money";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { ASSET_KINDS, INVESTMENT_KINDS, MAX_ASSETS, feeCheck, netWorth, type Asset, type AssetKind } from "@/lib/networth/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -24,10 +24,8 @@ import { TableScroll } from "@/components/TableScroll";
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
-const num = (raw: string) => {
-  const v = Number(raw);
-  return Number.isFinite(v) && v > 0 ? v : 0;
-};
+// Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+const num = typedAmount;
 
 export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
   const w = t.worth;

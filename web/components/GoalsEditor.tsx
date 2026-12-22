@@ -5,7 +5,7 @@ import { MAX_GOAL_MONTHS, goalPlan, plusMonths } from "@/lib/goals/engine";
 import { GOAL_KINDS, GOAL_PACES, MAX_GOALS, type Goal, type GoalKind, type GoalPace } from "@/lib/goals/schema";
 import { newId } from "@/lib/budget/schema";
 import { useMasked } from "@/lib/ui/HideAmounts";
-import { formatMoney, formatMonth, numberLocale } from "@/lib/ui/money";
+import { formatMoney, formatMonth, numberLocale, typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -48,10 +48,8 @@ export function GoalsEditor({ t, locale, today, goals, onChange, onRemove, payda
   const monthNames = Array.from({ length: 12 }, (_, i) =>
     new Intl.DateTimeFormat(numberLocale(locale), { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, i, 1))),
   );
-  const num = (raw: string) => {
-    const v = Number(raw);
-    return Number.isFinite(v) && v > 0 ? v : 0;
-  };
+  // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
+  const num = typedAmount;
   const set = (id: string, change: Partial<Goal>) => onChange(goals.map((x) => (x.id === id ? { ...x, ...change } : x)));
   const setKind = (goal: Goal, kind: GoalKind) => {
     // A name still at a kind's default follows the new kind; a name the person typed stays.
