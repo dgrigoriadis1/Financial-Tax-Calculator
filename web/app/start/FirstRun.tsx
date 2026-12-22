@@ -145,7 +145,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
 
   return (
     <section aria-labelledby="first-run-step">
-      <p className="eyebrow">{fill(s.step, { n: String(at + 1), total: String(steps.length) })}</p>
+      <p className="step-count">{fill(s.step, { n: String(at + 1), total: String(steps.length) })}</p>
 
       {step === "help" && (
         <>

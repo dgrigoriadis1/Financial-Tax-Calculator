@@ -69,7 +69,7 @@ for (const locale of ["en", "fr"] as Locale[]) {
       const rrsp = rrspPart({ province: "ON", income: 70000, rrsp: 5000, spend: {}, currentCard: "none" });
       const payday = takeHome("ON", 70000).net / 26;
       const next = () => page.getByRole("button", { name: s.next, exact: true }).click();
-      const stepIs = (n: number, total: number) => expect(page.locator("section[aria-labelledby='first-run-step'] > .eyebrow")).toHaveText(s.step.replace("{n}", String(n)).replace("{total}", String(total)));
+      const stepIs = (n: number, total: number) => expect(page.locator("section[aria-labelledby='first-run-step'] > .step-count")).toHaveText(s.step.replace("{n}", String(n)).replace("{total}", String(total)));
       const field = (name: string) => page.getByRole("textbox", { name, exact: true });
 
       await page.goto("/start");
