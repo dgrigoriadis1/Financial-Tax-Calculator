@@ -187,11 +187,12 @@ for (const locale of ["en", "fr"] as Locale[]) {
       const [foundY, payY] = await Promise.all([found.boundingBox(), paydayLine.boundingBox()]);
       expect(foundY!.y).toBeLessThan(payY!.y);
       await expect(page.getByRole("link", { name: s.resultOpen })).toHaveAttribute("href", "/check");
-      await expect(page.getByRole("link", { name: s.resultHome })).toHaveAttribute("href", "/");
+      await expect(page.getByRole("link", { name: s.resultHome })).toHaveAttribute("href", "/dashboard");
       await expectNoAxeProblems(page);
 
-      // Everything went into the one profile: the dashboard reads it.
+      // Everything went into the one profile: the dashboard reads it. The quick tour comes first (e2e/tour.spec.ts).
       await page.goto("/dashboard");
+      await page.getByRole("dialog", { name: t.tour.steps.stacks.title }).getByRole("button", { name: t.tour.skip }).click();
       const stacks = page.getByRole("region", { name: t.stacks.label });
       for (const name of [plain(t.dash.foundTitle), t.dash.payTitle, t.dash.monthTitle, t.dash.profileTitle, t.dash.roomTitle, t.stacks.names.cards, t.worth.dashTitle, t.stacks.names.pension]) {
         await expect(stacks.getByRole("heading", { name, exact: true })).toBeVisible();

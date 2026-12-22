@@ -5,6 +5,7 @@ import { Card } from "@/components/Card";
 import { DownloadDetails } from "@/components/DownloadDetails";
 import { GoalsIntro } from "@/components/GoalsIntro";
 import { RichText } from "@/components/RichText";
+import { TourReplay } from "@/components/TourReplay";
 import { getDictionary } from "@/lib/i18n/server";
 import { signInRows } from "@/lib/settings/sign-in-methods";
 import { getUser } from "@/lib/supabase/server";
@@ -67,6 +68,7 @@ export default async function SettingsPage() {
       rows: [
         { id: "look", label: s.lookLabel, detail: s.displayBody, action: link("/profile#display", s.displayLink) },
         { id: "stacks", label: s.stacksLabel, detail: s.stacksBody, action: link("/dashboard", s.stacksLink) },
+        { id: "tour", label: s.tourLabel, detail: s.tourBody, action: <TourReplay label={s.tourReplay} /> },
         {
           id: "language",
           label: s.languageLabel,

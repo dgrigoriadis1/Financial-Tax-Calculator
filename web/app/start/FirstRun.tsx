@@ -20,6 +20,7 @@ import { useMyShared } from "@/lib/household/SharedProvider";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { SETUP_CARDS, SETUP_HOUSING, SETUP_INVEST, SETUP_SHARES, type SetupAnswers } from "@/lib/profile/setup";
 import { DERIVED } from "@/lib/profile/source";
+import { tourAfterSetup } from "@/lib/profile/tour";
 import { PROVINCES, PROVINCE_CODES } from "@/lib/tax/provinces";
 import { CURRENT_TAX_YEAR, CURRENT_TAX_YEAR_READ_ON } from "@/lib/tax/years";
 import { useMasked } from "@/lib/ui/HideAmounts";
@@ -100,7 +101,8 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
   const back = () => go(steps[Math.max(at - 1, 0)]);
 
   const finishPlan = () => {
-    update({ stacks: firstRunStacks(profile.stacks, stacksOn) });
+    // Setup ends here: Home shows the quick tour next (components/Tour.tsx), unless it was already seen.
+    update({ stacks: firstRunStacks(profile.stacks, stacksOn), tour: tourAfterSetup(profile.tour) });
     forward();
   };
 
@@ -369,7 +371,7 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
             ) : null}
             <div className="btn-row align-end">
               <button type="button" className="btn secondary" onClick={back}>{s.back}</button>
-              <Link href="/">{s.resultHome}</Link>
+              <Link href="/dashboard">{s.resultHome}</Link>
               <Link className="btn" href="/check">{s.resultOpen}</Link>
             </div>
           </>

@@ -16,6 +16,7 @@ import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
 import { Figure } from "@/components/Figure";
 import { GoalsIntro } from "@/components/GoalsIntro";
+import { Tour } from "@/components/Tour";
 import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
@@ -452,10 +453,14 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
 
   return (
     <div>
+      {/* Right after setup: the quick tour first, then the goal questions (setup part 2). */}
+      <Tour t={t} />
       <GoalsIntro t={t} locale={locale} place="home" />
       <section aria-labelledby="stacks-heading">
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
+        {/* What the quick tour's first and last tips light up (components/Tour.tsx). */}
+        <div data-tour="stacks">
         <div className="stacks-nav">
           <span className="stacks-layers" aria-hidden="true">
             {shown.map((id, i) => (
@@ -492,6 +497,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             );
           })}
         </div>
+        </div>
         {suggestions.length > 0 && (
           <p className="muted">
             <RichText text={st.suggested} />{" "}
@@ -509,7 +515,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         )}
         <details className="add-menu">
           {/* The add-a-stack button: its plus turns into a close mark and the menu grows from it (transitions doc, row 5, plain). */}
-          <summary className="btn secondary btn-small btn-icon">
+          <summary className="btn secondary btn-small btn-icon" data-tour="arrange">
             <Icon name="plus" className="add-plus" />
             {st.arrange}
           </summary>
