@@ -23,6 +23,7 @@ const PAGES = [
   "/settings",
   "/tools/benefits",
   "/tools/credit-cards",
+  "/tools/credit-score",
   "/tools/rate-change",
   "/tools/savings-room",
   "/tools/tax-calculator",

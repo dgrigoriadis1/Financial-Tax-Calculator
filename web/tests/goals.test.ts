@@ -4,7 +4,7 @@ import { EMPTY_BUDGET, type Budget } from "../lib/budget/schema";
 import { splitPaycheque } from "../lib/budget/split";
 import { DEFAULT_STACKS, EMPTY_STACKS, firstRunStacks, stacksFor } from "../lib/dashboard/stacks";
 import { checkGoals, extraMonths, goalPlan, goalsMonthly, monthsUntil, plusMonths } from "../lib/goals/engine";
-import { parseGoals, type Goal } from "../lib/goals/schema";
+import { GOAL_NOTE_MAX, cleanGoalNote, parseGoals, type Goal } from "../lib/goals/schema";
 import { EMPTY_PROFILE, hasDetails, parseProfile } from "../lib/profile/schema";
 
 // Goals (Dimitri, Dec 21, 2026): goals 1 to 10 years out, met "aggressively" or landing
@@ -164,5 +164,38 @@ describe("first run: answers to stacks", () => {
   it("saves the stacks left on as the person's own choice", () => {
     const prefs = firstRunStacks({ ...EMPTY_STACKS, hidden: ["next"] }, ["next", "pay"]);
     expect(prefs).toEqual({ order: ["next", "pay"], hidden: [], custom: true, snoozed: {} });
+  });
+});
+
+// Idea 29 (Dimitri, Dec 21, 2026): "Explain your goal in a few words", kept short so Anna can process it.
+describe("a goal's write-in", () => {
+  it("is optional: goals saved before it existed load exactly as before, with no note", () => {
+    const [old] = parseGoals([goal({})]);
+    expect(old).toEqual(goal({}));
+    expect("note" in JSON.parse(JSON.stringify(old))).toBe(false);
+    expect(parseProfile({ goals: [goal({})] }).goals[0].note).toBeUndefined();
+  });
+
+  it("keeps a few words, cleaned like every other short text, and cuts at the limit without splitting an emoji", () => {
+    expect(GOAL_NOTE_MAX).toBe(80);
+    expect(parseGoals([goal({ note: "Two weeks in Japan next spring" })])[0].note).toBe("Two weeks in Japan next spring");
+    expect(cleanGoalNote("  <b>Japan</b>\n\tin   spring")).toBe("bJapan/b in spring");
+    expect(cleanGoalNote("x".repeat(500))).toHaveLength(80);
+    const cut = cleanGoalNote(`${"a".repeat(79)}👨‍👩‍👧`);
+    expect(cut.endsWith("👨‍👩‍👧")).toBe(true);
+    expect(cleanGoalNote(`${"a".repeat(80)}👍`)).toBe("a".repeat(80));
+  });
+
+  it("drops a note that is empty, only spaces or not text, and never drops the goal for it", () => {
+    for (const note of ["", "   ", 42, null, { a: 1 }, ["x"]]) {
+      const [g] = parseGoals([{ ...goal({}), note }]);
+      expect(g.id).toBe("g1");
+      expect(g.note).toBeUndefined();
+    }
+  });
+
+  it("stays in the one profile when it's saved and read back", () => {
+    const saved = JSON.parse(JSON.stringify(parseProfile({ goals: [goal({ note: "Down payment in Verdun" })] })));
+    expect(parseProfile(saved).goals[0].note).toBe("Down payment in Verdun");
   });
 });

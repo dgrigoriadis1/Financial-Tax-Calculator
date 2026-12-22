@@ -24,6 +24,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Student loan check | monthly payment | Profile (`studentLoanPayment`) | Already in the profile |
 | Rate change `/tools/rate-change` | variable-rate debt | Profile (`variableDebt`) | Already in the profile |
 | Next $1,000 `/tools/next-1000` | debts, budget | Profile | Already in the profile |
+| Credit picture `/tools/credit-score` (Dec 22) | missed payments, oldest account, applications in 12 months, own score with source and date; cards and limits | Profile (`credit`; cards and limits in `debts`) | New fields in the profile; nothing kept elsewhere |
 | Next $1,000 | the amount to place ($1,000 by default) | Component state | Kept: a what-if |
 | Pension timing `/tools/pension-timing` | CPP at 65, years in Canada, other retirement income, age to plan to | Was component state only | **Moved** to profile `pensions` |
 | Capital gains `/tools/capital-gains` | trade file | Never stored, by design | Kept: read in the browser and dropped (privacy) |
@@ -41,7 +42,7 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Family `/family` | children, RESP | Profile (`household`, `guard.resp`) | Already in the profile |
 | Parental leave `/family/leave` | start date, plan, who's on leave, weeks, employer top-up | Was component state only | **Moved** to profile `leave`. "Add the gap to my budget" still writes the planned cost to profile `budget` |
 | Dashboard `/dashboard` | which stacks show and their order | Profile (`stacks`) | Already in the profile |
-| Goals: first run `/start` and Your goals on `/budget` (Dec 21) | each goal's name, kind, cost, saved so far, month, pace | Profile (`goals`) | New field; the budget, paycheque split, dashboard plan and savings room read it. Profiles saved before it load with no goals |
+| Goals: first run `/start` and Your goals on `/budget` (Dec 21) | each goal's name, kind, cost, saved so far, month, pace, and its write-in in a few words (`note`, Dec 22, idea 29) | Profile (`goals`) | New field; the budget, paycheque split, dashboard plan and savings room read it. Profiles saved before it load with no goals |
 | First run `/start` | what you want help with, stacks to start | Profile (`stacks`); the answers themselves aren't kept | Only the stacks they start are saved |
 | First run `/start` setup questions (Dec 21, step 3 part 2; Dec 22 change) | pays with a credit card, rents or owns (`setup.housing`: rent, mortgage, owned, family), investments or a work pension, shares costs | Profile (`setup`) | The dashboard's suggestions read it. `setup.housing` is new on Dec 22 and reads as unanswered for profiles saved before it (`parseSetup`). "Who lives with you" (`setup.family`) is no longer asked; old answers still read, and otherwise it comes from `household`, which Benefits and Family edit |
 | Setup part 2, Home card and `/settings` (Dec 22) | what you want from Anna, how far ahead you plan, what's next and its cost, pace, done or put off | Profile (`aims`); a goal picked there goes to `goals`, the pace to each goal, the stack order to `stacks` | New field. The internal profile the answers point to is never stored: it's worked out from `aims` when the stacks are ordered |

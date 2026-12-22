@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TAB_IDS, tabFor } from "../components/TabPill";
+import { TAB_IDS, pillHidden, tabFor } from "../components/TabPill";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Icon } from "../components/Icon";
 import { en, fr } from "../lib/i18n/dictionaries";
 
 // The floating tab bar on phones (Dimitri, Dec 22, 2026: "This floating pill idea is pretty cool. It's not
@@ -56,5 +59,26 @@ describe("floating tab bar", () => {
     expect(css).toMatch(/body \{ padding-bottom: calc\(var\(--pill-clearance\) \+ env\(safe-area-inset-bottom\)\); \}/);
     expect(css).toMatch(/transition: transform var\(--dur-pill\) var\(--ease\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{ \.tab-pill-ink, \.tab-pill-tab \{ transition: none; \} \}/);
+  });
+
+  it("no pill on setup, sign-in or joining a shared budget, or any page under them; every other page keeps it", () => {
+    for (const path of ["/start", "/start/", "/sign-in", "/sign-in/check", "/auth/callback", "/budget/shared/join", "/budget/shared/join/abc"]) {
+      expect(pillHidden(path), path).toBe(true);
+    }
+    for (const path of ["/", "/dashboard", "/budget", "/budget/shared", "/check", "/tools/rate-change", "/profile", "/faq", "/starter", "/sign-in-help"]) {
+      expect(pillHidden(path), path).toBe(false);
+    }
+    // Hidden after every hook runs, so the hooks keep the same order on every page.
+    expect(src.indexOf("if (pillHidden(pathname)) return null;")).toBeGreaterThan(src.lastIndexOf("useEffect("));
+    // No room is kept under the page for a pill that isn't there.
+    expect(css).toMatch(/body:not\(:has\(\.tab-pill\)\) \{ padding-bottom: env\(safe-area-inset-bottom\); \}/);
+  });
+
+  it("the Tools icon's four squares have rounded corners (rx 1.5, as on the canvas)", () => {
+    const svg = renderToStaticMarkup(createElement(Icon, { name: "grid" }));
+    const d = svg.match(/ d="([^"]+)"/)![1];
+    const squares = d.split("M").filter(Boolean);
+    expect(squares).toHaveLength(4);
+    for (const sq of squares) expect(sq.match(/a1\.5 1\.5 0 0 1|A1\.5 1\.5 0 0 1/g)).toHaveLength(4);
   });
 });

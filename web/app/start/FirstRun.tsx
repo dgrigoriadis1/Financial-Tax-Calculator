@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SignInForm } from "@/app/sign-in/SignInForm";
 import { Figure } from "@/components/Figure";
+import { GoalNoteInput } from "@/components/GoalNoteInput";
 import { newGoal } from "@/components/GoalsEditor";
 import { MoneyInput } from "@/components/MoneyInput";
 import { RichText } from "@/components/RichText";
@@ -118,6 +119,13 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
     }
     if (goals.length >= MAX_GOALS) return;
     const fresh = newGoal(t, today, kind);
+    update({ goals: [...goals, fresh] });
+    setEditing(fresh.id);
+  };
+  const writeNote = (note: string) => {
+    if (goal) return setGoal(goal.id, { note });
+    if (note.trim() === "" || goals.length >= MAX_GOALS) return;
+    const fresh = { ...newGoal(t, today), note };
     update({ goals: [...goals, fresh] });
     setEditing(fresh.id);
   };
@@ -239,6 +247,8 @@ export function FirstRun({ t, locale, signedIn, canSave, cards }: { t: Dictionar
               ))}
             </div>
           </fieldset>
+          {/* Idea 29: the goal in a few words, another way to make it precise. Typing first starts a goal of the kind "Something else". */}
+          <GoalNoteInput id="goal-note" t={t} className="goal-note" value={goal?.note ?? ""} onChange={writeNote} />
           {nav({ label: s.next, onClick: () => (goal ? go("goalCost") : skipKind()) }, skipKind)}
         </>
       )}

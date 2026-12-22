@@ -54,6 +54,7 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
                   { href: "/tools/credit-cards", label: t.nav.creditCards },
                   { href: "/tools/rate-change", label: t.nav.rateChange },
                   { href: "/tools/next-1000", label: t.nav.next1000 },
+                  { href: "/tools/credit-score", label: t.nav.creditScore },
                   { href: "/tools/pension-timing", label: t.nav.pensionTiming },
                   { href: "/net-worth", label: t.nav.netWorth },
                   { href: "/family", label: t.family.title },
