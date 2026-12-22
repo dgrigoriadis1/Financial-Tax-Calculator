@@ -9,7 +9,7 @@ import { DICT, plain, test } from "./helpers";
 // CI has no account, so the page is made to believe it is signed in: the layout's flight data for
 // the profile holder is rewritten to `signedIn: true` (nothing else on the page changes), and every
 // server action (reading and saving the account's profile) is answered with an error by a route
-// intercept. That is the failed account save this spec checks.
+// intercept that drops the connection. That is the failed account save this spec checks.
 
 const t = DICT.en;
 const CHECKED_KEY = "anna_profile_checked";
@@ -18,7 +18,10 @@ async function signedInWithFailingAccount(page: Page) {
   await page.route("**/*", async (route) => {
     const req = route.request();
     if (req.method() === "POST" && req.headers()["next-action"]) {
-      await route.fulfill({ status: 500, body: "account unavailable" });
+      // A dropped connection, as when offline or the service is asleep. A 500 with a plain-text body
+      // isn't a server action answer, and Next can treat it as a reason to reload the page rather than
+      // a failed call, so the page never reaches the "couldn't read the account" state.
+      await route.abort("failed");
       return;
     }
     if (req.resourceType() !== "document") return route.fallback();
