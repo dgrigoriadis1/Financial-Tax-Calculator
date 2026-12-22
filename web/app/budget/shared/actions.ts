@@ -131,7 +131,7 @@ export async function saveShared(raw: unknown, seenUpdatedAt: string): Promise<S
 
 /** Lets a member change the shared items, or makes them look only. One person always keeps it up. */
 export async function setMemberCanEdit(memberId: string, allowed: boolean): Promise<ActionResult> {
-  if (!/^[0-9a-f-]{36}$/i.test(String(memberId ?? ""))) return refused("error");
+  if (typeof memberId !== "string" || !/^[0-9a-f-]{36}$/i.test(memberId)) return refused("error");
   const can = await ready(true);
   if ("ok" in can) return can;
   const { error } = await can.supabase.rpc("set_member_can_edit", { member: memberId, allowed: allowed === true });
@@ -177,7 +177,9 @@ export async function joinHousehold(token: string, nickname: string): Promise<Ac
   const { supabase, user } = await getUser();
   if (!supabase) return refused("error");
   if (!user) return refused("signedOut");
-  if (!INVITE_TOKEN.test(token)) return refused("inviteUsed");
+  // A string of the exact shape only: an array like ["<64 hex>"] would pass a test on its text form.
+  // The database checks the token's hash, that it's unused and that it hasn't run out.
+  if (typeof token !== "string" || !INVITE_TOKEN.test(token)) return refused("inviteUsed");
   const { error } = await supabase.rpc("join_household", { raw_token: token, my_nickname: nicknameSchema.parse(String(nickname ?? "")) });
   (await cookies()).delete(JOIN_COOKIE);
   if (error) return refused(refusalFrom(error.message));
@@ -187,7 +189,8 @@ export async function joinHousehold(token: string, nickname: string): Promise<Ac
 
 /** Signed out: keep the invite for one hour while the person signs in. */
 export async function rememberInviteAndSignIn(formData: FormData) {
-  const token = String(formData.get("token") ?? "");
+  const raw = formData.get("token");
+  const token = typeof raw === "string" ? raw : "";
   if (INVITE_TOKEN.test(token)) {
     (await cookies()).set(JOIN_COOKIE, token, {
       path: "/",

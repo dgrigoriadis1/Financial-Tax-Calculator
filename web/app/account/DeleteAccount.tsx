@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { dropFeedbackDraft } from "@/lib/feedback/draft";
+import { dropDraft } from "@/lib/household/draft";
 import { PROFILE_STORAGE_KEY } from "@/lib/profile/schema";
 import { settle } from "@/lib/ui/safe";
 import { deleteMyAccount } from "./actions";
@@ -29,6 +31,9 @@ export function DeleteAccount({ t }: { t: Dictionary }) {
         } catch {
           // Storage blocked: nothing kept here to remove.
         }
+        // The shared budget's unsaved changes and a half-written feedback message go too: the account is gone.
+        dropDraft();
+        dropFeedbackDraft();
         window.location.assign("/");
       });
     }, 6000);
