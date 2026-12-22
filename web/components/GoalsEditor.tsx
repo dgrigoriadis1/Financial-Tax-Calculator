@@ -4,6 +4,7 @@ import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { MAX_GOAL_MONTHS, goalPlan, plusMonths } from "@/lib/goals/engine";
 import { GOAL_KINDS, GOAL_PACES, MAX_GOALS, type Goal, type GoalKind, type GoalPace } from "@/lib/goals/schema";
 import { newId } from "@/lib/budget/schema";
+import { GoalNoteInput } from "./GoalNoteInput";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { formatMoney, formatMonth, numberLocale, typedAmount } from "@/lib/ui/money";
 
@@ -37,7 +38,8 @@ interface Props {
 
 /**
  * Goals as a short form, one row of fields per goal, each with the monthly set-aside it becomes.
- * Used on the first run (/start) and in the living budget; both write to the shared profile.
+ * Used in the living budget (/budget), where goals are added, edited and made vaguer or more precise at any
+ * time after setup (idea 29), and every change writes to the shared profile.
  */
 export function GoalsEditor({ t, locale, today, goals, onChange, onRemove, paydaysPerYear, showPace = true }: Props) {
   const g = t.goals;
@@ -94,6 +96,7 @@ export function GoalsEditor({ t, locale, today, goals, onChange, onRemove, payda
                 {g.name}
                 <input type="text" maxLength={60} value={goal.name} onChange={(e) => set(goal.id, { name: e.target.value })} />
               </label>
+              <GoalNoteInput id={`goal-note-${goal.id}`} t={t} className="goal-note" value={goal.note ?? ""} onChange={(note) => set(goal.id, { note })} />
               <label>
                 {g.target}
                 <input type="number" inputMode="decimal" min={0} step={100} value={goal.target || ""} onChange={(e) => set(goal.id, { target: num(e.target.value) })} />

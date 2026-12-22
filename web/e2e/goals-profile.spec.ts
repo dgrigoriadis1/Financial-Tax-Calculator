@@ -423,3 +423,49 @@ test("budget goals: a new pace changes the monthly amount and the landing month;
   await expect(page.getByLabel(g.target)).toHaveValue("12000");
   await expect(page.getByLabel(/^Pace/)).toHaveValue("aggressive");
 });
+
+// Idea 29 (Dimitri, Dec 21, 2026): "Explain your goal in a few words", in setup and later in Your goals.
+test("goal write-in: a few words in setup, edited later in Your goals, kept in the profile after a reload", async ({ page, context, baseURL }) => {
+  await useLocale(context, "en", baseURL!);
+  const t = DICT.en;
+  const s = t.start;
+  const g = t.goals;
+  const count = (n: number) => g.noteCount.replace("{n}", String(n)).replace("{max}", "80");
+  const stored = () => page.evaluate(() => JSON.parse(window.localStorage.getItem("anna_profile_v1") ?? "{}").goals ?? []);
+
+  // Setup: typing the write-in first starts a goal, the kind picked after keeps it.
+  await page.goto("/start");
+  await page.getByLabel(s.help.save).check();
+  await page.getByRole("button", { name: s.next, exact: true }).click();
+  await expect(page.getByRole("heading", { name: s.goalKindHeading })).toBeFocused();
+  const note = page.getByRole("textbox", { name: g.note, exact: true });
+  await expect(note).toHaveAttribute("maxlength", "80");
+  await note.fill("Two weeks in Japan next spring");
+  await expect(page.getByText(count(30), { exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: g.kinds.trip, exact: true }).check();
+  await expect(note).toHaveValue("Two weeks in Japan next spring");
+  await expectNoAxeProblems(page);
+  // A pasted story is cut to 80 characters, and the room left is said.
+  await note.fill("x".repeat(200));
+  await expect(note).toHaveValue("x".repeat(80));
+  await expect(page.getByRole("status").filter({ hasText: g.noteFull.replace("{max}", "80") })).toHaveCount(1);
+  await note.fill("Two weeks in Japan next spring");
+  await page.reload();
+  expect(await stored()).toEqual([expect.objectContaining({ kind: "trip", note: "Two weeks in Japan next spring" })]);
+
+  // Later, in Your goals: the same note to change, and a new goal can get one too.
+  await page.goto("/budget");
+  const notes = page.locator("#main").getByRole("textbox", { name: g.note, exact: true });
+  await expect(notes).toHaveCount(1);
+  await expect(notes.first()).toHaveValue("Two weeks in Japan next spring");
+  await notes.first().fill("Tokyo and Kyoto, April");
+  await page.getByRole("button", { name: g.add }).click();
+  await expect(notes).toHaveCount(2);
+  await notes.nth(1).fill("Something for the car, maybe");
+  await expectNoAxeProblems(page);
+  await page.reload();
+  await expect(notes).toHaveCount(2);
+  await expect(notes.first()).toHaveValue("Tokyo and Kyoto, April");
+  await expect(notes.nth(1)).toHaveValue("Something for the car, maybe");
+  expect((await stored()).map((x: { note?: string }) => x.note)).toEqual(["Tokyo and Kyoto, April", "Something for the car, maybe"]);
+});
