@@ -10,7 +10,10 @@ import { HideAmountsToggle } from "@/lib/ui/HideAmounts";
 
 /**
  * The one and only site navigation. Every page gets it from app/layout.tsx,
- * so it is identical everywhere by construction.
+ * so it is identical everywhere by construction. On phones the floating tab bar
+ * (components/TabPill.tsx) carries Dashboard, Budget and Money check, so the Menu
+ * hides those three ("in-pill") and keeps the rest: settings, search, hide amounts,
+ * sign in or out and the language.
  */
 export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Locale; signedIn: boolean }) {
   return (
@@ -24,9 +27,9 @@ export function SiteHeader({ t, locale, signedIn }: { t: Dictionary; locale: Loc
         <HeaderTitle />
         <NavToggle label={t.nav.menu}>
           <ul className="nav-list" id="site-nav-list">
-            <li><Link href="/dashboard">{t.nav.dashboard}</Link></li>
-            <li><Link href="/check">{t.nav.moneyCheck}</Link></li>
-            <li><Link href="/budget">{t.nav.budget}</Link></li>
+            <li className="in-pill"><Link href="/dashboard">{t.nav.dashboard}</Link></li>
+            <li className="in-pill"><Link href="/check">{t.nav.moneyCheck}</Link></li>
+            <li className="in-pill"><Link href="/budget">{t.nav.budget}</Link></li>
             <li><Link href="/tools/savings-room">{t.nav.savingsRoom}</Link></li>
             <li><Link href="/tools/benefits">{t.nav.benefits}</Link></li>
             <li><Link href="/tools/tax-calculator">{t.nav.taxCalculator}</Link></li>

@@ -171,15 +171,25 @@ const HELP_STACKS: Record<HelpAnswer, StackId[]> = {
 };
 
 /**
- * What the home answer points to (Dec 22, 2026, replacing the household question): renting or
- * living with family points to Savings room, where the FHSA for a first home sits; owning, with
- * or without a mortgage, points to Net worth, where the home and its mortgage sit. The budget,
- * where rent or the mortgage payment goes, is always on.
+ * What the home answer turns on (design hand-off step 5, Dec 22, 2026): renting turns on the
+ * budget, where the rent line goes, and Savings room, where the FHSA for a first home sits; a
+ * mortgage turns on the rate change tool and Net worth, where the home and its mortgage sit;
+ * owning it outright turns on Net worth for the home's value; living with family turns on the
+ * budget only. The budget is always on from the start, so it's listed only to say what it's for.
  */
 export function housingStacks(setup: SetupAnswers): StackId[] {
-  if (setup.housing === "rent" || setup.housing === "family") return ["room"];
-  if (setup.housing === "mortgage" || setup.housing === "owned") return ["worth"];
-  return [];
+  switch (setup.housing) {
+    case "rent":
+      return ["budget", "room"];
+    case "mortgage":
+      return ["rate", "worth"];
+    case "owned":
+      return ["worth"];
+    case "family":
+      return ["budget"];
+    default:
+      return [];
+  }
 }
 
 /** The stacks each setup answer turns on (design, Dec 21, 2026, step3-setup.md section 2). */

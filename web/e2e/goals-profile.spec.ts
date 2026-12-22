@@ -166,22 +166,22 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await expectNoAxeProblems(page);
       await next();
 
-      // Rent or own took the household question's place (Dimitri, Dec 21, 2026): who lives with you comes later.
+      // Where you live took the household question's place (Dimitri, Dec 21, 2026): who lives with you comes later.
       await expect(page.getByRole("heading", { name: s.housingHeading })).toBeFocused();
       const main = page.locator("#main");
       for (const v of ["rent", "mortgage", "owned", "family"] as const) {
         const option = main.getByRole("radio", { name: s.housing[v], exact: true });
         await expect(option).not.toBeChecked();
         // Each answer has its small hint under it, read out with the answer.
-        await expect(option).toHaveAccessibleDescription(s.housingHelp[v]);
-        await expect(main.getByText(s.housingHelp[v], { exact: true })).toBeVisible();
+        await expect(option).toHaveAccessibleDescription(plain(s.housingHelp[v]));
+        await expect(main.getByText(plain(s.housingHelp[v]), { exact: true })).toBeVisible();
       }
       await main.getByRole("radio", { name: s.housing.mortgage, exact: true }).check();
       await expectNoAxeProblems(page);
       await next();
 
       await expect(page.getByRole("heading", { name: s.investHeading })).toBeFocused();
-      await expect(main.getByRole("radio", { name: s.invest.pension, exact: true })).toHaveAccessibleDescription(s.investHelp.pension);
+      await expect(main.getByRole("radio", { name: s.invest.pension, exact: true })).toHaveAccessibleDescription(plain(s.investHelp.pension));
       await page.getByRole("radio", { name: s.invest.pension, exact: true }).check();
       // Back keeps the answer, and the home question is still there to change.
       await page.getByRole("button", { name: s.back, exact: true }).click();
@@ -198,7 +198,8 @@ for (const locale of ["en", "fr"] as Locale[]) {
       await next();
 
       await expect(page.getByRole("heading", { name: s.planHeading })).toBeFocused();
-      for (const id of ["found", "pay", "budget", "profile", "room", "cards", "worth", "pension", "shared", "goals"] as const) {
+      // A mortgage turns on the rate change tool and Net worth (design hand-off step 5, Dec 22, 2026).
+      for (const id of ["found", "pay", "budget", "profile", "room", "cards", "rate", "worth", "pension", "shared", "goals"] as const) {
         await expect(page.getByRole("checkbox", { name: plain(t.stacks.names[id]) })).toBeChecked();
       }
       // Nothing was asked about the household, so Family and Benefits aren't started here.

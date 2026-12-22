@@ -27,16 +27,20 @@ describe("setup answers to stacks", () => {
     expect(setupStacks({ ...EMPTY_SETUP, invest: "both" })).toEqual(["gains", "pension"]);
     expect(setupStacks({ ...EMPTY_SETUP, invest: "neither" })).toEqual([]);
     expect(setupStacks({ ...EMPTY_SETUP, shares: "yes" })).toEqual(["shared"]);
-    expect(setupStacks({ ...EMPTY_SETUP, housing: "rent" })).toEqual(["room"]);
-    expect(setupStacks({ ...EMPTY_SETUP, housing: "family" })).toEqual(["room"]);
-    expect(setupStacks({ ...EMPTY_SETUP, housing: "mortgage" })).toEqual(["worth"]);
+    // The home answer (design hand-off step 5, Dec 22, 2026): rent turns on Budget and Savings room (the FHSA),
+    // a mortgage the rate change tool and Net worth, owning it outright Net worth, living with family Budget only.
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "rent" })).toEqual(["budget", "room"]);
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "mortgage" })).toEqual(["rate", "worth"]);
     expect(setupStacks({ ...EMPTY_SETUP, housing: "owned" })).toEqual(["worth"]);
+    expect(setupStacks({ ...EMPTY_SETUP, housing: "family" })).toEqual(["budget"]);
   });
 
   it("the plan adds them after the four and the help answers, once each", () => {
     const setup = { cards: "yes", family: "both", housing: "rent", invest: "pension", shares: "yes" } as const;
     expect(stacksFor(["cards", "tax"], true, setup)).toEqual([...DEFAULT_STACKS, "cards", "room", "family", "benefits", "pension", "shared", "goals"]);
-    expect(stacksFor([], false, { ...EMPTY_SETUP, housing: "mortgage" })).toEqual([...DEFAULT_STACKS, "worth"]);
+    expect(stacksFor([], false, { ...EMPTY_SETUP, housing: "mortgage" })).toEqual([...DEFAULT_STACKS, "rate", "worth"]);
+    // Budget is always on, so living with family adds nothing new.
+    expect(stacksFor([], false, { ...EMPTY_SETUP, housing: "family" })).toEqual([...DEFAULT_STACKS]);
     expect(stacksFor(["benefits"], false, { ...EMPTY_SETUP, family: "kids" })).toEqual([...DEFAULT_STACKS, "benefits", "family"]);
   });
 
@@ -63,6 +67,7 @@ describe("setup answers to stacks", () => {
     // Answers that point nowhere suggest nothing.
     expect(relevantStacks({ ...EMPTY_PROFILE, setup: { cards: "no", family: "alone", housing: "", invest: "neither", shares: "no" } })).toEqual([]);
     expect(relevantStacks({ ...EMPTY_PROFILE, setup: { ...EMPTY_SETUP, housing: "owned" } })).toEqual(["worth"]);
+    expect(relevantStacks({ ...EMPTY_PROFILE, setup: { ...EMPTY_SETUP, housing: "mortgage" } })).toEqual(["rate", "worth"]);
   });
 
   it("answers save in the one profile and read back safely", () => {
@@ -72,6 +77,9 @@ describe("setup answers to stacks", () => {
     expect(parseProfile({ setup: { housing: "mortgage" } }).setup).toEqual({ ...EMPTY_SETUP, housing: "mortgage" });
     expect(parseSetup({ cards: "maybe", family: 3, housing: "castle", invest: "<b>", shares: "yes" })).toEqual({ ...EMPTY_SETUP, shares: "yes" });
     expect(parseSetup("nope")).toEqual(EMPTY_SETUP);
+    // Every home answer PR 186 stored still reads the same after the Dec 22 wording change.
+    for (const housing of ["rent", "mortgage", "owned", "family"] as const) expect(parseSetup({ housing }).housing).toBe(housing);
+    expect(parseSetup({ housing: null, cards: ["yes"] })).toEqual(EMPTY_SETUP);
   });
 
   it("every new string is in English and French", () => {

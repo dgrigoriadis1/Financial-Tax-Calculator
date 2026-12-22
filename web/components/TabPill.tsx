@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "./Icon";
+
+export type TabId = "home" | "budget" | "check" | "tools" | "profile";
+export const TAB_IDS: readonly TabId[] = ["home", "budget", "check", "tools", "profile"];
+
+const ICONS: Record<TabId, IconName> = { home: "home", budget: "wallet", check: "check-circle", tools: "grid", profile: "person" };
+const HREFS: Record<Exclude<TabId, "tools">, string> = { home: "/dashboard", budget: "/budget", check: "/check", profile: "/profile" };
+
+/** Which tab a page belongs to, or null for a page none of them covers (sign-in, the FAQ). */
+export function tabFor(pathname: string): TabId | null {
+  const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  if (pathname === "/" || under("/dashboard")) return "home";
+  if (under("/budget")) return "budget";
+  if (under("/check")) return "check";
+  if (under("/tools") || under("/net-worth")) return "tools";
+  if (under("/profile") || under("/settings") || under("/account")) return "profile";
+  return null;
+}
+
+/**
+ * The floating tab bar on phones (Dimitri, Dec 22, 2026: "This floating pill idea is pretty cool. It's not
+ * connected to the bottom of the screen. This is obviously only for phones"; design hand-off step 6). A white
+ * glass pill, 24 px above the bottom and 20 px from each side, with five icon-only tabs: Home, Budget, Money
+ * check, Tools and Profile. The tab you're on sits in an ink circle that slides to the next tab when you change;
+ * with Reduce motion it jumps. There's no tools hub page, so Tools opens the list of tools just above the pill.
+ * Computers keep the top menu: the CSS hides the pill above 820 px, the width where the top menu folds.
+ */
+export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "toolsList", string>; tools: { href: string; label: string }[] }) {
+  const pathname = usePathname();
+  const active = tabFor(pathname);
+  const [open, setOpen] = useState(false);
+  const toolsButton = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+
+  // Close the tools list after moving to another page.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toolsButton.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!sheet.current?.contains(target) && !toolsButton.current?.contains(target)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
+  const index = active ? TAB_IDS.indexOf(active) : -1;
+  return (
+    <nav className="tab-pill" aria-label={labels.label}>
+      <div className="tab-pill-sheet" id="tab-pill-tools" ref={sheet} hidden={!open}>
+        <p className="tab-pill-sheet-title" id="tab-pill-tools-title">{labels.toolsList}</p>
+        <ul aria-labelledby="tab-pill-tools-title">
+          {tools.map((tool) => (
+            <li key={tool.href}>
+              <Link href={tool.href} aria-current={pathname === tool.href ? "page" : undefined}>{tool.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="tab-pill-bar" data-active={index >= 0 ? String(index) : "none"}>
+        <span className="tab-pill-ink" aria-hidden="true"><span /></span>
+        <ul className="tab-pill-track">
+          {TAB_IDS.map((id) => {
+            const on = active === id;
+            const content = <Icon name={ICONS[id]} />;
+            return (
+              <li key={id} className="tab-pill-item">
+                {id === "tools" ? (
+                  <button
+                    ref={toolsButton}
+                    type="button"
+                    className="tab-pill-tab"
+                    data-tab={id}
+                    aria-label={labels.tools}
+                    aria-current={on ? "page" : undefined}
+                    aria-expanded={open}
+                    aria-controls="tab-pill-tools"
+                    onClick={() => setOpen((v) => !v)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <Link href={HREFS[id]} className="tab-pill-tab" data-tab={id} aria-label={labels[id]} aria-current={on ? "page" : undefined}>
+                    {content}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}

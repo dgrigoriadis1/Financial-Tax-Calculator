@@ -40,7 +40,25 @@ describe("first run follows the five onboarding rules", () => {
   it("four setup questions, and who lives with you isn't one of them (Dimitri, Dec 21, 2026)", () => {
     expect(src).not.toMatch(/step === "family"|SETUP_FAMILY|household: \{ \.\.\.profile\.household/);
     expect(src).toMatch(/answer\(\{ housing: v \}\)/);
-    expect(en.start.housingHeading).toBe("Do you rent or own your home?");
+    expect(en.start.housingHeading).toBe("Where do you live?");
+    expect(fr.start.housingHeading).toBe("Où habitez-vous?");
+    // The province screen comes earlier in the same run, so its heading names the province, and no two screens share a heading.
+    expect(en.start.provinceHeading).toBe("Which province do you live in?");
+    const headings = Object.entries(en.start).filter(([k]) => k.endsWith("Heading")).map(([, v]) => v);
+    expect(new Set(headings).size).toBe(headings.length);
+    const frHeadings = Object.entries(fr.start).filter(([k]) => k.endsWith("Heading")).map(([, v]) => v);
+    expect(new Set(frHeadings).size).toBe(frHeadings.length);
+    // Design hand-off step 5 (Dec 22, 2026): the four options and their helper lines, word for word.
+    expect(en.start.housing).toEqual({ rent: "I rent", mortgage: "I own, with a mortgage", owned: "I own it outright", family: "I live with family" });
+    expect(en.start.housingHelp).toEqual({
+      rent: "Rent goes in your budget, and {anna} tracks your FHSA room.",
+      mortgage: "{anna} shows what a rate change would cost you.",
+      owned: "Your home counts toward your net worth.",
+      family: "Anything you pay toward the home can go in your budget.",
+    });
+    expect(en.start.cardsHelp).toEqual({ yes: "{anna} checks which card pays you the most for what you buy.", no: "You can add a card any time." });
+    expect(en.start.investHelp).toEqual({ investments: "Stocks, ETFs or funds, in a TFSA, RRSP or regular account.", pension: "A plan your employer pays into.", both: "{anna} tracks the two together.", neither: "You can add them later." });
+    expect(en.start.sharesHelp).toEqual({ yes: "Rent or bills with a partner, family or roommates. Each of you sees your own part.", no: "You can set up a shared budget later." });
   });
 
   it("every answer in a list has a small hint under it, in English and French, tied to its control", () => {
@@ -58,7 +76,9 @@ describe("first run follows the five onboarding rules", () => {
     expect(row).toMatch(/aria-describedby=\{hint \? `\$\{id\}-hint` : undefined\}/);
     expect(row).toMatch(/className="choice-hint"/);
     const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-    expect(css).toMatch(/\.choice-hint \{ font-size: var\(--text-sm\); color: var\(--muted\); \}/);
+    // 13 px (the caption step), weight 500, muted, line-height 1.4, 4 px under the answer (hand-off step 5).
+    expect(css).toMatch(/\.choice-hint \{ margin-top: var\(--space-1\); font-size: var\(--text-sm\); font-weight: var\(--weight-medium\); line-height: var\(--leading-caption\); color: var\(--muted\); \}/);
+    expect(css).toMatch(/--leading-caption: 1\.4;/);
   });
 
   it("Skip and Back on every question screen", () => {

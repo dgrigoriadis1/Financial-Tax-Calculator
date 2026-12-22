@@ -3,6 +3,7 @@ import { Manrope } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { TabPill } from "@/components/TabPill";
 import { getDictionary } from "@/lib/i18n/server";
 import { getUser } from "@/lib/supabase/server";
 import { ProfileProvider } from "@/lib/profile/ProfileProvider";
@@ -53,6 +54,22 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <SharedProvider signedIn={Boolean(user)}>
           <a className="skip-link" href="#main">{t.nav.skip}</a>
           <SiteHeader t={t} locale={locale} signedIn={Boolean(user)} />
+          {/* Phones only: the floating tab bar (design hand-off step 6). It comes right after the top bar, so the
+              skip link passes both and the keyboard reaches the tabs before the page. */}
+          <TabPill
+            labels={t.tabs}
+            tools={[
+              { href: "/tools/savings-room", label: t.nav.savingsRoom },
+              { href: "/tools/benefits", label: t.nav.benefits },
+              { href: "/tools/tax-calculator", label: t.nav.taxCalculator },
+              { href: "/tools/credit-cards", label: t.nav.creditCards },
+              { href: "/tools/rate-change", label: t.nav.rateChange },
+              { href: "/tools/next-1000", label: t.nav.next1000 },
+              { href: "/tools/pension-timing", label: t.nav.pensionTiming },
+              { href: "/tools/capital-gains", label: t.nav.capitalGains },
+              { href: "/net-worth", label: t.nav.netWorth },
+            ]}
+          />
           <main id="main" tabIndex={-1}>
             <div className="wrap">
               <SyncNotice t={t} />
