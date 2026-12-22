@@ -29,9 +29,16 @@ export interface Goal {
   /** The month to reach it by, YYYY-MM (up to 10 years out; the engine counts at most 120 months). */
   date: string;
   pace: GoalPace;
+  /**
+   * The goal in the person's own few words (idea 29, Dimitri, Dec 21, 2026: "Explain your goal in a few
+   * words", kept short so Anna can process it). Optional: goals saved before it existed load without one.
+   */
+  note?: string;
 }
 
 export const MAX_GOALS = 8;
+/** The write-in is a few words, not a story. */
+export const GOAL_NOTE_MAX = 80;
 const MAX_AMOUNT = 100_000_000;
 
 const amount = z.coerce.number().catch(0).transform((n) => (Number.isFinite(n) && n > 0 ? Math.min(Math.round(n * 100) / 100, MAX_AMOUNT) : 0));
@@ -44,7 +51,14 @@ const goalSchema = z.object({
   saved: amount,
   date: z.string().regex(/^(20\d{2})-(0[1-9]|1[0-2])$/),
   pace: z.enum(GOAL_PACES).catch("around"),
+  // Missing, empty or not text: no note, so older goals parse exactly as before.
+  note: z.unknown().transform((s) => cleanGoalNote(s) || undefined).optional(),
 });
+
+/** Cleans the write-in the same way as every other short text a person types, at most GOAL_NOTE_MAX characters. */
+export function cleanGoalNote(raw: unknown): string {
+  return cleanText(raw, GOAL_NOTE_MAX);
+}
 
 /** Reads stored goals: keeps the valid ones, at most MAX_GOALS. */
 export function parseGoals(raw: unknown): Goal[] {
