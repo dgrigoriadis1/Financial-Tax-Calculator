@@ -67,6 +67,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               { href: "/tools/next-1000", label: t.nav.next1000 },
               { href: "/tools/credit-score", label: t.nav.creditScore },
               { href: "/tools/brokerage-cost", label: t.nav.brokerageCost },
+              { href: "/tools/tax-notice", label: t.nav.taxNotice },
               { href: "/tools/pension-timing", label: t.nav.pensionTiming },
               { href: "/tools/capital-gains", label: t.nav.capitalGains },
               { href: "/net-worth", label: t.nav.netWorth },

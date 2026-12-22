@@ -32,6 +32,9 @@ Audit of Dec 21, 2026. "Profile" means a field of the shared profile.
 | Living budget `/budget` | pay, regular costs, planned costs, changes, check-in answers | Profile (`budget`) | Already in the profile |
 | Reminders | weekly email, heads-up days | Profile (`reminders`) | Already in the profile |
 | Statement upload `/budget/statement` | statement file | Never stored, by design | Kept: only the monthly totals the person applies go to profile `spend` |
+| Notice of assessment `/tools/tax-notice` (Dec 22, idea 41) | notice PDF or its pasted text | Never stored, by design | Kept: read in the browser; the SIN, access code and account numbers are removed first; pasted text is cleared once read |
+| Notice of assessment | RRSP deduction limit, unused RRSP contributions | Profile (`rrspRoom`, `guard.rrspIn`) | Filled when the person presses Save; a figure they typed is replaced only if they pick the notice's |
+| Notice of assessment | tax year, result, key summary lines, date used | Profile (`notice`) | New field in the profile: figures only |
 | Statement upload | categories changed by merchant | Profile (`merchantCategories`) | Already in the profile |
 | Shared budget `/budget/shared` | household costs, members, nicknames, invites | `households`, `household_members` tables | Kept separate: several people, each with their own row rules (RLS); not one person's profile |
 | Signed-in profile freshness (Dec 22, backlog 35) | when this device last had the account's copy | This browser only (`anna_profile_checked`, written by `ProfileProvider`) | Kept: a time and the account id, no amounts; shown as "Last updated …" when the account can't be read |

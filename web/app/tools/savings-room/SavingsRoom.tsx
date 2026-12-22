@@ -78,7 +78,7 @@ export function SavingsRoom({ t, locale }: { t: Dictionary; locale: Locale }) {
           <label>
             {r.rrspRoom}
             <input type="number" inputMode="decimal" min={0} step={100} aria-describedby="rrsp-room-hint" value={rrspRoom || ""} onChange={(e) => update({ rrspRoom: num(e.target.value) })} />
-            <span id="rrsp-room-hint" className="muted">{r.rrspRoomHint}</span>
+            <span id="rrsp-room-hint" className="muted">{r.rrspRoomHint} <Link href="/tools/tax-notice">{r.fromNotice}</Link></span>
           </label>
           <label>
             {r.rrspPlanned}

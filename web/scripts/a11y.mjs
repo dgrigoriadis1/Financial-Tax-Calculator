@@ -28,6 +28,7 @@ const PAGES = [
   "/tools/rate-change",
   "/tools/savings-room",
   "/tools/tax-calculator",
+  "/tools/tax-notice",
   "/feedback",
   "/faq",
   "/sign-in",
