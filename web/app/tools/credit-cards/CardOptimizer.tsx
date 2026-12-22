@@ -223,7 +223,6 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
           )}
         </section>
       )}
-      <p className="muted">{t.cards.creditLead} <Link href="/tools/credit-score">{t.stacks.creditOpen}</Link></p>
       <WasThisUseful t={t} tool="cards" shown={hasSpend} />
     </div>
   );
