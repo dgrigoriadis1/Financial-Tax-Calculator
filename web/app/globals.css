@@ -605,7 +605,7 @@ h1.display { font-size: var(--text-display); }
 
 /* Page search dialog (Ctrl+K / Cmd+K): a sheet, so the larger radius. */
 dialog.page-search { width: min(32rem, 92vw); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--sheet, var(--card)); color: var(--ink); padding: var(--space-4); }
-dialog.page-search::backdrop { background: var(--scrim); }
+dialog.page-search::backdrop { background: transparent; }
 /* Opening and closing are transitions (backlog 36), so a close mid-opening reverses from where it is; a finger can pull it down to close it. */
 dialog.page-search { opacity: 0; transform: var(--menu-from); transform-origin: top center; transition: var(--menu-move); translate: 0 var(--sheet-drag, 0); }
 dialog.page-search[open] { opacity: 1; transform: none; }
@@ -756,6 +756,25 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* The menu's content opens and closes with a transition, so tapping the plus again mid-move reverses it (backlog 36). */
 .add-menu::details-content { opacity: 0; transform: var(--menu-from); transform-origin: top left; transition: opacity var(--dur-move) var(--ease), transform var(--dur-move) var(--ease), content-visibility var(--dur-move) allow-discrete; }
 .add-menu[open]::details-content { opacity: 1; transform: none; }
+
+/* Ten UI functions (docs/design/ui-details.md, backlog 38), after a tap only. Row 5: a plus that stretches into a
+   counter (minus, the number, plus) for counts people step through, and folds back to the plus at zero. */
+.stepper-field { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-3) 0; }
+.stepper { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--field-border); border-radius: var(--radius-pill); background: var(--field-bg); }
+.stepper-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.stepper-btn:disabled { color: var(--muted); cursor: default; }
+.stepper-value { min-width: var(--space-6); text-align: center; font-size: var(--text-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.stepper[data-count="some"] > :not(:last-child) { animation: stepper-open var(--dur-move) var(--ease); }
+@keyframes stepper-open { from { opacity: 0; transform: scaleX(0.4); } }
+/* Row 6: a stack just added or pinned shrinks toward the Home tab once (lib/ui/fly.ts). */
+.fly-home { position: fixed; z-index: 40; border-radius: var(--radius-pill); background: var(--accent); pointer-events: none; }
+/* Row 7: under an open sheet (the Tools list, the page search) the page scales back slightly and dims. */
+#main { transform-origin: 50% var(--behind-y, 50%); transition: scale var(--dur-move) var(--ease); }
+html[data-sheet-open] #main { scale: 0.97; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 24; background: var(--scrim); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-move) var(--ease), visibility var(--dur-move) allow-discrete; }
+html[data-sheet-open] body::after { opacity: 1; visibility: visible; }
+/* Row 8: the share button opens in place into Copy and Email on computers. */
+.share-open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); animation: fade-in var(--dur-move) var(--ease); }
 /* Row 6, icon swap: two icons in one spot cross-fade (eye and eye closed, copy and check, menu and close). */
 .icon-swap { display: inline-grid; flex: none; }
 .icon-swap > .icon { grid-area: 1 / 1; transition: opacity var(--dur-press) var(--ease), transform var(--dur-press) var(--ease); }
@@ -1018,6 +1037,9 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   .pin-button[data-pop] .icon, [aria-invalid="true"] { animation: none; }
   .success-check path { animation: none; stroke-dashoffset: 0; }
+  /* Ten UI functions: the counter appears without stretching, and the page only dims under a sheet. */
+  .stepper[data-count="some"] > :not(:last-child) { animation: none; }
+  #main, html[data-sheet-open] #main { scale: none; transition: none; }
   .toast { animation-name: fade-in; }
   .toast[data-state="closing"] { animation-name: fade-out; }
 }

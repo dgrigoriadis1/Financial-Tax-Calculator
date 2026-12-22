@@ -1,5 +1,6 @@
 "use client";
 
+import { ShareButton } from "@/components/ShareButton";
 import { humanDate } from "@/lib/ui/dates";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useMasked } from "@/lib/ui/HideAmounts";
@@ -34,7 +35,6 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
   const [nick, setNick] = useState(household?.members.find((m) => m.isMe)?.nickname ?? "");
   const [data, setData] = useState<SharedData | null>(household?.data ?? null);
   const [invite, setInvite] = useState<{ link: string; expires: string } | null>(null);
-  const [copied, setCopied] = useState(false);
   // Leaving waits 6 seconds with an Undo, instead of an "Are you sure?" box (design direction, Dec 19).
   const [leaving, setLeaving] = useState(false);
   // Changes from an earlier visit that never got saved (a closed tab, a sign-in that ended), offered back.
@@ -229,7 +229,6 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               onClick={() =>
                 start(async () => {
                   const r = await settle<Awaited<ReturnType<typeof makeInvite>>>(makeInvite, NETWORK);
-                  setCopied(false);
                   if (!r.ok) return finish("members", r);
                   setProblem(null);
                   setInvite({ link: `${window.location.origin}/budget/shared/join?token=${r.token}`, expires: r.expires });
@@ -242,15 +241,7 @@ export function SharedBudget({ t, locale, household }: { t: Dictionary; locale: 
               <div className="notice space-above">
                 <p>{fill(s.inviteReady, { date: dateName(invite.expires) })}</p>
                 <p className="break-all"><code>{invite.link}</code></p>
-                <button
-                  className="btn btn-small"
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(invite.link).then(() => setCopied(true), () => setCopied(false));
-                  }}
-                >
-                  {copied ? s.copied : s.copy}
-                </button>
+                <ShareButton t={t} title={s.inviteSubject} url={invite.link} />
               </div>
             )}
           </>

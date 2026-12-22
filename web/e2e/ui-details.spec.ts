@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "./helpers";
-import { DICT, watchErrors } from "./helpers";
+import { DICT, expectNoAxeProblems, watchErrors } from "./helpers";
 
 // 20 small UI details (docs/design/ui-details.md, backlog 36), from Dimitri's Dec 22, 2026 reel "20 UI tips to send
 // to Claude for better design": the shortcut hint (row 4), 44 px tap areas (row 13), Back closes an open sheet
@@ -265,5 +265,70 @@ test.describe("on a phone", () => {
     await tools.click();
     await expect(tools).toHaveAttribute("aria-expanded", "false");
     await expect(sheet).toBeHidden();
+  });
+});
+
+// Ten UI functions (docs/design/ui-details.md, backlog 38), from Dimitri's Dec 22, 2026 reel: rows 5 to 8.
+test.describe("ten UI functions", () => {
+  test("row 5: the plus stretches into a counter and folds back to the plus at zero", async ({ page }) => {
+    await page.goto("/tools/benefits");
+    const group = page.getByRole("group", { name: t.benefits.childrenUnder6 });
+    const add = group.getByRole("button", { name: t.ui.addOne.replace("{label}", t.benefits.childrenUnder6) });
+    const take = group.getByRole("button", { name: t.ui.takeOne.replace("{label}", t.benefits.childrenUnder6) });
+    await expect(take).toHaveCount(0);
+    await add.click();
+    await add.click();
+    await expect(group.locator("output")).toHaveText("2");
+    await take.click();
+    await take.click();
+    await expect(take).toHaveCount(0);
+    await expect(add).toBeFocused();
+    await expectNoAxeProblems(page);
+  });
+
+  test("row 8: on a computer, Share opens in place into Copy and Email, and closes back to Share", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/faq");
+    await page.evaluate(
+      (value) => window.localStorage.setItem("anna_profile_v1", value),
+      JSON.stringify({
+        province: "ON",
+        income: 70000,
+        budget: { payFrequency: "biweekly", nextPayday: "", otherDeductions: 0, bills: [{ id: "rent", name: "Rent", amount: 1700, every: "month", day: 1, month: 1 }], planned: [], changes: [], splitTo: "chequing", checkIns: [], selfEmployedNet: 0 },
+      }),
+    );
+    await page.goto("/budget");
+    const share = page.locator("#main").getByRole("button", { name: t.ui.share, exact: true });
+    await share.click();
+    const options = page.getByRole("group", { name: t.ui.share });
+    await expect(options.getByRole("button", { name: t.ui.copy, exact: true })).toBeFocused();
+    await expect(options.getByRole("link", { name: t.ui.email })).toHaveAttribute("href", /^mailto:\?subject=Your%20paycheque%20split&body=/);
+    await expectNoAxeProblems(page);
+    await options.getByRole("button", { name: t.ui.closeShare }).click();
+    await expect(share).toBeFocused();
+  });
+});
+
+test.describe("ten UI functions on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("row 7: the page scales back and dims under the Tools list, and comes back when it closes", async ({ page }) => {
+    await page.goto("/check");
+    const tools = page.getByRole("navigation", { name: t.tabs.label }).getByRole("button", { name: t.tabs.tools, exact: true });
+    const root = page.locator("html");
+    await tools.click();
+    await expect(root).toHaveAttribute("data-sheet-open", "");
+    await expect.poll(() => page.locator("#main").evaluate((el) => getComputedStyle(el).scale)).toBe("0.97");
+    await page.keyboard.press("Escape");
+    await expect(root).not.toHaveAttribute("data-sheet-open", "");
+  });
+
+  test("row 7: with Reduce motion the page only dims", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/check");
+    await page.getByRole("navigation", { name: t.tabs.label }).getByRole("button", { name: t.tabs.tools, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-sheet-open", "");
+    expect(await page.locator("#main").evaluate((el) => getComputedStyle(el).scale)).toBe("none");
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body, "::after").opacity)).toBe("1");
   });
 });

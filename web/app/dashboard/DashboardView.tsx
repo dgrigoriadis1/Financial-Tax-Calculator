@@ -33,6 +33,7 @@ import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 
 const SLIP_SHORT: Record<SlipId, string> = { t4: "T4", rl1: "RL-1", t5: "T5", t3: "T3", t4fhsa: "T4FHSA", rrspReceipt: "RRSP" };
 import { useMyShared } from "@/lib/household/SharedProvider";
+import { flyToHome } from "@/lib/ui/fly";
 import { addStack, applyPreset, moveStack, moveStackTo, pinStack, removeStack, resetStacks, snoozeStack, STACK_IDS, suggestedStacks, visibleStacks, type StackId, type StackPrefs } from "@/lib/dashboard/stacks";
 import { guard, respGuard } from "@/lib/guard/engine";
 import { loanCheck } from "@/lib/studentloan/engine";
@@ -539,7 +540,8 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                   aria-label={`${st.pin}: ${plain(st.names[id])}`}
                   title={st.pin}
                   data-pop={pop ? "true" : undefined}
-                  onClick={() => {
+                  onClick={(e) => {
+                    if (!pinned) flyToHome(e.currentTarget);
                     setJustPinned(pinned ? null : id);
                     setStacks(pinStack({ ...profile.stacks, order: shown, custom: true }, shown, id));
                   }}
@@ -557,7 +559,14 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <RichText text={st.suggested} />{" "}
             {suggestions.map((id) => (
               <span key={id} className="suggest">
-                <button type="button" className="btn secondary btn-small" onClick={() => setStacks(addStack(profile.stacks, shown, id))}>
+                <button
+                  type="button"
+                  className="btn secondary btn-small"
+                  onClick={(e) => {
+                    flyToHome(e.currentTarget);
+                    setStacks(addStack(profile.stacks, shown, id));
+                  }}
+                >
                   <RichText text={fill(st.add, { name: st.names[id] })} />
                 </button>{" "}
                 <button type="button" className="btn secondary btn-small" aria-label={`${st.notNow}: ${plain(st.names[id])}`} onClick={() => setStacks(snoozeStack({ ...profile.stacks, order: shown, custom: true }, id, today))}>
@@ -608,7 +617,14 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
                     </span>
                   )}
                   <label className="inline">
-                    <input type="checkbox" checked={on} onChange={() => setStacks(on ? removeStack(profile.stacks, shown, id) : addStack(profile.stacks, shown, id))} />
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={(e) => {
+                        if (!on) flyToHome(e.currentTarget.closest("label"));
+                        setStacks(on ? removeStack(profile.stacks, shown, id) : addStack(profile.stacks, shown, id));
+                      }}
+                    />
                     <RichText text={st.names[id]} />
                   </label>
                   {on && (

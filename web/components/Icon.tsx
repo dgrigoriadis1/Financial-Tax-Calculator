@@ -12,6 +12,10 @@ const PATHS = {
   "arrow-down": "M12 5v14M6 13l6 6 6-6",
   grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01",
   plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
+  // Share and Email for the share button (Ten UI functions, row 8; backlog 38), on the same grid and stroke.
+  share: "M12 15V4M8 8l4-4 4 4M5 12v7h14v-7",
+  mail: "M4 6h16v12H4zM4 7l8 6 8-6",
   close: "M6 6l12 12M18 6L6 18",
   menu: "M4 7h16M4 12h16M4 17h16",
   check: "M5 12.5l4.5 4.5L19 7",

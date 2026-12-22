@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { useBackClose, useSwipeDown } from "@/lib/ui/sheet";
+import { usePageBehind } from "@/lib/ui/depth";
 
 export type TabId = "home" | "budget" | "check" | "tools" | "profile";
 export const TAB_IDS: readonly TabId[] = ["home", "budget", "check", "tools", "profile"];
@@ -62,6 +63,7 @@ export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "t
 
   const shut = useCallback(() => setOpen(false), []);
   useBackClose(open, shut);
+  usePageBehind(open);
   const swipe = useSwipeDown(shut);
 
   useEffect(() => {
