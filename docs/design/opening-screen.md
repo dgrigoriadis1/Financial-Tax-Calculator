@@ -21,3 +21,20 @@ Mockup: the "Opening screen" artboard on https://claude.ai/artifact/TJFVgJhVQQx5
 - **The loop only moves when nothing else needs attention:** no motion on scroll; a tap anywhere stops it (ten UX laws, `docs/design/transitions.md`).
 - **Works at every phone width** with no sideways scroll; on a computer, the phone sits beside the words instead of behind them.
 - **Accessible:** the video and the loop are decoration (`aria-hidden`); the words and the Start button carry the meaning.
+
+## Website hero: lessons from Dimitri's Dec 22 reel
+
+From Dimitri's Reels & Repos post (Dec 22, 2026, reel by @uiuxwithali, "Steal these hero sections"): "This is a GREAT look at what the hero section can look like on a website and you see that mobility and the interaction it's just enough to look and feel real, without scaring off the average consumer".
+
+The reel shows two heroes, each starting as a plain block layout (header, image and text boxes) and ending finished: a beauty brand with one woman using the product on her sofa in warm light, a short headline low on the left and a slim top bar (menu, logo, "Shop now"), and a shoe brand with one huge word behind the shoe, the shoe overlapping it, a glass pill menu and a small glass card with one line and one button.
+
+| # | What the reel shows | Anna today | Rule |
+| --- | --- | --- | --- |
+| 1 | Block layout first, then the visuals | Partly: mockup artboards exist | Design blocks out each hero (phone, tablet, computer) as plain boxes on the mockup canvas and checks it against the onboarding rules before adding footage or colour. |
+| 2 | One real person in a real moment, warm light | Have: the B-roll layer | Keep it. Pick clips with warm, natural light. No brand logos or luxury props in shot (the reel's photo shows designer-brand books), per the footage rule above. |
+| 3 | The product overlapping one huge word | Add | On computers, one large word sits behind the five-layer stack and the stack overlaps it, so the hero reads as depth without heavy 3D. Design picks the word. Same font as everything else (Manrope), no script or serif accent. |
+| 4 | A small glass card: one line, one button | Partly: slogan and Start sit low on the left | Design tries holding the one line on what the free check finds, with Start, in a small glass card. Still only one Start button. |
+| 5 | A slim top bar: logo, a few links, one action | Check on the website | The hero's top bar holds the logo, at most four links and Sign in, in the same glass pill style as the phone tab bar. |
+| 6 | Motion that is "just enough" (Dimitri) | Mostly have | Motion budget: the footage moves slowly, the phone hovers a few pixels, and the stack turns only when someone drags or scrolls over it. Only one thing moves on its own at a time, nothing spins by itself, and Reduce motion shows a still picture. |
+
+Skipped: the script headline font (one-font rule, Dec 21) and brand props in photos (footage rule).
