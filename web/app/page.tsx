@@ -1,4 +1,3 @@
-import { Card } from "@/components/Card";
 import Link from "next/link";
 import { FirstRunLink } from "@/components/FirstRunLink";
 import { HomeStack } from "@/components/HomeStack";
@@ -51,32 +50,16 @@ export default async function HomePage() {
       <div className="btn-row">
         <Link className="btn" href="/check">{t.home.ctaCheck}</Link>
         <Link className="btn secondary" href="/dashboard">{t.nav.dashboard}</Link>
-        <Link className="btn secondary" href="/sign-in">{t.home.ctaAccount}</Link>
       </div>
       <HomeStack t={t} />
       <h2>{t.home.toolsHeading}</h2>
-      <div className="cards">
-        <Card>
-          <h3>{t.nav.budget}</h3>
-          <p><RichText text={t.budget.intro} /></p>
-          <Link href="/budget">{t.budget.title}</Link>
-        </Card>
-        <Card>
-          <h3>{t.nav.savingsRoom}</h3>
-          <p><RichText text={t.room.intro} /></p>
-          <Link href="/tools/savings-room">{t.room.title}</Link>
-        </Card>
-        <Card>
-          <h3>{t.home.taxTitle}</h3>
-          <p>{t.home.taxBody}</p>
-          <Link href="/tools/tax-calculator">{t.home.ctaTax}</Link>
-        </Card>
-        <Card>
-          <h3>{t.home.cardsTitle}</h3>
-          <p>{t.home.cardsBody}</p>
-          <Link href="/tools/credit-cards">{t.home.ctaCards}</Link>
-        </Card>
-      </div>
+      {/* AI slop sign 14 and 7 (Dec 22 purge): no row of equal cards; the tools are a plain list, each name a link with one line. */}
+      <ul className="list tool-list" data-testid="home-tools">
+        <li><div><Link href="/budget">{t.nav.budget}</Link><p className="muted"><RichText text={t.budget.intro} /></p></div></li>
+        <li><div><Link href="/tools/savings-room">{t.nav.savingsRoom}</Link><p className="muted"><RichText text={t.room.intro} /></p></div></li>
+        <li><div><Link href="/tools/tax-calculator">{t.home.taxTitle}</Link><p className="muted">{t.home.taxBody}</p></div></li>
+        <li><div><Link href="/tools/credit-cards">{t.home.cardsTitle}</Link><p className="muted">{t.home.cardsBody}</p></div></li>
+      </ul>
     </>
   );
 }

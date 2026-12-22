@@ -47,4 +47,11 @@ describe("styles have no AI slop signs", () => {
   it("no trend serif fonts (sign 12)", () => expect(inCss(/Instrument Serif/i)).toEqual([]));
   it("no sections fading in on scroll (sign 19)", () => expect(inCss(/animation-timeline|view-timeline/)).toEqual([]));
   it("no sparkle emoji in components (sign 6)", () => expect(tsx.filter(([, s]) => /✨/u.test(s)).map(([f]) => f)).toEqual([]));
+  it("no uppercase labels with wide tracking (Dec 22 purge)", () => expect(inCss(/text-transform\s*:\s*uppercase/)).toEqual([]));
+  it("no italic for emphasis (sign 5)", () => expect(inCss(/font-style\s*:\s*italic/)).toEqual([]));
+  it("no pulsing dots or looping glows (sign 10)", () => expect(inCss(/@keyframes\s+(pulse|ping|glow|shimmer)\b/)).toEqual([]));
+  it("no row of equal tool cards on the home page (signs 7 and 14)", () => {
+    const home = readFileSync(join(__dirname, "../app/page.tsx"), "utf8");
+    expect(home).not.toMatch(/className="cards"/);
+  });
 });

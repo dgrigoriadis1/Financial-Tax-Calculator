@@ -26,3 +26,5 @@ From a reel Dimitri sent on Dec 19, 2026, "for making sure things aren't looking
 | 20 | Dithering effects | None in the app |
 
 Built into the code (Dec 19, 2026): `web/tests/no-slop.test.ts` fails CI on the signs a test can catch in copy and styles (1, 2, 6, 8, 12, 13, 16, 17, 19). The rest are checked by the builder and design prep on every screen.
+
+Dec 22, 2026 purge (Dimitri: none of these anywhere in the platform): the app was audited against all 20 and `signs.md`. Fixed: uppercase tracked labels (`.eyebrow`, the opening phone's screen title) are now sentence case with no tracking; the home page's row of four equal tool cards (signs 7 and 14) is a plain list; the home page keeps one primary and one secondary button. `no-slop.test.ts` now also fails on `text-transform: uppercase`, italic emphasis (sign 5), pulse, ping, glow or shimmer keyframes (sign 10) and a card row on the home page. The signs from Dimitri's Dec 22 reel are added here when R&R shares the list.
