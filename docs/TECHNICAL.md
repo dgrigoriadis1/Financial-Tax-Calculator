@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.50 (living document)**
+**Version 3.51 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -162,6 +162,27 @@ sources and when each set was last checked.
   work pension starts Pension, sharing costs starts Shared costs; Know where
   my money goes points to Budget, already on. Linked
   from the home page for people with an empty profile.
+- **Quick tour after setup** (`components/Tour.tsx`, `lib/profile/tour.ts`,
+  `lib/ui/tour-place.ts`; idea 33, design hand-off step 9, which wins over
+  `docs/design/onboarding.md` where they differ): when `/start` reaches its
+  plan, the profile's `tour` becomes `"due"` (`tourAfterSetup`), and "Go to my
+  home" opens `/dashboard`, where four tips show one at a time: Your stacks
+  (the first stack), What's left (the Budget stack), Get around (the floating
+  pill on phones, the top menu on computers) and Your profile (the pill's
+  Profile tab on phones, the top menu's Profile link on computers). With no
+  Budget stack on Home that tip is left out and the counter reads "1 of 3"
+  (`tourSteps`). Each tip is a `role="dialog"` labelled by its title, with
+  "1 of 4" at the top right, one line, Skip tour and an ink Next pill (the
+  last says Done, with "Replay any time in Settings" in place of Skip). The
+  lit part keeps a 4 px white ring whose shadow dims the rest
+  (rgba(20,20,20,0.55)); neither takes taps, so the lit control stays usable
+  and tapping it moves on. The tip: white, radius 18, padding 16, 310 px wide
+  on phones and 360 on computers, a 16 px pointer, fading and lifting 8 px
+  over 220 ms with the ring moving on the same timing; Reduce motion swaps
+  only. Focus goes to Next, Tab stays in the tip, Escape skips. Skip, Escape or
+  Done store `"seen"`, so it shows once on every device. The goal questions
+  below wait until it's done. Settings, Make it yours, "Replay the tour"
+  (`TourReplay`) sets it due and opens Home. No library.
 - **Setup, part 2** (`components/GoalsIntro.tsx`, `lib/profile/aims.ts`;
   design hand-off step 4, item 4): part 1 at `/start` is the same for
   everyone. Once the person is in, Home shows one card, "Four quick
@@ -428,6 +449,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 22, 2026 | 3.51 | Quick tour after setup (idea 33, backlog 34, design hand-off step 9 as the source of truth): `components/Tour.tsx` (own coach-mark component, no package), `lib/profile/tour.ts` (`parseTour`, `tourAfterSetup`, `tourShows`, `tourSteps`, `tourNext`, `tourWide`, `TOUR_STEPS`, `TOUR_TARGETS`) and `lib/ui/tour-place.ts` (`placeTip`). Tips in step 9's order: Your stacks, What's left (Budget stack; left out with "1 of 3" when it isn't on Home), Get around, Your profile. New profile field `tour` (`""`, `"due"`, `"seen"`; `PROFILE-MAP.md`), set due when `/start` reaches its plan; the result's "Go to my home" now opens `/dashboard`. `DashboardView` marks `data-tour="stacks"` and passes `budget` to the tour; `SiteHeader` gains a Profile link in the top menu (`in-pill`, hidden on phones where the pill has it); `GoalsIntro` waits on Home while the tour is due. Settings, Make it yours: "Replay the tour" (`components/TourReplay.tsx`). Tour tokens in `globals.css` (`--tour-*`, `--radius-tour`, `--dur-tour`, `--z-tour`). Tests: `tests/tour.test.ts`, `e2e/tour.spec.ts`; `e2e/flows.spec.ts` and `e2e/goals-profile.spec.ts` skip the tour before part 2. |
 | Dec 22, 2026 | 3.50 | What your brokerage costs you (strategy plan 5.4, item 5): new `/tools/brokerage-cost` and `lib/brokerage/engine.ts` (`brokerageCost`, `BROKERAGE_INFO`, `parseBrokerage`, `feeApplies`). Four parts in dollars a year, the biggest named, no recommendation: converting dollars (profile `fx`, priced with `lib/fx` tiers, the person's own rate first), cash left uninvested (`idleCashCost` from `lib/cash` with the brokerage's cash rate against `idleCash.savingsRate`), fund fees (`feeCheck` from `lib/networth`) and account fees (typed on the accounts, else the brokerage's published rule against the investment accounts' total). New profile field `brokerage` (`id`, `cash`, `cashRate`; `PROFILE-MAP.md`). `lib/fx`: Questrade and CIBC Investor's Edge added, National Bank's page moved to nbc.ca, `FX_CHECKED_ON` 2026-12-22. In the Tools list, page search, Your details, the Excel download and a new `brokerage` home stack; linked from the net worth currency table, the investment fee check and money in the wrong bucket. Sources read Dec 22, 2026 with Firecrawl: Wealthsimple trade fee schedule, Questrade pricing and transaction fees, RBC Direct Investing pricing, National Bank Direct Brokerage pricing, CIBC Investor's Edge pricing, TD Direct Investing pricing. Tests: `tests/brokerage.test.ts`, `e2e/brokerage-cost.spec.ts`. |
 | Dec 22, 2026 | 3.49 | Speed rules from Dimitri's reel: `docs/design/speed.md` (skeletons, optimistic saves, saved data first, image and search rules, act on press only for the tab bar). Backlog item 35. |
 | Dec 22, 2026 | 3.48 | Quick tour after setup (`docs/design/onboarding.md`, Dimitri Dec 22); backlog item 34. |

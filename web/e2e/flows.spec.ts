@@ -654,8 +654,9 @@ test("first run: one question a screen, no goal questions, and goals come after,
   await expect(page.getByText(/^\$[\d,]+ lands each payday$/)).toBeVisible();
   await expect(page.getByRole("link", { name: s.resultOpen })).toHaveAttribute("href", "/check");
   await expectNoAxeProblems(page);
-  // Goals come after, in part 2 on Home, and Your goals in the budget starts empty.
+  // Goals come after, in part 2 on Home, once the quick tour is skipped (e2e/tour.spec.ts); Your goals in the budget starts empty.
   await page.goto("/dashboard");
+  await page.getByRole("dialog", { name: t.tour.steps.stacks.title }).getByRole("button", { name: t.tour.skip }).click();
   await expect(page.locator("#main").getByRole("heading", { name: t.aims.cardTitle })).toBeVisible();
   await page.goto("/budget");
   await expect(page.getByRole("heading", { name: g.heading, exact: true })).toBeVisible();

@@ -16,6 +16,7 @@ import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
 import { Figure } from "@/components/Figure";
 import { GoalsIntro } from "@/components/GoalsIntro";
+import { Tour } from "@/components/Tour";
 import { debtsSource, DERIVED, worthSource } from "@/lib/profile/source";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import type { LoadedCard } from "@/lib/cards/load";
@@ -452,10 +453,15 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
 
   return (
     <div>
+      {/* Right after setup: the quick tour first, then the goal questions (setup part 2). With no Budget stack on
+          Home, the tour leaves out its Budget tip and counts 1 of 3. */}
+      <Tour t={t} budget={shown.includes("budget")} />
       <GoalsIntro t={t} locale={locale} place="home" />
       <section aria-labelledby="stacks-heading">
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
+        {/* The quick tour's first two tips light up the first stack and the Budget stack in here (components/Tour.tsx). */}
+        <div data-tour="stacks">
         <div className="stacks-nav">
           <span className="stacks-layers" aria-hidden="true">
             {shown.map((id, i) => (
@@ -491,6 +497,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
               </Card>
             );
           })}
+        </div>
         </div>
         {suggestions.length > 0 && (
           <p className="muted">

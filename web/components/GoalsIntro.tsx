@@ -17,6 +17,7 @@ import { AIM_HORIZONS, AIM_PACES, AIM_WANTS, aimDate, aimQuestions, finishAims, 
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { hasDetails } from "@/lib/profile/schema";
 import { familyFrom } from "@/lib/profile/setup";
+import { tourShows } from "@/lib/profile/tour";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { formatMoney, formatMonth } from "@/lib/ui/money";
 
@@ -83,6 +84,8 @@ export function GoalsIntro({ t, locale, place }: { t: Dictionary; locale: Locale
 
   if (!ready) return null;
   if (place === "home" && screen === null && (aims.state !== "" || !hasDetails(profile))) return null;
+  // On Home the quick tour comes first (components/Tour.tsx); the questions show once it's skipped or done.
+  if (place === "home" && screen === null && tourShows(profile.tour)) return null;
 
   const title = (text: ReactNode, hint?: ReactNode, hintId?: string) => (
     <>

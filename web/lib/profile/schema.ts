@@ -21,6 +21,7 @@ import { EMPTY_SETUP, parseSetup, type SetupAnswers } from "./setup";
 import { linkedSchema, withLinked, type Linked } from "./source";
 import { parseGoals, type Goal } from "../goals/schema";
 import { EMPTY_AIMS, parseAims, type Aims } from "./aims";
+import { parseTour, type TourState } from "./tour";
 import { cleanText } from "../security/text";
 import { EMPTY_CREDIT, parseCredit, type CreditHistory } from "../credit/estimate";
 import { EMPTY_BROKERAGE, parseBrokerage, type BrokerageSetup } from "../brokerage/engine";
@@ -94,6 +95,8 @@ export interface Profile {
   credit: CreditHistory;
   /** Which brokerage, the cash left uninvested there and the rate it earns, for the true cost of your brokerage (lib/brokerage/engine.ts). */
   brokerage: BrokerageSetup;
+  /** The quick tour after setup: "" none, "due" Home shows it, "seen" skipped or finished (lib/profile/tour.ts). */
+  tour: TourState;
 }
 
 /** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
@@ -266,6 +269,7 @@ export const EMPTY_PROFILE: Profile = {
   aims: EMPTY_AIMS,
   credit: EMPTY_CREDIT,
   brokerage: EMPTY_BROKERAGE,
+  tour: "",
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -485,6 +489,7 @@ const profileSchema = z.object({
   aims: z.unknown().transform(parseAims),
   credit: z.unknown().transform(parseCredit),
   brokerage: z.unknown().transform(parseBrokerage),
+  tour: z.unknown().transform(parseTour),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
