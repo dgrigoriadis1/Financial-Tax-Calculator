@@ -16,6 +16,8 @@ import { PROVINCES } from "@/lib/tax/provinces";
 import { downloadProfile } from "@/lib/export/download";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 import { brokerageCost } from "@/lib/brokerage/engine";
+import { rainyFromProfile } from "@/lib/rainy/engine";
+import { formatOneDecimal } from "@/lib/ui/money";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
@@ -44,6 +46,7 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
 
   const debtCount = profile.debts.filter((d) => d.balance > 0).length;
   const creditEst = estimateCredit(profile.credit, profile.debts, profile.studentLoanPayment);
+  const rainy = rainyFromProfile(profile, todayIso());
   const brokerage = brokerageCost({ setup: profile.brokerage, fx: profile.fx, assets: profile.assets, savingsRate: profile.idleCash.savingsRate, province: profile.province, income: profile.income });
   const debtTotal = profile.debts.reduce((sum, d) => sum + d.balance, 0);
   const spendLines = SPEND_CATEGORIES.filter((c) => (profile.spend[c] ?? 0) > 0).map(
@@ -124,6 +127,16 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dd>
           {brokerage.counted > 0 ? fill(t.stacks.brokerageLine, { amount: money(brokerage.total) }) : t.profile.notSet}{" "}
           <Link href="/tools/brokerage-cost">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.nav.rainyDay}</dt>
+        <dd data-testid="profile-rainy">
+          {rainy.coverMonths === null
+            ? t.profile.notSet
+            : rainy.coverMonths === 1
+              ? t.stacks.rainyCoverOne
+              : fill(t.stacks.rainyCover, { months: formatOneDecimal(rainy.coverMonths, locale) })}
+          {rainy.weeklyYear > 0 && <>. {fill(t.stacks.rainyWeekly, { weekly: money(profile.rainyDay.weekly), year: money(rainy.weeklyYear) })}</>}{" "}
+          <Link href="/tools/rainy-day">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.profile.countRow}</dt>
         <dd>

@@ -56,6 +56,7 @@ export const PAGES = [
   "/tools/credit-score",
   "/tools/next-1000",
   "/tools/pension-timing",
+  "/tools/rainy-day",
   "/tools/rate-change",
   "/tools/savings-room",
   "/tools/tax-calculator",

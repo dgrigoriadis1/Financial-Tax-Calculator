@@ -51,6 +51,7 @@ export function Goals({ t, locale, today, plan, paid, goals, setGoals, onRemove 
       <p className="muted">{g.intro}</p>
       <GoalsEditor t={t} locale={locale} today={today} goals={goals} onChange={setGoals} onRemove={onRemove} paydaysPerYear={plan.paydaysPerYear} />
       <p className="muted">{g.nextLead} <Link href="/tools/next-1000">{t.nav.next1000}</Link></p>
+      <p className="muted">{g.rainyLead} <Link href="/tools/rainy-day">{t.nav.rainyDay}</Link></p>
 
       {check && check.status !== "none" && (
         <div>
