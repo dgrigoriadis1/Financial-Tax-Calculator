@@ -123,8 +123,11 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
-### 2026-12-23 (tool pages on an iPad held sideways, 3.74)
+### 2026-12-23 (tool pages on an iPad held sideways, 3.75)
 - **Done, by role:** Builder put Home's stacks list beside every tool on an iPad held sideways, as Design's step 11 says: the tool's own stack is selected, and a tool that isn't on Home gets one row under "Open now" until you leave it. Phones, an iPad upright and computers are unchanged.
+
+### 2026-12-23 (design styles)
+- **Done, by role:** Scout (Reels & Repos) checked Dimitri's 19 design styles reel against Anna's looks in `docs/design/style-families.md`: 7 have, 5 for Design to try (Tactile, Editorial, Monochrome, Compact density), 7 skipped.
 
 ### 2026-12-23 (Design's colour fade, 3.73)
 - **Done, by role:** Builder put in Design's colour fade for Stack Glass, Ice, Liquid, Night, Ember and Garden: each look's own two stack colours wash in softly from the top and the bottom, and the top one breathes slowly (still with Reduce motion). No lines anywhere; the fun looks keep their paintings.
