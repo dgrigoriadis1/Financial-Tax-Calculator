@@ -161,18 +161,19 @@ const handoffLayers = (fills: string[], edges: string[], base: string) => ({
 });
 
 /**
- * Each look's own background, from the design pack (anna-design/generator/motifs.py; Dimitri, Dec 22:
- * the backgrounds in the app follow the design). Main looks get a faint motif drawn as an SVG; the fun
- * looks get their faded paintings, made with ElevenLabs on the design thread and faded in fade.py
+ * Each look's own background (Dimitri, Dec 22: the backgrounds in the app follow the design). The main looks
+ * and Garden get a soft fade from their own colours at the top into the page colour; the line patterns are
+ * gone (Dimitri, Dec 23: "I really don't like the scribbly lines ... some sort of fade in, fade out that is
+ * connected to the colours of the design base"). The fun looks keep their faded paintings, made with ElevenLabs on the design thread and faded in fade.py
  * (docs/CREDITS.md). Files live in public/looks/ so the look CSS stays small. Stack Liquid keeps its soft
  * coloured light (Dimitri, Dec 22: "Keep it"), the one exception to slop sign 11.
  */
 export const BG = {
-  glass: "url('/looks/glass.svg') 0 0 / 140px 81px repeat",
-  ice: "url('/looks/ice.svg') center top / 1600px auto no-repeat",
-  liquid: "url('/looks/liquid.svg') center top / 1600px auto no-repeat",
-  night: "url('/looks/night.svg') center top / 1600px auto no-repeat",
-  ember: "url('/looks/ember.svg') left bottom / 1600px auto no-repeat",
+  // Each fade starts from the look's own stack colour, pulled toward its page colour, and ends in the page colour.
+  glass: "linear-gradient(180deg, #E3DFF3 0%, #ECEBF0 45%)",
+  ice: "linear-gradient(180deg, #DBE6F6 0%, #EEF2F8 45%)",
+  night: "linear-gradient(180deg, #1C1B28 0%, #101014 45%)",
+  ember: "linear-gradient(180deg, #2E170D 0%, rgba(28, 15, 10, 0) 45%)",
   transit: "url('/looks/paint-transit.webp') center top / max(100%, 1000px) auto no-repeat",
   matchday: "url('/looks/paint-matchday.webp') center top / max(100%, 1000px) auto no-repeat",
   arcade: "url('/looks/paint-arcade.webp') center top / max(100%, 1000px) auto no-repeat",
@@ -181,7 +182,7 @@ export const BG = {
   library: "url('/looks/paint-library.webp') center top / max(100%, 1000px) auto no-repeat",
   spree: "url('/looks/paint-spree.webp') center top / max(100%, 1000px) auto no-repeat",
   cabane: "url('/looks/paint-cabane.webp') center top / max(100%, 1000px) auto no-repeat",
-  garden: "url('/looks/garden.svg') center bottom / max(100%, 1100px) auto no-repeat",
+  garden: "linear-gradient(180deg, #DFE9D0 0%, #EEF2E6 45%)",
 } as const;
 
 /** A fun look built on Stack Glass's parts (glass cards, white top bar), with the design pack's colours (themes6.py). */
@@ -206,7 +207,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
-    dark: false, base: "#ECEBF0", pageBg: `${BG.glass}, #ECEBF0`, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
+    dark: false, base: "#ECEBF0", pageBg: BG.glass, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
     accent: "#141414", accentSoft: "#38363F", line: "#D2D2D9", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
     logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
     onAccent: "#FFFFFF", good: "#2E6B3C",
@@ -219,7 +220,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   ice: {
-    dark: false, base: "#EEF2F8", pageBg: `${BG.ice}, #EEF2F8`,
+    dark: false, base: "#EEF2F8", pageBg: BG.ice,
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
     headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
     headerGlass: "rgba(255,255,255,0.88)",
@@ -227,7 +228,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   liquid: {
     dark: true, base: "#1A1033",
-    pageBg: `${BG.liquid}, ` + "radial-gradient(420px 380px at 15% 0%, rgba(255,95,160,0.35), transparent 65%), radial-gradient(420px 380px at 95% 30%, rgba(60,140,255,0.35), transparent 65%), linear-gradient(160deg, #1A1033 0%, #0B1630 100%)",
+    pageBg: "radial-gradient(420px 380px at 15% 0%, rgba(255,95,160,0.35), transparent 65%), radial-gradient(420px 380px at 95% 30%, rgba(60,140,255,0.35), transparent 65%), linear-gradient(160deg, #1A1033 0%, #0B1630 100%)",
     card: "#2A2148", ink: "#FFFFFF", muted: "#E2DEF0", accent: "#FFFFFF", accentSoft: "#E2DEF0", line: "#463B6E", fieldBg: "#1F173D", fieldBorder: "#9C93C4",
     headerBg: "#2A2148", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFBE3C", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2A3A", noticeLine: "#6A5070",
     // The first screen (design hand-off, Dec 21, 2026: first_screen_StackLiquid). The page keeps the softer glows above:
@@ -243,7 +244,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   night: {
-    dark: true, base: "#101014", pageBg: `${BG.night}, #101014`,
+    dark: true, base: "#101014", pageBg: BG.night,
     card: "#1C1C24", ink: "#F4F3F7", muted: "#B9B7C4", accent: "#F4F3F7", accentSoft: "#D8D6E0", line: "#34343F", fieldBg: "#14141A", fieldBorder: "#8A889A",
     headerBg: "#1C1C24", headerInk: "#F4F3F7", logo: "#FF8F7A", headerHover: "#C9BCFF", warn: "#FF9C8A", gold: "#E8C46A", noticeBg: "#2A2418", noticeLine: "#5A4A28",
     headerGlass: "rgba(22,22,28,0.86)",
@@ -295,7 +296,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     colours: ["#231A1E", "#F096AA", "#96D2BE", "#BEAAEB", "#FAE18C"] }),
   cabane: funLook({ base: "#F4F4F6", bg: `${BG.cabane}, #F4F4F6`, ink: "#2B1A10", muted: "#5E4636", line: "#DCDCE2", accent: "#A4441C", surface: "rgba(255,255,255,0.84)",
     colours: ["#965F32", "#BE8246", "#D7A55F", "#EBC37D", "#C86E1E"] }),
-  garden: funLook({ base: "#EEF2E6", bg: `${BG.garden}, #EEF2E6`, ink: "#1E2A1C", muted: "#4A5746", line: "#D6DFCB", accent: "#2F5A27", surface: "rgba(255,255,250,0.80)",
+  garden: funLook({ base: "#EEF2E6", bg: BG.garden, ink: "#1E2A1C", muted: "#4A5746", line: "#D6DFCB", accent: "#2F5A27", surface: "rgba(255,255,250,0.80)",
     colours: ["#5F4632", "#826446", "#6E9650", "#96C364", "#F0C85A"] }),
 };
 

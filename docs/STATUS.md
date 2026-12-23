@@ -126,6 +126,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (no line patterns behind the page, 3.72)
+- **Done, by role:** Builder took the line patterns off every look's background (Dimitri: they look random and childish). Stack Glass, Ice, Night, Ember and Garden now fade softly from their own colour at the top into the page colour; Stack Liquid keeps its soft light; the fun looks keep their paintings.
+- **Next:** swap in Design's fade spec when it lands.
+
 ### 2026-12-22 (UI functions to Design step 16, 3.71)
 - **Done, by role:** Builder matched the four new UI functions to Design's step 16: the page behind a sheet steps back to 94% from the top with 32 px corners and a darker dim, the counter is an accent pill with "One more" and "One less", and Share reads "Link copied" for 2 seconds then folds back, or closes on a click elsewhere.
 - **Next:** the floating label stays with Design to try.

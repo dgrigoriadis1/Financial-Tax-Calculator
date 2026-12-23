@@ -29,9 +29,9 @@ describe("looks", () => {
       cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
       barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)",
     });
-    // The page is its flat colour under the design canvas's faint drafting lines (motifs.py blueprint); no gradient.
-    expect(LOOKS.glass.pageBg).toBe(`${BG.glass}, #ECEBF0`);
-    expect(LOOKS.glass.pageBg).not.toMatch(/gradient/);
+    // A soft lavender fade at the top into the page colour; no lines (Dimitri, Dec 23).
+    expect(LOOKS.glass.pageBg).toBe(BG.glass);
+    expect(LOOKS.glass.pageBg).toBe("linear-gradient(180deg, #E3DFF3 0%, #ECEBF0 45%)");
     // Layer 1 is rgba(170,150,255,0.55) laid over #ECEBF0.
     expect(LOOKS.glass.layers[0]).toBe(over("rgba(170,150,255,0.55)", "#ECEBF0"));
     const v = lookExtraVars(LOOKS.glass);
@@ -102,17 +102,17 @@ describe("looks", () => {
 // and Stack Liquid keeps its soft coloured light, the only look that does.
 describe("look backgrounds follow the design pack", () => {
   const files = readdirSync(join(__dirname, "../public/looks"));
-  it("every main look but Classic has its motif, and every fun look its painting, as a file in public/looks", () => {
-    for (const id of ["glass", "ice", "liquid", "night", "ember"] as const) {
+  it("no look has a line pattern: the main looks and Garden fade from their own colours, the fun looks keep their paintings", () => {
+    expect(files.filter((f) => f.endsWith(".svg"))).toEqual([]);
+    for (const id of LOOK_IDS) expect(LOOKS[id].pageBg ?? "").not.toMatch(/\.svg/);
+    for (const id of ["glass", "ice", "night", "ember", "garden"] as const) {
       expect(LOOKS[id].pageBg).toContain(BG[id]);
-      expect(files).toContain(`${id}.svg`);
+      expect(BG[id]).toMatch(/^linear-gradient\(180deg, /);
     }
     for (const id of ["transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane"] as const) {
       expect(LOOKS[id].pageBg).toContain(BG[id]);
       expect(files).toContain(`paint-${id}.webp`);
     }
-    expect(LOOKS.garden.pageBg).toContain(BG.garden);
-    expect(files).toContain("garden.svg");
     expect(LOOKS.classic.pageBg).toBeUndefined();
   });
   it("each background carries the look's own page colour, so text contrast holds where the image fades", () => {
