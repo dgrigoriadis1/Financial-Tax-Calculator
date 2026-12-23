@@ -3,6 +3,7 @@
  * 19, 2026: free export to Excel). Everything comes from the profile in this
  * browser; the file is made here and nothing is sent anywhere.
  */
+import { hasNewPlace, placeCity, placeRate } from "../housing/newPlace";
 import type { BillEvery } from "../budget/schema";
 import { SPEND_CATEGORIES } from "../cards/engine";
 import type { Dictionary } from "../i18n/dictionaries";
@@ -40,8 +41,22 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
         ...(p.fx.yearly > 0 ? [[t.fx.yearly, p.fx.yearly], [t.fx.size, p.fx.size]] : []),
         ...(p.brokerage.cash > 0 ? [[t.brokerage.cash, p.brokerage.cash]] : []),
         ...TAX_RETURN_NUMBERS.filter((k) => p.taxReturn[k] > 0).map((k) => [t.fields[k], p.taxReturn[k]]),
-        ...p.goals.map((g) => [t.goals.exportRow.split("{name}").join(g.name).split("{date}").join(g.date), g.target]),
+        ...p.goals.flatMap((g) => [
+          [t.goals.exportRow.split("{name}").join(g.name).split("{date}").join(g.date), g.target],
+          ...(g.costs ?? []).map((c) => [t.goals.exportCost.split("{goal}").join(g.name).split("{name}").join(c.name), c.amount]),
+        ]),
         ...p.rainyDay.costs.map((c) => [t.rainy.exportRow.split("{name}").join(c.name).split("{date}").join(c.date), c.amount]),
+        ...(hasNewPlace(p.newPlace)
+          ? [
+              [t.place.exportCity, placeCity(p.newPlace, p.province).name],
+              ...(p.newPlace.rent > 0 ? [[t.place.ownRent, p.newPlace.rent]] : []),
+              [t.place.price, p.newPlace.price],
+              [t.place.down, p.newPlace.down],
+              [t.place.rate, placeRate(p.newPlace)],
+              ...(p.newPlace.condoFees > 0 ? [[t.place.condoFees, p.newPlace.condoFees]] : []),
+              ...(p.newPlace.propertyTax > 0 ? [[t.place.propertyTax, p.newPlace.propertyTax]] : []),
+            ]
+          : []),
       ],
     },
     {

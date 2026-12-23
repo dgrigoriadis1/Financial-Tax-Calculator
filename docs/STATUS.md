@@ -123,6 +123,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (export: goal costs and the place tried, 3.81)
+- **Done, by role:** Builder added a goal's cost boxes and the place tried to the Excel download of Your details, so everything in the profile goes out with it.
+
 ### 2026-12-23 (condo fees and property tax when buying, 3.80)
 - **Done, by role:** Builder added condo fees and property tax to the buy tab of Try a new place. Both are optional, typed from the listing, and count in the monthly cost, In your budget and the New place stack.
 - **Next:** home insurance, when Design or Strategy picks a source for a typical figure.

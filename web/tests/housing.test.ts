@@ -144,3 +144,19 @@ describe("the new place stack on Home", () => {
     expect(relevantStacks({ ...EMPTY_PROFILE, goals })).toContain("place");
   });
 });
+
+describe("the Excel export", () => {
+  it("lists a goal's cost boxes and the place tried", async () => {
+    const { profileSheets } = await import("@/lib/export/profile");
+    const { en } = await import("@/lib/i18n/dictionaries");
+    const p = parseProfile({
+      ...EMPTY_PROFILE,
+      goals: [{ id: "m1", name: "Moving out", kind: "move", target: 0, saved: 0, date: "2027-07", pace: "around", costs: [{ id: "c1", name: "Truck", amount: 400 }] }],
+      newPlace: { ...EMPTY_NEW_PLACE, city: "toronto", condoFees: 350 },
+    });
+    const rows = profileSheets(p, en)[0].rows.map((r) => r.join("|"));
+    expect(rows).toContain("Goal cost: Moving out, Truck|400");
+    expect(rows).toContain(`${en.place.exportCity}|Toronto`);
+    expect(rows).toContain(`${en.place.condoFees}|350`);
+  });
+});
