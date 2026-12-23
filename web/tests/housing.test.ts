@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import { costsTotal, parseGoals } from "@/lib/goals/schema";
+import { minDownPayment, monthlyRate, mortgage, premiumRate, POSTED_FIVE_YEAR } from "@/lib/housing/mortgage";
+import { compareBudget, EMPTY_NEW_PLACE, findMove, newHousing, parseNewPlace, planMove, placeCity, rentFor } from "@/lib/housing/newPlace";
+import { DEFAULT_CITY, findCity, RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
+import { EMPTY_PROFILE, parseProfile } from "@/lib/profile/schema";
+import { PROVINCE_CODES } from "@/lib/tax/provinces";
+
+// Idea 50 (Dimitri, Dec 23, 2026; design step 18): try a new place to rent or buy.
+
+describe("buying: the mortgage, the Canadian way", () => {
+  it("matches the design's sample: $450,000, 10% down, 4.79%, 25 years", () => {
+    const m = mortgage({ price: 450_000, down: 45_000, rate: 4.79, years: 25 });
+    expect(m.insured).toBe(true);
+    expect(m.premiumRate).toBe(0.031);
+    expect(m.premium).toBe(12_555);
+    expect(m.mortgage).toBe(417_555);
+    expect(Math.round(m.payment)).toBe(2_379);
+    expect(m.schedule).toHaveLength(25);
+    expect(m.schedule[24].balance).toBeLessThan(1);
+    expect(m.firstYear.interest + m.firstYear.principal).toBeCloseTo(m.payment * 12, 0);
+    expect(m.balanceAfterTerm).toBe(m.schedule[4].balance);
+  });
+  it("compounds twice a year (Interest Act): 6% is 3% a half-year, not 0.5% a month", () => {
+    expect(Math.pow(1 + monthlyRate(6), 6)).toBeCloseTo(1.03, 10);
+  });
+  it("uses FCAC's minimum down payment by price", () => {
+    expect(minDownPayment(400_000)).toBe(20_000);
+    expect(minDownPayment(600_000)).toBe(35_000);
+    expect(minDownPayment(1_500_000)).toBe(300_000);
+  });
+  it("uses CMHC's premium by loan-to-value, and none at 20% down", () => {
+    expect(premiumRate(0.8)).toBe(0);
+    expect(premiumRate(0.85)).toBe(0.028);
+    expect(premiumRate(0.95)).toBe(0.04);
+    const none = mortgage({ price: 500_000, down: 100_000, rate: 5, years: 25 });
+    expect(none.insured).toBe(false);
+    expect(none.premium).toBe(0);
+    expect(none.mortgage).toBe(400_000);
+  });
+  it("flags a down payment under the minimum and a 30-year insured mortgage", () => {
+    expect(mortgage({ price: 600_000, down: 30_000, rate: 5, years: 25 }).belowMinimum).toBe(true);
+    expect(mortgage({ price: 450_000, down: 45_000, rate: 5, years: 30 }).longInsured).toBe(true);
+  });
+  it("starts from the posted 5-year rate when the person hasn't typed one", () => {
+    expect(POSTED_FIVE_YEAR.rate).toBe(5.39);
+    const p = { ...EMPTY_NEW_PLACE, mode: "buy" as const };
+    expect(newHousing(p, "QC")).toBe(mortgage({ price: p.price, down: p.down, rate: 5.39, years: p.years }).payment);
+  });
+});
+
+describe("renting: CMHC's average rents", () => {
+  it("covers every province, with a source and the survey's date", () => {
+    expect(RENT_SURVEY.surveyed).toBe("2026-10");
+    for (const code of PROVINCE_CODES) {
+      expect(RENT_CITIES.some((c) => c.province === code)).toBe(true);
+      expect(findCity(DEFAULT_CITY[code])?.province).toBe(code);
+    }
+    for (const c of RENT_CITIES) {
+      expect(c.source).toMatch(/^https:\/\/assets\.cmhc-schl\.gc\.ca\/.*\/2026\/rmr-.*-2026-en\.xlsx$/);
+      expect(Object.keys(c.rent).length).toBeGreaterThan(0);
+      for (const v of Object.values(c.rent)) expect(v).toBeGreaterThan(300);
+    }
+  });
+  it("reads Montréal's October 2026 averages and its zones", () => {
+    const mtl = findCity("montreal")!;
+    expect(mtl.rent).toEqual({ studio: 1029, b1: 1223, b2: 1391, b3: 1769 });
+    expect(mtl.zones!.length).toBeGreaterThan(30);
+    expect(mtl.zones!.find((z) => z.name === "Hochelaga-Maisonneuve")!.rent.b1).toBe(1180);
+  });
+  it("starts from the person's province, and falls back to the city when a zone has no figure for a size", () => {
+    expect(placeCity(EMPTY_NEW_PLACE, "ON").id).toBe("toronto");
+    const zone = findCity("montreal")!.zones!.find((z) => z.rent.b1 && !z.rent.b3)!;
+    const r = rentFor({ ...EMPTY_NEW_PLACE, city: "montreal", zone: zone.name, size: "b3" }, "QC");
+    expect(r.fromCity).toBe(true);
+    expect(r.average).toBe(1769);
+    expect(rentFor({ ...EMPTY_NEW_PLACE, city: "montreal", zone: zone.name, size: "b1" }, "QC").average).toBe(zone.rent.b1);
+  });
+  it("uses a rent the person typed in place of the average", () => {
+    expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", rent: 1500 }, "QC")).toBe(1500);
+  });
+  it("has every size name for the chips", () => {
+    expect(RENT_SIZES).toEqual(["studio", "b1", "b2", "b3"]);
+  });
+});
+
+describe("the new place in the one profile and the budget", () => {
+  it("loads profiles saved before it existed, and cleans what's stored", () => {
+    expect(parseProfile({}).newPlace).toEqual(EMPTY_NEW_PLACE);
+    const p = parseNewPlace({ mode: "buy", city: "nowhere", size: "b9", years: 99, rate: 80, nowBill: "<x>" });
+    expect(p).toMatchObject({ mode: "buy", city: "", size: "b1", years: 25, rate: 25, nowBill: "" });
+  });
+  it("puts now and the new place side by side: housing's share of take-home and what's left", () => {
+    const profile = parseProfile({
+      ...EMPTY_PROFILE,
+      income: 70_000,
+      budget: { ...EMPTY_PROFILE.budget, bills: [{ id: "rent1", name: "Rent", amount: 900, every: "month", day: 1, month: 1 }] },
+      newPlace: { ...EMPTY_NEW_PLACE, city: "montreal", size: "b1", nowBill: "rent1" },
+    });
+    const c = compareBudget(profile, "2027-01-10");
+    expect(c.pay).toBeGreaterThan(0);
+    expect(c.nowHousing).toBe(900);
+    expect(c.newHousing).toBe(1223);
+    expect(c.leftNew).toBeCloseTo(c.leftNow - 323, 2);
+    expect(c.newShare).toBeGreaterThan(c.nowShare!);
+  });
+});
+
+describe("the moving-out goal", () => {
+  const labels = { firstRent: "First month's rent", truck: "Truck", furniture: "Furniture", kitchen: "Kitchen", setup: "Setup" };
+  let n = 0;
+  const ctx = { today: "2027-01-10", name: "Moving out", labels, firstRent: 1223, newId: () => `id${++n}` };
+  it("adds a goal of kind move with a box for each cost, the first month's rent filled", () => {
+    const goals = planMove([], ctx)!;
+    const move = findMove(goals)!;
+    expect(move.kind).toBe("move");
+    expect(move.costs!.map((c) => c.name)).toEqual(Object.values(labels));
+    expect(move.target).toBe(1223);
+    expect(move.date).toBe("2027-07");
+    expect(planMove(goals, ctx)).toBe(goals);
+  });
+  it("keeps the boxes in the profile, and the goal costs their total", () => {
+    const [g] = parseGoals([{ id: "m1", name: "Moving out", kind: "move", target: 5, saved: 0, date: "2027-07", pace: "around", costs: [{ id: "c1", name: "Truck", amount: 400 }, { id: "c2", name: "Furniture", amount: 1250.5 }, { bad: true }] }]);
+    expect(g.costs).toHaveLength(2);
+    expect(g.target).toBe(1650.5);
+    expect(costsTotal(g.costs!)).toBe(1650.5);
+    expect(parseGoals([{ id: "g1", name: "Trip", kind: "trip", target: 3000, saved: 0, date: "2027-07", pace: "around" }])[0].costs).toBeUndefined();
+  });
+});

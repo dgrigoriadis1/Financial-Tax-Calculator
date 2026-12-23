@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.77 (living document)**
+**Version 3.78 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -324,6 +324,19 @@ sources and when each set was last checked.
   savings cover and what a weekly amount adds in a year (FCAC's $5 a week, $260).
   Settings are profile `rainyDay`; what's saved and by when is the goal of kind
   `emergency` (now labelled Rainy day fund), so the budget and goals count it once.
+- **Try a new place** (`lib/housing/`, page `/tools/new-place`, idea 50, design step 18):
+  rent or buy. Renting reads CMHC's Rental Market Survey, October 2026 (`rents.ts`:
+  43 cities, every province, and 187 CMHC zones in 11 cities; only a, b or c quality
+  figures kept; each city carries the table it came from). Buying (`mortgage.ts`) uses
+  semi-annual compounding (Interest Act s. 6), FCAC's minimum down payment, CMHC's
+  premium by loan-to-value when the down payment is under 20%, and starts from the
+  posted 5-year rate (StatCan 34-10-0145-01); it shows the payment, the premium, the
+  first year's interest and principal, the balance after five years and the schedule
+  by year. "In your budget" puts now (a regular cost the person picks) and the new
+  place side by side from the living budget's first month: housing as a share of
+  take-home pay and what's left. "Plan the move" adds a goal of kind `move` with cost
+  boxes (`Goal.costs`, the goal costs their total, also editable on Your goals).
+  What's tried is profile `newPlace` (`placeSchema.ts`).
 - **Page resilience** (`lib/ui/safe.ts`, `app/global-error.tsx`): one failed
   load shows its own message instead of breaking the page; a full-page error
   screen as a last resort; an expired sign-in link gets its own message.
@@ -470,6 +483,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 23, 2026 | 3.78 | Idea 50 (Dimitri, Dec 23; design step 18): Try a new place. `lib/housing/rents.ts` (`RENT_CITIES`, `RENT_SURVEY`, `DEFAULT_CITY`, `findCity`; CMHC Rental Market Survey October 2026 tables, read Dec 23 with Firecrawl), `lib/housing/mortgage.ts` (`mortgage`, `monthlyPayment`, `monthlyRate`, `minDownPayment`, `premiumRate`, `POSTED_FIVE_YEAR` 5.39% for Nov 2026, `PREMIUM_TAX_PROVINCES`), `lib/housing/placeSchema.ts` (profile field `newPlace`: mode, city, zone, size, typed rent, price, down, rate, years, current housing cost), `lib/housing/newPlace.ts` (`rentFor`, `placeMortgage`, `newHousing`, `compareBudget`, `planMove`, `findMove`). Goals: kind `move` ("Moving out" / "Déménager") and optional `costs` (up to 12 boxes; on read the target is their total; `costsTotal`), `components/GoalCostsEditor.tsx` in `GoalsEditor` and on the page. Page `/tools/new-place` (Tools list, page search, a11y list); `.choice-row` chips. Strings `place.*`, `goals.cost*`, `nav.newPlace`. Tests: `tests/housing.test.ts`, `tests/profile.test.ts`, e2e in `flows.spec.ts`. |
 | Dec 23, 2026 | 3.77 | Idea 49 (Dimitri, Dec 23): every kind of debt and which costs the most. `DEBT_KINDS` adds `heloc`, `car`, `personal` and `student` beside card, line, mortgage and other loan (old profiles keep their kinds). `lib/profile/debtKinds.ts`: `isRevolving` (card, line, HELOC: a limit and utilization) and `creditKind` (the bureaus' four kinds for credit mix). `debtCostOrder` in `lib/next1000/engine.ts`: debts with a balance and rate, highest rate first, with yearly interest now and what paying down the page's amount would save a year (rate times the amount, capped at the balance); Where your next $1,000 goes shows it as "If you pay down {amount}" with the total owed, the saving in the look's good colour (design step 18; facts, no advice; a note on the student loan interest credit). Connections now label debts with `next.kinds` (`connections.debtKinds` is gone). |
 | Dec 23, 2026 | 3.76 | Dimitri's style picks (Dec 23) from Design step 17. Tactile: a third style (`STYLE_IDS`), where Home's stack layers and the dashboard stacks get a soft top-to-bottom fill, a 4 px lower edge in their own colour and a soft drop (`--tactile-*`), and the colour wheel's knob becomes a 28 px white disc; no textures; there are no toggle switches in the app yet. Editorial: `.editorial` on the FAQ, one 680 px column (`--measure-read`), reading line height 1.65, the title at 56 px from 821 px wide (40 px on phones). Compact view: a switch in Look and feel (`anna-density`, set before paint), body text 15 px, list rows 44 px, cards and sections tighter; taps stay 44 px and fields stay 17 px so phones don't zoom. Monochrome is not built (Dimitri dropped it). |
 | Dec 23, 2026 | 3.75 | Tool pages on an iPad held sideways (design step 11, Dec 23). `components/ToolFrame.tsx`, around every page in the layout: on a tool page (any stack's own page, `STACK_HREF` in `lib/dashboard/stacks.ts`, or a page in the Tools list) the wide-touch layout shows Home's stacks list on the left (360 px, sticky) with the page's own stack selected (`stackForPath`; a filled row with a 2 px ring), and the tool on the right. A tool that isn't on Home gets one selected row under "Open now" (`stacks.openNow`). Hidden on every other layout. The Tools list moved to a `tools` const in `app/layout.tsx`, shared by the pill and the frame. |
