@@ -76,6 +76,12 @@ describe("renting: CMHC's average rents", () => {
     expect(r.average).toBe(1769);
     expect(rentFor({ ...EMPTY_NEW_PLACE, city: "montreal", zone: zone.name, size: "b1" }, "QC").average).toBe(zone.rent.b1);
   });
+  it("adds condo fees and a twelfth of the property tax to the mortgage when buying", () => {
+    const p = { ...EMPTY_NEW_PLACE, mode: "buy" as const, rate: 4.79, condoFees: 300, propertyTax: 3600 };
+    const pay = mortgage({ price: p.price, down: p.down, rate: 4.79, years: p.years }).payment;
+    expect(newHousing(p, "QC")).toBeCloseTo(pay + 600, 2);
+    expect(parseNewPlace({ condoFees: -5, propertyTax: "x" })).toMatchObject({ condoFees: 0, propertyTax: 0 });
+  });
   it("uses a rent the person typed in place of the average", () => {
     expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", rent: 1500 }, "QC")).toBe(1500);
   });
