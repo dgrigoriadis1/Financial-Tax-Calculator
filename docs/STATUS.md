@@ -123,6 +123,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (new place stack on Home, 3.79)
+- **Done, by role:** Builder added a New place stack that Home suggests once someone tries a place or plans a move: the monthly cost, what's left there, and the move goal's progress.
+- **Next:** condo fees and property tax fields for buying.
+
 ### 2026-12-23 (try a new place, idea 50, 3.78)
 - **Done, by role:** Builder added Try a new place: rent from CMHC's October 2026 averages by city, part of the city and size, or buy with the mortgage worked out the Canadian way (insurance under 20% down, first year, balance after five years, the schedule by year). "In your budget" shows now next to the new place. "Plan the move" adds a Moving out goal with a box for each cost. Data steward read the CMHC, FCAC and StatCan sources Dec 23.
 - **Next:** a home stack for the new place; condo fees and property tax fields for buying; the 2026 bedroom tables for Québec, B.C., Saskatchewan, Manitoba, New Brunswick and P.E.I. cities outside the big ones, when CMHC's search shows them.

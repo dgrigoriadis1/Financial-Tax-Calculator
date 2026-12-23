@@ -42,6 +42,7 @@ import { familySummary } from "@/lib/family/engine";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 import { brokerageCost } from "@/lib/brokerage/engine";
 import { rainyFromProfile } from "@/lib/rainy/engine";
+import { compareBudget, findMove, newHousing, rentFor } from "@/lib/housing/newPlace";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -491,6 +492,24 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <Link href="/tools/rainy-day">{st.rainyOpen}</Link>
           </>
         );
+      case "place": {
+        // Try a new place (idea 50): what the place tried costs a month, what's left at it, and the move goal.
+        const np = profile.newPlace;
+        const look = rentFor(np, profile.province);
+        const cost = newHousing(np, profile.province);
+        const move = findMove(profile.goals);
+        const cmp = compareBudget(profile, today);
+        return (
+          <>
+            <h3>{st.names.place}</h3>
+            <p className="stat-value" data-testid="stack-place-cost">{money(cost)}</p>
+            <p>{np.mode === "buy" ? fill(st.placeBuy, { price: money(np.price), amount: money(cost) }) : fill(st.placeRent, { where: look.zone ? `${look.zone}, ${look.city.name}` : look.city.name, amount: money(cost) })}</p>
+            {cmp.pay > 0 && <p className="muted">{fill(st.placeLeft, { amount: money(cmp.leftNew) })}</p>}
+            {move && <p className="muted">{fill(st.placeMove, { saved: money(move.saved), target: money(move.target) })}</p>}
+            <Link href="/tools/new-place">{st.placeOpen}</Link>
+          </>
+        );
+      }
     }
   };
 

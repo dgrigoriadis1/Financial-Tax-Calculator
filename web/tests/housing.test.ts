@@ -127,3 +127,14 @@ describe("the moving-out goal", () => {
     expect(parseGoals([{ id: "g1", name: "Trip", kind: "trip", target: 3000, saved: 0, date: "2027-07", pace: "around" }])[0].costs).toBeUndefined();
   });
 });
+
+describe("the new place stack on Home", () => {
+  it("is suggested once the person tries a place or plans a move, not before", async () => {
+    const { relevantStacks, STACK_HREF } = await import("@/lib/dashboard/stacks");
+    expect(STACK_HREF.place).toBe("/tools/new-place");
+    expect(relevantStacks(EMPTY_PROFILE)).not.toContain("place");
+    expect(relevantStacks({ ...EMPTY_PROFILE, newPlace: { ...EMPTY_NEW_PLACE, city: "toronto" } })).toContain("place");
+    const goals = planMove([], { today: "2027-01-10", name: "Moving out", labels: { firstRent: "a", truck: "b", furniture: "c", kitchen: "d", setup: "e" }, firstRent: 0, newId: () => Math.random().toString(36).slice(2, 10) })!;
+    expect(relevantStacks({ ...EMPTY_PROFILE, goals })).toContain("place");
+  });
+});
