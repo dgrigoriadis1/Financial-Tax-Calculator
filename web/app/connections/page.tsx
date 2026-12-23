@@ -31,7 +31,7 @@ export default async function ConnectionsPage() {
       <h3>{c.debts}</h3>
       <ul className="list">
         {mapped.debts.map((d, i) => (
-          <li key={i}>{c.debtKinds[d.kind]}: {money.format(d.balance)}{d.rate > 0 ? `, ${d.rate}%` : ""}</li>
+          <li key={i}>{t.next.kinds[d.kind]}: {money.format(d.balance)}{d.rate > 0 ? `, ${d.rate}%` : ""}</li>
         ))}
       </ul>
       <h3>{c.spending}</h3>

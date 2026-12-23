@@ -123,6 +123,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (every kind of debt and which costs the most, idea 49, 3.77)
+- **Done, by role:** Builder added HELOC, car loan, personal loan and student loan to the debts in the profile, and an "If you pay down" list on Where your next $1,000 goes (design step 18): what paying down the amount would save a year on each debt, highest first, with the total owed. Facts only, no advice.
+- **Next:** idea 50, the try-it housing calculator.
+
 ### 2026-12-23 (style picks: Tactile, Editorial, Compact view, 3.76)
 - **Done, by role:** Builder added Dimitri's three picks from Design's style options. Tactile is a third style in Look and feel (soft depth on the stacks, a 4 px coloured edge, a white knob on the colour wheel). Compact view is a switch there (15 px text, 44 px rows, taps stay 44 px). The FAQ reads as an editorial page: one 680 px column with a 56 px title on wide screens.
 - **Next:** Editorial on more long reads as the website's guides arrive.

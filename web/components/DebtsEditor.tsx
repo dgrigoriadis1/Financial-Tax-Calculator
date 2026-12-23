@@ -8,6 +8,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { withLinked } from "@/lib/profile/source";
 import { DEBT_KINDS, MAX_DEBTS, type Debt, type DebtKind } from "@/lib/profile/schema";
+import { isRevolving } from "@/lib/profile/debtKinds";
 import { nextStatementDate, overallUtilization, utilization, UTILIZATION_SOURCE } from "@/lib/credit/engine";
 import { typedAmount } from "@/lib/ui/money";
 
@@ -37,7 +38,7 @@ export function DebtsEditor({ t, locale = "en", creditLink = true }: { t: Dictio
   const today = new Date().toISOString().slice(0, 10);
   const dateName = (iso: string) => humanDate(iso, locale, { relative: false });
   const cards = debts.filter((d) => d.kind === "card" && (d.limit ?? 0) > 0);
-  const overall = overallUtilization(debts.filter((d) => d.kind === "card" || d.kind === "line"));
+  const overall = overallUtilization(debts.filter((d) => isRevolving(d.kind)));
   return (
     <>
       {debts.map((d, i) => (
@@ -58,7 +59,7 @@ export function DebtsEditor({ t, locale = "en", creditLink = true }: { t: Dictio
             {n.rate}
             <input type="number" inputMode="decimal" min={0} max={60} step={0.01} value={d.rate || ""} onChange={(e) => setDebt(i, { rate: num(e.target.value) })} />
           </label>
-          {(d.kind === "card" || d.kind === "line") && (
+          {isRevolving(d.kind) && (
             <label>
               {c.limit}
               <input type="number" inputMode="decimal" min={0} step={500} value={d.limit || ""} onChange={(e) => setDebt(i, { limit: num(e.target.value) })} />

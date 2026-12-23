@@ -726,6 +726,8 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 [data-density="compact"] { --pad-card: var(--space-4); --gap-section: var(--space-6); }
 [data-density="compact"] .list li { min-height: var(--tap); padding: var(--space-2) 0; }
 [data-density="compact"] input, [data-density="compact"] select, [data-density="compact"] textarea { font-size: var(--text-lg); }
+/* Idea 49: what paying down saves on each debt, in the look's "good" colour (design step 18). */
+.debt-order .saved { color: var(--good); white-space: nowrap; }
 .style-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; margin: 0 0 var(--space-4); }
 .style-label { font-weight: var(--weight-semibold); }
 [data-style="bold"] .card, [data-style="bold"] fieldset, [data-style="bold"] .notice, [data-style="bold"] .toast {

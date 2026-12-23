@@ -196,3 +196,29 @@ export function optionLabel(o: NextOption, debts: Debt[], words: { optRrsp: stri
   const d = debts[o.debtIndex ?? 0];
   return words.optDebt.split("{kind}").join(words.kinds[d.kind]).split("{rate}").join(pct(d.rate));
 }
+
+/** One debt in the payoff order: what it costs a year at its rate, on what's owed now and on each $100 of it. */
+export interface DebtCost {
+  /** Its place in the profile's debts list, from 0. */
+  index: number;
+  kind: Debt["kind"];
+  rate: number;
+  balance: number;
+  /** Yearly interest on what's owed now, at the yearly rate (before any tax credit), to the dollar. */
+  yearly: number;
+  /** Yearly interest the amount paid down would stop costing: the rate on the amount, or on the balance if smaller. */
+  saved: number;
+}
+
+/**
+ * Idea 49 (Dimitri, Dec 23, 2026; design step 18): what paying down an amount would save on each debt. The debts with a balance and a
+ * rate, from the highest yearly rate to the lowest (on a tie, the bigger balance first). Facts only: what each costs,
+ * never which to pay.
+ */
+export function debtCostOrder(debts: ReadonlyArray<Debt>, amount: number): DebtCost[] {
+  const pay = Math.max(0, amount);
+  return debts
+    .map((d, index) => ({ index, kind: d.kind, rate: d.rate, balance: d.balance, yearly: Math.round((d.balance * d.rate) / 100), saved: Math.round((Math.min(pay, d.balance) * d.rate) / 100) }))
+    .filter((d) => d.balance > 0 && d.rate > 0)
+    .sort((a, b) => b.rate - a.rate || b.balance - a.balance || a.index - b.index);
+}
