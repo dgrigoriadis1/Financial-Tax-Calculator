@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.73 (living document)**
+**Version 3.74 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -470,6 +470,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 23, 2026 | 3.74 | Nineteen design styles from Dimitri's reel checked against Anna's looks: `docs/design/style-families.md` (7 have, 5 to try, 7 skipped). |
 | Dec 23, 2026 | 3.73 | Design's colour fade (step 15, `backgrounds.json`, Dec 23) replaces 3.72's interim fades. Stack Glass, Ice, Liquid, Night, Ember and Garden: the look's second stack colour fades up from the bottom (clear by 38%, in `BG`, part of `--page-bg`), and its first fades down from the top (clear by 42%, `WASH`, `--page-wash`) in `body::before`, breathing from full to 70% and back over 12 s (`--dur-breathe: 6s`, alternate); still with Reduce motion. Stack Liquid keeps its two soft glows (not the hand-off's stronger ones, for text contrast). `body` is `position: relative; isolation: isolate` so the wash sits under the page. `e2e/helpers.ts` leaves endless animations out of its wait for motion to settle. |
 | Dec 23, 2026 | 3.72 | No line patterns behind the page (Dimitri, Dec 23: the "scribbly lines" look random and add no meaning). `lib/ui/looks.ts` `BG`: Stack Glass, Stack Ice, Stack Night, Stack Ember and Garden now fade from their own colour at the top into the page colour (`linear-gradient(180deg, ...)`); Stack Liquid keeps only its soft coloured light; the fun looks keep their paintings. The five motif SVGs and `garden.svg` are gone from `public/looks/`. Design's fade spec replaces these colours when it lands. |
 | Dec 22, 2026 | 3.71 | The four UI functions to Design's step 16 numbers (`anna-design/handoff/step16-small-touches.md`). Page behind a sheet: `--behind-scale: 0.94` from the top centre of the screen, `--radius-behind: 32px` corners, `--behind-scrim` rgb(20 20 20 / 0.4). Counter: an accent pill with the count in bold white; buttons read "One more" and "One less". Share: after a copy it reads "Link copied" (or "Copied" for text) for 2 seconds, then folds back; a click elsewhere closes it. `CopyButton` takes `onCopied`. The floating label (row 2) stays with Design to try. |

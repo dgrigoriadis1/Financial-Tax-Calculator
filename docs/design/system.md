@@ -33,7 +33,7 @@ Dec 21, 2026 (design team's hand-off, step 2): type and spacing now follow the d
 - Save in the background and show the change right away (optimistic), with Undo; a failure rolls back with a plain message (`docs/RESILIENCE.md`).
 - Compute what the browser can (tax, cards, budget) without a round trip; prefetch the next page on hover or when it comes into view.
 - No layout jumps: images and charts keep their space while loading.
-- Short waits under 300 ms show nothing; longer ones show a skeleton shaped like the real page. The full speed checklist is `docs/design/speed.md`. Small details (shortcut hints, hit areas, back gesture, sheets): `docs/design/ui-details.md`.
+- Short waits under 300 ms show nothing; longer ones show a skeleton shaped like the real page. The full speed checklist is `docs/design/speed.md`. Small details (shortcut hints, hit areas, back gesture, sheets): `docs/design/ui-details.md`. Which outside design styles fit Anna: `docs/design/style-families.md`.
 
 ## 3. Familiar layout
 
