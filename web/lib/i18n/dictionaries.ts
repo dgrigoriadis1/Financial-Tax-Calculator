@@ -1445,6 +1445,7 @@ export const en = {
   stacks: {
     label: "Your stacks",
     pick: "Choose a stack to open",
+    openNow: "Open now",
     swipeHint: "Swipe or scroll sideways to see every stack.",
     arrange: "Change your stacks",
     arrangeHint: "Turn stacks on or off and put them in the order you like. Drag the dots, or use the arrows.",
@@ -3561,6 +3562,7 @@ export const fr: Dictionary = {
   stacks: {
     label: "Vos piles",
     pick: "Choisissez une pile à ouvrir",
+    openNow: "Ouvert maintenant",
     swipeHint: "Balayez ou faites défiler de côté pour voir toutes les piles.",
     arrange: "Modifier vos piles",
     arrangeHint: "Activez ou retirez des piles et placez-les dans l'ordre voulu. Glissez les points ou utilisez les flèches.",

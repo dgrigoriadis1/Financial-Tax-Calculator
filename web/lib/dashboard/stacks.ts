@@ -20,6 +20,25 @@ export type StackId = (typeof STACK_IDS)[number];
  */
 export const DEFAULT_STACKS: StackId[] = ["found", "pay", "budget", "profile"];
 
+/** Where each stack's own page is: the page its "open" link goes to on Home. */
+export const STACK_HREF: Record<StackId, string> = {
+  found: "/check", pay: "/tools/tax-calculator", budget: "/budget", profile: "/profile", goals: "/budget#goals",
+  room: "/tools/savings-room", guard: "/tools/savings-room#guard-heading", worth: "/net-worth", next: "/tools/next-1000",
+  rate: "/tools/rate-change", loan: "/tools/benefits#loan-heading", gains: "/tools/capital-gains", family: "/family",
+  cards: "/tools/credit-cards", benefits: "/tools/benefits", pension: "/tools/pension-timing", shared: "/budget/shared",
+  credit: "/tools/credit-score", brokerage: "/tools/brokerage-cost", rainy: "/tools/rainy-day",
+};
+
+/**
+ * The stack a page belongs to, for the stacks list beside a tool on an iPad held sideways (design step 11). A page
+ * that two stacks open into belongs to the one that opens it at the top (Benefits, not the student loan part of it).
+ */
+export function stackForPath(pathname: string): StackId | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const whole = STACK_IDS.find((id) => STACK_HREF[id] === path);
+  return whole ?? null;
+}
+
 export interface StackPrefs {
   /** Stacks turned on, in the order shown. */
   order: StackId[];
