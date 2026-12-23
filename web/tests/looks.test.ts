@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { BG, contrast, DEFAULT_LOOK, isLookId, LOOK_IDS, lookExtraVars, lookPairs, LOOKS, looksCss, mix, nameOnLayers, over } from "../lib/ui/looks";
+import { BG, WASH, contrast, DEFAULT_LOOK, isLookId, LOOK_IDS, lookExtraVars, lookPairs, LOOKS, looksCss, mix, nameOnLayers, over } from "../lib/ui/looks";
 
 describe("looks", () => {
   it("Stack Glass is the default and it's light (Dimitri, Dec 19)", () => {
@@ -29,9 +29,9 @@ describe("looks", () => {
       cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
       barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)",
     });
-    // A soft lavender fade at the top into the page colour; no lines (Dimitri, Dec 23).
-    expect(LOOKS.glass.pageBg).toBe(BG.glass);
-    expect(LOOKS.glass.pageBg).toBe("linear-gradient(180deg, #E3DFF3 0%, #ECEBF0 45%)");
+    // Design step 15's colour fade: violet from the top (breathing), teal from the bottom; no lines (Dimitri, Dec 23).
+    expect(LOOKS.glass.pageBg).toBe("linear-gradient(0deg, rgba(110,215,225,0.192) 0%, transparent 38%), #ECEBF0");
+    expect(LOOKS.glass.pageWash).toBe("linear-gradient(180deg, rgba(170,150,255,0.24) 0%, transparent 42%)");
     // Layer 1 is rgba(170,150,255,0.55) laid over #ECEBF0.
     expect(LOOKS.glass.layers[0]).toBe(over("rgba(170,150,255,0.55)", "#ECEBF0"));
     const v = lookExtraVars(LOOKS.glass);
@@ -105,10 +105,13 @@ describe("look backgrounds follow the design pack", () => {
   it("no look has a line pattern: the main looks and Garden fade from their own colours, the fun looks keep their paintings", () => {
     expect(files.filter((f) => f.endsWith(".svg"))).toEqual([]);
     for (const id of LOOK_IDS) expect(LOOKS[id].pageBg ?? "").not.toMatch(/\.svg/);
-    for (const id of ["glass", "ice", "night", "ember", "garden"] as const) {
+    for (const id of ["glass", "ice", "liquid", "night", "ember", "garden"] as const) {
       expect(LOOKS[id].pageBg).toContain(BG[id]);
-      expect(BG[id]).toMatch(/^linear-gradient\(180deg, /);
+      expect(BG[id]).toMatch(/^linear-gradient\(0deg, rgba\(.*\) 0%, transparent 38%\)/);
+      expect(LOOKS[id].pageWash).toBe(WASH[id]);
+      expect(WASH[id]).toMatch(/^linear-gradient\(180deg, rgba\(.*\) 0%, transparent 42%\)$/);
     }
+    for (const id of ["classic", "transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane"] as const) expect(LOOKS[id].pageWash).toBeUndefined();
     for (const id of ["transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane"] as const) {
       expect(LOOKS[id].pageBg).toContain(BG[id]);
       expect(files).toContain(`paint-${id}.webp`);

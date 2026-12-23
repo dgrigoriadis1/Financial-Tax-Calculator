@@ -126,6 +126,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (Design's colour fade, 3.73)
+- **Done, by role:** Builder put in Design's colour fade for Stack Glass, Ice, Liquid, Night, Ember and Garden: each look's own two stack colours wash in softly from the top and the bottom, and the top one breathes slowly (still with Reduce motion). No lines anywhere; the fun looks keep their paintings.
+
 ### 2026-12-23 (no line patterns behind the page, 3.72)
 - **Done, by role:** Builder took the line patterns off every look's background (Dimitri: they look random and childish). Stack Glass, Ice, Night, Ember and Garden now fade softly from their own colour at the top into the page colour; Stack Liquid keeps its soft light; the fun looks keep their paintings.
 - **Next:** swap in Design's fade spec when it lands.
