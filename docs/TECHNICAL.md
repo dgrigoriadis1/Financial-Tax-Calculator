@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.84 (living document)**
+**Version 3.85 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -483,6 +483,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 23, 2026 | 3.85 | `PREMIUM_TAX_RATES` (QC 9%, ON 8%, SK 6%) and `premiumTax()` in `lib/housing/mortgage.ts`, with `PREMIUM_TAX_SOURCES`; Manitoba dropped (RST bulletin 061: mortgage insurance non-taxable). `closingCosts` takes `premium` and adds `premiumTax` to `cashAtClosing`; the card lists it by the city's province (was the profile's province). Old `place.premiumTax` note removed. |
 | Dec 23, 2026 | 3.84 | Closing costs (idea 52): `lib/housing/closing.ts` with `byBands`, Montréal 2027 and Québec 2027 base brackets, Ontario LTT and first-time refund (max $4,000), B.C. PTT (plus 2% over $3M) and first-time exemption ($500k full, $8,000 to $835k, tapering to $860k), federal home buyers' amount ($10,000 at the 2027 lowest federal rate) and Québec's $1,400 credit. `newPlace.firstTime`, `legalFee` and `inspection` added (default false and 0; quotes count in the cash total only once typed). "At closing" card on the buy tab (`data-testid="place-closing"`). Other provinces show that the tax isn't worked out yet. Tests in `tests/housing.test.ts`; browser flow extended. |
 | Dec 23, 2026 | 3.83 | Rate change (`app/tools/rate-change/RateChange.tsx`): when `profile.debts` holds `line` or `heloc` balances whose total differs from `variableDebt`, a line (`rate.fromDebts`) and a button (`rate.useDebts`) set `variableDebt` to that total. Cards, mortgages and term loans are left out. Browser flow in `e2e/flows.spec.ts`. |
 | Dec 23, 2026 | 3.82 | Links to Try a new place: `/profile` row "Place you tried" (`profile.placeRow`, `data-testid="profile-place"`, rent or buy line reused from `stacks.placeRent` and `placeBuy`); a `move` goal in `GoalsEditor` links to `/tools/new-place` (`goals.moveOpen`). Browser flow extended. |

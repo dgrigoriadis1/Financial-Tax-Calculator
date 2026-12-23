@@ -203,3 +203,17 @@ describe("closing quotes (design step 18)", () => {
     expect(closingCosts({ ...base, quotes: 1_800 + 600 }).cashAtClosing).toBe(52_215);
   });
 });
+
+describe("sales tax on the mortgage insurance premium", () => {
+  it("adds each province's rate to the cash at closing, and none in Manitoba", async () => {
+    const { closingCosts } = await import("@/lib/housing/closing");
+    const { premiumTax } = await import("@/lib/housing/mortgage");
+    const qc = closingCosts({ price: 450_000, down: 45_000, province: "QC", cityId: "montreal", firstTime: false, premium: 12_555 });
+    expect(qc.premiumTax).toBe(1_129.95); // Revenu Québec 9%
+    expect(qc.cashAtClosing).toBe(45_000 + 4_815 + 1_129.95);
+    expect(premiumTax(10_000, "ON")).toBe(800);
+    expect(premiumTax(10_000, "SK")).toBe(600);
+    expect(premiumTax(10_000, "MB")).toBe(0); // RST bulletin 061: mortgage insurance is non-taxable
+    expect(premiumTax(10_000, "AB")).toBe(0);
+  });
+});

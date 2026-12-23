@@ -10,7 +10,7 @@ import { newId } from "@/lib/budget/schema";
 import { goalPlan } from "@/lib/goals/engine";
 import { MAX_GOALS, type Goal } from "@/lib/goals/schema";
 import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX, closingCosts } from "@/lib/housing/closing";
-import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_PROVINCES, TERM_YEARS } from "@/lib/housing/mortgage";
+import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_SOURCES, TERM_YEARS } from "@/lib/housing/mortgage";
 import { compareBudget, findMove, ownCosts, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
 import { RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
@@ -49,8 +49,8 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
   const lookup = useMemo(() => rentFor(place, profile.province), [place, profile.province]);
   const loan = useMemo(() => placeMortgage(place), [place]);
   const closing = useMemo(
-    () => closingCosts({ price: place.price, down: place.down, province: lookup.city.province, cityId: lookup.city.id, firstTime: place.firstTime, quotes: place.legalFee + place.inspection }),
-    [place.price, place.down, place.firstTime, place.legalFee, place.inspection, lookup.city],
+    () => closingCosts({ price: place.price, down: place.down, province: lookup.city.province, cityId: lookup.city.id, firstTime: place.firstTime, quotes: place.legalFee + place.inspection, premium: loan.insured ? loan.premium : 0 }),
+    [place.price, place.down, place.firstTime, place.legalFee, place.inspection, lookup.city, loan],
   );
   const compare = useMemo(() => compareBudget(profile, today), [profile, today]);
   if (!ready) return null;
@@ -72,7 +72,6 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
     if (goals) update({ goals });
   };
   const movePlan = move ? goalPlan(move, today) : null;
-  const premiumTax = PREMIUM_TAX_PROVINCES.includes(profile.province);
   const tab = (mode: Place["mode"]) => (
     <button type="button" aria-pressed={place.mode === mode} onClick={() => set({ mode })} data-testid={`place-tab-${mode}`}>
       {p.modes[mode]}
@@ -193,7 +192,6 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               <li>{fill(p.afterTerm, { years: String(TERM_YEARS), balance: money(loan.balanceAfterTerm) })}</li>
               {ownCosts(place) > 0 && <li data-testid="place-own-costs">{fill(p.withOwnCosts, { extra: money(ownCosts(place)), total: money(loan.payment + ownCosts(place)) })}</li>}
             </ul>
-            {loan.insured && premiumTax && <p className="muted">{fill(p.premiumTax, { province: PROVINCES[profile.province].name })}</p>}
             {loan.longInsured && <p className="muted">{p.longInsured}</p>}
             <p className="figure-source">
               {fill(p.buySource, { date: checked })} <a href={MORTGAGE_SOURCES.downPayment}>{p.buySourceFcac}</a> <a href={MORTGAGE_SOURCES.insurance}>{p.buySourceCmhc}</a>
@@ -210,6 +208,7 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <li>{fill(p.closingDown, { amount: money(place.down) })}</li>
                   <li data-testid="place-transfer">{fill(p.transferNames[closing.region], { amount: money(closing.transferTax ?? 0), city: city.name })}</li>
                   {closing.firstTimeRelief > 0 && <li data-testid="place-relief">{fill(closing.region === "bc" ? p.reliefBc : p.reliefOntario, { amount: money(closing.firstTimeRelief) })}</li>}
+                  {closing.premiumTax > 0 && <li data-testid="place-premium-tax">{fill(p.premiumTaxLine, { amount: money(closing.premiumTax), province: PROVINCES[city.province].name })}</li>}
                   {place.legalFee > 0 && <li>{fill(p.legalLine, { amount: money(place.legalFee) })}</li>}
                   {place.inspection > 0 && <li>{fill(p.inspectionLine, { amount: money(place.inspection) })}</li>}
                 </ul>
@@ -254,6 +253,11 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <a href={CLOSING_SOURCES.bc}>{p.srcBc}</a> <a href={CLOSING_SOURCES.bcFirstTime}>{p.srcBcFirstTime}</a>
                 </>
               )}{" "}
+              {closing.premiumTax > 0 && PREMIUM_TAX_SOURCES[city.province] && (
+                <>
+                  <a href={PREMIUM_TAX_SOURCES[city.province]}>{p.srcPremiumTax}</a>{" "}
+                </>
+              )}
               <a href={CLOSING_SOURCES.federalCredit}>{p.srcCra}</a>
               {city.province === "QC" && (
                 <>
