@@ -84,7 +84,7 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
   await expectNoAxeProblems(page);
 });
 
-test("next $1,000: two debts are listed from the costliest per dollar down (idea 49)", async ({ page }) => {
+test("next $1,000: paying down shows what each debt would stop costing a year, highest first (idea 49)", async ({ page }) => {
   const n = t.next;
   await page.goto("/tools/next-1000");
   await page.getByRole("button", { name: n.addDebt }).click();

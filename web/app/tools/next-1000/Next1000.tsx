@@ -30,9 +30,9 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
   const pct = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(v / 100);
-  const cents = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v));
-  // Idea 49: the debts from the costliest per extra dollar to the cheapest (facts, no advice).
-  const order = useMemo(() => debtCostOrder(profile.debts), [profile.debts]);
+  // Idea 49 (design step 18): what paying down this amount would save on each debt, highest first (facts, no advice).
+  const order = useMemo(() => debtCostOrder(profile.debts, amount), [profile.debts, amount]);
+  const owed = profile.debts.reduce((sum, d) => sum + Math.max(0, d.balance), 0);
   const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
   // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
@@ -77,15 +77,17 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
 
       {order.length > 1 && (
         <section aria-labelledby="debt-order-heading">
-          <h2 id="debt-order-heading">{n.orderHeading}</h2>
-          <p className="muted">{n.orderIntro}</p>
+          <h2 id="debt-order-heading">{fill(n.orderHeading, { amount: money(amount) })}</h2>
+          <p className="muted"><RichText text={fill(n.orderOwed, { total: money(owed) })} /></p>
           <ol className="list debt-order" data-testid="debt-order">
             {order.map((d) => (
               <li key={d.index}>
-                <span>{fill(n.orderLine, { kind: n.kinds[d.kind], rate: pct(d.rate), perHundred: cents(d.perHundred), yearly: money(d.yearly) })}</span>
+                <span>{fill(n.orderLine, { kind: n.kinds[d.kind], rate: pct(d.rate), balance: money(d.balance) })}</span>
+                <strong className="num saved">{fill(n.orderSaved, { amount: money(d.saved) })}</strong>
               </li>
             ))}
           </ol>
+          <p className="muted">{n.orderIntro}</p>
           {order.some((d) => d.kind === "student") && <p className="muted">{n.orderStudent}</p>}
         </section>
       )}

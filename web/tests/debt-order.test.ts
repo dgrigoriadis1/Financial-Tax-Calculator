@@ -37,13 +37,15 @@ describe("which debt costs the most", () => {
     { kind: "personal", balance: 4000, rate: 0 },
   ] as never;
   it("orders the debts with a balance and a rate from the highest rate down, the bigger balance first on a tie", () => {
-    expect(debtCostOrder(debts).map((d) => d.kind)).toEqual(["card", "student", "heloc", "mortgage"]);
+    expect(debtCostOrder(debts, 500).map((d) => d.kind)).toEqual(["card", "student", "heloc", "mortgage"]);
   });
-  it("gives each one's yearly interest on the balance now and on each $100 owed", () => {
-    const [card] = debtCostOrder(debts);
-    expect(card).toMatchObject({ index: 1, rate: 20.99, balance: 2500, yearly: 525, perHundred: 20.99 });
+  it("gives each one's yearly interest now and what paying down the amount would save a year (rate times the amount)", () => {
+    const [card] = debtCostOrder(debts, 500);
+    expect(card).toMatchObject({ index: 1, rate: 20.99, balance: 2500, yearly: 525, saved: 105 });
+    // Paying down more than is owed saves only on what is owed.
+    expect(debtCostOrder([{ kind: "card", balance: 300, rate: 20 }] as never, 500)[0].saved).toBe(60);
   });
   it("says what each costs, never which to pay", () => {
-    for (const d of [en, fr]) expect(`${d.next.orderHeading} ${d.next.orderIntro} ${d.next.orderLine}`).not.toMatch(/\b(should|recommend|devriez|recommand)/i);
+    for (const d of [en, fr]) expect(`${d.next.orderHeading} ${d.next.orderOwed} ${d.next.orderIntro} ${d.next.orderLine}`).not.toMatch(/\b(should|recommend|devriez|recommand)/i);
   });
 });

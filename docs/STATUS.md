@@ -124,7 +124,7 @@ Found while porting the original calculator. The port keeps the original behavio
 ## Log
 
 ### 2026-12-23 (every kind of debt and which costs the most, idea 49, 3.77)
-- **Done, by role:** Builder added HELOC, car loan, personal loan and student loan to the debts in the profile, and a "Which debt costs the most" list on Where your next $1,000 goes: highest yearly rate first, with what each costs a year now and per $100 owed. Facts only, no advice.
+- **Done, by role:** Builder added HELOC, car loan, personal loan and student loan to the debts in the profile, and an "If you pay down" list on Where your next $1,000 goes (design step 18): what paying down the amount would save a year on each debt, highest first, with the total owed. Facts only, no advice.
 - **Next:** idea 50, the try-it housing calculator.
 
 ### 2026-12-23 (style picks: Tactile, Editorial, Compact view, 3.76)
