@@ -160,3 +160,46 @@ describe("the Excel export", () => {
     expect(rows).toContain(`${en.place.condoFees}|350`);
   });
 });
+
+describe("closing costs and buyer credits (idea 52)", () => {
+  it("matches each government's own worked example", async () => {
+    const { byBands, MONTREAL_2027, QUEBEC_2027, ONTARIO, BC } = await import("@/lib/housing/closing");
+    expect(byBands(700_000, MONTREAL_2027)).toBe(9_303.5); // montreal.ca 2027 example
+    expect(byBands(350_000, QUEBEC_2027)).toBe(3_315); // quebec.ca 2027 example
+    expect(byBands(400_000, ONTARIO)).toBe(4_475); // ontario.ca example
+    expect(byBands(500_000, BC)).toBe(8_000); // gov.bc.ca table: $500,000 pays $8,000
+    expect(byBands(600_000, BC)).toBe(10_000);
+  });
+
+  it("applies first-time relief and credits by province", async () => {
+    const { closingCosts } = await import("@/lib/housing/closing");
+    const on = closingCosts({ price: 450_000, down: 45_000, province: "ON", cityId: "ottawa", firstTime: true });
+    expect(on.region).toBe("ontario");
+    expect(on.transferTax).toBe(5_475);
+    expect(on.firstTimeRelief).toBe(4_000);
+    expect(on.cashAtClosing).toBe(46_475);
+    expect(on.federalCredit).toBe(1_400);
+    expect(on.quebecCredit).toBe(0);
+    // B.C.: the whole tax off up to $500,000, $8,000 to $835,000, then less (gov.bc.ca table: $840,000 gets $6,400).
+    expect(closingCosts({ price: 480_000, down: 48_000, province: "BC", cityId: "vancouver", firstTime: true }).transferDue).toBe(0);
+    expect(closingCosts({ price: 840_000, down: 84_000, province: "BC", cityId: "vancouver", firstTime: true }).firstTimeRelief).toBe(6_400);
+    expect(closingCosts({ price: 3_500_000, down: 700_000, province: "BC", cityId: "vancouver", firstTime: false }).transferTax).toBe(2_000 + 36_000 + 45_000 + 10_000);
+    const mtl = closingCosts({ price: 700_000, down: 70_000, province: "QC", cityId: "montreal", firstTime: true });
+    expect(mtl.region).toBe("montreal");
+    expect(mtl.transferDue).toBe(9_303.5);
+    expect(mtl.quebecCredit).toBe(1_400);
+    expect(closingCosts({ price: 350_000, down: 35_000, province: "QC", cityId: "gatineau", firstTime: false }).transferTax).toBe(3_315);
+    const ab = closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "calgary", firstTime: false });
+    expect(ab.region).toBeNull();
+    expect(ab.cashAtClosing).toBe(45_000);
+  });
+});
+
+describe("closing quotes (design step 18)", () => {
+  it("counts the notary and inspection quotes only once typed", async () => {
+    const { closingCosts } = await import("@/lib/housing/closing");
+    const base = { price: 450_000, down: 45_000, province: "QC" as const, cityId: "montreal", firstTime: false };
+    expect(closingCosts(base).cashAtClosing).toBe(49_815);
+    expect(closingCosts({ ...base, quotes: 1_800 + 600 }).cashAtClosing).toBe(52_215);
+  });
+});

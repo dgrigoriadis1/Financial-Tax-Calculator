@@ -9,6 +9,7 @@ import { monthlyShare, todayIso } from "@/lib/budget/engine";
 import { newId } from "@/lib/budget/schema";
 import { goalPlan } from "@/lib/goals/engine";
 import { MAX_GOALS, type Goal } from "@/lib/goals/schema";
+import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX, closingCosts } from "@/lib/housing/closing";
 import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_PROVINCES, TERM_YEARS } from "@/lib/housing/mortgage";
 import { compareBudget, findMove, ownCosts, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
 import { RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
@@ -47,6 +48,10 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
   const place = profile.newPlace;
   const lookup = useMemo(() => rentFor(place, profile.province), [place, profile.province]);
   const loan = useMemo(() => placeMortgage(place), [place]);
+  const closing = useMemo(
+    () => closingCosts({ price: place.price, down: place.down, province: lookup.city.province, cityId: lookup.city.id, firstTime: place.firstTime, quotes: place.legalFee + place.inspection }),
+    [place.price, place.down, place.firstTime, place.legalFee, place.inspection, lookup.city],
+  );
   const compare = useMemo(() => compareBudget(profile, today), [profile, today]);
   if (!ready) return null;
 
@@ -166,6 +171,9 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               <input id="place-tax" type="number" inputMode="decimal" min={0} step={100} value={place.propertyTax || ""} onChange={(e) => set({ propertyTax: num(e.target.value) })} />
             </label>
           </div>
+          <label className="checkbox">
+            <input id="place-first" type="checkbox" checked={place.firstTime} onChange={(e) => set({ firstTime: e.target.checked })} /> {p.firstTime}
+          </label>
           {place.rate === 0 && (
             <p className="muted">
               {fill(p.rateHint, { rate: rateText(POSTED_FIVE_YEAR.rate), month: formatMonth(POSTED_FIVE_YEAR.month, locale) })} <a href={MORTGAGE_SOURCES.rate}>{p.rateSourceLink}</a>
@@ -189,6 +197,70 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
             {loan.longInsured && <p className="muted">{p.longInsured}</p>}
             <p className="figure-source">
               {fill(p.buySource, { date: checked })} <a href={MORTGAGE_SOURCES.downPayment}>{p.buySourceFcac}</a> <a href={MORTGAGE_SOURCES.insurance}>{p.buySourceCmhc}</a>
+            </p>
+          </div>
+          <div className="result-card" data-testid="place-closing">
+            <h3 className="flush-top">{p.closingHeading}</h3>
+            {closing.region === null ? (
+              <p>{fill(p.closingNotYet, { province: PROVINCES[city.province].name })}</p>
+            ) : (
+              <>
+                <p className="stat-value">{fill(p.closingCash, { amount: money(closing.cashAtClosing) })}</p>
+                <ul className="plain-list">
+                  <li>{fill(p.closingDown, { amount: money(place.down) })}</li>
+                  <li data-testid="place-transfer">{fill(p.transferNames[closing.region], { amount: money(closing.transferTax ?? 0), city: city.name })}</li>
+                  {closing.firstTimeRelief > 0 && <li data-testid="place-relief">{fill(closing.region === "bc" ? p.reliefBc : p.reliefOntario, { amount: money(closing.firstTimeRelief) })}</li>}
+                  {place.legalFee > 0 && <li>{fill(p.legalLine, { amount: money(place.legalFee) })}</li>}
+                  {place.inspection > 0 && <li>{fill(p.inspectionLine, { amount: money(place.inspection) })}</li>}
+                </ul>
+                <div className="form-grid">
+                  <label>
+                    {p.legalFee}
+                    <input id="place-legal" type="number" inputMode="decimal" min={0} step={50} value={place.legalFee || ""} placeholder={p.addQuote} onChange={(e) => set({ legalFee: num(e.target.value) })} />
+                  </label>
+                  <label>
+                    {p.inspection}
+                    <input id="place-inspection" type="number" inputMode="decimal" min={0} step={50} value={place.inspection || ""} placeholder={p.addQuote} onChange={(e) => set({ inspection: num(e.target.value) })} />
+                  </label>
+                </div>
+                {closing.region === "quebec" && <p className="muted">{p.quebecCities}</p>}
+                {closing.region === "toronto" && <p className="muted">{p.torontoNotYet} <a href={CLOSING_SOURCES.toronto}>{p.torontoLink}</a></p>}
+                {(closing.region === "montreal" || closing.region === "quebec") && <p className="muted">{p.quebecBase}</p>}
+                {!place.firstTime && closing.region !== "montreal" && closing.region !== "quebec" && <p className="muted">{p.reliefHint}</p>}
+                <p className="muted">{p.closingNotIn}</p>
+              </>
+            )}
+            {place.firstTime && (
+              <>
+                <h3>{p.creditsHeading}</h3>
+                <ul className="plain-list" data-testid="place-credits">
+                  <li>{fill(p.federalCredit, { amount: money(closing.federalCredit) })}</li>
+                  {closing.quebecCredit > 0 && <li>{fill(p.quebecCredit, { amount: money(closing.quebecCredit) })}</li>}
+                </ul>
+                {city.province === "QC" && <p className="muted">{fill(p.quebecAccess, { amount: money(QUEBEC_ACCESS_MAX) })} <a href={CLOSING_SOURCES.quebecAccess}>{p.quebecAccessLink}</a></p>}
+              </>
+            )}
+            <p className="figure-source">
+              {fill(p.closingSource, { date: humanDate(CLOSING_CHECKED_ON, locale, { relative: false, withYear: true }) })}{" "}
+              {closing.region === "montreal" && <a href={CLOSING_SOURCES.montreal}>{p.srcMontreal}</a>}
+              {closing.region === "quebec" && <a href={CLOSING_SOURCES.quebec}>{p.srcQuebec}</a>}
+              {(closing.region === "ontario" || closing.region === "toronto") && (
+                <>
+                  <a href={CLOSING_SOURCES.ontario}>{p.srcOntario}</a> <a href={CLOSING_SOURCES.ontarioRefund}>{p.srcOntarioRefund}</a>
+                </>
+              )}
+              {closing.region === "bc" && (
+                <>
+                  <a href={CLOSING_SOURCES.bc}>{p.srcBc}</a> <a href={CLOSING_SOURCES.bcFirstTime}>{p.srcBcFirstTime}</a>
+                </>
+              )}{" "}
+              <a href={CLOSING_SOURCES.federalCredit}>{p.srcCra}</a>
+              {city.province === "QC" && (
+                <>
+                  {" "}
+                  <a href={CLOSING_SOURCES.quebecCredit}>{p.srcRq}</a>
+                </>
+              )}
             </p>
           </div>
           <details data-testid="place-schedule">
