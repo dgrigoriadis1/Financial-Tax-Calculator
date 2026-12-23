@@ -102,6 +102,28 @@ test("next $1,000: paying down shows what each debt would stop costing a year, h
   await expectNoAxeProblems(page);
 });
 
+test("try a new place: CMHC's average rent, the mortgage the Canadian way, and the moving-out goal (idea 50)", async ({ page }) => {
+  const p = t.place;
+  await page.goto("/tools/new-place");
+  await page.getByTestId("place-size-b1").click();
+  await expect(page.getByTestId("place-average")).toContainText("$1,223");
+  await page.getByLabel(p.zone).selectOption("Hochelaga-Maisonneuve");
+  await expect(page.getByTestId("place-average")).toContainText("$1,180");
+  await page.getByTestId("place-plan-move").click();
+  const total = page.locator('[data-testid^="goal-costs-total-"]');
+  await expect(total).toContainText("$1,180");
+  await page.getByLabel(`${t.goals.costAmount}: ${p.moveCosts.furniture}`).fill("1500");
+  await expect(total).toContainText("$2,680");
+  await page.getByTestId("place-tab-buy").click();
+  await page.getByLabel(p.price).fill("450000");
+  await page.getByLabel(p.down).fill("45000");
+  await page.getByLabel(p.rate).fill("4.79");
+  await page.getByLabel(p.years).selectOption("25");
+  await expect(page.getByTestId("place-payment")).toContainText("$2,379");
+  await expect(page.getByTestId("place-payment")).toContainText("$12,555");
+  await expectNoAxeProblems(page);
+});
+
 test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {
   await page.goto("/check");
   await page.locator("#main").getByLabel(t.check.income).fill("60000");

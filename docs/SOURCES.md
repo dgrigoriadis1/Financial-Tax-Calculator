@@ -48,6 +48,8 @@ Media credits (photos and clips Anna shows, with their licences): `docs/CREDITS.
 | Credit picture (score factors, 300 to 900 scale, Equifax bands, free report pages; `web/lib/credit/estimate.ts`) | Dec 22, 2026 | When FCAC, Equifax or TransUnion update those pages; each January |
 | Brokerage conversion rates, account fees and cash rates (`lib/fx`, `lib/brokerage`) | Dec 22, 2026 | Each quarter, and whenever a brokerage announces a pricing change |
 | Rainy day fund default (FCAC 3 to 6 months, $5 a week example; `lib/rainy/schema.ts`) | Dec 22, 2026 | When FCAC updates the page; each January |
+| Average rents (CMHC Rental Market Survey, October 2026; `web/lib/housing/rents.ts`) | Dec 23, 2026 | Each December, when CMHC publishes the next survey's tables |
+| Mortgage rules (FCAC minimum down payment, CMHC insurance premiums) and the posted 5-year rate (StatCan 34-10-0145-01; `web/lib/housing/mortgage.ts`) | Dec 23, 2026 | Rules: when FCAC or CMHC update their pages; rate: monthly |
 | Credit card data | Weekly, by the data steward | Every Monday; also whenever an issuer announces a change |
 | Donation rates, refundable credits | Not yet (original calculator's values) | Next audit |
 

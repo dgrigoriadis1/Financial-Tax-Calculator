@@ -123,6 +123,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (try a new place, idea 50, 3.78)
+- **Done, by role:** Builder added Try a new place: rent from CMHC's October 2026 averages by city, part of the city and size, or buy with the mortgage worked out the Canadian way (insurance under 20% down, first year, balance after five years, the schedule by year). "In your budget" shows now next to the new place. "Plan the move" adds a Moving out goal with a box for each cost. Data steward read the CMHC, FCAC and StatCan sources Dec 23.
+- **Next:** a home stack for the new place; condo fees and property tax fields for buying; the 2026 bedroom tables for Québec, B.C., Saskatchewan, Manitoba, New Brunswick and P.E.I. cities outside the big ones, when CMHC's search shows them.
+
 ### 2026-12-23 (every kind of debt and which costs the most, idea 49, 3.77)
 - **Done, by role:** Builder added HELOC, car loan, personal loan and student loan to the debts in the profile, and an "If you pay down" list on Where your next $1,000 goes (design step 18): what paying down the amount would save a year on each debt, highest first, with the total owed. Facts only, no advice.
 - **Next:** idea 50, the try-it housing calculator.
