@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.71 (living document)**
+**Version 3.72 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -470,6 +470,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 23, 2026 | 3.72 | No line patterns behind the page (Dimitri, Dec 23: the "scribbly lines" look random and add no meaning). `lib/ui/looks.ts` `BG`: Stack Glass, Stack Ice, Stack Night, Stack Ember and Garden now fade from their own colour at the top into the page colour (`linear-gradient(180deg, ...)`); Stack Liquid keeps only its soft coloured light; the fun looks keep their paintings. The five motif SVGs and `garden.svg` are gone from `public/looks/`. Design's fade spec replaces these colours when it lands. |
 | Dec 22, 2026 | 3.71 | The four UI functions to Design's step 16 numbers (`anna-design/handoff/step16-small-touches.md`). Page behind a sheet: `--behind-scale: 0.94` from the top centre of the screen, `--radius-behind: 32px` corners, `--behind-scrim` rgb(20 20 20 / 0.4). Counter: an accent pill with the count in bold white; buttons read "One more" and "One less". Share: after a copy it reads "Link copied" (or "Copied" for text) for 2 seconds, then folds back; a click elsewhere closes it. `CopyButton` takes `onCopied`. The floating label (row 2) stays with Design to try. |
 | Dec 22, 2026 | 3.70 | Four of the Ten UI functions (`docs/design/ui-details.md`, rows 5 to 8; backlog 38). `components/CountStepper.tsx`: a plus that stretches into minus, number (`output`, aria-live) and plus, folding back at zero with focus kept on the plus; used for the benefits check's two children counts. `lib/ui/fly.ts` `flyToHome`: a stack added or pinned on Home shrinks toward the Home tab (pill, or the top menu's Home link) once, with the Web Animations API; nothing with Reduce motion. `lib/ui/depth.ts` `usePageBehind`: under the Tools list and the page search, `html[data-sheet-open]` scales `#main` to 0.97 about the middle of the screen and a `body::after` scrim dims it (the search's own backdrop is now clear); Reduce motion dims only. `components/ShareButton.tsx`: `navigator.share` on touch screens, otherwise Copy and Email (`mailto:`) in place; on the paycheque split and the shared budget invite. Pure parts in `lib/ui/functions.ts`, tested in `tests/ui-functions.test.ts`; browser checks in `e2e/ui-details.spec.ts`. New strings `ui.*`; `budget.splitCopy`, `shared.copy` and `shared.copied` are gone. |
 | Dec 22, 2026 | 3.69 | Ten UI functions from Dimitri's reel added to `docs/design/ui-details.md` (3 have, 4 to add, 1 to try, 2 not needed). Backlog item 38. |
