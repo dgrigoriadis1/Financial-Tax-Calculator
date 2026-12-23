@@ -7,7 +7,7 @@
  * - Tax back: the tax calculator, with the deduction added (RRSP, FHSA).
  * - Benefits: the benefits check, run again with net income lowered by the
  *   deduction. The Canada workers benefit and Québec's work premium come with
- *   the tax return; the GST/HST credit, Canada child benefit and Ontario
+ *   the tax return; the Canada Groceries and Essentials Benefit (formerly the GST/HST credit), Canada child benefit and Ontario
  *   credits are paid from July of the next year, for twelve months. Anna uses
  *   this year's benefit amounts; the next ones are set each July.
  * - Debt: the interest a payment saves over the next twelve months.
@@ -64,7 +64,7 @@ export interface NextOption {
   taxBack: number;
   /** More Canada workers benefit or Québec work premium, paid with the return. */
   withReturn: number;
-  /** More GST/HST credit, child benefit and provincial credits, over the twelve months from July next year. */
+  /** More Canada Groceries and Essentials Benefit, child benefit and provincial credits, over the twelve months from July next year. */
   benefitsLater: number;
   /** Interest not paid over the next twelve months. */
   interestSaved: number;
