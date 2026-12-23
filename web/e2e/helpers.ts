@@ -76,7 +76,7 @@ export async function useLocale(context: BrowserContext, locale: Locale, baseURL
 /** Runs axe-core in the real browser, colour contrast included, and fails on any WCAG 2.1 A or AA problem. */
 export async function expectNoAxeProblems(page: Page) {
   // Let fades finish first: axe measures colour as drawn, so text caught mid-fade (the header title after a scroll) reads as low contrast.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), undefined, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || (a.effect as KeyframeEffect | null)?.getTiming().iterations === Infinity), undefined, { timeout: 5000 }).catch(() => {});
   // A scroll (a field moving into view) can start the header title's fade just after that check, so wait for it to settle too.
   await page
     .waitForFunction(() => [...document.querySelectorAll(".header-title")].every((el) => ["0", "1"].includes(getComputedStyle(el).opacity)), undefined, { timeout: 5000 })
@@ -100,7 +100,7 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
-/** Wait until no CSS animation or transition is running, so boxes read now are where they stay. */
+/** Wait until no CSS animation or transition is running, so boxes read now are where they stay. Endless ones, like the page's breathing colour wash, never settle and move nothing, so they are left out. */
 export async function waitForSettled(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), undefined, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || (a.effect as KeyframeEffect | null)?.getTiming().iterations === Infinity), undefined, { timeout: 5000 }).catch(() => {});
 }

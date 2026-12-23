@@ -183,6 +183,8 @@
   --tour-pointer: 16px;
   --tour-lift: 8px;
   --dur-tour: 220ms;
+  /* The page's colour wash breathes: full to 70% and back over 12 s (design step 15, Dec 23). */
+  --dur-breathe: 6s;
   --z-tour: 40;
   /* The first screen (design hand-off step 10, Dec 22, 2026). On a phone: footage (or its still placeholder)
      under a dark wash, the white logo 44 px tall, a phone showing the app's own screens, never washed or
@@ -253,6 +255,8 @@ html { -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
 body {
   margin: 0;
+  position: relative;
+  isolation: isolate;
   background: var(--page-bg, var(--page));
   background-color: var(--page);
   min-height: 100vh;
@@ -775,6 +779,10 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* Row 7: under an open sheet (the Tools list, the page search) the page scales back slightly and dims. */
 #main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-move) var(--ease), border-radius var(--dur-move) var(--ease); }
 html[data-sheet-open] #main { scale: var(--behind-scale); border-radius: var(--radius-behind); overflow: clip; }
+/* The look's colour fade (design step 15): its first stack colour washes down from the top and breathes slowly.
+   No lines or drawn patterns on any look (Dimitri, Dec 23). */
+body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--page-wash, none); pointer-events: none; animation: wash-breathe var(--dur-breathe) ease-in-out infinite alternate; }
+@keyframes wash-breathe { to { opacity: 0.7; } }
 body::after { content: ""; position: fixed; inset: 0; z-index: 24; background: var(--behind-scrim); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-move) var(--ease), visibility var(--dur-move) allow-discrete; }
 html[data-sheet-open] body::after { opacity: 1; visibility: visible; }
 /* Row 8: the share button opens in place into Copy and Email on computers. */
@@ -1043,6 +1051,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .success-check path { animation: none; stroke-dashoffset: 0; }
   /* Ten UI functions: the counter appears without stretching, and the page only dims under a sheet. */
   .stepper[data-count="some"] > :not(:last-child) { animation: none; }
+  body::before { animation: none; }
   #main, html[data-sheet-open] #main { scale: none; border-radius: var(--radius-none); transition: none; }
   .toast { animation-name: fade-in; }
   .toast[data-state="closing"] { animation-name: fade-out; }
