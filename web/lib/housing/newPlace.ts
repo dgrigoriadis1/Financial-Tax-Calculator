@@ -43,9 +43,12 @@ export const placeRate = (p: NewPlace): number => (p.rate > 0 ? p.rate : POSTED_
 
 export const placeMortgage = (p: NewPlace): MortgageResult => mortgage({ price: p.price, down: p.down, rate: placeRate(p), years: p.years });
 
-/** The monthly housing cost of the place tried: the rent typed or the average, or the mortgage payment. */
+/** What owning adds a month beside the mortgage: condo fees and a twelfth of the property tax. */
+export const ownCosts = (p: NewPlace): number => Math.round((p.condoFees + p.propertyTax / 12) * 100) / 100;
+
+/** The monthly housing cost of the place tried: the rent typed or the average, or the mortgage payment plus condo fees and property tax. */
 export function newHousing(p: NewPlace, province: ProvinceCode): number {
-  if (p.mode === "buy") return placeMortgage(p).payment;
+  if (p.mode === "buy") return Math.round((placeMortgage(p).payment + ownCosts(p)) * 100) / 100;
   return p.rent > 0 ? p.rent : (rentFor(p, province).average ?? 0);
 }
 

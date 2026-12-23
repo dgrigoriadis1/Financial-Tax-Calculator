@@ -10,7 +10,7 @@ import { newId } from "@/lib/budget/schema";
 import { goalPlan } from "@/lib/goals/engine";
 import { MAX_GOALS, type Goal } from "@/lib/goals/schema";
 import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_PROVINCES, TERM_YEARS } from "@/lib/housing/mortgage";
-import { compareBudget, findMove, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
+import { compareBudget, findMove, ownCosts, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
 import { RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -157,6 +157,14 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                 ))}
               </select>
             </label>
+            <label>
+              {p.condoFees}
+              <input id="place-condo" type="number" inputMode="decimal" min={0} step={25} value={place.condoFees || ""} onChange={(e) => set({ condoFees: num(e.target.value) })} />
+            </label>
+            <label>
+              {p.propertyTax}
+              <input id="place-tax" type="number" inputMode="decimal" min={0} step={100} value={place.propertyTax || ""} onChange={(e) => set({ propertyTax: num(e.target.value) })} />
+            </label>
           </div>
           {place.rate === 0 && (
             <p className="muted">
@@ -175,6 +183,7 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               )}
               <li>{fill(p.firstYear, { interest: money(loan.firstYear.interest), principal: money(loan.firstYear.principal) })}</li>
               <li>{fill(p.afterTerm, { years: String(TERM_YEARS), balance: money(loan.balanceAfterTerm) })}</li>
+              {ownCosts(place) > 0 && <li data-testid="place-own-costs">{fill(p.withOwnCosts, { extra: money(ownCosts(place)), total: money(loan.payment + ownCosts(place)) })}</li>}
             </ul>
             {loan.insured && premiumTax && <p className="muted">{fill(p.premiumTax, { province: PROVINCES[profile.province].name })}</p>}
             {loan.longInsured && <p className="muted">{p.longInsured}</p>}
@@ -244,7 +253,7 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
             </Card>
           </div>
         )}
-        {place.mode === "buy" && <p className="muted">{p.buyNotIn}</p>}
+        {place.mode === "buy" && <p className="muted">{ownCosts(place) > 0 ? p.buyNotInSome : p.buyNotIn}</p>}
         <p className="muted">{p.factsOnly}</p>
       </Card>
 

@@ -123,6 +123,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (condo fees and property tax when buying, 3.80)
+- **Done, by role:** Builder added condo fees and property tax to the buy tab of Try a new place. Both are optional, typed from the listing, and count in the monthly cost, In your budget and the New place stack.
+- **Next:** home insurance, when Design or Strategy picks a source for a typical figure.
+
 ### 2026-12-23 (new place stack on Home, 3.79)
 - **Done, by role:** Builder added a New place stack that Home suggests once someone tries a place or plans a move: the monthly cost, what's left there, and the move goal's progress.
 - **Next:** condo fees and property tax fields for buying.

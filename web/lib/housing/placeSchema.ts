@@ -26,10 +26,14 @@ export interface NewPlace {
   years: number;
   /** The regular cost in the budget that's the person's housing now ("" when none). */
   nowBill: string;
+  /** Buying: condo or strata fees a month, as the listing gives them (0 when none). */
+  condoFees: number;
+  /** Buying: property tax a year, from the listing or the city's tax bill (0 when not known). */
+  propertyTax: number;
 }
 
 /** The design's sample place to start from: $450,000 with 10% down over 25 years. */
-export const EMPTY_NEW_PLACE: NewPlace = { mode: "rent", city: "", zone: "", size: "b1", rent: 0, price: 450_000, down: 45_000, rate: 0, years: 25, nowBill: "" };
+export const EMPTY_NEW_PLACE: NewPlace = { mode: "rent", city: "", zone: "", size: "b1", rent: 0, price: 450_000, down: 45_000, rate: 0, years: 25, nowBill: "", condoFees: 0, propertyTax: 0 };
 
 const MAX_PRICE = 20_000_000;
 const money = (max: number, fallback: number) =>
@@ -55,6 +59,8 @@ const schema = z.object({
     return Number.isFinite(n) && n >= 5 && n <= 30 ? n : EMPTY_NEW_PLACE.years;
   }),
   nowBill: z.unknown().transform((s) => (typeof s === "string" && /^[a-z0-9]{0,16}$/.test(s) ? s : "")),
+  condoFees: money(100_000, 0),
+  propertyTax: money(1_000_000, 0),
 });
 
 /** Reads what's stored, field by field; anything missing or broken takes the default. */
