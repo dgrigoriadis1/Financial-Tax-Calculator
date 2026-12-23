@@ -7,7 +7,7 @@ export default async function FaqPage() {
   const { t } = await getDictionary();
   const items = t.faq.items as Record<string, string>;
   return (
-    <div className="faq">
+    <div className="faq editorial">
       <h1>{t.faq.title}</h1>
       <p className="muted"><RichText text={t.faq.intro} /></p>
       {ORDER.map((k) => (
