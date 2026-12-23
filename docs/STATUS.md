@@ -123,6 +123,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (Toronto's land transfer tax, 3.86)
+- **Done, by role:** Data steward read Toronto's MLTT page (modified Dec 22, 2026): brackets from 0.5% to 8.6% for homes with one or two single-family residences, and a first-time buyer rebate of up to $4,475. Builder added it on top of Ontario's tax for Toronto, with both first-time rebates. Tester checked $4,475 at $400,000 and $11,475 at $750,000, matching the city's own briefing table.
+
 ### 2026-12-23 (sales tax on mortgage insurance at closing, 3.85)
 - **Done, by role:** Data steward read each province's own page on Dec 23: Québec 9% (Revenu Québec), Ontario 8% (ontario.ca RST), Saskatchewan 6% (bulletin PST-73, which lists mortgage default insurance as taxable). Manitoba's RST bulletin 061 lists mortgage insurance as non-taxable, so Manitoba is left out, though CMHC and FCAC name it. Builder added the tax to the "At closing" card and its total, in place of the note that said it wasn't counted. Tester added unit and browser checks.
 
