@@ -770,3 +770,19 @@ test("feedback: typed words survive a reload, and are dropped once sent", async 
   await expect(box()).toHaveValue("");
   expect(errors).toEqual([]);
 });
+
+test("rate change: lines of credit from Cards and loans fill the variable balance in one tap", async ({ page }) => {
+  await page.goto("/faq");
+  await page.evaluate(() =>
+    window.localStorage.setItem(
+      "anna_profile_v1",
+      JSON.stringify({ debts: [{ kind: "line", balance: 12000, rate: 7.95 }, { kind: "heloc", balance: 8000, rate: 5.95 }, { kind: "card", balance: 3000, rate: 20.99 }] }),
+    ),
+  );
+  await page.goto("/tools/rate-change");
+  await expect(page.getByTestId("rate-from-debts")).toContainText("$20,000");
+  await page.getByRole("button", { name: t.rate.useDebts.replace("{total}", "$20,000") }).click();
+  await expect(page.locator("#variable-debt")).toHaveValue("20000");
+  await expect(page.getByTestId("rate-from-debts")).toHaveCount(0);
+  await expectNoAxeProblems(page);
+});
