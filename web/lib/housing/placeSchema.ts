@@ -30,10 +30,12 @@ export interface NewPlace {
   condoFees: number;
   /** Buying: property tax a year, from the listing or the city's tax bill (0 when not known). */
   propertyTax: number;
+  /** Buying: the person says it's their first home, for first-time buyer relief and credits. */
+  firstTime: boolean;
 }
 
 /** The design's sample place to start from: $450,000 with 10% down over 25 years. */
-export const EMPTY_NEW_PLACE: NewPlace = { mode: "rent", city: "", zone: "", size: "b1", rent: 0, price: 450_000, down: 45_000, rate: 0, years: 25, nowBill: "", condoFees: 0, propertyTax: 0 };
+export const EMPTY_NEW_PLACE: NewPlace = { mode: "rent", city: "", zone: "", size: "b1", rent: 0, price: 450_000, down: 45_000, rate: 0, years: 25, nowBill: "", condoFees: 0, propertyTax: 0, firstTime: false };
 
 const MAX_PRICE = 20_000_000;
 const money = (max: number, fallback: number) =>
@@ -61,6 +63,7 @@ const schema = z.object({
   nowBill: z.unknown().transform((s) => (typeof s === "string" && /^[a-z0-9]{0,16}$/.test(s) ? s : "")),
   condoFees: money(100_000, 0),
   propertyTax: money(1_000_000, 0),
+  firstTime: z.boolean().catch(false),
 });
 
 /** Reads what's stored, field by field; anything missing or broken takes the default. */
