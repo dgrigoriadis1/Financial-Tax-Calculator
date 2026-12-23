@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RichText } from "@/components/RichText";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, generateLook, hsl, lookVars } from "@/lib/ui/colourwheel";
-import { DEFAULT_LOOK, DEFAULT_STYLE, DEVICE_STORAGE_KEY, isStyleId, STYLE_IDS, STYLE_STORAGE_KEY, type StyleId, FUN_LOOK_IDS, isLookId, MAIN_LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
+import { DEFAULT_LOOK, DEFAULT_STYLE, DEVICE_STORAGE_KEY, DENSITY_STORAGE_KEY, isStyleId, STYLE_IDS, STYLE_STORAGE_KEY, type StyleId, FUN_LOOK_IDS, isLookId, MAIN_LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
 
 type Choice = LookId | typeof CUSTOM_LOOK;
 
@@ -48,6 +48,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
   const [dark, setDark] = useState(false);
   const [device, setDevice] = useState(false);
   const [style, setStyle] = useState<StyleId>(DEFAULT_STYLE);
+  const [compact, setCompact] = useState(false);
   const custom = useMemo(() => generateLook(hue, dark), [hue, dark]);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
     setDevice(read(DEVICE_STORAGE_KEY) === "1");
     const st = read(STYLE_STORAGE_KEY);
     if (isStyleId(st)) setStyle(st);
+    setCompact(read(DENSITY_STORAGE_KEY) === "1");
     try {
       const saved = JSON.parse(window.localStorage.getItem(CUSTOM_STORAGE_KEY) ?? "null");
       if (saved && Number.isFinite(saved.hue)) {
@@ -96,6 +98,14 @@ export function LookPicker({ t }: { t: Dictionary }) {
     document.documentElement.setAttribute("data-style", id);
   };
 
+  // Compact view (design step 17): rows 44 px and text 15 px, never under 13; tap targets stay 44 px.
+  const changeCompact = (on: boolean) => {
+    setCompact(on);
+    save(DENSITY_STORAGE_KEY, on ? "1" : "0");
+    if (on) document.documentElement.setAttribute("data-density", "compact");
+    else document.documentElement.removeAttribute("data-density");
+  };
+
   const changeDevice = (on: boolean) => {
     setDevice(on);
     save(DEVICE_STORAGE_KEY, on ? "1" : "0");
@@ -122,6 +132,11 @@ export function LookPicker({ t }: { t: Dictionary }) {
           </label>
         ))}
       </div>
+      <label className="checkbox">
+        <input type="checkbox" checked={compact} onChange={(e) => changeCompact(e.target.checked)} />
+        {l.compact}
+      </label>
+      <p className="muted">{l.compactHint}</p>
       <div className="look-grid" role="radiogroup" aria-label={l.heading}>
         {MAIN_LOOK_IDS.map((id) => (
           <label key={id} className="look-option">

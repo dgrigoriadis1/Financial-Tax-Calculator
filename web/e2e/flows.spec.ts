@@ -477,6 +477,30 @@ test("style: Stack Bold can be picked and is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-style", "soft");
 });
 
+// Dimitri's picks from Design's style options (Dec 23; design step 17): Tactile, Compact view and Editorial long reads.
+test("style: Tactile and Compact view can be picked and are remembered; the FAQ reads in one wide column", async ({ page }) => {
+  const l = t.looks;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/profile");
+  const html = page.locator("html");
+  await page.getByRole("radio", { name: l.styles.tactile }).check();
+  await expect(html).toHaveAttribute("data-style", "tactile");
+  await page.getByRole("checkbox", { name: l.compact }).check();
+  await expect(html).toHaveAttribute("data-density", "compact");
+  await expect.poll(() => page.locator("body").evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
+  await expectNoAxeProblems(page);
+  await page.goto("/faq");
+  await expect(html).toHaveAttribute("data-style", "tactile");
+  await expect(html).toHaveAttribute("data-density", "compact");
+  const faq = page.locator("#main .editorial");
+  expect(await faq.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(680);
+  expect(await faq.locator("h1").evaluate((el) => getComputedStyle(el).fontSize)).toBe("56px");
+  await page.goto("/profile");
+  await page.getByRole("checkbox", { name: l.compact }).uncheck();
+  await expect(html).not.toHaveAttribute("data-density", "compact");
+  await page.getByRole("radio", { name: l.styles.soft }).check();
+});
+
 test("stacks: drag a stack to the top", async ({ page }) => {
   const st = t.stacks;
   await page.goto("/tools/benefits");

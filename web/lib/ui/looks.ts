@@ -35,10 +35,12 @@ export const LOOK_PARTNER: Record<LookId, LookId> = {
 };
 
 /** The shape style, separate from colour (design direction, Dec 19): soft layers by default, or Stack Bold's outlines and hard shadows. */
-export const STYLE_IDS = ["soft", "bold"] as const;
+export const STYLE_IDS = ["soft", "bold", "tactile"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 export const DEFAULT_STYLE: StyleId = "soft";
 export const STYLE_STORAGE_KEY = "anna-style";
+/** Compact view (design step 17, Dec 23): smaller rows and text; "1" when on. Comfortable is the default. */
+export const DENSITY_STORAGE_KEY = "anna-density";
 export const isStyleId = (v: unknown): v is StyleId => typeof v === "string" && (STYLE_IDS as readonly string[]).includes(v);
 
 export const isLookId = (v: unknown): v is LookId => typeof v === "string" && (LOOK_IDS as readonly string[]).includes(v);

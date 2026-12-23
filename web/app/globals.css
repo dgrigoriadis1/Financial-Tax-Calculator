@@ -124,6 +124,15 @@
   --bar-height: 64px;
   --content-max: 1040px;
   --measure-text: 640px;
+  /* Editorial (design step 17): the website's guides and long reads, one 680 px column. */
+  --measure-read: 680px;
+  --leading-read: 1.65;
+  /* Tactile (design step 17): a 4 px coloured lower edge, a soft drop and a 28 px white knob. */
+  --tactile-edge: 4px;
+  --tactile-shadow: 0 8px 16px rgba(20, 20, 30, 0.10);
+  --tactile-knob: 28px;
+  --tactile-knob-bg: #ffffff;
+  --tactile-knob-shadow: 0 2px 6px rgba(20, 20, 30, 0.25);
   --measure-form: 560px;
   --measure-stack: 520px;
   --measure-narrow: 420px;
@@ -697,6 +706,26 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 
 /* Stack Bold, the second style: thick outlines and hard offset shadows in the look's own text colour,
    so it works with every colourway, light or dark (design direction, Dec 19). */
+/* Tactile (design step 17, Dimitri's pick Dec 23): the stack layers and Home's stacks get a soft top-to-bottom fill, a
+   4 px lower edge in their own colour and a soft drop; the colour wheel's knob is a 28 px white disc. No textures. */
+[data-style="tactile"] .home-stack-layers li, [data-style="tactile"] .stacks .stack {
+  background: linear-gradient(180deg, var(--lc, var(--card)), color-mix(in srgb, var(--lc, var(--card)) 97%, var(--ink)));
+  box-shadow: inset 0 calc(-1 * var(--tactile-edge)) 0 var(--le, var(--accent)), var(--tactile-shadow);
+}
+[data-style="tactile"] .hue-slider::-webkit-slider-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
+[data-style="tactile"] .hue-slider::-moz-range-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
+/* Editorial (design step 17): long reads in one 680 px column with bigger reading type. The 56 px headline is for
+   wide screens; phones keep the 40 px page title so it fits. */
+.editorial { max-width: var(--measure-read); margin-inline: auto; }
+.editorial p, .editorial li { line-height: var(--leading-read); }
+.editorial h1 { font-weight: var(--weight-bold); }
+@media (min-width: 821px) { .editorial h1 { font-size: var(--text-display); line-height: var(--leading-tight); } }
+/* Compact view (design step 17): rows 44 px and text 15 px (never under 13); tap targets stay 44 px, and what people
+   type stays 17 px so a phone doesn't zoom in on the field. */
+[data-density="compact"] body { font-size: var(--text-md); }
+[data-density="compact"] { --pad-card: var(--space-4); --gap-section: var(--space-6); }
+[data-density="compact"] .list li { min-height: var(--tap); padding: var(--space-2) 0; }
+[data-density="compact"] input, [data-density="compact"] select, [data-density="compact"] textarea { font-size: var(--text-lg); }
 .style-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; margin: 0 0 var(--space-4); }
 .style-label { font-weight: var(--weight-semibold); }
 [data-style="bold"] .card, [data-style="bold"] fieldset, [data-style="bold"] .notice, [data-style="bold"] .toast {

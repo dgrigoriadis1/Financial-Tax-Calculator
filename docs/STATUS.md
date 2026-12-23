@@ -123,6 +123,10 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (style picks: Tactile, Editorial, Compact view, 3.76)
+- **Done, by role:** Builder added Dimitri's three picks from Design's style options. Tactile is a third style in Look and feel (soft depth on the stacks, a 4 px coloured edge, a white knob on the colour wheel). Compact view is a switch there (15 px text, 44 px rows, taps stay 44 px). The FAQ reads as an editorial page: one 680 px column with a 56 px title on wide screens.
+- **Next:** Editorial on more long reads as the website's guides arrive.
+
 ### 2026-12-23 (tool pages on an iPad held sideways, 3.75)
 - **Done, by role:** Builder put Home's stacks list beside every tool on an iPad held sideways, as Design's step 11 says: the tool's own stack is selected, and a tool that isn't on Home gets one row under "Open now" until you leave it. Phones, an iPad upright and computers are unchanged.
 
