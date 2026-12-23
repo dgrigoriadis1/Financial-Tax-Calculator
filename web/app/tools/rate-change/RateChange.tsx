@@ -24,6 +24,8 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
   const dateName = (d: string) =>
     humanDate(d, locale, { relative: false, withYear: true });
   const rose = RATE_CHANGE.change > 0;
+  // Lines of credit and HELOCs already in Cards and loans (one living profile): offer their total as the variable balance.
+  const linesTotal = Math.round(profile.debts.filter((d) => d.kind === "line" || d.kind === "heloc").reduce((sum, d) => sum + Math.max(0, d.balance), 0));
 
   return (
     <div>
@@ -57,6 +59,14 @@ export function RateChange({ t, locale }: { t: Dictionary; locale: Locale }) {
           />
           <span className="muted">{r.debtHint}</span>
         </label>
+        {linesTotal > 0 && linesTotal !== profile.variableDebt && (
+          <p className="muted" data-testid="rate-from-debts">
+            {fill(r.fromDebts, { total: money(linesTotal) })}{" "}
+            <button type="button" className="btn secondary" onClick={() => update({ variableDebt: linesTotal })}>
+              {fill(r.useDebts, { total: money(linesTotal) })}
+            </button>
+          </p>
+        )}
       </fieldset>
 
       <section>

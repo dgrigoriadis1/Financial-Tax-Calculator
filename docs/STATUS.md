@@ -123,6 +123,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (rate change reads lines of credit, 3.83)
+- **Done, by role:** Builder had the rate change tool offer the total of the lines of credit and home equity lines already in Cards and loans, filled in one tap, so the debt isn't typed twice. Tester added a browser flow.
+
 ### 2026-12-23 (links to Try a new place, 3.82)
 - **Done, by role:** Builder added a "Place you tried" row to Your details and a link from a moving-out goal on the budget to Try a new place, so the place connects with the profile and the goal. Tester added both to the browser flow.
 
