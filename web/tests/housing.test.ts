@@ -217,3 +217,21 @@ describe("sales tax on the mortgage insurance premium", () => {
     expect(premiumTax(10_000, "AB")).toBe(0);
   });
 });
+
+describe("Toronto's own land transfer tax", () => {
+  it("adds Toronto's tax on top of Ontario's, with both first-time rebates", async () => {
+    const { closingCosts, byBands, TORONTO_MLTT } = await import("@/lib/housing/closing");
+    // toronto.ca's 2024 briefing table: $400,000 pays $4,475, $750,000 pays $11,475.
+    expect(byBands(400_000, TORONTO_MLTT)).toBe(4_475);
+    expect(byBands(750_000, TORONTO_MLTT)).toBe(11_475);
+    const to = closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "toronto", firstTime: false });
+    expect(to.transferTax).toBe(11_475);
+    expect(to.cityTax).toBe(11_475);
+    expect(to.transferDue).toBe(22_950);
+    const first = closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "toronto", firstTime: true });
+    expect(first.firstTimeRelief).toBe(4_000);
+    expect(first.cityRelief).toBe(4_475);
+    expect(first.transferDue).toBe(22_950 - 4_000 - 4_475);
+    expect(closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "ottawa", firstTime: false }).cityTax).toBe(0);
+  });
+});

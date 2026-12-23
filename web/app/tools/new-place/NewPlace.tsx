@@ -208,6 +208,8 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <li>{fill(p.closingDown, { amount: money(place.down) })}</li>
                   <li data-testid="place-transfer">{fill(p.transferNames[closing.region], { amount: money(closing.transferTax ?? 0), city: city.name })}</li>
                   {closing.firstTimeRelief > 0 && <li data-testid="place-relief">{fill(closing.region === "bc" ? p.reliefBc : p.reliefOntario, { amount: money(closing.firstTimeRelief) })}</li>}
+                  {closing.cityTax > 0 && <li data-testid="place-city-tax">{fill(p.torontoTax, { amount: money(closing.cityTax) })}</li>}
+                  {closing.cityRelief > 0 && <li>{fill(p.torontoRebate, { amount: money(closing.cityRelief) })}</li>}
                   {closing.premiumTax > 0 && <li data-testid="place-premium-tax">{fill(p.premiumTaxLine, { amount: money(closing.premiumTax), province: PROVINCES[city.province].name })}</li>}
                   {place.legalFee > 0 && <li>{fill(p.legalLine, { amount: money(place.legalFee) })}</li>}
                   {place.inspection > 0 && <li>{fill(p.inspectionLine, { amount: money(place.inspection) })}</li>}
@@ -223,7 +225,6 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                   </label>
                 </div>
                 {closing.region === "quebec" && <p className="muted">{p.quebecCities}</p>}
-                {closing.region === "toronto" && <p className="muted">{p.torontoNotYet} <a href={CLOSING_SOURCES.toronto}>{p.torontoLink}</a></p>}
                 {(closing.region === "montreal" || closing.region === "quebec") && <p className="muted">{p.quebecBase}</p>}
                 {!place.firstTime && closing.region !== "montreal" && closing.region !== "quebec" && <p className="muted">{p.reliefHint}</p>}
                 <p className="muted">{p.closingNotIn}</p>
@@ -246,6 +247,12 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               {(closing.region === "ontario" || closing.region === "toronto") && (
                 <>
                   <a href={CLOSING_SOURCES.ontario}>{p.srcOntario}</a> <a href={CLOSING_SOURCES.ontarioRefund}>{p.srcOntarioRefund}</a>
+                  {closing.region === "toronto" && (
+                    <>
+                      {" "}
+                      <a href={CLOSING_SOURCES.toronto}>{p.torontoLink}</a>
+                    </>
+                  )}
                 </>
               )}
               {closing.region === "bc" && (

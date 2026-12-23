@@ -53,6 +53,21 @@ export const ONTARIO: Bands = [
   [2_000_000, 0.02],
   [Infinity, 0.025],
 ];
+/** Toronto's own land transfer tax for a home with one or two single-family residences (toronto.ca, modified Dec 22, 2026), on top of Ontario's. */
+export const TORONTO_MLTT: Bands = [
+  [55_000, 0.005],
+  [250_000, 0.01],
+  [400_000, 0.015],
+  [2_000_000, 0.02],
+  [3_000_000, 0.025],
+  [4_000_000, 0.044],
+  [5_000_000, 0.0545],
+  [10_000_000, 0.065],
+  [20_000_000, 0.0755],
+  [Infinity, 0.086],
+];
+/** Toronto's first-time home buyer rebate: up to $4,475. */
+export const TORONTO_REBATE_MAX = 4_475;
 /** B.C. (gov.bc.ca, updated Dec 3, 2025): 1%, 2% and 3%, plus a further 2% on residential value over $3,000,000. */
 export const BC: Bands = [
   [200_000, 0.01],
@@ -93,9 +108,13 @@ export interface ClosingCosts {
   region: TransferRegion | null;
   /** The tax on buying, before any first-time relief; null when not known. */
   transferTax: number | null;
-  /** What a first-time buyer gets off that tax (0 when not first-time or none applies). */
+  /** Toronto's own land transfer tax, on top of Ontario's (0 elsewhere). */
+  cityTax: number;
+  /** Toronto's first-time rebate on its own tax (0 elsewhere or when not first-time). */
+  cityRelief: number;
+  /** What a first-time buyer gets off the provincial tax (0 when not first-time or none applies). */
   firstTimeRelief: number;
-  /** The tax left to pay at closing. */
+  /** The tax left to pay at closing, the city's included. */
   transferDue: number | null;
   /** Sales tax on the mortgage insurance premium, due at closing (0 where none applies or no insurance). */
   premiumTax: number;
@@ -145,9 +164,11 @@ export function closingCosts({ price, down, province, cityId, firstTime, quotes 
   const region = regionFor(province, cityId);
   const transferTax = region && price > 0 ? transferFor(region, price) : region ? 0 : null;
   const firstTimeRelief = firstTime && region && transferTax ? reliefFor(region, price, transferTax) : 0;
-  const transferDue = transferTax === null ? null : cents(transferTax - firstTimeRelief);
+  const cityTax = region === "toronto" && price > 0 ? byBands(price, TORONTO_MLTT) : 0;
+  const cityRelief = firstTime ? Math.min(cityTax, TORONTO_REBATE_MAX) : 0;
+  const transferDue = transferTax === null ? null : cents(transferTax - firstTimeRelief + cityTax - cityRelief);
   const federalCredit = firstTime ? cents(FEDERAL_HOME_BUYERS_AMOUNT * FEDERAL_BY_YEAR[CLOSING_TAX_YEAR].lowestRate) : 0;
   const quebecCredit = firstTime && province === "QC" ? QUEBEC_HOME_BUYERS_CREDIT : 0;
   const insuranceTax = premiumTax(Math.max(0, premium), province);
-  return { region, transferTax, firstTimeRelief, transferDue, premiumTax: insuranceTax, cashAtClosing: cents(down + (transferDue ?? 0) + insuranceTax + Math.max(0, quotes)), federalCredit, quebecCredit };
+  return { region, transferTax, cityTax, cityRelief, firstTimeRelief, transferDue, premiumTax: insuranceTax, cashAtClosing: cents(down + (transferDue ?? 0) + insuranceTax + Math.max(0, quotes)), federalCredit, quebecCredit };
 }
