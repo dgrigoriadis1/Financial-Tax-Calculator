@@ -35,10 +35,12 @@ export const LOOK_PARTNER: Record<LookId, LookId> = {
 };
 
 /** The shape style, separate from colour (design direction, Dec 19): soft layers by default, or Stack Bold's outlines and hard shadows. */
-export const STYLE_IDS = ["soft", "bold"] as const;
+export const STYLE_IDS = ["soft", "bold", "tactile"] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 export const DEFAULT_STYLE: StyleId = "soft";
 export const STYLE_STORAGE_KEY = "anna-style";
+/** Compact view (design step 17, Dec 23): smaller rows and text; "1" when on. Comfortable is the default. */
+export const DENSITY_STORAGE_KEY = "anna-density";
 export const isStyleId = (v: unknown): v is StyleId => typeof v === "string" && (STYLE_IDS as readonly string[]).includes(v);
 
 export const isLookId = (v: unknown): v is LookId => typeof v === "string" && (LOOK_IDS as readonly string[]).includes(v);
@@ -49,6 +51,8 @@ export interface LookTokens {
   base: string;
   /** Optional gradient laid over the page. */
   pageBg?: string;
+  /** The colour fade's top wash, which breathes slowly over the page (body::before). */
+  pageWash?: string;
   card: string;
   ink: string;
   muted: string;
@@ -161,18 +165,21 @@ const handoffLayers = (fills: string[], edges: string[], base: string) => ({
 });
 
 /**
- * Each look's own background, from the design pack (anna-design/generator/motifs.py; Dimitri, Dec 22:
- * the backgrounds in the app follow the design). Main looks get a faint motif drawn as an SVG; the fun
- * looks get their faded paintings, made with ElevenLabs on the design thread and faded in fade.py
+ * Each look's own background (Dimitri, Dec 22: the backgrounds in the app follow the design). The main looks
+ * and Garden get a soft wash of their own two stack colours, from the top and from the bottom; the line patterns are
+ * gone (Dimitri, Dec 23: "I really don't like the scribbly lines ... some sort of fade in, fade out that is
+ * connected to the colours of the design base"). The fun looks keep their faded paintings, made with ElevenLabs on the design thread and faded in fade.py
  * (docs/CREDITS.md). Files live in public/looks/ so the look CSS stays small. Stack Liquid keeps its soft
  * coloured light (Dimitri, Dec 22: "Keep it"), the one exception to slop sign 11.
  */
 export const BG = {
-  glass: "url('/looks/glass.svg') 0 0 / 140px 81px repeat",
-  ice: "url('/looks/ice.svg') center top / 1600px auto no-repeat",
-  liquid: "url('/looks/liquid.svg') center top / 1600px auto no-repeat",
-  night: "url('/looks/night.svg') center top / 1600px auto no-repeat",
-  ember: "url('/looks/ember.svg') left bottom / 1600px auto no-repeat",
+  // Design step 15, colour fade (backgrounds.json, Dec 23): the look's second stack colour fading up from the bottom
+  // (clear by 38%). The first fades down from the top in WASH, which breathes slowly.
+  glass: "linear-gradient(0deg, rgba(110,215,225,0.192) 0%, transparent 38%), #ECEBF0",
+  ice: "linear-gradient(0deg, rgba(180,150,255,0.192) 0%, transparent 38%), #EEF2F8",
+  liquid: "linear-gradient(0deg, rgba(60,140,255,0.24) 0%, transparent 38%)",
+  night: "linear-gradient(0deg, rgba(80,210,220,0.24) 0%, transparent 38%), #101014",
+  ember: "linear-gradient(0deg, rgba(255,140,40,0.24) 0%, transparent 38%)",
   transit: "url('/looks/paint-transit.webp') center top / max(100%, 1000px) auto no-repeat",
   matchday: "url('/looks/paint-matchday.webp') center top / max(100%, 1000px) auto no-repeat",
   arcade: "url('/looks/paint-arcade.webp') center top / max(100%, 1000px) auto no-repeat",
@@ -181,13 +188,27 @@ export const BG = {
   library: "url('/looks/paint-library.webp') center top / max(100%, 1000px) auto no-repeat",
   spree: "url('/looks/paint-spree.webp') center top / max(100%, 1000px) auto no-repeat",
   cabane: "url('/looks/paint-cabane.webp') center top / max(100%, 1000px) auto no-repeat",
-  garden: "url('/looks/garden.svg') center bottom / max(100%, 1100px) auto no-repeat",
+  garden: "linear-gradient(0deg, rgba(110,150,80,0.192) 0%, transparent 38%), #EEF2E6",
+} as const;
+
+/**
+ * The top half of each colour fade (design step 15, backgrounds.json): the look's first stack colour fading down
+ * from the top, clear by 42%. It sits in body::before and breathes from full to 70% and back over 12 seconds;
+ * still with Reduce motion (globals.css).
+ */
+export const WASH = {
+  glass: "linear-gradient(180deg, rgba(170,150,255,0.24) 0%, transparent 42%)",
+  ice: "linear-gradient(180deg, rgba(120,170,255,0.24) 0%, transparent 42%)",
+  liquid: "linear-gradient(180deg, rgba(255,95,160,0.3) 0%, transparent 42%)",
+  night: "linear-gradient(180deg, rgba(150,130,255,0.3) 0%, transparent 42%)",
+  ember: "linear-gradient(180deg, rgba(220,45,80,0.3) 0%, transparent 42%)",
+  garden: "linear-gradient(180deg, rgba(95,70,50,0.24) 0%, transparent 42%)",
 } as const;
 
 /** A fun look built on Stack Glass's parts (glass cards, white top bar), with the design pack's colours (themes6.py). */
-function funLook(d: { base: string; bg: string; ink: string; muted: string; line: string; accent: string; surface: string; colours: string[] }): LookTokens {
+function funLook(d: { base: string; bg: string; wash?: string; ink: string; muted: string; line: string; accent: string; surface: string; colours: string[] }): LookTokens {
   return {
-    dark: false, base: d.base, pageBg: d.bg, card: "#FFFFFF", ink: d.ink, muted: d.muted, accent: d.accent, accentSoft: d.ink, line: d.line,
+    dark: false, base: d.base, pageBg: d.bg, pageWash: d.wash, card: "#FFFFFF", ink: d.ink, muted: d.muted, accent: d.accent, accentSoft: d.ink, line: d.line,
     fieldBg: "#FFFFFF", fieldBorder: "#767676", headerBg: "#FFFFFF", headerInk: d.ink, logo: "#B5513C", headerHover: d.accent,
     warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4", onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: d.surface, cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
@@ -206,7 +227,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
-    dark: false, base: "#ECEBF0", pageBg: `${BG.glass}, #ECEBF0`, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
+    dark: false, base: "#ECEBF0", pageBg: BG.glass, pageWash: WASH.glass, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
     accent: "#141414", accentSoft: "#38363F", line: "#D2D2D9", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
     logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
     onAccent: "#FFFFFF", good: "#2E6B3C",
@@ -219,7 +240,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   ice: {
-    dark: false, base: "#EEF2F8", pageBg: `${BG.ice}, #EEF2F8`,
+    dark: false, base: "#EEF2F8", pageBg: BG.ice, pageWash: WASH.ice,
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
     headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
     headerGlass: "rgba(255,255,255,0.88)",
@@ -227,6 +248,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   liquid: {
     dark: true, base: "#1A1033",
+    pageWash: WASH.liquid,
     pageBg: `${BG.liquid}, ` + "radial-gradient(420px 380px at 15% 0%, rgba(255,95,160,0.35), transparent 65%), radial-gradient(420px 380px at 95% 30%, rgba(60,140,255,0.35), transparent 65%), linear-gradient(160deg, #1A1033 0%, #0B1630 100%)",
     card: "#2A2148", ink: "#FFFFFF", muted: "#E2DEF0", accent: "#FFFFFF", accentSoft: "#E2DEF0", line: "#463B6E", fieldBg: "#1F173D", fieldBorder: "#9C93C4",
     headerBg: "#2A2148", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFBE3C", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2A3A", noticeLine: "#6A5070",
@@ -243,7 +265,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     ),
   },
   night: {
-    dark: true, base: "#101014", pageBg: `${BG.night}, #101014`,
+    dark: true, base: "#101014", pageBg: BG.night, pageWash: WASH.night,
     card: "#1C1C24", ink: "#F4F3F7", muted: "#B9B7C4", accent: "#F4F3F7", accentSoft: "#D8D6E0", line: "#34343F", fieldBg: "#14141A", fieldBorder: "#8A889A",
     headerBg: "#1C1C24", headerInk: "#F4F3F7", logo: "#FF8F7A", headerHover: "#C9BCFF", warn: "#FF9C8A", gold: "#E8C46A", noticeBg: "#2A2418", noticeLine: "#5A4A28",
     headerGlass: "rgba(22,22,28,0.86)",
@@ -252,6 +274,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   ember: {
     dark: true, base: "#1C0F0A",
     pageBg: `${BG.ember}, linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)`,
+    pageWash: WASH.ember,
     card: "#2C1A12", ink: "#FFF4EC", muted: "#E6CDBE", accent: "#FFB25A", accentSoft: "#FFC47F", line: "#4A2E20", fieldBg: "#22130D", fieldBorder: "#A07A62",
     headerBg: "#2C1A12", headerInk: "#FFF4EC", logo: "#FF8F7A", headerHover: "#FFB25A", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2416", noticeLine: "#6A4428",
     headerGlass: "rgba(34,18,12,0.86)",
@@ -295,7 +318,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     colours: ["#231A1E", "#F096AA", "#96D2BE", "#BEAAEB", "#FAE18C"] }),
   cabane: funLook({ base: "#F4F4F6", bg: `${BG.cabane}, #F4F4F6`, ink: "#2B1A10", muted: "#5E4636", line: "#DCDCE2", accent: "#A4441C", surface: "rgba(255,255,255,0.84)",
     colours: ["#965F32", "#BE8246", "#D7A55F", "#EBC37D", "#C86E1E"] }),
-  garden: funLook({ base: "#EEF2E6", bg: `${BG.garden}, #EEF2E6`, ink: "#1E2A1C", muted: "#4A5746", line: "#D6DFCB", accent: "#2F5A27", surface: "rgba(255,255,250,0.80)",
+  garden: funLook({ base: "#EEF2E6", bg: BG.garden, wash: WASH.garden, ink: "#1E2A1C", muted: "#4A5746", line: "#D6DFCB", accent: "#2F5A27", surface: "rgba(255,255,250,0.80)",
     colours: ["#5F4632", "#826446", "#6E9650", "#96C364", "#F0C85A"] }),
 };
 
@@ -340,7 +363,7 @@ export function looksCss(): string {
   return LOOK_IDS.map((id) => {
     const l = LOOKS[id];
     const extra = Object.entries(lookExtraVars(l)).map(([k, x]) => `${k}:${x}`).join(";");
-    return `[data-look="${id}"]{color-scheme:${l.dark ? "dark" : "light"};--page:${l.base};--page-bg:${l.pageBg ?? l.base};--card:${l.card};--ink:${l.ink};--muted:${l.muted};--accent:${l.accent};--accent-soft:${l.accentSoft};--focus:${l.accent};--line:${l.line};--field-bg:${l.fieldBg};--field-border:${l.fieldBorder};--header-bg:${l.headerBg};--header-ink:${l.headerInk};--anna-red:${l.logo};--header-hover:${l.headerHover};--anna-red-text:${l.warn};--owed:${l.warn};--label-ink:${l.gold};--notice-bg:${l.noticeBg};--notice-line:${l.noticeLine};${extra}}`;
+    return `[data-look="${id}"]{color-scheme:${l.dark ? "dark" : "light"};--page:${l.base};--page-bg:${l.pageBg ?? l.base};--page-wash:${l.pageWash ?? "none"};--card:${l.card};--ink:${l.ink};--muted:${l.muted};--accent:${l.accent};--accent-soft:${l.accentSoft};--focus:${l.accent};--line:${l.line};--field-bg:${l.fieldBg};--field-border:${l.fieldBorder};--header-bg:${l.headerBg};--header-ink:${l.headerInk};--anna-red:${l.logo};--header-hover:${l.headerHover};--anna-red-text:${l.warn};--owed:${l.warn};--label-ink:${l.gold};--notice-bg:${l.noticeBg};--notice-line:${l.noticeLine};${extra}}`;
   }).join("\n");
 }
 

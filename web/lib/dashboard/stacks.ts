@@ -7,9 +7,10 @@
  */
 import type { Profile } from "../profile/schema";
 import { hasRainy } from "../rainy/schema";
+import { hasNewPlace } from "../housing/placeSchema";
 import { EMPTY_SETUP, familyFrom, hasFamily, hasInvestments, plansRetirement, type SetupAnswers } from "../profile/setup";
 
-export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared", "credit", "brokerage", "rainy"] as const;
+export const STACK_IDS = ["found", "pay", "budget", "profile", "goals", "room", "guard", "worth", "next", "rate", "loan", "gains", "family", "cards", "benefits", "pension", "shared", "credit", "brokerage", "rainy", "place"] as const;
 export type StackId = (typeof STACK_IDS)[number];
 
 /**
@@ -19,6 +20,25 @@ export type StackId = (typeof STACK_IDS)[number];
  * for it, never added on its own.
  */
 export const DEFAULT_STACKS: StackId[] = ["found", "pay", "budget", "profile"];
+
+/** Where each stack's own page is: the page its "open" link goes to on Home. */
+export const STACK_HREF: Record<StackId, string> = {
+  found: "/check", pay: "/tools/tax-calculator", budget: "/budget", profile: "/profile", goals: "/budget#goals",
+  room: "/tools/savings-room", guard: "/tools/savings-room#guard-heading", worth: "/net-worth", next: "/tools/next-1000",
+  rate: "/tools/rate-change", loan: "/tools/benefits#loan-heading", gains: "/tools/capital-gains", family: "/family",
+  cards: "/tools/credit-cards", benefits: "/tools/benefits", pension: "/tools/pension-timing", shared: "/budget/shared",
+  credit: "/tools/credit-score", brokerage: "/tools/brokerage-cost", rainy: "/tools/rainy-day", place: "/tools/new-place",
+};
+
+/**
+ * The stack a page belongs to, for the stacks list beside a tool on an iPad held sideways (design step 11). A page
+ * that two stacks open into belongs to the one that opens it at the top (Benefits, not the student loan part of it).
+ */
+export function stackForPath(pathname: string): StackId | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const whole = STACK_IDS.find((id) => STACK_HREF[id] === path);
+  return whole ?? null;
+}
 
 export interface StackPrefs {
   /** Stacks turned on, in the order shown. */
@@ -92,6 +112,8 @@ export function relevantStacks(p: Profile): StackId[] {
   if (p.brokerage && (p.brokerage.id !== "" || p.brokerage.cash > 0)) out.push("brokerage");
   // The rainy day fund (idea 42), once there's a fund goal or the person has set the fund their way.
   if (p.goals.some((g) => g.kind === "emergency") || (p.rainyDay && hasRainy(p.rainyDay))) out.push("rainy");
+  // Try a new place (idea 50), once the person has tried one or planned a move.
+  if (p.goals.some((g) => g.kind === "move") || (p.newPlace && hasNewPlace(p.newPlace))) out.push("place");
   for (const id of housingStacks(setup)) if (!out.includes(id)) out.push(id);
   return out;
 }

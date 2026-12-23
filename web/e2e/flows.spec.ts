@@ -84,6 +84,56 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
   await expectNoAxeProblems(page);
 });
 
+test("next $1,000: paying down shows what each debt would stop costing a year, highest first (idea 49)", async ({ page }) => {
+  const n = t.next;
+  await page.goto("/tools/next-1000");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByLabel(n.kind).nth(0).selectOption("heloc");
+  await page.getByLabel(n.balance).nth(0).fill("8000");
+  await page.getByLabel(n.rate).nth(0).fill("7.2");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByLabel(n.kind).nth(1).selectOption("card");
+  await page.getByLabel(n.balance).nth(1).fill("2500");
+  await page.getByLabel(n.rate).nth(1).fill("20.99");
+  const order = page.getByTestId("debt-order");
+  await expect(order.locator("li")).toHaveCount(2);
+  await expect(order.locator("li").first()).toContainText(n.kinds.card);
+  await expect(order.locator("li").nth(1)).toContainText(n.kinds.heloc);
+  await expectNoAxeProblems(page);
+});
+
+test("try a new place: CMHC's average rent, the mortgage the Canadian way, and the moving-out goal (idea 50)", async ({ page }) => {
+  const p = t.place;
+  await page.goto("/tools/new-place");
+  await page.getByTestId("place-size-b1").click();
+  await expect(page.getByTestId("place-average")).toContainText("$1,223");
+  await page.getByLabel(p.zone).selectOption("Hochelaga-Maisonneuve");
+  await expect(page.getByTestId("place-average")).toContainText("$1,180");
+  await page.getByTestId("place-plan-move").click();
+  const total = page.locator('[data-testid^="goal-costs-total-"]');
+  await expect(total).toContainText("$1,180");
+  await page.getByLabel(`${t.goals.costAmount}: ${p.moveCosts.furniture}`).fill("1500");
+  await expect(total).toContainText("$2,680");
+  await page.getByTestId("place-tab-buy").click();
+  await page.getByLabel(p.price).fill("450000");
+  await page.getByLabel(p.down).fill("45000");
+  await page.getByLabel(p.rate).fill("4.79");
+  await page.getByLabel(p.years).selectOption("25");
+  await expect(page.getByTestId("place-payment")).toContainText("$2,379");
+  await expect(page.getByTestId("place-payment")).toContainText("$12,555");
+  // Idea 52: the welcome tax by Montréal's 2027 brackets, and the credits for a first home.
+  await expect(page.getByTestId("place-transfer")).toContainText("$4,815");
+  await expect(page.getByTestId("place-premium-tax")).toContainText("$1,130");
+  await page.locator("#place-first").check();
+  await expect(page.getByTestId("place-credits")).toContainText("$1,400");
+  await expectNoAxeProblems(page);
+  // The place tried shows on Your details, and the move goal on the budget links back here.
+  await page.goto("/profile");
+  await expect(page.getByTestId("profile-place")).toContainText("$450,000");
+  await page.goto("/budget");
+  await expect(page.getByRole("link", { name: t.goals.moveOpen })).toHaveAttribute("href", "/tools/new-place");
+});
+
 test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {
   await page.goto("/check");
   await page.locator("#main").getByLabel(t.check.income).fill("60000");
@@ -477,6 +527,30 @@ test("style: Stack Bold can be picked and is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-style", "soft");
 });
 
+// Dimitri's picks from Design's style options (Dec 23; design step 17): Tactile, Compact view and Editorial long reads.
+test("style: Tactile and Compact view can be picked and are remembered; the FAQ reads in one wide column", async ({ page }) => {
+  const l = t.looks;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/profile");
+  const html = page.locator("html");
+  await page.getByRole("radio", { name: l.styles.tactile }).check();
+  await expect(html).toHaveAttribute("data-style", "tactile");
+  await page.getByRole("checkbox", { name: l.compact }).check();
+  await expect(html).toHaveAttribute("data-density", "compact");
+  await expect.poll(() => page.locator("body").evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
+  await expectNoAxeProblems(page);
+  await page.goto("/faq");
+  await expect(html).toHaveAttribute("data-style", "tactile");
+  await expect(html).toHaveAttribute("data-density", "compact");
+  const faq = page.locator("#main .editorial");
+  expect(await faq.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(680);
+  expect(await faq.locator("h1").evaluate((el) => getComputedStyle(el).fontSize)).toBe("56px");
+  await page.goto("/profile");
+  await page.getByRole("checkbox", { name: l.compact }).uncheck();
+  await expect(html).not.toHaveAttribute("data-density", "compact");
+  await page.getByRole("radio", { name: l.styles.soft }).check();
+});
+
 test("stacks: drag a stack to the top", async ({ page }) => {
   const st = t.stacks;
   await page.goto("/tools/benefits");
@@ -700,4 +774,20 @@ test("feedback: typed words survive a reload, and are dropped once sent", async 
   await page.goto("/feedback");
   await expect(box()).toHaveValue("");
   expect(errors).toEqual([]);
+});
+
+test("rate change: lines of credit from Cards and loans fill the variable balance in one tap", async ({ page }) => {
+  await page.goto("/faq");
+  await page.evaluate(() =>
+    window.localStorage.setItem(
+      "anna_profile_v1",
+      JSON.stringify({ debts: [{ kind: "line", balance: 12000, rate: 7.95 }, { kind: "heloc", balance: 8000, rate: 5.95 }, { kind: "card", balance: 3000, rate: 20.99 }] }),
+    ),
+  );
+  await page.goto("/tools/rate-change");
+  await expect(page.getByTestId("rate-from-debts")).toContainText("$20,000");
+  await page.getByRole("button", { name: t.rate.useDebts.replace("{total}", "$20,000") }).click();
+  await expect(page.locator("#variable-debt")).toHaveValue("20000");
+  await expect(page.getByTestId("rate-from-debts")).toHaveCount(0);
+  await expectNoAxeProblems(page);
 });

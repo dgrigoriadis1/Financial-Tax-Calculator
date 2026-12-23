@@ -124,6 +124,15 @@
   --bar-height: 64px;
   --content-max: 1040px;
   --measure-text: 640px;
+  /* Editorial (design step 17): the website's guides and long reads, one 680 px column. */
+  --measure-read: 680px;
+  --leading-read: 1.65;
+  /* Tactile (design step 17): a 4 px coloured lower edge, a soft drop and a 28 px white knob. */
+  --tactile-edge: 4px;
+  --tactile-shadow: 0 8px 16px rgba(20, 20, 30, 0.10);
+  --tactile-knob: 28px;
+  --tactile-knob-bg: #ffffff;
+  --tactile-knob-shadow: 0 2px 6px rgba(20, 20, 30, 0.25);
   --measure-form: 560px;
   --measure-stack: 520px;
   --measure-narrow: 420px;
@@ -183,6 +192,8 @@
   --tour-pointer: 16px;
   --tour-lift: 8px;
   --dur-tour: 220ms;
+  /* The page's colour wash breathes: full to 70% and back over 12 s (design step 15, Dec 23). */
+  --dur-breathe: 6s;
   --z-tour: 40;
   /* The first screen (design hand-off step 10, Dec 22, 2026). On a phone: footage (or its still placeholder)
      under a dark wash, the white logo 44 px tall, a phone showing the app's own screens, never washed or
@@ -253,6 +264,8 @@ html { -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
 body {
   margin: 0;
+  position: relative;
+  isolation: isolate;
   background: var(--page-bg, var(--page));
   background-color: var(--page);
   min-height: 100vh;
@@ -570,6 +583,7 @@ h1.display { font-size: var(--text-display); }
    stays, centred and 420 px wide, 24 px above the bottom; Home lists the stacks on the left (360 px) and opens
    the tapped one on the right. */
 .stacks-index { display: none; }
+.tool-rail { display: none; }
 @media (min-width: 1024px) and (pointer: coarse) {
   .tab-pill { left: calc(50% - var(--pill-wide) / 2); right: auto; width: var(--pill-wide); }
   .stacks-area { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); gap: var(--gap-section); align-items: start; }
@@ -581,6 +595,15 @@ h1.display { font-size: var(--text-display); }
   .stacks-area .stacks-nav { display: none; }
   .stacks-area .stacks { display: block; }
   .stacks-area .stacks > .stack:not([data-open]) { display: none; }
+  /* Every tool page (components/ToolFrame.tsx; design step 11, Dec 23): Home's stacks list on the left, the open
+     tool's stack selected with a filled row and a 2 px ring, and the tool on the right. */
+  .tool-frame { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); gap: var(--gap-section); align-items: start; }
+  .tool-rail { display: block; position: sticky; top: calc(var(--bar-height) + var(--space-4)); padding-top: var(--space-6); }
+  .tool-rail ul { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+  .tool-rail a { display: flex; align-items: center; min-height: var(--tap); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font-weight: var(--weight-semibold); text-decoration: none; }
+  .tool-rail a[aria-current="page"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .tool-rail-now { margin: var(--space-4) 0 var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+  .tool-body { min-width: 0; }
 }
 /* An iPad upright (MEDIA.tablet): the phone layout with wider margins. */
 @media (min-width: 821px) and (max-width: 1023px) and (pointer: coarse) {
@@ -683,6 +706,36 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 
 /* Stack Bold, the second style: thick outlines and hard offset shadows in the look's own text colour,
    so it works with every colourway, light or dark (design direction, Dec 19). */
+/* Tactile (design step 17, Dimitri's pick Dec 23): the stack layers and Home's stacks get a soft top-to-bottom fill, a
+   4 px lower edge in their own colour and a soft drop; the colour wheel's knob is a 28 px white disc. No textures. */
+[data-style="tactile"] .home-stack-layers li, [data-style="tactile"] .stacks .stack {
+  background: linear-gradient(180deg, var(--lc, var(--card)), color-mix(in srgb, var(--lc, var(--card)) 97%, var(--ink)));
+  box-shadow: inset 0 calc(-1 * var(--tactile-edge)) 0 var(--le, var(--accent)), var(--tactile-shadow);
+}
+[data-style="tactile"] .hue-slider::-webkit-slider-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
+[data-style="tactile"] .hue-slider::-moz-range-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
+/* Editorial (design step 17): long reads in one 680 px column with bigger reading type. The 56 px headline is for
+   wide screens; phones keep the 40 px page title so it fits. */
+.editorial { max-width: var(--measure-read); margin-inline: auto; }
+.editorial p, .editorial li { line-height: var(--leading-read); }
+.editorial h1 { font-weight: var(--weight-bold); }
+@media (min-width: 821px) { .editorial h1 { font-size: var(--text-display); line-height: var(--leading-tight); } }
+/* Compact view (design step 17): rows 44 px and text 15 px (never under 13); tap targets stay 44 px, and what people
+   type stays 17 px so a phone doesn't zoom in on the field. */
+[data-density="compact"] body { font-size: var(--text-md); }
+[data-density="compact"] { --pad-card: var(--space-4); --gap-section: var(--space-6); }
+[data-density="compact"] .list li { min-height: var(--tap); padding: var(--space-2) 0; }
+[data-density="compact"] input, [data-density="compact"] select, [data-density="compact"] textarea { font-size: var(--text-lg); }
+/* Idea 49: what paying down saves on each debt, in the look's "good" colour (design step 18). */
+.debt-order .saved { color: var(--good); white-space: nowrap; }
+/* Try a new place (idea 50, design step 18): rent or buy, size chips, the result and the cost boxes. */
+.choice-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.choice-row button { min-height: var(--tap); padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
+.choice-row button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.result-card { margin: var(--space-4) 0; }
+.plain-list { margin: var(--space-2) 0; padding-left: var(--space-6); }
+.goal-costs { margin: var(--space-4) 0; }
+.goal-costs-total { margin: var(--space-3) 0 0; }
 .style-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; margin: 0 0 var(--space-4); }
 .style-label { font-weight: var(--weight-semibold); }
 [data-style="bold"] .card, [data-style="bold"] fieldset, [data-style="bold"] .notice, [data-style="bold"] .toast {
@@ -775,6 +828,10 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* Row 7: under an open sheet (the Tools list, the page search) the page scales back slightly and dims. */
 #main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-move) var(--ease), border-radius var(--dur-move) var(--ease); }
 html[data-sheet-open] #main { scale: var(--behind-scale); border-radius: var(--radius-behind); overflow: clip; }
+/* The look's colour fade (design step 15): its first stack colour washes down from the top and breathes slowly.
+   No lines or drawn patterns on any look (Dimitri, Dec 23). */
+body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--page-wash, none); pointer-events: none; animation: wash-breathe var(--dur-breathe) ease-in-out infinite alternate; }
+@keyframes wash-breathe { to { opacity: 0.7; } }
 body::after { content: ""; position: fixed; inset: 0; z-index: 24; background: var(--behind-scrim); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-move) var(--ease), visibility var(--dur-move) allow-discrete; }
 html[data-sheet-open] body::after { opacity: 1; visibility: visible; }
 /* Row 8: the share button opens in place into Copy and Email on computers. */
@@ -1043,6 +1100,7 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .success-check path { animation: none; stroke-dashoffset: 0; }
   /* Ten UI functions: the counter appears without stretching, and the page only dims under a sheet. */
   .stepper[data-count="some"] > :not(:last-child) { animation: none; }
+  body::before { animation: none; }
   #main, html[data-sheet-open] #main { scale: none; border-radius: var(--radius-none); transition: none; }
   .toast { animation-name: fade-in; }
   .toast[data-state="closing"] { animation-name: fade-out; }

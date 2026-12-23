@@ -69,13 +69,10 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 32. **Setup part 2, full-screen tools, profile-first wording** (Dimitri, Dec 21, 2026: "add a second portion of the on-boarding after you've entered into the platform where it asks more simple questions ... so we can then detect their archetype"; "try and fill up the space as much as possible to at least cover one screen length"; "without necessarily 'recommending anything'"). Goal: design hand-off step 4, items 4 to 6. Done when: four skippable goal questions on Home after the first run save to the profile, set the goal lines and order the stacks without naming the archetype; thin tool pages fill a screen; finds read as facts; unit and browser tests in CI. **Done Dec 22 (onboarding-part2 PR, in review):** `components/GoalsIntro.tsx`, `lib/profile/aims.ts`, `components/QuickQuestion.tsx` on rate change, family, feedback and capital gains, card gap worded "Your card earns $X a year less than the top-ranked one". Left: design prep checks the card and question in every look; other thin pages as they're found.
 33. **Opening screen with a demo loop and real-life footage** (Dimitri, Dec 22, 2026: "a phone screen faded behind the logo ... some live action B-roll of just people living their lives"). Goal: build the three-layer first screen in `docs/design/opening-screen.md`. Done when: the screen loads at once with a still, the clip and loop add on top without delaying Start, Reduce motion and data saver show a still, contrast passes on every frame, and the footage is free with each licence saved. Size: M. Design prep picks the footage and loop screens; builder builds; video team can reuse the same clips. **Built Dec 22 (branch `opening-screen`, design step 10):** phone opening, computer hero and iPad layout; footage slot waits for licensed clips.
 34. **Quick tour after setup** (Dimitri, Dec 22, 2026: "showing a quick 30sec worth of where to tap, what it means"). Goal: the four-tip tour in `docs/design/onboarding.md`, built in Anna's own code with no new library. Done when: it shows once after the setup questions, Skip and finish never show it again, Settings can replay it, focus and Escape work, and a Playwright test walks it in English and French. Size: S. Builder builds; design prep sets the tip look per colourway. **Built Dec 22 (branch `quick-tour`, in review):** matches design hand-off step 9 (Your stacks, What's left, Get around, Your profile; "1 of 4"), `components/Tour.tsx`, profile field `tour`, Settings "Replay the tour"; browser spec `e2e/tour.spec.ts` runs in CI.
-36. **Small UI details** (Dec 22, R&R): shortcut hint on search, 44 px tap area on small icons, back gesture closes sheets, swipe to close sheets, interruptible motion, view transitions from stacks; Design tries continuous corners. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks. **Built Dec 22 (branch `ui-details`, 3.56):** all six (rows 4, 13, 12, 10, 11, 9). Left: continuous corners (row 18) for Design to try; blurred image placeholders (row 8) and one-time code autofill (row 15) later; Back on the quick tour (it closes and marks the tour seen, so it waits on Design's word).
-
-
 35. **Make Anna feel fast** (Dec 22, R&R): optimistic saves on the dashboard and settings, and signed-in pages that open on last time's numbers then refresh. Rules in `docs/design/speed.md`. Owner: builder; tester checks. Built Dec 22 on `speed-rules` (3.55); tips 4 to 7 wait for images, server search and long lists.
-36. **Small UI details** (Dec 22, R&R): shortcut hint on search, 44 px tap area on small icons, back gesture closes sheets, swipe to close sheets, interruptible motion, view transitions from stacks; Design tries continuous corners. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks.
+36. **Small UI details** (Dec 22, R&R): shortcut hint on search, 44 px tap area on small icons, back gesture closes sheets, swipe to close sheets, interruptible motion, view transitions from stacks; Design tries continuous corners. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks. **Built Dec 22 (branch `ui-details`, 3.56):** all six (rows 4, 13, 12, 10, 11, 9). Left: continuous corners (row 18) for Design to try; blurred image placeholders (row 8) and one-time code autofill (row 15) later; Back on the quick tour (it closes and marks the tour seen, so it waits on Design's word).
 37. **Website hero polish** (Dec 22, R&R): Design blocks out the hero at three sizes, tries one big word behind the stack and a glass card for Start; Build keeps the top bar slim and the motion budget. Rules at the end of `docs/design/opening-screen.md`. Owners: design prep, builder.
-38. **Four UI functions** (Dec 22, R&R): counts step with a plus that becomes a counter, a new stack shrinks toward the Home tab, the page pushes back under a sheet, share opens into its options (phone share sheet on phones). Design tries the shrinking field label. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks.
+38. **Four UI functions** (Dec 22, R&R): counts step with a plus that becomes a counter, a new stack shrinks toward the Home tab, the page pushes back under a sheet, share opens into its options (phone share sheet on phones). Design tries the shrinking field label. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks. **Built Dec 22 (PRs #220, #221, 3.70 and 3.71):** the four "Add" rows, to Design step 16 (counter in the benefits check; shrink to Home on add or pin; page steps back to 94% under the Tools list and search; Share on the paycheque split and shared budget invite). Left: the shrinking field label (row 2), still with Design to try; the calendar link stays copy only because it is private.
 
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
@@ -125,6 +122,55 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-23 (sales tax on mortgage insurance at closing, 3.85)
+- **Done, by role:** Data steward read each province's own page on Dec 23: Québec 9% (Revenu Québec), Ontario 8% (ontario.ca RST), Saskatchewan 6% (bulletin PST-73, which lists mortgage default insurance as taxable). Manitoba's RST bulletin 061 lists mortgage insurance as non-taxable, so Manitoba is left out, though CMHC and FCAC name it. Builder added the tax to the "At closing" card and its total, in place of the note that said it wasn't counted. Tester added unit and browser checks.
+
+### 2026-12-23 (closing costs and buyer credits, idea 52, 3.84)
+- **Done, by role:** Data steward read the official brackets on Dec 23: Montréal and Québec 2027 (montreal.ca, quebec.ca), Ontario land transfer tax and its first-time refund (ontario.ca), B.C. property transfer tax and its first-time exemption (gov.bc.ca), CRA line 31270 and Revenu Québec's home buyers' credit. Builder added an "At closing" card to the buy tab of Try a new place: the tax on buying, any first-time relief, the cash needed at closing so far (with the notary and inspection quotes once typed), and the credits back for a first home. Tester checked each government's worked example in unit tests and the Montréal case in the browser flow.
+- **Next:** Toronto's own land transfer tax (its rates page moved), Québec cities' own higher rates over $500,000, and the other provinces' transfer taxes, each from its official page.
+
+### 2026-12-23 (rate change reads lines of credit, 3.83)
+- **Done, by role:** Builder had the rate change tool offer the total of the lines of credit and home equity lines already in Cards and loans, filled in one tap, so the debt isn't typed twice. Tester added a browser flow.
+
+### 2026-12-23 (links to Try a new place, 3.82)
+- **Done, by role:** Builder added a "Place you tried" row to Your details and a link from a moving-out goal on the budget to Try a new place, so the place connects with the profile and the goal. Tester added both to the browser flow.
+
+### 2026-12-23 (export: goal costs and the place tried, 3.81)
+- **Done, by role:** Builder added a goal's cost boxes and the place tried to the Excel download of Your details, so everything in the profile goes out with it.
+
+### 2026-12-23 (condo fees and property tax when buying, 3.80)
+- **Done, by role:** Builder added condo fees and property tax to the buy tab of Try a new place. Both are optional, typed from the listing, and count in the monthly cost, In your budget and the New place stack.
+- **Next:** home insurance, when Design or Strategy picks a source for a typical figure.
+
+### 2026-12-23 (new place stack on Home, 3.79)
+- **Done, by role:** Builder added a New place stack that Home suggests once someone tries a place or plans a move: the monthly cost, what's left there, and the move goal's progress.
+- **Next:** condo fees and property tax fields for buying.
+
+### 2026-12-23 (try a new place, idea 50, 3.78)
+- **Done, by role:** Builder added Try a new place: rent from CMHC's October 2026 averages by city, part of the city and size, or buy with the mortgage worked out the Canadian way (insurance under 20% down, first year, balance after five years, the schedule by year). "In your budget" shows now next to the new place. "Plan the move" adds a Moving out goal with a box for each cost. Data steward read the CMHC, FCAC and StatCan sources Dec 23.
+- **Next:** a home stack for the new place; condo fees and property tax fields for buying; the 2026 bedroom tables for Québec, B.C., Saskatchewan, Manitoba, New Brunswick and P.E.I. cities outside the big ones, when CMHC's search shows them.
+
+### 2026-12-23 (every kind of debt and which costs the most, idea 49, 3.77)
+- **Done, by role:** Builder added HELOC, car loan, personal loan and student loan to the debts in the profile, and an "If you pay down" list on Where your next $1,000 goes (design step 18): what paying down the amount would save a year on each debt, highest first, with the total owed. Facts only, no advice.
+- **Next:** idea 50, the try-it housing calculator.
+
+### 2026-12-23 (style picks: Tactile, Editorial, Compact view, 3.76)
+- **Done, by role:** Builder added Dimitri's three picks from Design's style options. Tactile is a third style in Look and feel (soft depth on the stacks, a 4 px coloured edge, a white knob on the colour wheel). Compact view is a switch there (15 px text, 44 px rows, taps stay 44 px). The FAQ reads as an editorial page: one 680 px column with a 56 px title on wide screens.
+- **Next:** Editorial on more long reads as the website's guides arrive.
+
+### 2026-12-23 (tool pages on an iPad held sideways, 3.75)
+- **Done, by role:** Builder put Home's stacks list beside every tool on an iPad held sideways, as Design's step 11 says: the tool's own stack is selected, and a tool that isn't on Home gets one row under "Open now" until you leave it. Phones, an iPad upright and computers are unchanged.
+
+### 2026-12-23 (design styles)
+- **Done, by role:** Scout (Reels & Repos) checked Dimitri's 19 design styles reel against Anna's looks in `docs/design/style-families.md`: 7 have, 5 for Design to try (Tactile, Editorial, Monochrome, Compact density), 7 skipped.
+
+### 2026-12-23 (Design's colour fade, 3.73)
+- **Done, by role:** Builder put in Design's colour fade for Stack Glass, Ice, Liquid, Night, Ember and Garden: each look's own two stack colours wash in softly from the top and the bottom, and the top one breathes slowly (still with Reduce motion). No lines anywhere; the fun looks keep their paintings.
+
+### 2026-12-23 (no line patterns behind the page, 3.72)
+- **Done, by role:** Builder took the line patterns off every look's background (Dimitri: they look random and childish). Stack Glass, Ice, Night, Ember and Garden now fade softly from their own colour at the top into the page colour; Stack Liquid keeps its soft light; the fun looks keep their paintings.
+- **Next:** swap in Design's fade spec when it lands.
 
 ### 2026-12-22 (UI functions to Design step 16, 3.71)
 - **Done, by role:** Builder matched the four new UI functions to Design's step 16: the page behind a sheet steps back to 94% from the top with 32 px corners and a darker dim, the counter is an accent pill with "One more" and "One less", and Share reads "Link copied" for 2 seconds then folds back, or closes on a click elsewhere.

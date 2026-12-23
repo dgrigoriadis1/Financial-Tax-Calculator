@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TabPill } from "@/components/TabPill";
+import { ToolFrame } from "@/components/ToolFrame";
 import { getDictionary } from "@/lib/i18n/server";
 import { getUser } from "@/lib/supabase/server";
 import { ProfileProvider } from "@/lib/profile/ProfileProvider";
@@ -41,6 +42,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { locale, t } = await getDictionary();
   const { user } = await getUser();
+  // The Tools list above the pill, and the pages that get the stacks list beside them on an iPad held sideways.
+  const tools = [
+    { href: "/tools/savings-room", label: t.nav.savingsRoom },
+    { href: "/tools/benefits", label: t.nav.benefits },
+    { href: "/tools/tax-calculator", label: t.nav.taxCalculator },
+    { href: "/tools/credit-cards", label: t.nav.creditCards },
+    { href: "/tools/rate-change", label: t.nav.rateChange },
+    { href: "/tools/next-1000", label: t.nav.next1000 },
+    { href: "/tools/credit-score", label: t.nav.creditScore },
+    { href: "/tools/rainy-day", label: t.nav.rainyDay },
+    { href: "/tools/new-place", label: t.nav.newPlace },
+    { href: "/tools/brokerage-cost", label: t.nav.brokerageCost },
+    { href: "/tools/tax-notice", label: t.nav.taxNotice },
+    { href: "/tools/pension-timing", label: t.nav.pensionTiming },
+    { href: "/tools/capital-gains", label: t.nav.capitalGains },
+    { href: "/net-worth", label: t.nav.netWorth },
+  ];
   return (
     <html lang={locale === "fr" ? "fr-CA" : "en-CA"} className={annaFont.variable} data-look={DEFAULT_LOOK} data-style={DEFAULT_STYLE} suppressHydrationWarning>
       <head>
@@ -58,26 +76,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               skip link passes both and the keyboard reaches the tabs before the page. */}
           <TabPill
             labels={t.tabs}
-            tools={[
-              { href: "/tools/savings-room", label: t.nav.savingsRoom },
-              { href: "/tools/benefits", label: t.nav.benefits },
-              { href: "/tools/tax-calculator", label: t.nav.taxCalculator },
-              { href: "/tools/credit-cards", label: t.nav.creditCards },
-              { href: "/tools/rate-change", label: t.nav.rateChange },
-              { href: "/tools/next-1000", label: t.nav.next1000 },
-              { href: "/tools/credit-score", label: t.nav.creditScore },
-              { href: "/tools/rainy-day", label: t.nav.rainyDay },
-              { href: "/tools/brokerage-cost", label: t.nav.brokerageCost },
-              { href: "/tools/tax-notice", label: t.nav.taxNotice },
-              { href: "/tools/pension-timing", label: t.nav.pensionTiming },
-              { href: "/tools/capital-gains", label: t.nav.capitalGains },
-              { href: "/net-worth", label: t.nav.netWorth },
-            ]}
+            tools={tools}
           />
           <main id="main" tabIndex={-1}>
             <div className="wrap">
               <SyncNotice t={t} locale={locale} />
-              {children}
+              <ToolFrame tools={tools} labels={{ label: t.stacks.label, openNow: t.stacks.openNow, names: t.stacks.names }}>
+                {children}
+              </ToolFrame>
               <p className="back-to-top"><a href="#main">{t.nav.backToTop}</a></p>
             </div>
           </main>

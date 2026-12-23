@@ -2,10 +2,12 @@
 
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { MAX_GOAL_MONTHS, goalPlan, plusMonths } from "@/lib/goals/engine";
+import { GoalCostsEditor } from "@/components/GoalCostsEditor";
 import { GOAL_KINDS, GOAL_PACES, MAX_GOALS, type Goal, type GoalKind, type GoalPace } from "@/lib/goals/schema";
 import { newId } from "@/lib/budget/schema";
 import { GoalNoteInput } from "./GoalNoteInput";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import Link from "next/link";
 import { formatMoney, formatMonth, numberLocale, typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
@@ -97,10 +99,12 @@ export function GoalsEditor({ t, locale, today, goals, onChange, onRemove, payda
                 <input type="text" maxLength={60} value={goal.name} onChange={(e) => set(goal.id, { name: e.target.value })} />
               </label>
               <GoalNoteInput id={`goal-note-${goal.id}`} t={t} className="goal-note" value={goal.note ?? ""} onChange={(note) => set(goal.id, { note })} />
-              <label>
-                {g.target}
-                <input type="number" inputMode="decimal" min={0} step={100} value={goal.target || ""} onChange={(e) => set(goal.id, { target: num(e.target.value) })} />
-              </label>
+              {goal.costs ? null : (
+                <label>
+                  {g.target}
+                  <input type="number" inputMode="decimal" min={0} step={100} value={goal.target || ""} onChange={(e) => set(goal.id, { target: num(e.target.value) })} />
+                </label>
+              )}
               <label>
                 {g.saved}
                 <input type="number" inputMode="decimal" min={0} step={100} value={goal.saved || ""} onChange={(e) => set(goal.id, { saved: num(e.target.value) })} />
@@ -140,6 +144,12 @@ export function GoalsEditor({ t, locale, today, goals, onChange, onRemove, payda
                 </button>
               </div>
             </div>
+            {goal.costs && <GoalCostsEditor t={t} locale={locale} goal={goal} onChange={(patch) => set(goal.id, patch)} />}
+            {goal.kind === "move" && (
+              <p className="muted">
+                <Link href="/tools/new-place">{g.moveOpen}</Link>
+              </p>
+            )}
             {goal.target > 0 && <p className="muted">{line}</p>}
           </div>
         );

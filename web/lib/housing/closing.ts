@@ -1,0 +1,153 @@
+/**
+ * Closing costs and buyer credits for Try a new place (idea 52, Dimitri, Dec 23, 2026: "Add it").
+ * The tax on buying a home (Québec's "welcome tax", Ontario's land transfer tax, B.C.'s property
+ * transfer tax) worked out from each government's own brackets, the first-time buyer relief each
+ * offers, and the tax credits a first home brings back. Every figure is from the official page
+ * named beside it, read Dec 23, 2026. Pure functions, no React.
+ */
+import { FEDERAL_BY_YEAR } from "../tax/years";
+import type { ProvinceCode } from "../tax/provinces";
+import { premiumTax } from "./mortgage";
+
+export const CLOSING_CHECKED_ON = "2026-12-23";
+/** The tax year whose federal lowest rate turns the home buyers' amount into dollars: a purchase from January 2027. */
+export const CLOSING_TAX_YEAR = 2027 as const;
+
+export const CLOSING_SOURCES = {
+  montreal: "https://montreal.ca/en/articles/how-property-transfer-duties-are-calculated-9279",
+  quebec: "https://www.quebec.ca/gouvernement/gestion-municipale/finances-fiscalite-municipales/fiscalite/droits-mutations-immobilieres",
+  ontario: "https://www.ontario.ca/document/land-transfer-tax/calculating-land-transfer-tax",
+  ontarioRefund: "https://www.ontario.ca/document/land-transfer-tax/land-transfer-tax-refunds-first-time-homebuyers",
+  toronto: "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/",
+  bc: "https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax",
+  bcFirstTime: "https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax/exemptions/first-time-home-buyers/current-amount",
+  federalCredit: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31270-home-buyers-amount.html",
+  quebecCredit: "https://www.revenuquebec.ca/en/citizens/tax-credits/home-buyers-tax-credit/",
+  quebecAccess: "https://www.revenuquebec.ca/en/citizens/tax-credits/tax-credit-for-access-to-homeownership/",
+} as const;
+
+/** [up to this amount, rate] in order; the last band has no top. */
+type Bands = ReadonlyArray<readonly [number, number]>;
+
+/** Montréal from January 1, 2027 (montreal.ca, updated Nov 24, 2026): its $700,000 example comes to $9,303.50. */
+export const MONTREAL_2027: Bands = [
+  [64_400, 0.005],
+  [322_600, 0.01],
+  [552_300, 0.015],
+  [1_104_700, 0.02],
+  [2_136_500, 0.025],
+  [3_113_000, 0.035],
+  [Infinity, 0.04],
+];
+/** Québec's base brackets for 2027 (quebec.ca, Act respecting duties on transfers of immovables, s. 2): its $350,000 example comes to $3,315. */
+export const QUEBEC_2027: Bands = [
+  [64_400, 0.005],
+  [322_600, 0.01],
+  [Infinity, 0.015],
+];
+/** Ontario since January 1, 2017 (ontario.ca): $400,000 comes to $4,475. The 2.5% band is for land with one or two single-family homes. */
+export const ONTARIO: Bands = [
+  [55_000, 0.005],
+  [250_000, 0.01],
+  [400_000, 0.015],
+  [2_000_000, 0.02],
+  [Infinity, 0.025],
+];
+/** B.C. (gov.bc.ca, updated Dec 3, 2025): 1%, 2% and 3%, plus a further 2% on residential value over $3,000,000. */
+export const BC: Bands = [
+  [200_000, 0.01],
+  [2_000_000, 0.02],
+  [Infinity, 0.03],
+];
+const BC_FURTHER = { over: 3_000_000, rate: 0.02 } as const;
+
+/** Ontario's first-time buyer refund: at most $4,000 (no tax on the first $368,000). */
+export const ONTARIO_REFUND_MAX = 4_000;
+/** B.C.'s first-time buyers' exemption from April 1, 2024: all of it to $500,000, $8,000 to $835,000, then less until $860,000. */
+export const BC_FIRST_TIME = { full: 500_000, flat: 8_000, flatTo: 835_000, endsAt: 860_000 } as const;
+/** CRA line 31270: up to $10,000, a non-refundable credit at the lowest federal rate. */
+export const FEDERAL_HOME_BUYERS_AMOUNT = 10_000;
+/** Revenu Québec's home buyers' tax credit: at most $1,400. */
+export const QUEBEC_HOME_BUYERS_CREDIT = 1_400;
+/** Revenu Québec's tax credit for access to homeownership: "can reach $5,875"; its own rules decide who gets it. */
+export const QUEBEC_ACCESS_MAX = 5_875;
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** Tax on an amount by bands. */
+export function byBands(amount: number, bands: Bands): number {
+  let total = 0;
+  let floor = 0;
+  for (const [top, rate] of bands) {
+    if (amount <= floor) break;
+    total += (Math.min(amount, top) - floor) * rate;
+    floor = top;
+  }
+  return cents(total);
+}
+
+export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc";
+
+export interface ClosingCosts {
+  /** Which rules apply; null when Anna doesn't have them yet for this province. */
+  region: TransferRegion | null;
+  /** The tax on buying, before any first-time relief; null when not known. */
+  transferTax: number | null;
+  /** What a first-time buyer gets off that tax (0 when not first-time or none applies). */
+  firstTimeRelief: number;
+  /** The tax left to pay at closing. */
+  transferDue: number | null;
+  /** Sales tax on the mortgage insurance premium, due at closing (0 where none applies or no insurance). */
+  premiumTax: number;
+  /** Down payment, the tax left, the sales tax on the insurance and any quotes typed: the cash the buyer brings so far. */
+  cashAtClosing: number;
+  /** Federal home buyers' amount in dollars back (first-time buyers). */
+  federalCredit: number;
+  /** Québec's home buyers' tax credit (first-time buyers in Québec). */
+  quebecCredit: number;
+}
+
+export function regionFor(province: ProvinceCode, cityId: string): TransferRegion | null {
+  if (province === "QC") return cityId === "montreal" ? "montreal" : "quebec";
+  if (province === "ON") return cityId === "toronto" ? "toronto" : "ontario";
+  if (province === "BC") return "bc";
+  return null;
+}
+
+function transferFor(region: TransferRegion, price: number): number {
+  switch (region) {
+    case "montreal":
+      return byBands(price, MONTREAL_2027);
+    case "quebec":
+      return byBands(price, QUEBEC_2027);
+    case "ontario":
+    case "toronto":
+      return byBands(price, ONTARIO);
+    case "bc":
+      return cents(byBands(price, BC) + Math.max(0, price - BC_FURTHER.over) * BC_FURTHER.rate);
+  }
+}
+
+function reliefFor(region: TransferRegion, price: number, tax: number): number {
+  if (region === "ontario" || region === "toronto") return Math.min(tax, ONTARIO_REFUND_MAX);
+  if (region === "bc") {
+    const f = BC_FIRST_TIME;
+    if (price <= f.full) return tax;
+    if (price <= f.flatTo) return Math.min(tax, f.flat);
+    if (price < f.endsAt) return Math.min(tax, cents((f.flat * (f.endsAt - price)) / (f.endsAt - f.flatTo)));
+    return 0;
+  }
+  return 0;
+}
+
+/** Closing costs for a price in a province and city; the tax base is the price (Québec uses the higher of price and assessed value). */
+export function closingCosts({ price, down, province, cityId, firstTime, quotes = 0, premium = 0 }: { price: number; down: number; province: ProvinceCode; cityId: string; firstTime: boolean; quotes?: number; premium?: number }): ClosingCosts {
+  const region = regionFor(province, cityId);
+  const transferTax = region && price > 0 ? transferFor(region, price) : region ? 0 : null;
+  const firstTimeRelief = firstTime && region && transferTax ? reliefFor(region, price, transferTax) : 0;
+  const transferDue = transferTax === null ? null : cents(transferTax - firstTimeRelief);
+  const federalCredit = firstTime ? cents(FEDERAL_HOME_BUYERS_AMOUNT * FEDERAL_BY_YEAR[CLOSING_TAX_YEAR].lowestRate) : 0;
+  const quebecCredit = firstTime && province === "QC" ? QUEBEC_HOME_BUYERS_CREDIT : 0;
+  const insuranceTax = premiumTax(Math.max(0, premium), province);
+  return { region, transferTax, firstTimeRelief, transferDue, premiumTax: insuranceTax, cashAtClosing: cents(down + (transferDue ?? 0) + insuranceTax + Math.max(0, quotes)), federalCredit, quebecCredit };
+}

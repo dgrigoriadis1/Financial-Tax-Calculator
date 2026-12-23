@@ -27,6 +27,7 @@ import { EMPTY_CREDIT, parseCredit, type CreditHistory } from "../credit/estimat
 import { EMPTY_BROKERAGE, parseBrokerage, type BrokerageSetup } from "../brokerage/engine";
 import { EMPTY_NOTICE, parseSavedNotice, type SavedNotice } from "../notice/saved";
 import { EMPTY_RAINY, hasRainy, parseRainy, type RainyDay } from "../rainy/schema";
+import { EMPTY_NEW_PLACE, hasNewPlace, parseNewPlace, type NewPlace } from "../housing/placeSchema";
 
 export const PROFILE_STORAGE_KEY = "anna_profile_v1";
 
@@ -103,6 +104,8 @@ export interface Profile {
   notice: SavedNotice;
   /** How the person sets their rainy day fund's target (idea 42, lib/rainy/schema.ts); what's saved is the goal of kind "emergency". */
   rainyDay: RainyDay;
+  /** The place the person is trying out, to rent or buy (idea 50, lib/housing/newPlace.ts). */
+  newPlace: NewPlace;
 }
 
 /** Every tax calculator figure except province, employment income and RRSP, which the profile keeps at the top level. */
@@ -179,8 +182,11 @@ export const EMPTY_HOUSEHOLD: Household = { partner: false, partnerIncome: 0, ch
 
 export const MAX_CHILDREN = 10;
 
-export const DEBT_KINDS = ["card", "loan", "line", "mortgage"] as const;
+// Idea 49 (Dimitri, Dec 23, 2026): every kind of debt a person carries, so the payoff order can compare them.
+// "loan" stays for anything else (and for profiles saved before Dec 23).
+export const DEBT_KINDS = ["card", "line", "heloc", "car", "personal", "student", "mortgage", "loan"] as const;
 export type DebtKind = (typeof DEBT_KINDS)[number];
+// isRevolving and creditKind live in lib/profile/debtKinds.ts, so the credit engine needs nothing from this file at run time.
 
 export interface Debt {
   kind: DebtKind;
@@ -278,6 +284,7 @@ export const EMPTY_PROFILE: Profile = {
   tour: "",
   notice: EMPTY_NOTICE,
   rainyDay: EMPTY_RAINY,
+  newPlace: EMPTY_NEW_PLACE,
 };
 
 const MAX_AMOUNT = 100_000_000;
@@ -500,6 +507,7 @@ const profileSchema = z.object({
   tour: z.unknown().transform(parseTour),
   notice: z.unknown().transform(parseSavedNotice),
   rainyDay: z.unknown().transform(parseRainy),
+  newPlace: z.unknown().transform(parseNewPlace),
 });
 
 /** Reads a stored profile safely: anything missing or malformed falls back to the empty value. */
@@ -518,7 +526,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || p.brokerage.id !== "" || p.brokerage.cash > 0 || hasRainy(p.rainyDay) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS) || p.notice.taxYear > 0;
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || p.brokerage.id !== "" || p.brokerage.cash > 0 || hasRainy(p.rainyDay) || hasNewPlace(p.newPlace) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS) || p.notice.taxYear > 0;
 }
 
 /** True once any tax slip or receipt figure is in. */
