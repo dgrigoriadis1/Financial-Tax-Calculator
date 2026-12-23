@@ -8,7 +8,7 @@ import { DebtsEditor } from "@/components/DebtsEditor";
 import { RichText } from "@/components/RichText";
 import { CGEB_LAW, CWB_RATES } from "@/lib/benefits/engine";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
-import { compareNext, NEXT_CHECKED_ON, optionLabel, type NextOption } from "@/lib/next1000/engine";
+import { compareNext, debtCostOrder, NEXT_CHECKED_ON, optionLabel, type NextOption } from "@/lib/next1000/engine";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { CURRENT_TAX_YEAR } from "@/lib/tax/years";
 import { useMasked } from "@/lib/ui/HideAmounts";
@@ -30,6 +30,9 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
   const fmt = locale === "fr" ? "fr-CA" : "en-CA";
   const money = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(v));
   const pct = (v: number) => new Intl.NumberFormat(fmt, { style: "percent", maximumFractionDigits: 2 }).format(v / 100);
+  const cents = useMasked((v: number) => new Intl.NumberFormat(fmt, { style: "currency", currency: "CAD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v));
+  // Idea 49: the debts from the costliest per extra dollar to the cheapest (facts, no advice).
+  const order = useMemo(() => debtCostOrder(profile.debts), [profile.debts]);
   const dateName = (d: string) => humanDate(d, locale, { relative: false, withYear: true });
 
   // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
@@ -71,6 +74,21 @@ export function Next1000({ t, locale }: { t: Dictionary; locale: Locale }) {
         <p className="muted">{n.debtsHint}</p>
         <DebtsEditor t={t} locale={locale} />
       </fieldset>
+
+      {order.length > 1 && (
+        <section aria-labelledby="debt-order-heading">
+          <h2 id="debt-order-heading">{n.orderHeading}</h2>
+          <p className="muted">{n.orderIntro}</p>
+          <ol className="list debt-order" data-testid="debt-order">
+            {order.map((d) => (
+              <li key={d.index}>
+                <span>{fill(n.orderLine, { kind: n.kinds[d.kind], rate: pct(d.rate), perHundred: cents(d.perHundred), yearly: money(d.yearly) })}</span>
+              </li>
+            ))}
+          </ol>
+          {order.some((d) => d.kind === "student") && <p className="muted">{n.orderStudent}</p>}
+        </section>
+      )}
 
       <p className="muted">{n.goalsLead} <Link href="/budget#goals">{t.dash.goalsOpen}</Link></p>
 

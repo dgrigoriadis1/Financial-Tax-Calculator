@@ -179,8 +179,11 @@ export const EMPTY_HOUSEHOLD: Household = { partner: false, partnerIncome: 0, ch
 
 export const MAX_CHILDREN = 10;
 
-export const DEBT_KINDS = ["card", "loan", "line", "mortgage"] as const;
+// Idea 49 (Dimitri, Dec 23, 2026): every kind of debt a person carries, so the payoff order can compare them.
+// "loan" stays for anything else (and for profiles saved before Dec 23).
+export const DEBT_KINDS = ["card", "line", "heloc", "car", "personal", "student", "mortgage", "loan"] as const;
 export type DebtKind = (typeof DEBT_KINDS)[number];
+// isRevolving and creditKind live in lib/profile/debtKinds.ts, so the credit engine needs nothing from this file at run time.
 
 export interface Debt {
   kind: DebtKind;

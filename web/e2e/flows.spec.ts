@@ -84,6 +84,24 @@ test("next $1,000: a card balance shows next to the RRSP", async ({ page }) => {
   await expectNoAxeProblems(page);
 });
 
+test("next $1,000: two debts are listed from the costliest per dollar down (idea 49)", async ({ page }) => {
+  const n = t.next;
+  await page.goto("/tools/next-1000");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByLabel(n.kind).nth(0).selectOption("heloc");
+  await page.getByLabel(n.balance).nth(0).fill("8000");
+  await page.getByLabel(n.rate).nth(0).fill("7.2");
+  await page.getByRole("button", { name: n.addDebt }).click();
+  await page.getByLabel(n.kind).nth(1).selectOption("card");
+  await page.getByLabel(n.balance).nth(1).fill("2500");
+  await page.getByLabel(n.rate).nth(1).fill("20.99");
+  const order = page.getByTestId("debt-order");
+  await expect(order.locator("li")).toHaveCount(2);
+  await expect(order.locator("li").first()).toContainText(n.kinds.card);
+  await expect(order.locator("li").nth(1)).toContainText(n.kinds.heloc);
+  await expectNoAxeProblems(page);
+});
+
 test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {
   await page.goto("/check");
   await page.locator("#main").getByLabel(t.check.income).fill("60000");

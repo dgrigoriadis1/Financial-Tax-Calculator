@@ -23,6 +23,7 @@
  * bureaus say they don't use.
  */
 import type { Debt } from "../profile/schema";
+import { creditKind, isRevolving, type CreditKind } from "../profile/debtKinds";
 import { overallUtilization, utilization } from "./engine";
 
 export const CREDIT_SOURCES = {
@@ -162,7 +163,7 @@ export interface CreditEstimate {
   use: number | null;
   cards: CardUse[];
   /** Kinds of credit the profile lists. */
-  kinds: Debt["kind"][];
+  kinds: CreditKind[];
 }
 
 /** Below this many points either way, a factor is called a small effect. */
@@ -176,15 +177,15 @@ const round10 = (n: number) => Math.round(n / 10) * 10;
 export const MIN_KNOWN = 2;
 
 export function estimateCredit(credit: CreditHistory, debts: ReadonlyArray<Debt>, studentLoanPayment = 0): CreditEstimate {
-  const revolving = debts.filter((d) => d.kind === "card" || d.kind === "line");
+  const revolving = debts.filter((d) => isRevolving(d.kind));
   const use = overallUtilization(revolving.map((d) => ({ balance: d.balance, limit: d.limit })));
   const cards: CardUse[] = [];
   debts.forEach((d, i) => {
-    if (d.kind !== "card" && d.kind !== "line") return;
+    if (!isRevolving(d.kind)) return;
     const pct = utilization(d.balance, d.limit);
-    if (pct !== null) cards.push({ n: i + 1, kind: d.kind, pct });
+    if (pct !== null) cards.push({ n: i + 1, kind: d.kind === "card" ? "card" : "line", pct });
   });
-  const kindSet = new Set<Debt["kind"]>(debts.map((d) => d.kind));
+  const kindSet = new Set<CreditKind>(debts.map((d) => creditKind(d.kind)));
   // A student loan payment in the profile is a loan too.
   if (studentLoanPayment > 0) kindSet.add("loan");
   const kinds = (["card", "line", "loan", "mortgage"] as const).filter((k) => kindSet.has(k));
