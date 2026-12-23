@@ -1687,6 +1687,7 @@ export const en = {
     moveCosts: { firstRent: "First month's rent", truck: "Moving truck and help", furniture: "Furniture", kitchen: "Kitchen basics", setup: "Hydro and internet setup" },
     moveMonthly: "{monthly} a month reaches it by {date}.",
     moveDateLead: "Change the date or the pace in",
+    exportCity: "New place tried: city",
   },
   connections: {
     title: "Connected accounts",
@@ -1863,6 +1864,7 @@ export const en = {
     mathRule: "Each goal: what's left to save, divided by the months until its date (Push hard), or by up to a quarter more months, at least one and never more than twelve (Land close).",
     spendSource: "Everyday spending comes from your budget: what you typed, or totals you applied from a statement.",
     exportRow: "Goal: {name}, by {date}",
+    exportCost: "Goal cost: {goal}, {name}",
     nextLead: "Money left over beyond your goals? Compare what each place to put it gives back:",
     rainyLead: "Set your rainy day fund by months of costs, a share of income or specific costs:",
   },
@@ -3895,6 +3897,7 @@ export const fr: Dictionary = {
     moveCosts: { firstRent: "Premier mois de loyer", truck: "Camion et aide pour déménager", furniture: "Meubles", kitchen: "Articles de cuisine de base", setup: "Branchement d'électricité et d'internet" },
     moveMonthly: "{monthly} par mois l'atteint d'ici {date}.",
     moveDateLead: "Changez la date ou le rythme dans",
+    exportCity: "Nouveau logement essayé : ville",
   },
   connections: {
     title: "Comptes connectés",
@@ -4071,6 +4074,7 @@ export const fr: Dictionary = {
     mathRule: "Chaque objectif : ce qu'il reste à mettre de côté, divisé par les mois jusqu'à sa date (À fond), ou par jusqu'à un quart de mois de plus, au moins un et jamais plus de douze (Autour de la date).",
     spendSource: "Les dépenses courantes viennent de votre budget : ce que vous avez entré, ou les totaux appliqués à partir d'un relevé.",
     exportRow: "Objectif : {name}, d'ici {date}",
+    exportCost: "Coût de l'objectif : {goal}, {name}",
     nextLead: "De l'argent en plus de vos objectifs? Comparez ce que chaque façon de le placer vous rapporte :",
     rainyLead: "Réglez votre fonds d'imprévus en mois de dépenses, en part du revenu ou en dépenses précises :",
   },
