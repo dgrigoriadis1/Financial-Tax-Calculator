@@ -96,7 +96,7 @@ export interface ClosingCosts {
   firstTimeRelief: number;
   /** The tax left to pay at closing. */
   transferDue: number | null;
-  /** Down payment plus the tax left: the cash the buyer brings, before legal, inspection and moving costs. */
+  /** Down payment, the tax left and any quotes typed: the cash the buyer brings so far. */
   cashAtClosing: number;
   /** Federal home buyers' amount in dollars back (first-time buyers). */
   federalCredit: number;
@@ -138,12 +138,12 @@ function reliefFor(region: TransferRegion, price: number, tax: number): number {
 }
 
 /** Closing costs for a price in a province and city; the tax base is the price (Québec uses the higher of price and assessed value). */
-export function closingCosts({ price, down, province, cityId, firstTime }: { price: number; down: number; province: ProvinceCode; cityId: string; firstTime: boolean }): ClosingCosts {
+export function closingCosts({ price, down, province, cityId, firstTime, quotes = 0 }: { price: number; down: number; province: ProvinceCode; cityId: string; firstTime: boolean; quotes?: number }): ClosingCosts {
   const region = regionFor(province, cityId);
   const transferTax = region && price > 0 ? transferFor(region, price) : region ? 0 : null;
   const firstTimeRelief = firstTime && region && transferTax ? reliefFor(region, price, transferTax) : 0;
   const transferDue = transferTax === null ? null : cents(transferTax - firstTimeRelief);
   const federalCredit = firstTime ? cents(FEDERAL_HOME_BUYERS_AMOUNT * FEDERAL_BY_YEAR[CLOSING_TAX_YEAR].lowestRate) : 0;
   const quebecCredit = firstTime && province === "QC" ? QUEBEC_HOME_BUYERS_CREDIT : 0;
-  return { region, transferTax, firstTimeRelief, transferDue, cashAtClosing: cents(down + (transferDue ?? 0)), federalCredit, quebecCredit };
+  return { region, transferTax, firstTimeRelief, transferDue, cashAtClosing: cents(down + (transferDue ?? 0) + Math.max(0, quotes)), federalCredit, quebecCredit };
 }

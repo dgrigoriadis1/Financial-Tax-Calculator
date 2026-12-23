@@ -49,8 +49,8 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
   const lookup = useMemo(() => rentFor(place, profile.province), [place, profile.province]);
   const loan = useMemo(() => placeMortgage(place), [place]);
   const closing = useMemo(
-    () => closingCosts({ price: place.price, down: place.down, province: lookup.city.province, cityId: lookup.city.id, firstTime: place.firstTime }),
-    [place.price, place.down, place.firstTime, lookup.city],
+    () => closingCosts({ price: place.price, down: place.down, province: lookup.city.province, cityId: lookup.city.id, firstTime: place.firstTime, quotes: place.legalFee + place.inspection }),
+    [place.price, place.down, place.firstTime, place.legalFee, place.inspection, lookup.city],
   );
   const compare = useMemo(() => compareBudget(profile, today), [profile, today]);
   if (!ready) return null;
@@ -210,7 +210,19 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                   <li>{fill(p.closingDown, { amount: money(place.down) })}</li>
                   <li data-testid="place-transfer">{fill(p.transferNames[closing.region], { amount: money(closing.transferTax ?? 0), city: city.name })}</li>
                   {closing.firstTimeRelief > 0 && <li data-testid="place-relief">{fill(closing.region === "bc" ? p.reliefBc : p.reliefOntario, { amount: money(closing.firstTimeRelief) })}</li>}
+                  {place.legalFee > 0 && <li>{fill(p.legalLine, { amount: money(place.legalFee) })}</li>}
+                  {place.inspection > 0 && <li>{fill(p.inspectionLine, { amount: money(place.inspection) })}</li>}
                 </ul>
+                <div className="form-grid">
+                  <label>
+                    {p.legalFee}
+                    <input id="place-legal" type="number" inputMode="decimal" min={0} step={50} value={place.legalFee || ""} placeholder={p.addQuote} onChange={(e) => set({ legalFee: num(e.target.value) })} />
+                  </label>
+                  <label>
+                    {p.inspection}
+                    <input id="place-inspection" type="number" inputMode="decimal" min={0} step={50} value={place.inspection || ""} placeholder={p.addQuote} onChange={(e) => set({ inspection: num(e.target.value) })} />
+                  </label>
+                </div>
                 {closing.region === "quebec" && <p className="muted">{p.quebecCities}</p>}
                 {closing.region === "toronto" && <p className="muted">{p.torontoNotYet} <a href={CLOSING_SOURCES.toronto}>{p.torontoLink}</a></p>}
                 {(closing.region === "montreal" || closing.region === "quebec") && <p className="muted">{p.quebecBase}</p>}

@@ -194,3 +194,12 @@ describe("closing costs and buyer credits (idea 52)", () => {
     expect(ab.cashAtClosing).toBe(45_000);
   });
 });
+
+describe("closing quotes (design step 18)", () => {
+  it("counts the notary and inspection quotes only once typed", async () => {
+    const { closingCosts } = await import("@/lib/housing/closing");
+    const base = { price: 450_000, down: 45_000, province: "QC" as const, cityId: "montreal", firstTime: false };
+    expect(closingCosts(base).cashAtClosing).toBe(49_815);
+    expect(closingCosts({ ...base, quotes: 1_800 + 600 }).cashAtClosing).toBe(52_215);
+  });
+});
