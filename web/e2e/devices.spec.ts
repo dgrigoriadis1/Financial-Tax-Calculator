@@ -161,3 +161,30 @@ test("a figure typed on the phone is there on the laptop and the iPad", async ({
     await other.close();
   }
 });
+
+// Design step 11 (Dec 23): on an iPad held sideways every tool page shows Home's stacks on the left, with its own
+// stack selected; a tool that isn't on Home gets one selected row under "Open now", gone once you leave it.
+test("an iPad held sideways lists Home's stacks beside each tool; phones don't", async ({ browser, baseURL }) => {
+  const { context, page } = await open(browser, "ipad", baseURL!);
+  await go(page, `${baseURL}/budget`);
+  const rail = page.getByRole("navigation", { name: t.stacks.label });
+  await expect(rail).toBeVisible();
+  await expect(rail.getByRole("link", { name: t.stacks.names.budget })).toHaveAttribute("aria-current", "page");
+  await expect(rail.getByText(t.stacks.openNow)).toHaveCount(0);
+  const box = (await rail.boundingBox())!;
+  expect(Math.round(box.width)).toBe(360);
+
+  await go(page, `${baseURL}/tools/tax-notice`);
+  await expect(rail.getByText(t.stacks.openNow)).toBeVisible();
+  await expect(rail.getByRole("link", { name: t.nav.taxNotice })).toHaveAttribute("aria-current", "page");
+  await rail.getByRole("link", { name: t.stacks.names.budget }).click();
+  await expect(page).toHaveURL(/\/budget$/);
+  await expect(rail.getByText(t.stacks.openNow)).toHaveCount(0);
+  await expectNoAxeProblems(page);
+  await context.close();
+
+  const phone = await open(browser, "phone", baseURL!);
+  await go(phone.page, `${baseURL}/budget`);
+  await expect(phone.page.getByRole("navigation", { name: t.stacks.label })).toBeHidden();
+  await phone.context.close();
+});
