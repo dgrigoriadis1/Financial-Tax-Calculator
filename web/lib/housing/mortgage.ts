@@ -55,8 +55,22 @@ const PREMIUMS: ReadonlyArray<readonly [number, number]> = [
   [0.95, 0.04],
 ];
 
-/** Provinces where the premium carries sales tax, paid at closing (CMHC's list and FCAC's together). */
-export const PREMIUM_TAX_PROVINCES: readonly ProvinceCode[] = ["QC", "ON", "SK", "MB"];
+/**
+ * Sales tax on the mortgage insurance premium, paid at closing, read on each province's own page Dec 23, 2026:
+ * Québec 9% (Revenu Québec, tax on insurance premiums), Ontario 8% (ontario.ca, RST on insurance; underwriting
+ * fees on mortgage insurance are exempt, the premium isn't), Saskatchewan 6% (PST-73, revised April 2020: lender's
+ * mortgage default insurance is taxable). Manitoba's RST bulletin 061 lists mortgage insurance as non-taxable, so
+ * Manitoba is left out though CMHC and FCAC name it.
+ */
+export const PREMIUM_TAX_RATES: Partial<Record<ProvinceCode, number>> = { QC: 0.09, ON: 0.08, SK: 0.06 };
+export const PREMIUM_TAX_SOURCES: Partial<Record<ProvinceCode, string>> = {
+  QC: "https://www.revenuquebec.ca/en/citizens/consumption-taxes/taxable-zero-rated-or-tax-exempt-goods-and-services/tax-on-insurance-premiums/",
+  ON: "https://www.ontario.ca/document/retail-sales-tax/insurance-and-benefits-plans",
+  SK: "https://publications.saskatchewan.ca/api/v1/products/085582/formats/99083/download",
+};
+export const PREMIUM_TAX_PROVINCES: readonly ProvinceCode[] = Object.keys(PREMIUM_TAX_RATES) as ProvinceCode[];
+/** The sales tax on a premium in a province (0 where none applies). */
+export const premiumTax = (premium: number, province: ProvinceCode): number => Math.round(premium * (PREMIUM_TAX_RATES[province] ?? 0) * 100) / 100;
 
 const money = (n: number) => Math.round(n * 100) / 100;
 

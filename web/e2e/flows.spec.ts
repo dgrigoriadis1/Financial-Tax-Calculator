@@ -123,6 +123,7 @@ test("try a new place: CMHC's average rent, the mortgage the Canadian way, and t
   await expect(page.getByTestId("place-payment")).toContainText("$12,555");
   // Idea 52: the welcome tax by Montréal's 2027 brackets, and the credits for a first home.
   await expect(page.getByTestId("place-transfer")).toContainText("$4,815");
+  await expect(page.getByTestId("place-premium-tax")).toContainText("$1,130");
   await page.locator("#place-first").check();
   await expect(page.getByTestId("place-credits")).toContainText("$1,400");
   await expectNoAxeProblems(page);

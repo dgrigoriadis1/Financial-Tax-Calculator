@@ -123,6 +123,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (sales tax on mortgage insurance at closing, 3.85)
+- **Done, by role:** Data steward read each province's own page on Dec 23: Québec 9% (Revenu Québec), Ontario 8% (ontario.ca RST), Saskatchewan 6% (bulletin PST-73, which lists mortgage default insurance as taxable). Manitoba's RST bulletin 061 lists mortgage insurance as non-taxable, so Manitoba is left out, though CMHC and FCAC name it. Builder added the tax to the "At closing" card and its total, in place of the note that said it wasn't counted. Tester added unit and browser checks.
+
 ### 2026-12-23 (closing costs and buyer credits, idea 52, 3.84)
 - **Done, by role:** Data steward read the official brackets on Dec 23: Montréal and Québec 2027 (montreal.ca, quebec.ca), Ontario land transfer tax and its first-time refund (ontario.ca), B.C. property transfer tax and its first-time exemption (gov.bc.ca), CRA line 31270 and Revenu Québec's home buyers' credit. Builder added an "At closing" card to the buy tab of Try a new place: the tax on buying, any first-time relief, the cash needed at closing so far (with the notary and inspection quotes once typed), and the credits back for a first home. Tester checked each government's worked example in unit tests and the Montréal case in the browser flow.
 - **Next:** Toronto's own land transfer tax (its rates page moved), Québec cities' own higher rates over $500,000, and the other provinces' transfer taxes, each from its official page.
