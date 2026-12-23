@@ -7,6 +7,7 @@ import { GOAL_KINDS, GOAL_PACES, MAX_GOALS, type Goal, type GoalKind, type GoalP
 import { newId } from "@/lib/budget/schema";
 import { GoalNoteInput } from "./GoalNoteInput";
 import { useMasked } from "@/lib/ui/HideAmounts";
+import Link from "next/link";
 import { formatMoney, formatMonth, numberLocale, typedAmount } from "@/lib/ui/money";
 
 const fill = (text: string, vars: Record<string, string>) =>
@@ -144,6 +145,11 @@ export function GoalsEditor({ t, locale, today, goals, onChange, onRemove, payda
               </div>
             </div>
             {goal.costs && <GoalCostsEditor t={t} locale={locale} goal={goal} onChange={(patch) => set(goal.id, patch)} />}
+            {goal.kind === "move" && (
+              <p className="muted">
+                <Link href="/tools/new-place">{g.moveOpen}</Link>
+              </p>
+            )}
             {goal.target > 0 && <p className="muted">{line}</p>}
           </div>
         );

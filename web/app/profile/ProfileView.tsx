@@ -18,6 +18,8 @@ import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 import { brokerageCost } from "@/lib/brokerage/engine";
 import { rainyFromProfile } from "@/lib/rainy/engine";
 import { formatOneDecimal } from "@/lib/ui/money";
+import { hasNewPlace } from "@/lib/housing/placeSchema";
+import { newHousing, rentFor } from "@/lib/housing/newPlace";
 
 export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: Locale; cardNames: Record<string, string> }) {
   const { profile, ready, clear, update } = useProfile();
@@ -113,6 +115,18 @@ export function ProfileView({ t, locale, cardNames }: { t: Dictionary; locale: L
         <dd>
           {debtCount > 0 ? fill(t.profile.debtsSummary, { count: String(debtCount), total: money(debtTotal) }) : t.profile.notSet}{" "}
           <Link href="/tools/next-1000">{t.profile.openTool}</Link>
+        </dd>
+        <dt>{t.profile.placeRow}</dt>
+        <dd data-testid="profile-place">
+          {hasNewPlace(profile.newPlace)
+            ? profile.newPlace.mode === "buy"
+              ? fill(t.stacks.placeBuy, { price: money(profile.newPlace.price), amount: money(newHousing(profile.newPlace, profile.province)) })
+              : (() => {
+                  const look = rentFor(profile.newPlace, profile.province);
+                  return fill(t.stacks.placeRent, { where: look.zone ? `${look.zone}, ${look.city.name}` : look.city.name, amount: money(newHousing(profile.newPlace, profile.province)) });
+                })()
+            : t.profile.notSet}{" "}
+          <Link href="/tools/new-place">{t.profile.openTool}</Link>
         </dd>
         <dt>{t.nav.creditScore}</dt>
         <dd>
