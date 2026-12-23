@@ -122,6 +122,11 @@ test("try a new place: CMHC's average rent, the mortgage the Canadian way, and t
   await expect(page.getByTestId("place-payment")).toContainText("$2,379");
   await expect(page.getByTestId("place-payment")).toContainText("$12,555");
   await expectNoAxeProblems(page);
+  // The place tried shows on Your details, and the move goal on the budget links back here.
+  await page.goto("/profile");
+  await expect(page.getByTestId("profile-place")).toContainText("$450,000");
+  await page.goto("/budget");
+  await expect(page.getByRole("link", { name: t.goals.moveOpen })).toHaveAttribute("href", "/tools/new-place");
 });
 
 test("money check: cash left in chequing shows what it costs a year", async ({ page }) => {

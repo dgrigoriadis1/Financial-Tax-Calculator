@@ -123,6 +123,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-23 (links to Try a new place, 3.82)
+- **Done, by role:** Builder added a "Place you tried" row to Your details and a link from a moving-out goal on the budget to Try a new place, so the place connects with the profile and the goal. Tester added both to the browser flow.
+
 ### 2026-12-23 (export: goal costs and the place tried, 3.81)
 - **Done, by role:** Builder added a goal's cost boxes and the place tried to the Excel download of Your details, so everything in the profile goes out with it.
 
