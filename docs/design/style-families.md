@@ -12,7 +12,7 @@ Tally: 7 Anna has, 5 for Design to try as options, 7 skipped.
 | 4 | Tactile | Partly: buttons settle onto their edge on press | Try a Tactile look option: soft depth and press feedback on surfaces, same tokens and font. |
 | 5 | Neo-brutalism | Skip | Hard outlines and clashing blocks read cheap for money; Dimitri wants "expensive and easy to use". |
 | 6 | Editorial | Try | For the website and long reads (FAQ, how the math works): bigger reading type, generous margins, one column. Manrope only, no serif. |
-| 7 | Monochrome | Try | A one-colour preset on the colour wheel (saturation near zero), contrast still checked to 4.5:1. |
+| 7 | Monochrome | Out (Dimitri, Dec 22) | A one-colour preset on the colour wheel (saturation near zero), contrast still checked to 4.5:1. |
 | 8 | Illustrated | Partly: fun themes with the ElevenLabs paintings | Keep: paintings only in the fun themes, never stock illustration people. |
 | 9 | Dark dashboard | Have: Stack Night and Stack Ember as a switch | Keep; dark is never the default. |
 | 10 | 3D | Skip | Dimitri dropped the 3D A (Dec 21) and 3D tilt is skipped (`transitions.md`); the hero stack turns with CSS only when touched. |
@@ -25,6 +25,10 @@ Tally: 7 Anna has, 5 for Design to try as options, 7 skipped.
 | 17 | Dot matrix | Skip | Too close to dithering (slop sign 20). |
 | 18 | Data dense | Try | An optional "Compact" density setting for people who want more numbers per screen; default stays roomy, tap targets stay 44 px. |
 | 19 | Bento | Have: the dashboard stacks sit in a grid on wide screens | Keep; tiles vary in width only where the content needs it. |
+
+## Dimitri's picks (Dec 22, 2026, 9:53 PM)
+
+He kept Tactile, Editorial and Compact view. Monochrome is out. Mocks on the Design canvas page "Style options (Dec 23 reel)", spec in the design hand-off step 17.
 
 ## For Design
 
