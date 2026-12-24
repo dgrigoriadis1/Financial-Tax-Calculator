@@ -20,6 +20,9 @@ export const CLOSING_SOURCES = {
   ontarioRefund: "https://www.ontario.ca/document/land-transfer-tax/land-transfer-tax-refunds-first-time-homebuyers",
   toronto: "https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/",
   bc: "https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax",
+  manitoba: "https://www.gov.mb.ca/finance/other/landtransfertax.html",
+  newBrunswick: "https://laws.gnb.ca/en/document/cs/R-2.1",
+  halifax: "https://www.halifax.ca/home-property/property-taxes/taxes-halifax",
   bcFirstTime: "https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax/exemptions/first-time-home-buyers/current-amount",
   federalCredit: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31270-home-buyers-amount.html",
   quebecCredit: "https://www.revenuquebec.ca/en/citizens/tax-credits/home-buyers-tax-credit/",
@@ -76,6 +79,19 @@ export const BC: Bands = [
 ];
 const BC_FURTHER = { over: 3_000_000, rate: 0.02 } as const;
 
+/** Manitoba (gov.mb.ca, land transfer tax): nothing on the first $30,000, then 0.5%, 1%, 1.5% and 2% over $200,000. */
+export const MANITOBA: Bands = [
+  [30_000, 0],
+  [90_000, 0.005],
+  [150_000, 0.01],
+  [200_000, 0.015],
+  [Infinity, 0.02],
+];
+/** New Brunswick (Real Property Transfer Tax Act, s. 2(1.03), consolidated to Jan 1, 2024): 1% of the greater of price and assessed value. */
+export const NEW_BRUNSWICK_RATE = 0.01;
+/** Halifax Regional Municipality (halifax.ca): deed transfer tax of 1.5% of the purchase price. Other Nova Scotia towns set their own. */
+export const HALIFAX_RATE = 0.015;
+
 /** Ontario's first-time buyer refund: at most $4,000 (no tax on the first $368,000). */
 export const ONTARIO_REFUND_MAX = 4_000;
 /** B.C.'s first-time buyers' exemption from April 1, 2024: all of it to $500,000, $8,000 to $835,000, then less until $860,000. */
@@ -101,7 +117,7 @@ export function byBands(amount: number, bands: Bands): number {
   return cents(total);
 }
 
-export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc";
+export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc" | "manitoba" | "newBrunswick" | "halifax";
 
 export interface ClosingCosts {
   /** Which rules apply; null when Anna doesn't have them yet for this province. */
@@ -130,6 +146,9 @@ export function regionFor(province: ProvinceCode, cityId: string): TransferRegio
   if (province === "QC") return cityId === "montreal" ? "montreal" : "quebec";
   if (province === "ON") return cityId === "toronto" ? "toronto" : "ontario";
   if (province === "BC") return "bc";
+  if (province === "MB") return "manitoba";
+  if (province === "NB") return "newBrunswick";
+  if (province === "NS" && cityId === "halifax") return "halifax";
   return null;
 }
 
@@ -144,6 +163,12 @@ function transferFor(region: TransferRegion, price: number): number {
       return byBands(price, ONTARIO);
     case "bc":
       return cents(byBands(price, BC) + Math.max(0, price - BC_FURTHER.over) * BC_FURTHER.rate);
+    case "manitoba":
+      return byBands(price, MANITOBA);
+    case "newBrunswick":
+      return Math.round(price * NEW_BRUNSWICK_RATE);
+    case "halifax":
+      return cents(price * HALIFAX_RATE);
   }
 }
 

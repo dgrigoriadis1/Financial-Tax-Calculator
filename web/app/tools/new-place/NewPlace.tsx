@@ -226,6 +226,7 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                 </div>
                 {closing.region === "quebec" && <p className="muted">{p.quebecCities}</p>}
                 {(closing.region === "montreal" || closing.region === "quebec") && <p className="muted">{p.quebecBase}</p>}
+                {closing.region === "newBrunswick" && <p className="muted">{p.assessedNote}</p>}
                 {!place.firstTime && closing.region !== "montreal" && closing.region !== "quebec" && <p className="muted">{p.reliefHint}</p>}
                 <p className="muted">{p.closingNotIn}</p>
               </>
@@ -259,7 +260,10 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <>
                   <a href={CLOSING_SOURCES.bc}>{p.srcBc}</a> <a href={CLOSING_SOURCES.bcFirstTime}>{p.srcBcFirstTime}</a>
                 </>
-              )}{" "}
+              )}
+              {closing.region === "manitoba" && <a href={CLOSING_SOURCES.manitoba}>{p.srcManitoba}</a>}
+              {closing.region === "newBrunswick" && <a href={CLOSING_SOURCES.newBrunswick}>{p.srcNewBrunswick}</a>}
+              {closing.region === "halifax" && <a href={CLOSING_SOURCES.halifax}>{p.srcHalifax}</a>}{" "}
               {closing.premiumTax > 0 && PREMIUM_TAX_SOURCES[city.province] && (
                 <>
                   <a href={PREMIUM_TAX_SOURCES[city.province]}>{p.srcPremiumTax}</a>{" "}
