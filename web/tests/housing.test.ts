@@ -196,9 +196,9 @@ describe("closing costs and buyer credits (idea 52)", () => {
     expect(mtl.transferDue).toBe(9_303.5);
     expect(mtl.quebecCredit).toBe(1_400);
     expect(closingCosts({ price: 350_000, down: 35_000, province: "QC", cityId: "gatineau", firstTime: false }).transferTax).toBe(3_315);
-    const nl = closingCosts({ price: 450_000, down: 45_000, province: "NL", cityId: "st-john-s", firstTime: false });
-    expect(nl.region).toBeNull();
-    expect(nl.cashAtClosing).toBe(45_000);
+    const pe = closingCosts({ price: 450_000, down: 45_000, province: "PE", cityId: "charlottetown", firstTime: false });
+    expect(pe.region).toBeNull();
+    expect(pe.cashAtClosing).toBe(45_000);
   });
 });
 
@@ -304,5 +304,22 @@ describe("Saskatchewan land titles fees (ISC)", () => {
     expect(sk.region).toBe("saskatchewan");
     expect(sk.transferTax).toBe(1_650);
     expect(sk.firstTimeRelief).toBe(0);
+  });
+});
+
+describe("Newfoundland and Labrador registration fees", () => {
+  it("charges $100 on the first $500 and 40 cents for each further $100 or part (Registry of Deeds, read Dec 24, 2026)", async () => {
+    const { closingCosts, nlDeedFee, nlMortgageFee } = await import("@/lib/housing/closing");
+    expect(nlDeedFee(0)).toBe(0);
+    expect(nlDeedFee(500)).toBe(100);
+    expect(nlDeedFee(501)).toBe(100.4);
+    expect(nlDeedFee(350_000)).toBe(1_498);
+    expect(nlMortgageFee(280_000)).toBe(1_218);
+    expect(nlMortgageFee(2_000_000)).toBe(5_000);
+    // $350,000 with 20% down: $1,498 for the deed, $1,218 for the $280,000 mortgage.
+    const nl = closingCosts({ price: 350_000, down: 70_000, province: "NL", cityId: "st-john-s", firstTime: true });
+    expect(nl.region).toBe("newfoundland");
+    expect(nl.transferTax).toBe(2_716);
+    expect(nl.firstTimeRelief).toBe(0);
   });
 });
