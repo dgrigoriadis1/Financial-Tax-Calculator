@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { useBackClose, useSwipeDown } from "@/lib/ui/sheet";
 import { usePageBehind } from "@/lib/ui/depth";
+import { PILL_INPUT_WINDOW, PILL_TUCK_AFTER, nextTucked } from "@/lib/ui/motion";
 
 export type TabId = "home" | "budget" | "check" | "tools" | "profile";
 export const TAB_IDS: readonly TabId[] = ["home", "budget", "check", "tools", "profile"];
@@ -30,6 +31,8 @@ export function tabFor(pathname: string): TabId | null {
  * with every page under them. Each is one focused flow with its own button to go on, and a tab bar invites
  * people to leave halfway. The pill shows again from the first page after.
  */
+const SCROLL_KEYS = new Set(["PageDown", "PageUp", "ArrowDown", "ArrowUp", " ", "End", "Home"]);
+
 const NO_PILL = ["/start", "/sign-in", "/auth", "/budget/shared/join"];
 export function pillHidden(pathname: string): boolean {
   return NO_PILL.some((base) => pathname === base || pathname.startsWith(`${base}/`));
@@ -87,10 +90,51 @@ export function TabPill({ labels, tools }: { labels: Record<TabId | "label" | "t
     };
   }, [open]);
 
+  // Design step 19: a scroll down tucks the pill below the screen and a scroll up brings it back. Only the
+  // person's own scrolling counts (wheel, touch or a key just before), never a page jumping to a link or a
+  // field; it stays while the tools list is open or the pill has focus, and never tucks with Reduce motion.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let last = window.scrollY;
+    let input = 0;
+    const mark = () => {
+      input = Date.now();
+    };
+    // Keys that scroll the page; Tab moving focus to a field further down is not a scroll of the person's own.
+    const markKey = (e: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(e.key) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) mark();
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      const own = Date.now() - input < PILL_INPUT_WINDOW;
+      if (still.matches) setTucked(false);
+      else if (own) setTucked((t) => nextTucked(t, last, y));
+      else if (y < last || y <= PILL_TUCK_AFTER) setTucked(false);
+      last = y;
+    };
+    window.addEventListener("wheel", mark, { passive: true });
+    window.addEventListener("touchmove", mark, { passive: true });
+    window.addEventListener("keydown", markKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", mark);
+      window.removeEventListener("touchmove", mark);
+      window.removeEventListener("keydown", markKey);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+  const [lastTuckPath, setLastTuckPath] = useState(pathname);
+  if (pathname !== lastTuckPath) {
+    setLastTuckPath(pathname);
+    setTucked(false);
+  }
+
   if (pillHidden(pathname)) return null;
   const index = active ? TAB_IDS.indexOf(active) : -1;
   return (
-    <nav className="tab-pill" aria-label={labels.label}>
+    <nav className={`tab-pill${tucked && !open ? " tucked" : ""}`} aria-label={labels.label} onFocus={() => setTucked(false)}>
       <div className="tab-pill-sheet" id="tab-pill-tools" ref={sheet} hidden={!open} {...swipe}>
         <p className="tab-pill-sheet-title" id="tab-pill-tools-title">{labels.toolsList}</p>
         <ul aria-labelledby="tab-pill-tools-title">

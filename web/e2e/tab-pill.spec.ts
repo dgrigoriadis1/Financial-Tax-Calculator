@@ -111,3 +111,33 @@ test("on a phone the pill is gone on /start, /sign-in and the shared budget's jo
   await page.goto("/dashboard");
   await expect(page.getByRole("navigation", { name: t.tabs.label })).toBeVisible();
 });
+
+// Design hand-off step 19 (Dimitri's Dec 24, 2026 reel): the stack is what moves. On a phone the pill tucks below
+// the screen while you scroll down and comes back when you scroll up; the Home stack drops in once a visit.
+test.describe("scroll and movement (design step 19)", () => {
+  test("the pill tucks away on a scroll down and comes back on a scroll up, and never with Reduce motion", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/faq");
+    const pill = page.locator("nav.tab-pill");
+    await expect(pill).toBeVisible();
+    await page.mouse.move(195, 400);
+    await page.mouse.wheel(0, 900);
+    await expect(pill).toHaveClass(/tucked/);
+    await page.mouse.wheel(0, -300);
+    await expect(pill).not.toHaveClass(/tucked/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.mouse.wheel(0, 900);
+    await expect(pill).not.toHaveClass(/tucked/);
+  });
+
+  test("the Home stack drops in on the first visit only", async ({ page }) => {
+    await page.goto("/");
+    const layers = page.locator(".home-stack-layers");
+    await expect(page.locator("html")).not.toHaveAttribute("data-stack-played", "1");
+    if (await layers.first().isVisible()) {
+      await expect.poll(() => page.evaluate(() => window.sessionStorage.getItem("anna-stack-dropped"))).toBe("1");
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("data-stack-played", "1");
+    }
+  });
+});

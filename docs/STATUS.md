@@ -124,6 +124,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (scroll and movement, first part, 3.91)
+- **Done, by role:** Builder started design step 19 from Dimitri's Dec 24 reel (the stack is what moves), with no new package: the Home stack's layers now drop into place bottom first, 60 ms apart, with a small settle, once a visit; on a phone the floating pill tucks below the screen while you scroll down and comes back when you scroll up, on focus or on a new page. Both are off with Reduce motion. Tester added unit and browser tests. The big title shrinking as you scroll is left out: it needs scroll-linked animation, which the no-slop rules ban (sign 19), and the title already folds into the top bar.
+- **Next:** step 19's other moments once Design confirms them: a layer growing or shrinking when its number changes, the pull-down squeeze on Home, and the website's scroll story.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing. Motion and GSAP were suggested; they aren't needed, so no new package.
+
 ### 2026-12-24 (Alberta land titles fees at closing, 3.90)
 - **Done, by role:** Builder added Alberta to the closing card on Try a new place. Alberta has no tax on buying a home, so the card shows the Land Titles fees instead: $50 plus $5 for each $5,000 or part of it, on the price for the transfer and on the mortgage. A $450,000 home with 10% down comes to $955. The "first-time buyers pay less" hint now shows only where a first-time relief exists (Ontario, Toronto, B.C.), not in Manitoba, New Brunswick or Halifax. Tester added unit tests. Data steward read Alberta's Land Titles fee schedule (same fees from Jan 1, 2027) and the Land Titles Act's "or portion thereof" rule Dec 24. The welcome-offer check the same morning found all 23 offers unchanged.
 - **Next:** Saskatchewan's and Newfoundland and Labrador's title registration fees, each from its official page; P.E.I. once its page reads without a bot check.
