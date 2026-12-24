@@ -8,7 +8,7 @@ Source: https://github.com/MengTo/skills (`agent-skills/web-design/animation-sys
 - Anna's motion tokens in `docs/design/system.md` win: 120 ms press, 200 ms move, 250 ms sheet, under 400 ms in all. Ignore the skill's longer section and hero durations (400 to 1600 ms).
 - Skip "Section reveal on scroll" and any parallax: slop sign 19 says motion only on interaction.
 - "Hover: lift + glow" becomes lift and shadow only; no glow (slop sign 11).
-- No GSAP, Framer Motion or other new library without Dimitri's yes; CSS transitions first.
+- No GSAP, Motion or other new library without Dimitri's yes; CSS transitions first. Which library goes where: `docs/design/motion-libraries.md`.
 
 ## What changed from the original
 Only the text files were copied on Dec 21, 2026 (SKILL.md) with the license. Left out on purpose: demo pages, preview images and pictures. Nothing here runs. Where the text says to install a package, use a library or run a tool, skip it and do the same with Anna's own code and checks; installing anything needs Dimitri's yes.
