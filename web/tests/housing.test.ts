@@ -196,9 +196,31 @@ describe("closing costs and buyer credits (idea 52)", () => {
     expect(mtl.transferDue).toBe(9_303.5);
     expect(mtl.quebecCredit).toBe(1_400);
     expect(closingCosts({ price: 350_000, down: 35_000, province: "QC", cityId: "gatineau", firstTime: false }).transferTax).toBe(3_315);
-    const ab = closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "calgary", firstTime: false });
-    expect(ab.region).toBeNull();
-    expect(ab.cashAtClosing).toBe(45_000);
+    const sk = closingCosts({ price: 450_000, down: 45_000, province: "SK", cityId: "regina", firstTime: false });
+    expect(sk.region).toBeNull();
+    expect(sk.cashAtClosing).toBe(45_000);
+  });
+});
+
+describe("Alberta land titles fees", () => {
+  it("charges $50 plus $5 for each $5,000 or part of it, on the price and on the mortgage", async () => {
+    const { albertaTitleFee, closingCosts, hasFirstTimeRelief } = await import("@/lib/housing/closing");
+    expect(albertaTitleFee(0)).toBe(0);
+    expect(albertaTitleFee(5_000)).toBe(55);
+    expect(albertaTitleFee(5_001)).toBe(60);
+    // $450,000 transfer: 50 + 5 x 90 = 500; $405,000 mortgage: 50 + 5 x 81 = 455.
+    const ab = closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "calgary", firstTime: true });
+    expect(ab.region).toBe("alberta");
+    expect(ab.transferTax).toBe(955);
+    expect(ab.firstTimeRelief).toBe(0);
+    expect(ab.cashAtClosing).toBe(45_955);
+    // The insurance premium added to the loan counts in the mortgage's principal: $417,555 is 84 steps.
+    expect(closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "edmonton", firstTime: false, premium: 12_555 }).transferTax).toBe(500 + 470);
+    // Paid in cash: only the transfer.
+    expect(closingCosts({ price: 450_000, down: 450_000, province: "AB", cityId: "calgary", firstTime: false }).transferTax).toBe(500);
+    expect(hasFirstTimeRelief("alberta")).toBe(false);
+    expect(hasFirstTimeRelief("halifax")).toBe(false);
+    expect(hasFirstTimeRelief("toronto")).toBe(true);
   });
 });
 

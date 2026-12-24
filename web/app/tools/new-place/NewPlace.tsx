@@ -9,7 +9,7 @@ import { monthlyShare, todayIso } from "@/lib/budget/engine";
 import { newId } from "@/lib/budget/schema";
 import { goalPlan } from "@/lib/goals/engine";
 import { MAX_GOALS, type Goal } from "@/lib/goals/schema";
-import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX } from "@/lib/housing/closing";
+import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX, hasFirstTimeRelief } from "@/lib/housing/closing";
 import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_SOURCES, TERM_YEARS } from "@/lib/housing/mortgage";
 import { compareBudget, findMove, ownCosts, placeClosing, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
 import { RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
@@ -227,7 +227,8 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
                 {closing.region === "quebec" && <p className="muted">{p.quebecCities}</p>}
                 {(closing.region === "montreal" || closing.region === "quebec") && <p className="muted">{p.quebecBase}</p>}
                 {closing.region === "newBrunswick" && <p className="muted">{p.assessedNote}</p>}
-                {!place.firstTime && closing.region !== "montreal" && closing.region !== "quebec" && <p className="muted">{p.reliefHint}</p>}
+                {closing.region === "alberta" && <p className="muted">{p.albertaNote}</p>}
+                {!place.firstTime && hasFirstTimeRelief(closing.region) && <p className="muted">{p.reliefHint}</p>}
                 <p className="muted">{p.closingNotIn}</p>
               </>
             )}
@@ -263,7 +264,8 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               )}
               {closing.region === "manitoba" && <a href={CLOSING_SOURCES.manitoba}>{p.srcManitoba}</a>}
               {closing.region === "newBrunswick" && <a href={CLOSING_SOURCES.newBrunswick}>{p.srcNewBrunswick}</a>}
-              {closing.region === "halifax" && <a href={CLOSING_SOURCES.halifax}>{p.srcHalifax}</a>}{" "}
+              {closing.region === "halifax" && <a href={CLOSING_SOURCES.halifax}>{p.srcHalifax}</a>}
+              {closing.region === "alberta" && <a href={CLOSING_SOURCES.alberta}>{p.srcAlberta}</a>}{" "}
               {closing.premiumTax > 0 && PREMIUM_TAX_SOURCES[city.province] && (
                 <>
                   <a href={PREMIUM_TAX_SOURCES[city.province]}>{p.srcPremiumTax}</a>{" "}
