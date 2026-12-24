@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (the website's stack story, 3.95)
+- **Done, by role:** Builder added the stack story to the home page, straight under the opening (design step 19, moment 1). As you scroll, the large name logo's A folds into the five-layer block, then the five layers land one by one from the sides, bottom first: Money check, Take-home, Budget, Cards and Goals, each with its one line. It follows the scroll exactly, forwards and back, and never plays on its own. With Reduce motion it's one still frame with every layer. Nothing scrolls sideways. Tester added unit and browser tests.
+- **Next:** dynamic phones on the website (design step 20).
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (pull down on Home to refresh, 3.94)
 - **Done, by role:** Builder added the pull-down on Home (design step 19, moment 4): pulling down from the top on a phone re-reads the profile from the account, and the stack squeezes a few pixels while that runs, then settles back. Signed out there's nothing to refresh, so nothing moves. A change on this device that the account hasn't confirmed yet is sent instead, never read over. Back end and security checked it: it uses the existing account read and save, no new table or permission. Tester added unit tests.
 - **Next:** the website's scroll story (design step 19, moment 1) and the dynamic phones on the website (design step 20).
