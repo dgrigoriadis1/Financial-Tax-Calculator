@@ -124,6 +124,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (New place stack shows the cash at closing, 3.89)
+- **Done, by role:** Builder had the New place stack on Home show the cash at closing so far when the place tried is a purchase, and moved the closing math into one helper (`placeClosing`) shared by the stack and Try a new place. Tester added a unit test on the design's sample ($450,000 in Montréal).
+
 ### 2026-12-24 (moving goal for a purchase, 3.88)
 - **Done, by role:** Builder made "Plan the move" on the buy tab fill the goal's boxes from the closing card: down payment, the tax on buying, the sales tax on mortgage insurance and any notary and inspection quotes, followed by the usual moving costs. Renting still fills the first month's rent. The Excel download adds the two quotes. Tester added a unit test.
 

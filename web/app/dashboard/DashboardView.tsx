@@ -42,7 +42,7 @@ import { familySummary } from "@/lib/family/engine";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 import { brokerageCost } from "@/lib/brokerage/engine";
 import { rainyFromProfile } from "@/lib/rainy/engine";
-import { compareBudget, findMove, newHousing, rentFor } from "@/lib/housing/newPlace";
+import { compareBudget, findMove, newHousing, placeClosing, rentFor } from "@/lib/housing/newPlace";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -505,6 +505,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <p className="stat-value" data-testid="stack-place-cost">{money(cost)}</p>
             <p>{np.mode === "buy" ? fill(st.placeBuy, { price: money(np.price), amount: money(cost) }) : fill(st.placeRent, { where: look.zone ? `${look.zone}, ${look.city.name}` : look.city.name, amount: money(cost) })}</p>
             {cmp.pay > 0 && <p className="muted">{fill(st.placeLeft, { amount: money(cmp.leftNew) })}</p>}
+            {np.mode === "buy" &&
+              (() => {
+                const close = placeClosing(np, profile.province);
+                return close.region ? <p className="muted" data-testid="stack-place-closing">{fill(st.placeClosing, { amount: money(close.cashAtClosing) })}</p> : null;
+              })()}
             {move && <p className="muted">{fill(st.placeMove, { saved: money(move.saved), target: money(move.target) })}</p>}
             <Link href="/tools/new-place">{st.placeOpen}</Link>
           </>

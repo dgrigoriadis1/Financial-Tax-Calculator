@@ -12,6 +12,7 @@ import type { Profile } from "../profile/schema";
 import type { ProvinceCode } from "../tax/provinces";
 import { mortgage, POSTED_FIVE_YEAR, type MortgageResult } from "./mortgage";
 import type { NewPlace } from "./placeSchema";
+import { closingCosts, type ClosingCosts } from "./closing";
 import { DEFAULT_CITY, findCity, RENT_CITIES, type RentCity } from "./rents";
 
 export * from "./placeSchema";
@@ -42,6 +43,13 @@ export function rentFor(p: NewPlace, province: ProvinceCode): RentLookup {
 export const placeRate = (p: NewPlace): number => (p.rate > 0 ? p.rate : POSTED_FIVE_YEAR.rate);
 
 export const placeMortgage = (p: NewPlace): MortgageResult => mortgage({ price: p.price, down: p.down, rate: placeRate(p), years: p.years });
+
+/** The closing card for the place tried: the tax on buying in its city, insurance sales tax, quotes and credits (idea 52). */
+export function placeClosing(p: NewPlace, province: ProvinceCode): ClosingCosts {
+  const city = placeCity(p, province);
+  const loan = placeMortgage(p);
+  return closingCosts({ price: p.price, down: p.down, province: city.province, cityId: city.id, firstTime: p.firstTime, quotes: p.legalFee + p.inspection, premium: loan.insured ? loan.premium : 0 });
+}
 
 /** What owning adds a month beside the mortgage: condo fees and a twelfth of the property tax. */
 export const ownCosts = (p: NewPlace): number => Math.round((p.condoFees + p.propertyTax / 12) * 100) / 100;
