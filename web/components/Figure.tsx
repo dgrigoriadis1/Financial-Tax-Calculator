@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { animate } from "motion";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { sourceText, type FigureSource } from "@/lib/profile/source";
@@ -41,14 +42,27 @@ interface Props {
   as?: "p" | "h2";
   /** Read out by screen readers when it changes: the one short line a result announces, not its whole panel. */
   live?: boolean;
+  /** Count a changed amount to its new value (Home's stack cards only, design step 19, moment 3). */
+  count?: boolean;
 }
 
-export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p", live = false }: Props) {
+export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p", live = false, count = false }: Props) {
   const money = useMasked((n: number) => formatMoney(n, locale));
   const shown = text ?? `${sign}${money(amount ?? 0)}`;
   const pops = usePopCount(shown);
+  const counting = useCountTo(count && text === undefined ? amount : undefined);
   // A new value pops in (transitions doc, row 2): the span is drawn again, so its short animation runs once.
-  const figure = <span key={pops} className="figure-num" data-pop={pops > 0 ? "true" : undefined}>{shown}</span>;
+  // A changed amount also counts from the old value to the new one once (design step 19, moment 3); screen
+  // readers get only the final figure.
+  const figure =
+    counting === null ? (
+      <span key={pops} className="figure-num" data-pop={pops > 0 ? "true" : undefined}>{shown}</span>
+    ) : (
+      <span key={pops} className="figure-num" data-counting="true">
+        <span aria-hidden="true">{`${sign}${money(counting)}`}</span>
+        <span className="visually-hidden">{shown}</span>
+      </span>
+    );
   let content: ReactNode = figure;
   if (line) {
     const parts = fill(line, vars).split("{amount}");
@@ -81,4 +95,35 @@ export function usePopCount(value: string): number {
     count.current += 1;
   }
   return count.current;
+}
+
+/** How long a changed amount takes to count to its new value: the sheet token, 250 ms (design step 19). */
+export const COUNT_SECONDS = 0.25;
+
+/**
+ * Design step 19, moment 3: when an amount changes after the figure first appeared, the shown number counts from
+ * the old value to the new one once, with Motion, in whole dollars. Returns the in-between value while it counts
+ * and null otherwise, so the first paint and Reduce motion show the figure as it is (slop sign 19: nothing moves
+ * on load).
+ */
+export function useCountTo(amount: number | undefined): number | null {
+  const last = useRef(amount);
+  const [value, setValue] = useState<number | null>(null);
+  useEffect(() => {
+    const from = last.current;
+    last.current = amount;
+    if (amount === undefined || from === undefined || from === amount) return;
+    if (typeof window === "undefined" || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const run = animate(from, amount, {
+      duration: COUNT_SECONDS,
+      ease: "easeOut",
+      onUpdate: (v) => setValue(Math.round(v)),
+      onComplete: () => setValue(null),
+    });
+    return () => {
+      run.stop();
+      setValue(null);
+    };
+  }, [amount]);
+  return value;
 }

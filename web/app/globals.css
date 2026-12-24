@@ -706,6 +706,9 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 .home-stack-layers li:nth-last-child(n+6) { background: color-mix(in srgb, var(--lc) 65%, var(--card)); }
 /* The red name on a coloured layer: the look's red, nudged until it reads at 4.5:1 on every layer (looks.ts nameOnLayers). */
 .home-stack-layers .anna { color: var(--name-on-layer, var(--ink)); }
+/* Design step 19, moment 3: a stack card's share bar grows or shrinks to its new value, where the browser animates it. */
+.rainy-progress-thin::-webkit-progress-value { transition: width var(--dur-sheet) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .rainy-progress-thin::-webkit-progress-value { transition: none; } }
 /* Design step 19: each layer drops into place, the bottom one first, with a small settle at the end; once a visit. */
 @keyframes layer-drop { 0% { opacity: 0; transform: translateY(calc(-1 * var(--space-6))); } 80% { opacity: 1; transform: translateY(var(--drop-settle)); } 100% { opacity: 1; transform: none; } }
 [data-stack-played] .home-stack-layers li { animation: none; }

@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.92 (living document)**
+**Version 3.93 (living document)**
 **Last updated:** December 24, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -29,6 +29,7 @@ security on every table. The MVP map in `docs/MVP.md` is built.
 | Layer | What we use | Notes |
 | --- | --- | --- |
 | App | Next.js (App Router), React, TypeScript | In `web/`; server actions for writes |
+| Motion | `motion` 15.0.3 (MIT, motion.dev), pinned | Added Dec 24, 2026 on Dimitri's "Add Motion"; app motion only (design step 19, `docs/design/motion-libraries.md`); CSS stays for taps and sheets |
 | Validation | zod | Every browser input is validated on the server and results are recomputed there |
 | Hosting | Vercel, project `anna`, root directory `web` | Production branch is `main`; every deployment is behind Vercel sign-in until launch. To stay within the free plan's daily build limit, `web/vercel.json` builds only `main` and `preview/<name>` branches; team branches are tested in GitHub Actions only (Dec 14) |
 | Look, fonts and logo | Tokens in `web/lib/ui/looks.ts` and `web/app/globals.css`; fonts by `next/font/google`; logo in `web/lib/ui/brand.ts` | One font everywhere since Dec 22 (design hand-off step 4): Manrope for headings, text, buttons, labels, inputs and every figure (figures add `tabular-nums`); `--font-head` and `--font-num` point at `--font-sans`. Downloaded at build time and served from Anna's own domain, so browsers never contact Google (latin and latin-ext for French). The name logo is one SVG with the letters inside (`NameLockupSvg` in `web/components/BrandMark.tsx`, `LOCKUP` in `brand.ts`), so the stacked A's bottom sits on the baseline of "nna"; the block mark and the scroll morph come from the design hand-off (Dec 21). Slogan: `brand.slogan` in the dictionary, on `/`, `/dashboard` and `/sign-in` |
@@ -483,6 +484,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 24, 2026 | 3.93 | `motion` 15.0.3 added (Dimitri's "Add Motion", Dec 24). Design step 19, moment 3: `useCountTo` in `components/Figure.tsx` (on when a Figure gets `count`, which only the dashboard's stack cards pass) counts a changed amount to its new value once over `COUNT_SECONDS` (0.25 s, the sheet token) with Motion's `animate`; first paint and Reduce motion show the figure as it is; while counting the visible number is `aria-hidden` and a `visually-hidden` span holds the final figure. The rainy-day stack card's thin bar eases to its new width where the browser animates `progress`. |
 | Dec 24, 2026 | 3.92 | Design step 19 (scroll and movement, no animation package): `lib/ui/motion.ts` (`STACK_DROP_KEY`, `nextTucked`, pill thresholds). `HomeStack` layers drop bottom first (`layer-drop`, `--dur-sheet`, `--stagger`) once a visit: the session flag is read before paint (`prepaint.ts` sets `html[data-stack-played]`). `TabPill` tucks (`.tab-pill.tucked`) on the person's own scroll down past 120 px (wheel, touch or a scroll key within 400 ms) and shows on scroll up, focus or a page change; never with Reduce motion. Scroll-linked title shrinking is not built: `animation-timeline` stays banned by the no-slop test (sign 19); the title already folds into the header. |
 | Dec 24, 2026 | 3.91 | New `docs/design/motion-libraries.md` (Motion, GSAP, Magic UI, Three.js, p5.js verdicts and scroll-motion limits). No packages added. |
 | Dec 24, 2026 | 3.90 | `lib/housing/closing.ts`: region `alberta` (any Alberta city) with `albertaTitleFee` ($50 + $5 per $5,000 or part, alberta.ca fee schedule) on the price and on the mortgage principal (loan plus insurance premium); `hasFirstTimeRelief(region)` limits the first-time hint to Ontario, Toronto and B.C. Dictionary: `place.transferNames.alberta`, `srcAlberta`, `albertaNote`. |

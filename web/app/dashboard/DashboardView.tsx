@@ -125,8 +125,9 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const money = useMasked((n: number) => formatMoney(n, locale));
   const money2 = useMasked((n: number) => formatMoneyCents(n, locale));
   const months1 = (n: number) => formatOneDecimal(n, locale);
-  // Headline figures, each with where it came from (components/Figure.tsx).
-  const fig = { locale, labels: t.figure };
+  // Headline figures, each with where it came from (components/Figure.tsx). On the stack cards a changed amount
+  // counts to its new value (design step 19, moment 3).
+  const fig = { locale, labels: t.figure, count: true };
   // Human dates (design system check 16): "Dec 21" in a sentence, "Today" or "Tomorrow" at the start of a coming-up line.
   const dateName = (s: string) => humanDate(s, locale, { relative: false });
 
