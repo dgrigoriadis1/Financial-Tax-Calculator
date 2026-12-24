@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (Saskatchewan land titles fees at closing, 3.96)
+- **Done, by role:** Builder added Saskatchewan to the closing card on Try a new place. Saskatchewan has no tax on buying a home, so the card shows ISC's fees: 0.4% of the value to transfer the title, and a fee by the mortgage's amount ($250 for a mortgage from $250,000 to $500,000). A $350,000 home with 20% down comes to $1,650. Data steward read ISC's land titles fee table (May 2024 edition, the one ISC publishes) Dec 24. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check; dynamic phones on the website once Design picks the tilt for phones.
+- **Resources used:** Firecrawl 5 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (the website's stack story, 3.95)
 - **Done, by role:** Builder added the stack story to the home page, straight under the opening (design step 19, moment 1). As you scroll, the large name logo's A folds into the five-layer block, then the five layers land one by one from the sides, bottom first: Money check, Take-home, Budget, Cards and Goals, each with its one line. It follows the scroll exactly, forwards and back, and never plays on its own. With Reduce motion it's one still frame with every layer. Nothing scrolls sideways. Tester added unit and browser tests.
 - **Next:** dynamic phones on the website (design step 20).

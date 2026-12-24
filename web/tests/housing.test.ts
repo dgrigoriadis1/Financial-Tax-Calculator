@@ -196,9 +196,9 @@ describe("closing costs and buyer credits (idea 52)", () => {
     expect(mtl.transferDue).toBe(9_303.5);
     expect(mtl.quebecCredit).toBe(1_400);
     expect(closingCosts({ price: 350_000, down: 35_000, province: "QC", cityId: "gatineau", firstTime: false }).transferTax).toBe(3_315);
-    const sk = closingCosts({ price: 450_000, down: 45_000, province: "SK", cityId: "regina", firstTime: false });
-    expect(sk.region).toBeNull();
-    expect(sk.cashAtClosing).toBe(45_000);
+    const nl = closingCosts({ price: 450_000, down: 45_000, province: "NL", cityId: "st-john-s", firstTime: false });
+    expect(nl.region).toBeNull();
+    expect(nl.cashAtClosing).toBe(45_000);
   });
 });
 
@@ -284,5 +284,25 @@ describe("placeClosing", () => {
     expect(c.transferDue).toBe(4_815);
     expect(c.premiumTax).toBe(1_129.95);
     expect(c.cashAtClosing).toBe(45_000 + 4_815 + 1_129.95);
+  });
+});
+
+describe("Saskatchewan land titles fees (ISC)", () => {
+  it("charges 0.4% of the value to transfer and a mortgage fee by the mortgage's amount", async () => {
+    const { closingCosts, saskMortgageFee, saskTransferFee } = await import("@/lib/housing/closing");
+    expect(saskTransferFee(500)).toBe(0);
+    expect(saskTransferFee(6_300)).toBe(25);
+    expect(saskTransferFee(350_000)).toBe(1_400);
+    expect(saskMortgageFee(0)).toBe(0);
+    expect(saskMortgageFee(249_000)).toBe(180);
+    expect(saskMortgageFee(250_000)).toBe(250);
+    expect(saskMortgageFee(500_000)).toBe(250);
+    expect(saskMortgageFee(500_001)).toBe(500);
+    expect(saskMortgageFee(1_200_000)).toBe(1_000);
+    // $350,000 with 20% down: $1,400 to transfer, $250 for the $280,000 mortgage.
+    const sk = closingCosts({ price: 350_000, down: 70_000, province: "SK", cityId: "regina", firstTime: true });
+    expect(sk.region).toBe("saskatchewan");
+    expect(sk.transferTax).toBe(1_650);
+    expect(sk.firstTimeRelief).toBe(0);
   });
 });
