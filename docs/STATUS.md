@@ -74,6 +74,7 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 37. **Website hero polish** (Dec 22, R&R): Design blocks out the hero at three sizes, tries one big word behind the stack and a glass card for Start; Build keeps the top bar slim and the motion budget. Rules at the end of `docs/design/opening-screen.md`. Owners: design prep, builder.
 38. **Four UI functions** (Dec 22, R&R): counts step with a plus that becomes a counter, a new stack shrinks toward the Home tab, the page pushes back under a sheet, share opens into its options (phone share sheet on phones). Design tries the shrinking field label. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks. **Built Dec 22 (PRs #220, #221, 3.70 and 3.71):** the four "Add" rows, to Design step 16 (counter in the benefits check; shrink to Home on add or pin; page steps back to 94% under the Tools list and search; Share on the paycheque split and shared budget invite). Left: the shrinking field label (row 2), still with Design to try; the calendar link stays copy only because it is private.
 39. **Video Shotcraft** (Dec 24, R&R): Video team clones it at commit 91678a4, installs Remotion in its workspace and remakes the stack ad with real Anna screens; see `.claude/skills/video-shotcraft/ANNA.md`.
+40. **Scroll motion** (Dec 24, R&R): Design mocks the stack building on scroll, the logo A to block and the collapsing title; Build adds Motion after Dimitri's yes. See `docs/design/motion-libraries.md`.
 
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
@@ -123,6 +124,9 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-24 (motion libraries reel, 3.91)
+- **Done, by role:** Scout read Dimitri's reel on five motion libraries. `docs/design/motion-libraries.md`: Motion first for the app, GSAP for the website hero, Magic UI single pieces only, Three.js later, p5.js no. Scroll-linked motion that shows the stack is allowed; generic fade-ins on scroll stay banned. No install yet.
 
 ### 2026-12-24 (Alberta land titles fees at closing, 3.90)
 - **Done, by role:** Builder added Alberta to the closing card on Try a new place. Alberta has no tax on buying a home, so the card shows the Land Titles fees instead: $50 plus $5 for each $5,000 or part of it, on the price for the transfer and on the mortgage. A $450,000 home with 10% down comes to $955. The "first-time buyers pay less" hint now shows only where a first-time relief exists (Ontario, Toronto, B.C.), not in Manitoba, New Brunswick or Halifax. Tester added unit tests. Data steward read Alberta's Land Titles fee schedule (same fees from Jan 1, 2027) and the Land Titles Act's "or portion thereof" rule Dec 24. The welcome-offer check the same morning found all 23 offers unchanged.
