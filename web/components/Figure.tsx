@@ -42,13 +42,15 @@ interface Props {
   as?: "p" | "h2";
   /** Read out by screen readers when it changes: the one short line a result announces, not its whole panel. */
   live?: boolean;
+  /** Count a changed amount to its new value (Home's stack cards only, design step 19, moment 3). */
+  count?: boolean;
 }
 
-export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p", live = false }: Props) {
+export function Figure({ locale, labels, source, amount, text, line, vars = {}, sign = "", owed = false, size = "headline", as = "p", live = false, count = false }: Props) {
   const money = useMasked((n: number) => formatMoney(n, locale));
   const shown = text ?? `${sign}${money(amount ?? 0)}`;
   const pops = usePopCount(shown);
-  const counting = useCountTo(text === undefined ? amount : undefined);
+  const counting = useCountTo(count && text === undefined ? amount : undefined);
   // A new value pops in (transitions doc, row 2): the span is drawn again, so its short animation runs once.
   // A changed amount also counts from the old value to the new one once (design step 19, moment 3); screen
   // readers get only the final figure.

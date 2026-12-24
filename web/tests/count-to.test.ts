@@ -12,7 +12,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const props = (amount: number) => ({ locale: "en" as const, labels: dictionaries.en.figure, source: { kind: "derived" as const }, amount });
+const props = (amount: number, count = true) => ({ locale: "en" as const, labels: dictionaries.en.figure, source: { kind: "derived" as const }, amount, count });
 
 describe("design step 19, moment 3: a changed amount counts to its new value", () => {
   it("shows the figure as it is on first paint, counts on a change, and screen readers only get the final figure", async () => {
@@ -28,6 +28,15 @@ describe("design step 19, moment 3: a changed amount counts to its new value", (
     await act(() => new Promise((ok) => setTimeout(ok, 500)));
     expect(num().getAttribute("data-counting")).toBeNull();
     expect(num().textContent).toBe("$1,000");
+    r.unmount();
+  });
+
+  it("only where asked: a calculator's figure shows its new value at once", async () => {
+    motion(false);
+    const r = render(Figure, props(100, false));
+    r.rerender(Figure, props(1_000, false));
+    await act(() => new Promise((ok) => setTimeout(ok, 60)));
+    expect(r.container.querySelector(".figure-num")!.textContent).toBe("$1,000");
     r.unmount();
   });
 
