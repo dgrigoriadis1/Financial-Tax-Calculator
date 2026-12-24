@@ -484,6 +484,7 @@ record designed to carry a data source (manual now; bank data later).
 | Date | Version | Change |
 | --- | --- | --- |
 | Dec 24, 2026 | 3.88 | New skill `.claude/skills/video-shotcraft/` (text only, Apache 2.0, commit 91678a4) with `ANNA.md`; listed in `docs/SKILLS.md`. No app code or packages changed. |
+| Dec 24, 2026 | 3.88 | `BUY_MOVE_COSTS` and `planMove(..., { buy })` in `lib/housing/newPlace.ts`: buying fills down payment, `transferDue`, `premiumTax`, `legalFee` and `inspection` (rounded to the dollar) before the moving boxes. `place.moveCosts` gains five labels; export adds `place.exportLegal` and `place.exportInspection` rows. |
 | Dec 24, 2026 | 3.87 | `MANITOBA` bands, `NEW_BRUNSWICK_RATE` (1%, rounded to the dollar per s. 2(3)) and `HALIFAX_RATE` (1.5%) in `lib/housing/closing.ts`; regions `manitoba`, `newBrunswick`, `halifax` (Halifax city only). |
 | Dec 23, 2026 | 3.86 | `TORONTO_MLTT` brackets and `TORONTO_REBATE_MAX` ($4,475) in `lib/housing/closing.ts`; `closingCosts` returns `cityTax` and `cityRelief`, included in `transferDue`. Card lists Toronto's tax and rebate; the "not counted yet" note is gone. |
 | Dec 23, 2026 | 3.85 | `PREMIUM_TAX_RATES` (QC 9%, ON 8%, SK 6%) and `premiumTax()` in `lib/housing/mortgage.ts`, with `PREMIUM_TAX_SOURCES`; Manitoba dropped (RST bulletin 061: mortgage insurance non-taxable). `closingCosts` takes `premium` and adds `premiumTax` to `cashAtClosing`; the card lists it by the city's province (was the profile's province). Old `place.premiumTax` note removed. |

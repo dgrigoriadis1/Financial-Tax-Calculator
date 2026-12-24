@@ -89,19 +89,33 @@ export function compareBudget(p: Profile, today: string): BudgetCompare {
 /** The cost boxes a moving-out goal starts with (design step 18); the person fills the amounts. */
 export const MOVE_COSTS = ["firstRent", "truck", "furniture", "kitchen", "setup"] as const;
 export type MoveCost = (typeof MOVE_COSTS)[number];
+/** Buying: the cash at closing comes first, then the same moving costs as renting. */
+export const BUY_MOVE_COSTS = ["downPayment", "transferTax", "insuranceTax", "legal", "inspection", "truck", "furniture", "kitchen", "setup"] as const;
+export type BuyMoveCost = (typeof BUY_MOVE_COSTS)[number];
 
 /** The person's moving-out goal: their first goal of kind "move". */
 export const findMove = (goals: Goal[]): Goal | undefined => goals.find((g) => g.kind === "move");
 
+/** Amounts known for a purchase, from the closing card, to fill the move's boxes. */
+export type BuyAmounts = Partial<Record<BuyMoveCost, number>>;
+
 /**
- * Plans the move: a goal of kind "move" with a box for each cost, the first month's rent filled
- * from the place tried (renting only), landing six months out at the gentler pace until the person
- * picks a month. Answers null when the goals list is full; leaves an existing move goal as it is.
+ * Plans the move: a goal of kind "move" with a box for each cost, landing six months out at the
+ * gentler pace until the person picks a month. Renting fills the first month's rent from the place
+ * tried; buying fills the down payment, the tax on buying, the sales tax on mortgage insurance and
+ * any quotes from the closing card (idea 52). Answers null when the goals list is full; leaves an
+ * existing move goal as it is.
  */
-export function planMove(goals: Goal[], ctx: { today: string; name: string; labels: Record<MoveCost, string>; firstRent: number; newId: () => string }): Goal[] | null {
+export function planMove(
+  goals: Goal[],
+  ctx: { today: string; name: string; labels: Record<MoveCost, string> & Partial<Record<BuyMoveCost, string>>; firstRent: number; newId: () => string; buy?: BuyAmounts },
+): Goal[] | null {
   if (findMove(goals)) return goals;
   if (goals.length >= MAX_GOALS) return null;
-  const costs: GoalCost[] = MOVE_COSTS.map((k) => ({ id: ctx.newId(), name: ctx.labels[k], amount: k === "firstRent" ? Math.max(0, Math.round(ctx.firstRent)) : 0 }));
+  const whole = (n: number | undefined) => Math.max(0, Math.round(n ?? 0));
+  const costs: GoalCost[] = ctx.buy
+    ? BUY_MOVE_COSTS.map((k) => ({ id: ctx.newId(), name: ctx.labels[k] ?? k, amount: whole(ctx.buy?.[k]) }))
+    : MOVE_COSTS.map((k) => ({ id: ctx.newId(), name: ctx.labels[k], amount: k === "firstRent" ? whole(ctx.firstRent) : 0 }));
   const target = costs.reduce((s, c) => s + c.amount, 0);
   return [...goals, { id: ctx.newId(), name: ctx.name, kind: "move", target, saved: 0, date: plusMonths(ctx.today.slice(0, 7), 6), pace: "around", costs }];
 }
