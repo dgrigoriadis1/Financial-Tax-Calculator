@@ -23,6 +23,7 @@ export const CLOSING_SOURCES = {
   manitoba: "https://www.gov.mb.ca/finance/other/landtransfertax.html",
   newBrunswick: "https://laws.gnb.ca/en/document/cs/R-2.1",
   halifax: "https://www.halifax.ca/home-property/property-taxes/taxes-halifax",
+  alberta: "https://www.alberta.ca/system/files/sartr-land-titles-and-surveys-common-documents-fee-schedule.pdf",
   bcFirstTime: "https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax/exemptions/first-time-home-buyers/current-amount",
   federalCredit: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31270-home-buyers-amount.html",
   quebecCredit: "https://www.revenuquebec.ca/en/citizens/tax-credits/home-buyers-tax-credit/",
@@ -92,6 +93,14 @@ export const NEW_BRUNSWICK_RATE = 0.01;
 /** Halifax Regional Municipality (halifax.ca): deed transfer tax of 1.5% of the purchase price. Other Nova Scotia towns set their own. */
 export const HALIFAX_RATE = 0.015;
 
+/** Alberta has no transfer tax; Land Titles charges $50 plus $5 for each $5,000 or part of it, on the land's value for the transfer and on the principal for the mortgage (alberta.ca fee schedule, same from Jan 1, 2027; Land Titles Act: "or portion thereof"). */
+export const ALBERTA_TITLE_FEE = { base: 50, per: 5, step: 5_000 } as const;
+export function albertaTitleFee(amount: number): number {
+  if (amount <= 0) return 0;
+  const f = ALBERTA_TITLE_FEE;
+  return f.base + f.per * Math.ceil(amount / f.step);
+}
+
 /** Ontario's first-time buyer refund: at most $4,000 (no tax on the first $368,000). */
 export const ONTARIO_REFUND_MAX = 4_000;
 /** B.C.'s first-time buyers' exemption from April 1, 2024: all of it to $500,000, $8,000 to $835,000, then less until $860,000. */
@@ -117,7 +126,7 @@ export function byBands(amount: number, bands: Bands): number {
   return cents(total);
 }
 
-export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc" | "manitoba" | "newBrunswick" | "halifax";
+export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc" | "manitoba" | "newBrunswick" | "halifax" | "alberta";
 
 export interface ClosingCosts {
   /** Which rules apply; null when Anna doesn't have them yet for this province. */
@@ -149,6 +158,7 @@ export function regionFor(province: ProvinceCode, cityId: string): TransferRegio
   if (province === "MB") return "manitoba";
   if (province === "NB") return "newBrunswick";
   if (province === "NS" && cityId === "halifax") return "halifax";
+  if (province === "AB") return "alberta";
   return null;
 }
 
@@ -169,7 +179,14 @@ function transferFor(region: TransferRegion, price: number): number {
       return Math.round(price * NEW_BRUNSWICK_RATE);
     case "halifax":
       return cents(price * HALIFAX_RATE);
+    case "alberta":
+      return albertaTitleFee(price);
   }
+}
+
+/** Only Ontario (and Toronto on top) and B.C. take less tax from a first-time buyer here. */
+export function hasFirstTimeRelief(region: TransferRegion | null): boolean {
+  return region === "ontario" || region === "toronto" || region === "bc";
 }
 
 function reliefFor(region: TransferRegion, price: number, tax: number): number {
@@ -187,7 +204,9 @@ function reliefFor(region: TransferRegion, price: number, tax: number): number {
 /** Closing costs for a price in a province and city; the tax base is the price (Québec uses the higher of price and assessed value). */
 export function closingCosts({ price, down, province, cityId, firstTime, quotes = 0, premium = 0 }: { price: number; down: number; province: ProvinceCode; cityId: string; firstTime: boolean; quotes?: number; premium?: number }): ClosingCosts {
   const region = regionFor(province, cityId);
-  const transferTax = region && price > 0 ? transferFor(region, price) : region ? 0 : null;
+  const loan = Math.max(0, price - down) + Math.max(0, premium);
+  const mortgageFee = region === "alberta" && price > 0 ? albertaTitleFee(loan) : 0;
+  const transferTax = region && price > 0 ? transferFor(region, price) + mortgageFee : region ? 0 : null;
   const firstTimeRelief = firstTime && region && transferTax ? reliefFor(region, price, transferTax) : 0;
   const cityTax = region === "toronto" && price > 0 ? byBands(price, TORONTO_MLTT) : 0;
   const cityRelief = firstTime ? Math.min(cityTax, TORONTO_REBATE_MAX) : 0;
