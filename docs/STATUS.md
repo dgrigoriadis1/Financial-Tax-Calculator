@@ -130,6 +130,7 @@ Found while porting the original calculator. The port keeps the original behavio
 - **Next:** step 19's other moments once Design confirms them: a layer growing or shrinking when its number changes, the pull-down squeeze on Home, and the website's scroll story.
 - **Resources used:** GitHub CI. No cost.
 - **Needs from Dimitri:** nothing. Motion and GSAP were suggested; they aren't needed, so no new package.
+
 ### 2026-12-24 (motion libraries reel, 3.91)
 - **Done, by role:** Scout read Dimitri's reel on five motion libraries. `docs/design/motion-libraries.md`: Motion first for the app, GSAP for the website hero, Magic UI single pieces only, Three.js later, p5.js no. Scroll-linked motion that shows the stack is allowed; generic fade-ins on scroll stay banned. No install yet.
 
