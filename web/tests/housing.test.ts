@@ -235,3 +235,14 @@ describe("Toronto's own land transfer tax", () => {
     expect(closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "ottawa", firstTime: false }).cityTax).toBe(0);
   });
 });
+
+describe("Manitoba, New Brunswick and Halifax transfer taxes", () => {
+  it("uses each government's own rule", async () => {
+    const { closingCosts } = await import("@/lib/housing/closing");
+    // Manitoba: 0 + 300 + 600 + 750 + 2% of 250,000 = 6,650 on $450,000.
+    expect(closingCosts({ price: 450_000, down: 45_000, province: "MB", cityId: "winnipeg", firstTime: false }).transferTax).toBe(6_650);
+    expect(closingCosts({ price: 300_000, down: 30_000, province: "NB", cityId: "moncton", firstTime: false }).transferTax).toBe(3_000);
+    expect(closingCosts({ price: 400_000, down: 40_000, province: "NS", cityId: "halifax", firstTime: false }).transferTax).toBe(6_000);
+    expect(closingCosts({ price: 400_000, down: 40_000, province: "NS", cityId: "cape-breton", firstTime: false }).region).toBeNull();
+  });
+});

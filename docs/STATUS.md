@@ -123,6 +123,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (transfer taxes: Manitoba, New Brunswick, Halifax, 3.87)
+- **Done, by role:** Data steward read Manitoba's land transfer tax page (0% on the first $30,000, up to 2% over $200,000), New Brunswick's Real Property Transfer Tax Act s. 2(1.03) (1% of the higher of price and assessed value) and Halifax's deed transfer tax (1.5%). Builder added all three to the "At closing" card. P.E.I.'s page held the browser at a human check, so it was left out. Alberta, Saskatchewan and Newfoundland and Labrador charge registration fees rather than a transfer tax, and other Nova Scotia towns set their own rate; those places still show that the tax isn't worked out.
+
 ### 2026-12-23 (Toronto's land transfer tax, 3.86)
 - **Done, by role:** Data steward read Toronto's MLTT page (modified Dec 22, 2026): brackets from 0.5% to 8.6% for homes with one or two single-family residences, and a first-time buyer rebate of up to $4,475. Builder added it on top of Ontario's tax for Toronto, with both first-time rebates. Tester checked $4,475 at $400,000 and $11,475 at $750,000, matching the city's own briefing table.
 

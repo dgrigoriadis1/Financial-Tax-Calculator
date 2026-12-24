@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.86 (living document)**
+**Version 3.87 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -483,6 +483,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 24, 2026 | 3.87 | `MANITOBA` bands, `NEW_BRUNSWICK_RATE` (1%, rounded to the dollar per s. 2(3)) and `HALIFAX_RATE` (1.5%) in `lib/housing/closing.ts`; regions `manitoba`, `newBrunswick`, `halifax` (Halifax city only). |
 | Dec 23, 2026 | 3.86 | `TORONTO_MLTT` brackets and `TORONTO_REBATE_MAX` ($4,475) in `lib/housing/closing.ts`; `closingCosts` returns `cityTax` and `cityRelief`, included in `transferDue`. Card lists Toronto's tax and rebate; the "not counted yet" note is gone. |
 | Dec 23, 2026 | 3.85 | `PREMIUM_TAX_RATES` (QC 9%, ON 8%, SK 6%) and `premiumTax()` in `lib/housing/mortgage.ts`, with `PREMIUM_TAX_SOURCES`; Manitoba dropped (RST bulletin 061: mortgage insurance non-taxable). `closingCosts` takes `premium` and adds `premiumTax` to `cashAtClosing`; the card lists it by the city's province (was the profile's province). Old `place.premiumTax` note removed. |
 | Dec 23, 2026 | 3.84 | Closing costs (idea 52): `lib/housing/closing.ts` with `byBands`, Montréal 2027 and Québec 2027 base brackets, Ontario LTT and first-time refund (max $4,000), B.C. PTT (plus 2% over $3M) and first-time exemption ($500k full, $8,000 to $835k, tapering to $860k), federal home buyers' amount ($10,000 at the 2027 lowest federal rate) and Québec's $1,400 credit. `newPlace.firstTime`, `legalFee` and `inspection` added (default false and 0; quotes count in the cash total only once typed). "At closing" card on the buy tab (`data-testid="place-closing"`). Other provinces show that the tax isn't worked out yet. Tests in `tests/housing.test.ts`; browser flow extended. |
