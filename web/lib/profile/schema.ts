@@ -3,6 +3,7 @@
  * One change (a raise, new spending) carries into every tool. See docs/MVP.md.
  * Kept in this browser, and in the account for signed-in users (own row only, RLS).
  */
+import { BANK_IDS, PLAN_IDS } from "../accounts/banks";
 import { EMPTY_STACKS, parseStacks, type StackPrefs } from "../dashboard/stacks";
 import { z } from "zod";
 import { SPEND_CATEGORIES, type MonthlySpend, type SpendCategory, type TravelHabit } from "../cards/engine";
@@ -88,6 +89,8 @@ export interface Profile {
   fx: FxHabits;
   /** Parental leave plan, for the leave pay planner. */
   leave: LeavePrefs;
+  /** Chequing plans the person holds (ids from lib/accounts/banks.ts), for card fee rebates. */
+  bankPlans: string[];
   /** Goals up to 10 years out, each a monthly set-aside in the living budget (lib/goals/). */
   goals: Goal[];
   /** The first run's setup answers (cards, household, investments or pension, shared costs); each turns on its stacks. */
@@ -277,6 +280,7 @@ export const EMPTY_PROFILE: Profile = {
   fx: EMPTY_FX,
   leave: EMPTY_LEAVE,
   goals: [],
+  bankPlans: [],
   setup: EMPTY_SETUP,
   aims: EMPTY_AIMS,
   credit: EMPTY_CREDIT,
@@ -399,6 +403,7 @@ const profileSchema = z.object({
         eligDiv: amount,
         nonEligDiv: amount,
         stocksPct: z.unknown().transform(percent),
+        bank: z.enum(BANK_IDS).optional().catch(undefined),
         linked: linkedSchema,
       }),
     )
@@ -469,6 +474,10 @@ const profileSchema = z.object({
     .catch({})
     .transform((raw) => rememberCategories({}, raw as Record<string, SpendCategory>)),
   taxReturn: taxReturnSchema,
+  bankPlans: z
+    .array(z.unknown())
+    .catch([])
+    .transform((ids) => [...new Set(ids.filter((id): id is string => typeof id === "string" && PLAN_IDS.includes(id)))]),
   pensions: z
     .object({
       cppAt65: bounded(EMPTY_PENSIONS.cppAt65, 10_000),
@@ -526,7 +535,7 @@ export function parseProfile(raw: unknown): Profile {
 
 /** True once there's anything worth showing back to the user. */
 export function hasDetails(p: Profile): boolean {
-  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || p.brokerage.id !== "" || p.brokerage.cash > 0 || hasRainy(p.rainyDay) || hasNewPlace(p.newPlace) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS) || p.notice.taxYear > 0;
+  return p.income > 0 || p.rrsp > 0 || Object.keys(p.spend).length > 0 || p.currentCard !== "none" || p.rrspRoom > 0 || p.tfsaRoom > 0 || p.fhsaRoom > 0 || hasBudget(p.budget) || hasHousehold(p.household) || p.variableDebt > 0 || p.debts.some((d) => d.balance > 0) || p.home.rentPaid > 0 || p.home.propertyTax > 0 || p.idleCash.balance > 0 || p.assets.some((a) => a.value > 0) || hasTaxReturn(p.taxReturn) || p.turned18 > 0 || p.fx.yearly > 0 || p.leave.start !== "" || p.goals.length > 0 || JSON.stringify(p.credit) !== JSON.stringify(EMPTY_CREDIT) || p.brokerage.id !== "" || p.brokerage.cash > 0 || hasRainy(p.rainyDay) || hasNewPlace(p.newPlace) || JSON.stringify(p.pensions) !== JSON.stringify(EMPTY_PENSIONS) || p.notice.taxYear > 0 || p.bankPlans.length > 0;
 }
 
 /** True once any tax slip or receipt figure is in. */

@@ -20,6 +20,8 @@ import { WorthChart } from "./WorthChart";
 import { MIX_CLASSES, actualMix, mixPercents, splitNewMoney, targetAddsUp } from "@/lib/networth/mix";
 import { useMasked } from "@/lib/ui/HideAmounts";
 import { TableScroll } from "@/components/TableScroll";
+import { BANK_IDS, type BankId } from "@/lib/accounts/banks";
+import { AccountsByBank, type CardFact } from "./AccountsByBank";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -27,7 +29,7 @@ const fill = (text: string, vars: Record<string, string>) =>
 // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
 const num = typedAmount;
 
-export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
+export function NetWorthView({ t, locale, cards = [] }: { t: Dictionary; locale: Locale; cards?: CardFact[] }) {
   const w = t.worth;
   const { profile, update, ready } = useProfile();
   const { assets, debts, worthHistory, province, income, rrsp } = profile;
@@ -90,6 +92,15 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
             <label>
               {w.name}
               <input type="text" maxLength={40} value={a.name} onChange={(e) => setAsset(i, { name: e.target.value })} />
+            </label>
+            <label>
+              {w.bank}
+              <select value={a.bank ?? ""} onChange={(e) => setAsset(i, { bank: (e.target.value || undefined) as BankId | undefined })}>
+                <option value="">{w.bankNone}</option>
+                {BANK_IDS.map((b) => (
+                  <option key={b} value={b}>{w.bankNames[b]}</option>
+                ))}
+              </select>
             </label>
             <label>
               {w.value}
@@ -180,6 +191,7 @@ export function NetWorthView({ t, locale }: { t: Dictionary; locale: Locale }) {
               )}
               <Link href="/tools/brokerage-cost">{t.brokerage.openFrom}</Link>
             </Card>
+            <AccountsByBank t={t} locale={locale} cards={cards} />
             <Card>
               <h3>{w.incomeTitle}</h3>
               {invest ? (
