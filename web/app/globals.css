@@ -115,6 +115,7 @@
   --stagger: 60ms;
   /* Design step 19: a dropping layer settles 2 px past its place. */
   --drop-settle: 2px;
+  --pull-squeeze: 4px;
   --press-depth: 4px;
   --layer-depth: 5px;
   --bold-offset: 4px;
@@ -706,6 +707,10 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 .home-stack-layers li:nth-last-child(n+6) { background: color-mix(in srgb, var(--lc) 65%, var(--card)); }
 /* The red name on a coloured layer: the look's red, nudged until it reads at 4.5:1 on every layer (looks.ts nameOnLayers). */
 .home-stack-layers .anna { color: var(--name-on-layer, var(--ink)); }
+/* Design step 19, moment 4: while a pull-down re-reads the profile, the stack squeezes a few pixels, then settles back. */
+.stacks-area { transform-origin: 50% 0; transition: transform var(--dur-sheet) var(--ease); }
+.stacks-area[data-syncing] { transform: translateY(var(--pull-squeeze)) scaleY(0.98); }
+@media (prefers-reduced-motion: reduce) { .stacks-area { transition: none; } .stacks-area[data-syncing] { transform: none; } }
 /* Design step 19, moment 3: a stack card's share bar grows or shrinks to its new value, where the browser animates it. */
 .rainy-progress-thin::-webkit-progress-value { transition: width var(--dur-sheet) var(--ease); }
 @media (prefers-reduced-motion: reduce) { .rainy-progress-thin::-webkit-progress-value { transition: none; } }

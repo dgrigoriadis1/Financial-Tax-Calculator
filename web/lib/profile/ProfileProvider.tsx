@@ -31,6 +31,11 @@ type ProfileContextValue = {
   signedIn: boolean;
   update: (change: Partial<Profile>, opts?: UpdateOptions) => void;
   clear: () => void;
+  /**
+   * Reads the account's copy again (the pull-down on Home, design step 19). Resolves false when there is nothing
+   * to refresh (not signed in). A change on this device that the account doesn't have yet is sent, never read over.
+   */
+  resync: () => Promise<boolean>;
 };
 
 const ProfileContext = createContext<ProfileContextValue | null>(null);
@@ -268,9 +273,36 @@ export function ProfileProvider({ children, signedIn, userId = "" }: { children:
     pushToAccount(null);
   }, [pushToAccount, show]);
 
+  const resync = useCallback(async () => {
+    if (!signedIn) return false;
+    // This device holds changes the account hasn't confirmed: send them rather than read over them.
+    const known = account.current;
+    if (known === null || pending.current.length > 0 || undone.current.length > 0 || !sameValue(current.current, known)) {
+      sync.current?.retry();
+      return true;
+    }
+    try {
+      const saved = await getSavedProfile();
+      // Read again: the person may have typed while the account answered.
+      if (saved && account.current === known && sameValue(current.current, known)) {
+        const changed = !sameValue(saved, known);
+        account.current = saved;
+        if (changed) {
+          show(saved);
+          saveLocal(saved);
+        }
+        checked();
+        setFreshness({ kind: "fresh", changed });
+      }
+    } catch {
+      setFreshness({ kind: "stale" });
+    }
+    return true;
+  }, [signedIn, checked, show]);
+
   const value = useMemo(
-    () => ({ profile, ready, synced, syncState, retrySync, freshness, checkedAt, signedIn, update, clear }),
-    [profile, ready, synced, syncState, retrySync, freshness, checkedAt, signedIn, update, clear],
+    () => ({ profile, ready, synced, syncState, retrySync, freshness, checkedAt, signedIn, update, clear, resync }),
+    [profile, ready, synced, syncState, retrySync, freshness, checkedAt, signedIn, update, clear, resync],
   );
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 }
