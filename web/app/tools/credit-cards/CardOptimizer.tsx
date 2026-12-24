@@ -21,13 +21,18 @@ import {
 import type { LoadedCard } from "@/lib/cards/load";
 import { useProfile } from "@/lib/profile/ProfileProvider";
 import { cardPart } from "@/lib/check/engine";
+import { todayIso } from "@/lib/budget/engine";
+import { BANK_IDS, BANK_TIERS, cardPerks, heldPerk, tierStatus, type CardPerk } from "@/lib/accounts/banks";
 
 const fill = (text: string, vars: Record<string, string>) =>
   text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? vars[k] : m));
 
 export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
   const { profile, update } = useProfile();
-  const { spend, income, travel, province, currentCard } = profile;
+  const { spend, income, travel, province, currentCard, assets, bankPlans } = profile;
+  const today = todayIso();
+  // CIBC's tier from what the person holds there (lib/accounts/banks.ts); other banks have no tiers.
+  const tiers = useMemo(() => BANK_IDS.map((b) => tierStatus(b, assets)).filter((x) => x !== null), [assets]);
   const [method, setMethod] = useState<RankMethod>("net");
   const [months, setMonths] = useState<12 | 24>(12);
   const [pointValue, setPointValue] = useState<PointValue>("low");
@@ -187,6 +192,7 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
                     </>
                   )}
                 </dl>
+                <BankPerks t={t} perks={cardPerks(card.id, value.fee, today)} held={bankPlans} tiers={tiers} fee={value.fee} money={money} locale={locale} />
                 {card.perks.length > 0 && (
                   <ul>
                     {card.perks.map((p) => (
@@ -227,3 +233,50 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
     </div>
   );
 }
+
+/** The bank plans and tiers that take money off a card's annual fee, as facts (idea 55). */
+function BankPerks({ t, perks, held, tiers, fee, money, locale }: {
+  t: Dictionary;
+  perks: CardPerk[];
+  held: string[];
+  tiers: NonNullable<ReturnType<typeof tierStatus>>[];
+  fee: number;
+  money: (n: number) => string;
+  locale: Locale;
+}) {
+  if (perks.length === 0) return null;
+  const w = t.worth;
+  const mine = heldPerk(perks, held, tiers);
+  const date = (iso: string) => humanDate(iso, locale, { relative: false, withYear: true });
+  const planFee = (p: CardPerk) => {
+    let out = fill(w.planFee, { fee: money(p.monthlyFee ?? 0) });
+    if (p.waiveBalance) out += fill(w.planWaive, { amount: money(p.waiveBalance) });
+    if (p.waiveRelationship) out += fill(w.planWaiveRel, { amount: money(p.waiveRelationship) });
+    return out;
+  };
+  return (
+    <div>
+      {mine && (
+        <dl>
+          <dt>{t.cards.feeAfter}</dt>
+          <dd>{money(Math.max(0, fee - mine.amount))}</dd>
+        </dl>
+      )}
+      <p className="muted">{t.cards.perksHeading}</p>
+      <ul>
+        {perks.map((p) => (
+          <li key={p.source}>
+            {p.planName
+              ? fill(t.cards.perkPlan, { plan: p.planName, amount: money(p.amount), fee: planFee(p) })
+              : fill(t.cards.perkTier, { level: String(p.tierLevel), min: money(tierMin(p)), amount: money(p.amount), lastDay: p.lastDay ? date(p.lastDay) : "" })}
+            {p.condition === "bmoSpend" && <> {t.cards.perkBmoSpend}</>}
+            {mine?.source === p.source && <> {t.cards.perkYours}</>}{" "}
+            <a href={p.sourceUrl} rel="noopener noreferrer" target="_blank">{w.bankSource}</a>, {fill(w.bankRead, { date: date(p.checkedOn) })}.
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const tierMin = (p: CardPerk) => BANK_TIERS.find((x) => x.bank === p.bank && x.level === p.tierLevel)?.min ?? 0;

@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (accounts by bank and bank perks, 3.98)
+- **Done, by role:** Builder added "Your accounts by bank" to What you own and owe (idea 55, Strategy's spec): each account can name its bank, and each bank shows what is held there, its fund and account fees a year and the card's fee when that bank issues it. CIBC shows the Smart Account tier the balances reach and how far the next one is. Chequing plans that take money off a card's fee (RBC VIP, TD All-Inclusive, Scotiabank Ultimate, BMO Premium) can be ticked, and the card tool then lists each plan's rebate as facts and the fee after the plan the person holds. Data steward read each bank's own page Dec 24; CIBC ends its tier card rebate on Jan 1, 2027, so Anna stops showing it that day. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; National Bank and Desjardins plans once read from their own pages.
+- **Resources used:** Firecrawl about 20 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (dynamic phones on the website, 3.97)
 - **Done, by role:** Builder made the opening's phone start tilted 3° on phones and settle flat as you scroll the first screen away; on a computer, where the intro has no phone (Dimitri, Dec 22), the stack starts at 6° and settles the same way (design step 20). It follows the scroll exactly and is flat with Reduce motion. The logo, slogan and Start stay clear. Tester added unit tests.
 - **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check.
