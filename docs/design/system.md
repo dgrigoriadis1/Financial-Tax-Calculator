@@ -67,3 +67,5 @@ Dimitri: "Design hacks that should be used let me know which ones we have and wh
 | 16 | Human dates | Have | `lib/ui/dates.ts` (`humanDate`): "Today", "Tomorrow", "Yesterday" at the start of a coming-up line, "Dec 21" within the year, "Dec 21, 2027" outside it, in both languages. Saved tax estimates are named "Ontario, Dec 22, 2026", and older names like "Ontario 2026-12-21" show as human dates on `/account`. Every day date goes through it, and the browser test fails on a raw 2026-12-21 on any page |
 | 17 | Pressed states | Have (press styles exist) | Every control has a pressed state (120 ms) |
 | 18 | Real app icon | Have (the stacked-layers mark, not a letter) | Keep the mark; final icon comes with the logo redesign |
+
+Motion libraries and scroll-linked motion: `docs/design/motion-libraries.md` (Dec 24, 2026).

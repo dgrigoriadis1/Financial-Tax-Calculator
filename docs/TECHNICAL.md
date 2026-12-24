@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.91 (living document)**
+**Version 3.92 (living document)**
 **Last updated:** December 24, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -483,7 +483,8 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
-| Dec 24, 2026 | 3.91 | Design step 19 (scroll and movement, no animation package): `lib/ui/motion.ts` (`STACK_DROP_KEY`, `nextTucked`, pill thresholds). `HomeStack` layers drop bottom first (`layer-drop`, `--dur-sheet`, `--stagger`) once a visit: the session flag is read before paint (`prepaint.ts` sets `html[data-stack-played]`). `TabPill` tucks (`.tab-pill.tucked`) on the person's own scroll down past 120 px (wheel, touch or a scroll key within 400 ms) and shows on scroll up, focus or a page change; never with Reduce motion. Scroll-linked title shrinking is not built: `animation-timeline` stays banned by the no-slop test (sign 19); the title already folds into the header. |
+| Dec 24, 2026 | 3.92 | Design step 19 (scroll and movement, no animation package): `lib/ui/motion.ts` (`STACK_DROP_KEY`, `nextTucked`, pill thresholds). `HomeStack` layers drop bottom first (`layer-drop`, `--dur-sheet`, `--stagger`) once a visit: the session flag is read before paint (`prepaint.ts` sets `html[data-stack-played]`). `TabPill` tucks (`.tab-pill.tucked`) on the person's own scroll down past 120 px (wheel, touch or a scroll key within 400 ms) and shows on scroll up, focus or a page change; never with Reduce motion. Scroll-linked title shrinking is not built: `animation-timeline` stays banned by the no-slop test (sign 19); the title already folds into the header. |
+| Dec 24, 2026 | 3.91 | New `docs/design/motion-libraries.md` (Motion, GSAP, Magic UI, Three.js, p5.js verdicts and scroll-motion limits). No packages added. |
 | Dec 24, 2026 | 3.90 | `lib/housing/closing.ts`: region `alberta` (any Alberta city) with `albertaTitleFee` ($50 + $5 per $5,000 or part, alberta.ca fee schedule) on the price and on the mortgage principal (loan plus insurance premium); `hasFirstTimeRelief(region)` limits the first-time hint to Ontario, Toronto and B.C. Dictionary: `place.transferNames.alberta`, `srcAlberta`, `albertaNote`. |
 | Dec 24, 2026 | 3.89 | `placeClosing(place, province)` in `lib/housing/newPlace.ts` wraps `closingCosts` with the city, mortgage premium and quotes; used by `NewPlace.tsx` and the `place` stack (`stacks.placeClosing`, `data-testid="stack-place-closing"`). |
 | Dec 24, 2026 | 3.88 | New skill `.claude/skills/video-shotcraft/` (text only, Apache 2.0, commit 91678a4) with `ANNA.md`; listed in `docs/SKILLS.md`. No app code or packages changed. |
