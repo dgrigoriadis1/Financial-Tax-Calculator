@@ -15,6 +15,7 @@
  * look or turns on Match my device; every other page starts on Stack Glass.
  */
 import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, OLD_VAR_NAMES, OLD_VAR_RE, SAFE_VARS } from "./colourwheel";
+import { STACK_DROP_KEY } from "./motion";
 import { DEFAULT_LOOK, DEFAULT_STYLE, FIRST_SCREEN_LOOK, FIRST_SCREEN_PATH, DEVICE_STORAGE_KEY, LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, STYLE_IDS, STYLE_STORAGE_KEY, DENSITY_STORAGE_KEY } from "./looks";
 
 /** JSON for inside a <script>: escapes the characters that could end the tag or break the line (CodeQL js/bad-code-sanitization). */
@@ -35,5 +36,7 @@ export function prePaintScript(): string {
     + `function set(){try{var h=document.documentElement,v=localStorage.getItem(K),dev=localStorage.getItem(D)==="1",m=q(),pd=!!(dev&&m&&m.matches),st=localStorage.getItem(S);h.setAttribute("data-style",styles.indexOf(st)>-1?st:${j(DEFAULT_STYLE)});if(localStorage.getItem(Z)==="1")h.setAttribute("data-density","compact");else h.removeAttribute("data-density");`
     + `if(v===${j(CUSTOM_LOOK)}){var c=JSON.parse(localStorage.getItem(C)||"null");if(c&&typeof c.vars==="string"&&re.test(c.vars)){var s=mig(c.vars);if(dev&&(c.dark===true)!==pd&&typeof c.alt==="string"&&re.test(c.alt))s=mig(c.alt);h.setAttribute("data-look",v);h.setAttribute("style",s);return}v=null}`
     + `if(v===null&&!dev&&first())v=${j(FIRST_SCREEN_LOOK)};if(ids.indexOf(v)<0)v=${j(DEFAULT_LOOK)};if(dev&&(dark.indexOf(v)>-1)!==pd)v=pair[v];h.removeAttribute("style");h.setAttribute("data-look",v)}catch(e){}}`
+    // Design step 19: the Home stack drops into place once a visit; after that it's simply there.
+    + `try{if(window.sessionStorage.getItem(${j(STACK_DROP_KEY)}))document.documentElement.setAttribute("data-stack-played","1")}catch(e){}`
     + `apply();window.annaApplyLook=apply;var m=q();if(m){try{m.addEventListener("change",apply)}catch(e){}}})();`;
 }

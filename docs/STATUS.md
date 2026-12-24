@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (scroll and movement, first part, 3.92)
+- **Done, by role:** Builder started design step 19 from Dimitri's Dec 24 reel (the stack is what moves), with no new package: the Home stack's layers now drop into place bottom first, 60 ms apart, with a small settle, once a visit; on a phone the floating pill tucks below the screen while you scroll down and comes back when you scroll up, on focus or on a new page. Both are off with Reduce motion. Tester added unit and browser tests. The big title shrinking as you scroll is left out: it needs scroll-linked animation, which the no-slop rules ban (sign 19), and the title already folds into the top bar.
+- **Next:** step 19's other moments once Design confirms them: a layer growing or shrinking when its number changes, the pull-down squeeze on Home, and the website's scroll story.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing. Motion and GSAP were suggested; they aren't needed, so no new package.
+
 ### 2026-12-24 (motion libraries reel, 3.91)
 - **Done, by role:** Scout read Dimitri's reel on five motion libraries. `docs/design/motion-libraries.md`: Motion first for the app, GSAP for the website hero, Magic UI single pieces only, Three.js later, p5.js no. Scroll-linked motion that shows the stack is allowed; generic fade-ins on scroll stay banned. No install yet.
 
