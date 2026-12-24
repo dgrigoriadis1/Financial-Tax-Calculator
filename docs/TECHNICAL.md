@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.98 (living document)**
+**Version 3.99 (living document)**
 **Last updated:** December 24, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -484,6 +484,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 24, 2026 | 3.99 | Bank perks across every issuer Anna carries (idea 55, Dimitri's ask to check all banks): CIBC's tier card rebate becomes a CIBC Smart Benefits choice from Jan 1, 2027 (`choiceFrom`, `CIBC_CARD_CHOICE`; `heldPerk` now takes `today`); BMO Premium's waiver moves to $7,000 on Feb 1, 2027 (`waiveChange`, `waiveOn`); new plans Scotiabank Preferred Package ($40 rebate with $15,000 spend) and National Bank The Total (one-time rebate, `once`); free trades a year at the bank's brokerage (`freeTrades`: Scotia Ultimate 100, Preferred 50); plan notes for RBC's Value Program and National Bank's $10 discount. |
 | Dec 24, 2026 | 3.98 | Idea 55, accounts by bank: `lib/accounts/banks.ts` holds dated bank data from each bank's own page (CIBC Smart Account tiers at $40,000 and $100,000, their card fee rebate ending Jan 1, 2027; RBC VIP, TD All-Inclusive, Scotiabank Ultimate and BMO Premium plans with fees, fee waivers and card rebates) and pure functions `accountsByBank`, `tierStatus`, `cardPerks`, `heldPerk`. Each asset gains an optional `bank`; the profile gains `bankPlans` (plan ids the person ticks). Net worth shows "Your accounts by bank"; the card tool lists the plans and tiers that take money off each card's fee and the fee after a plan the person holds. Ranking is unchanged. |
 | Dec 24, 2026 | 3.97 | Design step 20 on the website: `lib/ui/settle.ts` (`useScrollSettle`, `settleAngle`, `SETTLE_RANGE` 320 px) writes the scroll's angle to `--settle` on the opening phone (`PHONE_TILT` 3°) and the computer hero's stack (`STACK_TILT` 6°); CSS draws the starting tilt with the `rotate` property (`--tilt-phone`, `--tilt-stack`), so the first paint never jumps and the hover, fan and turn transforms stack with it. Reduce motion: `rotate: none`. Ads and store panels keep the full tilts (Video and Ads). |
 | Dec 24, 2026 | 3.96 | `lib/housing/closing.ts`: region `saskatchewan` (any Saskatchewan city) with ISC's fees: `saskTransferFee` (free to $500, $25 to $6,300, then 0.4% of the value) and `saskMortgageFee` (by the mortgage's amount: $180, $250, $500, $750 or $1,000), both in the closing card's transfer line. Dictionary: `place.transferNames.saskatchewan`, `srcSaskatchewan`, `saskatchewanNote`. |

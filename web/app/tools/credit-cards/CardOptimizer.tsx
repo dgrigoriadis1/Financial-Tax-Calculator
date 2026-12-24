@@ -246,7 +246,8 @@ function BankPerks({ t, perks, held, tiers, fee, money, locale }: {
 }) {
   if (perks.length === 0) return null;
   const w = t.worth;
-  const mine = heldPerk(perks, held, tiers);
+  const today = todayIso();
+  const mine = heldPerk(perks, held, tiers, today);
   const date = (iso: string) => humanDate(iso, locale, { relative: false, withYear: true });
   const planFee = (p: CardPerk) => {
     let out = fill(w.planFee, { fee: money(p.monthlyFee ?? 0) });
@@ -268,8 +269,14 @@ function BankPerks({ t, perks, held, tiers, fee, money, locale }: {
           <li key={p.source}>
             {p.planName
               ? fill(t.cards.perkPlan, { plan: p.planName, amount: money(p.amount), fee: planFee(p) })
-              : fill(t.cards.perkTier, { level: String(p.tierLevel), min: money(tierMin(p)), amount: money(p.amount), lastDay: p.lastDay ? date(p.lastDay) : "" })}
-            {p.condition === "bmoSpend" && <> {t.cards.perkBmoSpend}</>}
+              : fill(p.choiceFrom && today >= p.choiceFrom ? t.cards.perkTierChoice : t.cards.perkTierBefore, {
+                  level: String(p.tierLevel),
+                  min: money(tierMin(p)),
+                  amount: money(p.amount),
+                  from: p.choiceFrom ? date(p.choiceFrom) : "",
+                })}
+            {p.once && <> {t.cards.perkOnce}</>}
+            {p.condition && <> {w.planSpend[p.condition]}</>}
             {mine?.source === p.source && <> {t.cards.perkYours}</>}{" "}
             <a href={p.sourceUrl} rel="noopener noreferrer" target="_blank">{w.bankSource}</a>, {fill(w.bankRead, { date: date(p.checkedOn) })}.
           </li>
