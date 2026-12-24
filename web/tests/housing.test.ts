@@ -125,6 +125,13 @@ describe("the moving-out goal", () => {
     expect(move.date).toBe("2027-07");
     expect(planMove(goals, ctx)).toBe(goals);
   });
+  it("buying fills the cash at closing into the boxes", () => {
+    const buyLabels = { ...labels, downPayment: "Down payment", transferTax: "Tax on buying", insuranceTax: "Insurance tax", legal: "Notary", inspection: "Inspection" };
+    const goals = planMove([], { ...ctx, labels: buyLabels, firstRent: 0, buy: { downPayment: 45_000, transferTax: 4_815, insuranceTax: 1_129.95, legal: 1_800, inspection: 600 } })!;
+    const move = findMove(goals)!;
+    expect(move.costs!.map((c) => c.name)).toEqual(["Down payment", "Tax on buying", "Insurance tax", "Notary", "Inspection", "Truck", "Furniture", "Kitchen", "Setup"]);
+    expect(move.target).toBe(45_000 + 4_815 + 1_130 + 1_800 + 600);
+  });
   it("keeps the boxes in the profile, and the goal costs their total", () => {
     const [g] = parseGoals([{ id: "m1", name: "Moving out", kind: "move", target: 5, saved: 0, date: "2027-07", pace: "around", costs: [{ id: "c1", name: "Truck", amount: 400 }, { id: "c2", name: "Furniture", amount: 1250.5 }, { bad: true }] }]);
     expect(g.costs).toHaveLength(2);
@@ -189,9 +196,31 @@ describe("closing costs and buyer credits (idea 52)", () => {
     expect(mtl.transferDue).toBe(9_303.5);
     expect(mtl.quebecCredit).toBe(1_400);
     expect(closingCosts({ price: 350_000, down: 35_000, province: "QC", cityId: "gatineau", firstTime: false }).transferTax).toBe(3_315);
-    const ab = closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "calgary", firstTime: false });
-    expect(ab.region).toBeNull();
-    expect(ab.cashAtClosing).toBe(45_000);
+    const pe = closingCosts({ price: 450_000, down: 45_000, province: "PE", cityId: "charlottetown", firstTime: false });
+    expect(pe.region).toBeNull();
+    expect(pe.cashAtClosing).toBe(45_000);
+  });
+});
+
+describe("Alberta land titles fees", () => {
+  it("charges $50 plus $5 for each $5,000 or part of it, on the price and on the mortgage", async () => {
+    const { albertaTitleFee, closingCosts, hasFirstTimeRelief } = await import("@/lib/housing/closing");
+    expect(albertaTitleFee(0)).toBe(0);
+    expect(albertaTitleFee(5_000)).toBe(55);
+    expect(albertaTitleFee(5_001)).toBe(60);
+    // $450,000 transfer: 50 + 5 x 90 = 500; $405,000 mortgage: 50 + 5 x 81 = 455.
+    const ab = closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "calgary", firstTime: true });
+    expect(ab.region).toBe("alberta");
+    expect(ab.transferTax).toBe(955);
+    expect(ab.firstTimeRelief).toBe(0);
+    expect(ab.cashAtClosing).toBe(45_955);
+    // The insurance premium added to the loan counts in the mortgage's principal: $417,555 is 84 steps.
+    expect(closingCosts({ price: 450_000, down: 45_000, province: "AB", cityId: "edmonton", firstTime: false, premium: 12_555 }).transferTax).toBe(500 + 470);
+    // Paid in cash: only the transfer.
+    expect(closingCosts({ price: 450_000, down: 450_000, province: "AB", cityId: "calgary", firstTime: false }).transferTax).toBe(500);
+    expect(hasFirstTimeRelief("alberta")).toBe(false);
+    expect(hasFirstTimeRelief("halifax")).toBe(false);
+    expect(hasFirstTimeRelief("toronto")).toBe(true);
   });
 });
 
@@ -215,5 +244,82 @@ describe("sales tax on the mortgage insurance premium", () => {
     expect(premiumTax(10_000, "SK")).toBe(600);
     expect(premiumTax(10_000, "MB")).toBe(0); // RST bulletin 061: mortgage insurance is non-taxable
     expect(premiumTax(10_000, "AB")).toBe(0);
+  });
+});
+
+describe("Toronto's own land transfer tax", () => {
+  it("adds Toronto's tax on top of Ontario's, with both first-time rebates", async () => {
+    const { closingCosts, byBands, TORONTO_MLTT } = await import("@/lib/housing/closing");
+    // toronto.ca's 2024 briefing table: $400,000 pays $4,475, $750,000 pays $11,475.
+    expect(byBands(400_000, TORONTO_MLTT)).toBe(4_475);
+    expect(byBands(750_000, TORONTO_MLTT)).toBe(11_475);
+    const to = closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "toronto", firstTime: false });
+    expect(to.transferTax).toBe(11_475);
+    expect(to.cityTax).toBe(11_475);
+    expect(to.transferDue).toBe(22_950);
+    const first = closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "toronto", firstTime: true });
+    expect(first.firstTimeRelief).toBe(4_000);
+    expect(first.cityRelief).toBe(4_475);
+    expect(first.transferDue).toBe(22_950 - 4_000 - 4_475);
+    expect(closingCosts({ price: 750_000, down: 75_000, province: "ON", cityId: "ottawa", firstTime: false }).cityTax).toBe(0);
+  });
+});
+
+describe("Manitoba, New Brunswick and Halifax transfer taxes", () => {
+  it("uses each government's own rule", async () => {
+    const { closingCosts } = await import("@/lib/housing/closing");
+    // Manitoba: 0 + 300 + 600 + 750 + 2% of 250,000 = 6,650 on $450,000.
+    expect(closingCosts({ price: 450_000, down: 45_000, province: "MB", cityId: "winnipeg", firstTime: false }).transferTax).toBe(6_650);
+    expect(closingCosts({ price: 300_000, down: 30_000, province: "NB", cityId: "moncton", firstTime: false }).transferTax).toBe(3_000);
+    expect(closingCosts({ price: 400_000, down: 40_000, province: "NS", cityId: "halifax", firstTime: false }).transferTax).toBe(6_000);
+    expect(closingCosts({ price: 400_000, down: 40_000, province: "NS", cityId: "cape-breton", firstTime: false }).region).toBeNull();
+  });
+});
+
+describe("placeClosing", () => {
+  it("reads the closing card straight from the place tried", async () => {
+    const { placeClosing, EMPTY_NEW_PLACE } = await import("@/lib/housing/newPlace");
+    // The design's sample: $450,000 with 10% down in Montréal at the posted rate, no quotes.
+    const c = placeClosing({ ...EMPTY_NEW_PLACE, mode: "buy", city: "montreal" }, "QC");
+    expect(c.transferDue).toBe(4_815);
+    expect(c.premiumTax).toBe(1_129.95);
+    expect(c.cashAtClosing).toBe(45_000 + 4_815 + 1_129.95);
+  });
+});
+
+describe("Saskatchewan land titles fees (ISC)", () => {
+  it("charges 0.4% of the value to transfer and a mortgage fee by the mortgage's amount", async () => {
+    const { closingCosts, saskMortgageFee, saskTransferFee } = await import("@/lib/housing/closing");
+    expect(saskTransferFee(500)).toBe(0);
+    expect(saskTransferFee(6_300)).toBe(25);
+    expect(saskTransferFee(350_000)).toBe(1_400);
+    expect(saskMortgageFee(0)).toBe(0);
+    expect(saskMortgageFee(249_000)).toBe(180);
+    expect(saskMortgageFee(250_000)).toBe(250);
+    expect(saskMortgageFee(500_000)).toBe(250);
+    expect(saskMortgageFee(500_001)).toBe(500);
+    expect(saskMortgageFee(1_200_000)).toBe(1_000);
+    // $350,000 with 20% down: $1,400 to transfer, $250 for the $280,000 mortgage.
+    const sk = closingCosts({ price: 350_000, down: 70_000, province: "SK", cityId: "regina", firstTime: true });
+    expect(sk.region).toBe("saskatchewan");
+    expect(sk.transferTax).toBe(1_650);
+    expect(sk.firstTimeRelief).toBe(0);
+  });
+});
+
+describe("Newfoundland and Labrador registration fees", () => {
+  it("charges $100 on the first $500 and 40 cents for each further $100 or part (Registry of Deeds, read Dec 24, 2026)", async () => {
+    const { closingCosts, nlDeedFee, nlMortgageFee } = await import("@/lib/housing/closing");
+    expect(nlDeedFee(0)).toBe(0);
+    expect(nlDeedFee(500)).toBe(100);
+    expect(nlDeedFee(501)).toBe(100.4);
+    expect(nlDeedFee(350_000)).toBe(1_498);
+    expect(nlMortgageFee(280_000)).toBe(1_218);
+    expect(nlMortgageFee(2_000_000)).toBe(5_000);
+    // $350,000 with 20% down: $1,498 for the deed, $1,218 for the $280,000 mortgage.
+    const nl = closingCosts({ price: 350_000, down: 70_000, province: "NL", cityId: "st-john-s", firstTime: true });
+    expect(nl.region).toBe("newfoundland");
+    expect(nl.transferTax).toBe(2_716);
+    expect(nl.firstTimeRelief).toBe(0);
   });
 });

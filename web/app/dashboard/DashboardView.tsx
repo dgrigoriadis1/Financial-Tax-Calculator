@@ -16,6 +16,7 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
+import { usePullToResync } from "@/lib/ui/pull";
 import { Figure } from "@/components/Figure";
 import { GoalsIntro } from "@/components/GoalsIntro";
 import { Tour } from "@/components/Tour";
@@ -42,7 +43,7 @@ import { familySummary } from "@/lib/family/engine";
 import { estimateCredit, MIN_KNOWN } from "@/lib/credit/estimate";
 import { brokerageCost } from "@/lib/brokerage/engine";
 import { rainyFromProfile } from "@/lib/rainy/engine";
-import { compareBudget, findMove, newHousing, rentFor } from "@/lib/housing/newPlace";
+import { compareBudget, findMove, newHousing, placeClosing, rentFor } from "@/lib/housing/newPlace";
 
 const plain = (text: string) => text.split("{anna}").join("Anna");
 
@@ -51,7 +52,9 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
   const d = t.dash;
-  const { profile, ready, update } = useProfile();
+  const { profile, ready, update, resync, signedIn } = useProfile();
+  // Design step 19, moment 4: pulling down from the top re-reads the profile; the stack squeezes while it runs.
+  const pulling = usePullToResync(resync, signedIn);
   const today = useMemo(() => todayIso(), []);
   const { mine: shared } = useMyShared();
   const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
@@ -125,8 +128,9 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
   const money = useMasked((n: number) => formatMoney(n, locale));
   const money2 = useMasked((n: number) => formatMoneyCents(n, locale));
   const months1 = (n: number) => formatOneDecimal(n, locale);
-  // Headline figures, each with where it came from (components/Figure.tsx).
-  const fig = { locale, labels: t.figure };
+  // Headline figures, each with where it came from (components/Figure.tsx). On the stack cards a changed amount
+  // counts to its new value (design step 19, moment 3).
+  const fig = { locale, labels: t.figure, count: true };
   // Human dates (design system check 16): "Dec 21" in a sentence, "Today" or "Tomorrow" at the start of a coming-up line.
   const dateName = (s: string) => humanDate(s, locale, { relative: false });
 
@@ -505,6 +509,11 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
             <p className="stat-value" data-testid="stack-place-cost">{money(cost)}</p>
             <p>{np.mode === "buy" ? fill(st.placeBuy, { price: money(np.price), amount: money(cost) }) : fill(st.placeRent, { where: look.zone ? `${look.zone}, ${look.city.name}` : look.city.name, amount: money(cost) })}</p>
             {cmp.pay > 0 && <p className="muted">{fill(st.placeLeft, { amount: money(cmp.leftNew) })}</p>}
+            {np.mode === "buy" &&
+              (() => {
+                const close = placeClosing(np, profile.province);
+                return close.region ? <p className="muted" data-testid="stack-place-closing">{fill(st.placeClosing, { amount: money(close.cashAtClosing) })}</p> : null;
+              })()}
             {move && <p className="muted">{fill(st.placeMove, { saved: money(move.saved), target: money(move.target) })}</p>}
             <Link href="/tools/new-place">{st.placeOpen}</Link>
           </>
@@ -524,7 +533,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
         {/* The quick tour's first two tips light up the first stack and the Budget stack in here (components/Tour.tsx). */}
-        <div data-tour="stacks" className="stacks-area">
+        <div data-tour="stacks" className="stacks-area" data-syncing={pulling ? "true" : undefined}>
         {/* Shown only on an iPad held sideways (globals.css, the wide-touch media query): the list of stacks. */}
         <ul className="stacks-index" aria-label={st.pick}>
           {shown.map((id) => (

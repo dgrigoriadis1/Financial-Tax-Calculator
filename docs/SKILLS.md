@@ -73,3 +73,12 @@ Dimitri sent a reel listing ten repos ranked by GitHub stars and asked the team 
 Dimitri sent a reel on Meng To's open skills (https://github.com/MengTo/skills, MIT License) with "This design code skills are a must". The repo has about 120 web design skills plus 3D, game and film ones. Eight fit Anna and were copied as text on Dec 21, 2026, each with an `ANNA-NOTES.md`: `animation-systems`, `beautiful-shadows`, `progressive-blur`, `css-border-gradient`, `glass-dark-ui`, `landing-page`, `product-proof-saas` and `workflow-score-to-target`.
 
 Left out on purpose: the 3D, game, illustration and film skills (not Anna's product); scroll reveals and parallax (slop sign 19); `number-details` (01, 02, 03 markers, slop sign 9); `thinking-orbs` (an AI look, and Anna has no AI feature); the dither skills (slop sign 20); `tailwindcss` (Anna doesn't use Tailwind); skills that need an image generator, WebGL library or paid service. `painted-product-showcase` (product demos over painted landscapes) is noted for the design team's paintings work, not copied; it needs its own pictures and scripts, so it waits for that decision.
+
+## Video Shotcraft for ads and videos (Dimitri, Dec 24, 2026)
+
+Weekly R&R scouting found no video or ad skills on the roster. Dimitri picked Video Shotcraft ([Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), 28.6k stars, Apache 2.0) over Remotion's own skills. It builds promo videos in Remotion from real app screens: 124 shot cards, storyboard, beat sync, sound design and a frame check. Copied as text in `.claude/skills/video-shotcraft/`; read its `ANNA.md` first. The Video team installs Remotion in its own workspace, not in the app. Remotion's official skills ([remotion-dev/skills](https://github.com/remotion-dev/skills)) were not picked; link to them for Remotion basics.
+
+| Role | Skills |
+|---|---|
+| Video and ads | `video-shotcraft`, with `unslop` on every frame |
+

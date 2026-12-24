@@ -4,6 +4,7 @@ import { HomeStack } from "@/components/HomeStack";
 import { OpeningHero } from "@/components/opening/OpeningHero";
 import { OpeningPhone } from "@/components/opening/OpeningPhone";
 import { OpeningStage } from "@/components/opening/OpeningStage";
+import { StackStory } from "@/components/opening/StackStory";
 import { RichText } from "@/components/RichText";
 import { todayIso } from "@/lib/budget/engine";
 import { loadCards } from "@/lib/cards/load";
@@ -43,6 +44,7 @@ export default async function HomePage() {
         </div>
         <OpeningHero o={t.opening} locale={locale} base={base} full={full} />
       </OpeningStage>
+      <StackStory t={t} />
       <h2>{t.home.heading}</h2>
       <p className="lead"><RichText text={t.home.lead} /></p>
       <FirstRunLink t={t} />

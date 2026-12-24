@@ -73,6 +73,8 @@ Keep docs/PREVIEW.md current whenever a page or feature changes.
 36. **Small UI details** (Dec 22, R&R): shortcut hint on search, 44 px tap area on small icons, back gesture closes sheets, swipe to close sheets, interruptible motion, view transitions from stacks; Design tries continuous corners. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks. **Built Dec 22 (branch `ui-details`, 3.56):** all six (rows 4, 13, 12, 10, 11, 9). Left: continuous corners (row 18) for Design to try; blurred image placeholders (row 8) and one-time code autofill (row 15) later; Back on the quick tour (it closes and marks the tour seen, so it waits on Design's word).
 37. **Website hero polish** (Dec 22, R&R): Design blocks out the hero at three sizes, tries one big word behind the stack and a glass card for Start; Build keeps the top bar slim and the motion budget. Rules at the end of `docs/design/opening-screen.md`. Owners: design prep, builder.
 38. **Four UI functions** (Dec 22, R&R): counts step with a plus that becomes a counter, a new stack shrinks toward the Home tab, the page pushes back under a sheet, share opens into its options (phone share sheet on phones). Design tries the shrinking field label. Rules in `docs/design/ui-details.md`. Owner: builder; tester checks. **Built Dec 22 (PRs #220, #221, 3.70 and 3.71):** the four "Add" rows, to Design step 16 (counter in the benefits check; shrink to Home on add or pin; page steps back to 94% under the Tools list and search; Share on the paycheque split and shared budget invite). Left: the shrinking field label (row 2), still with Design to try; the calendar link stays copy only because it is private.
+39. **Video Shotcraft** (Dec 24, R&R): Video team clones it at commit 91678a4, installs Remotion in its workspace and remakes the stack ad with real Anna screens; see `.claude/skills/video-shotcraft/ANNA.md`.
+40. **Scroll motion** (Dec 24, R&R): Design mocks the stack building on scroll, the logo A to block and the collapsing title; Build adds Motion after Dimitri's yes. See `docs/design/motion-libraries.md`.
 
 Not started without Dimitri's yes: any pricing, paywall or subscription work (Dimitri, Dec 14: free first, MVP first; freemium much later); automatic spending sync through a bank data feed (it costs money per user). The living budget ideas came from the strategy review; its buyer-test results are simulated, not confirmed with real people.
 
@@ -122,6 +124,84 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-24 (Newfoundland and Labrador registration fees, 4.00)
+- **Done, by role:** Builder added Newfoundland and Labrador to the closing card on Try a new place. The province has no tax on buying a home, so the card shows the Registry of Deeds fees: $100 on the first $500 and 40 cents for each further $100, for the deed and for the mortgage (at most $5,000 for a mortgage). A $350,000 home with 20% down comes to $2,716. Data steward read the Registry's schedule of fees Dec 24. Tester added unit tests.
+- **Next:** P.E.I. once its page reads without a bot check; other Nova Scotia towns. Firecrawl's daily credits are low until Dec 25, so web reads wait until then.
+- **Resources used:** Firecrawl 6 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (bank perks across all issuers, 3.99)
+- **Done, by role:** Data steward checked every bank and card issuer Anna carries on their own pages (Dimitri's ask). Builder put what changes into the bank data: CIBC's tier card fee refund carries on in 2027, but only when picked in CIBC Smart Benefits in place of other benefits; BMO Premium's fee waiver goes from $6,000 to $7,000 on Feb 1, 2027; Scotiabank's Preferred Package ($40 rebate with $15,000 of card purchases, 50 free iTRADE trades a year) and Ultimate Package (100 free trades a year) and National Bank's The Total (one-time rebate up to $150, $10 a month off with its Platinum, World or World Elite card) are added. Tester updated the unit tests.
+- **Next:** data steward sets the TD Aeroplan Visa Infinite fee to $159 on Jan 25, 2027 and the CIBC Aeroplan Visa Infinite change on Jan 12, 2027; Newfoundland and Labrador's registration fees.
+- **Resources used:** Firecrawl about 45 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (accounts by bank and bank perks, 3.98)
+- **Done, by role:** Builder added "Your accounts by bank" to What you own and owe (idea 55, Strategy's spec): each account can name its bank, and each bank shows what is held there, its fund and account fees a year and the card's fee when that bank issues it. CIBC shows the Smart Account tier the balances reach and how far the next one is. Chequing plans that take money off a card's fee (RBC VIP, TD All-Inclusive, Scotiabank Ultimate, BMO Premium) can be ticked, and the card tool then lists each plan's rebate as facts and the fee after the plan the person holds. Data steward read each bank's own page Dec 24; CIBC ends its tier card rebate on Jan 1, 2027, so Anna stops showing it that day. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; National Bank and Desjardins plans once read from their own pages.
+- **Resources used:** Firecrawl about 20 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (dynamic phones on the website, 3.97)
+- **Done, by role:** Builder made the opening's phone start tilted 3° on phones and settle flat as you scroll the first screen away; on a computer, where the intro has no phone (Dimitri, Dec 22), the stack starts at 6° and settles the same way (design step 20). It follows the scroll exactly and is flat with Reduce motion. The logo, slogan and Start stay clear. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (Saskatchewan land titles fees at closing, 3.96)
+- **Done, by role:** Builder added Saskatchewan to the closing card on Try a new place. Saskatchewan has no tax on buying a home, so the card shows ISC's fees: 0.4% of the value to transfer the title, and a fee by the mortgage's amount ($250 for a mortgage from $250,000 to $500,000). A $350,000 home with 20% down comes to $1,650. Data steward read ISC's land titles fee table (May 2024 edition, the one ISC publishes) Dec 24. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check; dynamic phones on the website once Design picks the tilt for phones.
+- **Resources used:** Firecrawl 5 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (the website's stack story, 3.95)
+- **Done, by role:** Builder added the stack story to the home page, straight under the opening (design step 19, moment 1). As you scroll, the large name logo's A folds into the five-layer block, then the five layers land one by one from the sides, bottom first: Money check, Take-home, Budget, Cards and Goals, each with its one line. It follows the scroll exactly, forwards and back, and never plays on its own. With Reduce motion it's one still frame with every layer. Nothing scrolls sideways. Tester added unit and browser tests.
+- **Next:** dynamic phones on the website (design step 20).
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (pull down on Home to refresh, 3.94)
+- **Done, by role:** Builder added the pull-down on Home (design step 19, moment 4): pulling down from the top on a phone re-reads the profile from the account, and the stack squeezes a few pixels while that runs, then settles back. Signed out there's nothing to refresh, so nothing moves. A change on this device that the account hasn't confirmed yet is sent instead, never read over. Back end and security checked it: it uses the existing account read and save, no new table or permission. Tester added unit tests.
+- **Next:** the website's scroll story (design step 19, moment 1) and the dynamic phones on the website (design step 20).
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (Motion added; figures count to their new value, 3.93)
+- **Done, by role:** Builder added Motion (MIT, pinned at 15.0.3) after Dimitri's "Add Motion" on Dec 24. On Home's stack cards, a changed amount now counts from the old value to the new one once, in 250 ms; nothing moves on first paint or with Reduce motion, and screen readers get only the final figure. The rainy-day card's thin bar eases to its new length. Back end and security checked the package: MIT, no known vulnerabilities, one dependency of its own (framer-motion, same version). Calculators keep showing a new figure at once, so typing never sets numbers rolling. Tester added unit tests.
+- **Next:** the pull-down on Home that re-syncs the profile and squeezes the stack while it runs (design step 19, moment 4), then the website's scroll story.
+- **Resources used:** GitHub CI, one npm package. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (scroll and movement, first part, 3.92)
+- **Done, by role:** Builder started design step 19 from Dimitri's Dec 24 reel (the stack is what moves), with no new package: the Home stack's layers now drop into place bottom first, 60 ms apart, with a small settle, once a visit; on a phone the floating pill tucks below the screen while you scroll down and comes back when you scroll up, on focus or on a new page. Both are off with Reduce motion. Tester added unit and browser tests. The big title shrinking as you scroll is left out: it needs scroll-linked animation, which the no-slop rules ban (sign 19), and the title already folds into the top bar.
+- **Next:** step 19's other moments once Design confirms them: a layer growing or shrinking when its number changes, the pull-down squeeze on Home, and the website's scroll story.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing. Motion and GSAP were suggested; they aren't needed, so no new package.
+
+### 2026-12-24 (motion libraries reel, 3.91)
+- **Done, by role:** Scout read Dimitri's reel on five motion libraries. `docs/design/motion-libraries.md`: Motion first for the app, GSAP for the website hero, Magic UI single pieces only, Three.js later, p5.js no. Scroll-linked motion that shows the stack is allowed; generic fade-ins on scroll stay banned. No install yet.
+
+### 2026-12-24 (Alberta land titles fees at closing, 3.90)
+- **Done, by role:** Builder added Alberta to the closing card on Try a new place. Alberta has no tax on buying a home, so the card shows the Land Titles fees instead: $50 plus $5 for each $5,000 or part of it, on the price for the transfer and on the mortgage. A $450,000 home with 10% down comes to $955. The "first-time buyers pay less" hint now shows only where a first-time relief exists (Ontario, Toronto, B.C.), not in Manitoba, New Brunswick or Halifax. Tester added unit tests. Data steward read Alberta's Land Titles fee schedule (same fees from Jan 1, 2027) and the Land Titles Act's "or portion thereof" rule Dec 24. The welcome-offer check the same morning found all 23 offers unchanged.
+- **Next:** Saskatchewan's and Newfoundland and Labrador's title registration fees, each from its official page; P.E.I. once its page reads without a bot check.
+- **Resources used:** Firecrawl about 32 credits today (27 for the welcome-offer check), GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (New place stack shows the cash at closing, 3.89)
+- **Done, by role:** Builder had the New place stack on Home show the cash at closing so far when the place tried is a purchase, and moved the closing math into one helper (`placeClosing`) shared by the stack and Try a new place. Tester added a unit test on the design's sample ($450,000 in Montréal).
+
+### 2026-12-24 (moving goal for a purchase, 3.88)
+- **Done, by role:** Builder made "Plan the move" on the buy tab fill the goal's boxes from the closing card: down payment, the tax on buying, the sales tax on mortgage insurance and any notary and inspection quotes, followed by the usual moving costs. Renting still fills the first month's rent. The Excel download adds the two quotes. Tester added a unit test.
+
+### 2026-12-24 (Video Shotcraft skill, 3.88)
+- **Done, by role:** Scout ran the weekly R&R search; Dimitri picked Video Shotcraft (Apache 2.0) for the stack ads and MVP videos. Its skill text is in `.claude/skills/video-shotcraft/` with Anna's rules in `ANNA.md` (real screens only, zero slop, no publishing, no Freesound account, Remotion free up to 3 people). Left out the social-posting and JianYing files. Nothing added to the app.
+
+### 2026-12-24 (transfer taxes: Manitoba, New Brunswick, Halifax, 3.87)
+- **Done, by role:** Data steward read Manitoba's land transfer tax page (0% on the first $30,000, up to 2% over $200,000), New Brunswick's Real Property Transfer Tax Act s. 2(1.03) (1% of the higher of price and assessed value) and Halifax's deed transfer tax (1.5%). Builder added all three to the "At closing" card. P.E.I.'s page held the browser at a human check, so it was left out. Alberta, Saskatchewan and Newfoundland and Labrador charge registration fees rather than a transfer tax, and other Nova Scotia towns set their own rate; those places still show that the tax isn't worked out.
+
+### 2026-12-23 (Toronto's land transfer tax, 3.86)
+- **Done, by role:** Data steward read Toronto's MLTT page (modified Dec 22, 2026): brackets from 0.5% to 8.6% for homes with one or two single-family residences, and a first-time buyer rebate of up to $4,475. Builder added it on top of Ontario's tax for Toronto, with both first-time rebates. Tester checked $4,475 at $400,000 and $11,475 at $750,000, matching the city's own briefing table.
 
 ### 2026-12-23 (sales tax on mortgage insurance at closing, 3.85)
 - **Done, by role:** Data steward read each province's own page on Dec 23: Québec 9% (Revenu Québec), Ontario 8% (ontario.ca RST), Saskatchewan 6% (bulletin PST-73, which lists mortgage default insurance as taxable). Manitoba's RST bulletin 061 lists mortgage insurance as non-taxable, so Manitoba is left out, though CMHC and FCAC name it. Builder added the tax to the "At closing" card and its total, in place of the note that said it wasn't counted. Tester added unit and browser checks.

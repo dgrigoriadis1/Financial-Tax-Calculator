@@ -4,6 +4,7 @@
  * Nothing connects to a bank. The investment fee check works out what the
  * yearly fees on those accounts cost in dollars.
  */
+import type { BankId } from "../accounts/banks";
 import type { Linked } from "../profile/source";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -36,6 +37,8 @@ export interface Asset {
   nonEligDiv: number;
   /** Share in stocks, in percent, for the rebalance helper (investment accounts; the rest counts as bonds). */
   stocksPct: number;
+  /** The bank or firm that holds it (lib/accounts/banks.ts); absent when not given. */
+  bank?: BankId;
   /** Set when a connection wrote the value (lib/profile/source.ts); absent when the person typed it. */
   linked?: Linked;
 }
