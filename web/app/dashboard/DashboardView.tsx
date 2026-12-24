@@ -16,6 +16,7 @@ import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { Card } from "@/components/Card";
 import { Icon } from "@/components/Icon";
+import { usePullToResync } from "@/lib/ui/pull";
 import { Figure } from "@/components/Figure";
 import { GoalsIntro } from "@/components/GoalsIntro";
 import { Tour } from "@/components/Tour";
@@ -51,7 +52,9 @@ const fill = (text: string, vars: Record<string, string>) =>
 
 export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: LoadedCard[] }) {
   const d = t.dash;
-  const { profile, ready, update } = useProfile();
+  const { profile, ready, update, resync, signedIn } = useProfile();
+  // Design step 19, moment 4: pulling down from the top re-reads the profile; the stack squeezes while it runs.
+  const pulling = usePullToResync(resync, signedIn);
   const today = useMemo(() => todayIso(), []);
   const { mine: shared } = useMyShared();
   const dash = useMemo(() => buildDashboard({ ...profile, budget: withShared(profile.budget, shared) }, cards, today), [profile, shared, cards, today]);
@@ -530,7 +533,7 @@ export function DashboardView({ t, locale, cards }: { t: Dictionary; locale: Loc
         <h2 id="stacks-heading" className="visually-hidden">{st.label}</h2>
         <p className="muted stacks-hint">{st.swipeHint}</p>
         {/* The quick tour's first two tips light up the first stack and the Budget stack in here (components/Tour.tsx). */}
-        <div data-tour="stacks" className="stacks-area">
+        <div data-tour="stacks" className="stacks-area" data-syncing={pulling ? "true" : undefined}>
         {/* Shown only on an iPad held sideways (globals.css, the wide-touch media query): the list of stacks. */}
         <ul className="stacks-index" aria-label={st.pick}>
           {shown.map((id) => (
