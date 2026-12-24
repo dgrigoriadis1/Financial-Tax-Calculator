@@ -170,11 +170,11 @@ test("accounts by bank: CIBC balances show the tier they reach and a TD plan can
   await page.goto("/net-worth");
   await page.getByRole("button", { name: w.addAsset }).click();
   await page.getByLabel(w.value).fill("45000");
-  await page.getByLabel(w.bank, { exact: true }).selectOption("cibc");
+  await page.getByRole("combobox", { name: w.bank }).selectOption("cibc");
   await expect(page.getByRole("heading", { name: w.byBankHeading })).toBeVisible();
   await expect(page.getByText(w.tierLine.replace("{amount}", "$45,000").replace("{level}", "2"))).toBeVisible();
   await expect(page.getByText(w.tierNext.replace("{next}", "3").replace("{min}", "$100,000").replace("{gap}", "$55,000"), { exact: false })).toBeVisible();
-  await page.getByLabel(w.bank, { exact: true }).selectOption("td");
+  await page.getByRole("combobox", { name: w.bank }).selectOption("td");
   const plan = page.getByRole("checkbox", { name: /TD All-Inclusive Banking Plan/ });
   await plan.check();
   await expect(plan).toBeChecked();
