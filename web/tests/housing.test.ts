@@ -253,3 +253,14 @@ describe("Manitoba, New Brunswick and Halifax transfer taxes", () => {
     expect(closingCosts({ price: 400_000, down: 40_000, province: "NS", cityId: "cape-breton", firstTime: false }).region).toBeNull();
   });
 });
+
+describe("placeClosing", () => {
+  it("reads the closing card straight from the place tried", async () => {
+    const { placeClosing, EMPTY_NEW_PLACE } = await import("@/lib/housing/newPlace");
+    // The design's sample: $450,000 with 10% down in Montréal at the posted rate, no quotes.
+    const c = placeClosing({ ...EMPTY_NEW_PLACE, mode: "buy", city: "montreal" }, "QC");
+    expect(c.transferDue).toBe(4_815);
+    expect(c.premiumTax).toBe(1_129.95);
+    expect(c.cashAtClosing).toBe(45_000 + 4_815 + 1_129.95);
+  });
+});

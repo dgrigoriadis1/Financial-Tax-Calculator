@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 3.88 (living document)**
+**Version 3.89 (living document)**
 **Last updated:** December 22, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -483,6 +483,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 24, 2026 | 3.89 | `placeClosing(place, province)` in `lib/housing/newPlace.ts` wraps `closingCosts` with the city, mortgage premium and quotes; used by `NewPlace.tsx` and the `place` stack (`stacks.placeClosing`, `data-testid="stack-place-closing"`). |
 | Dec 24, 2026 | 3.88 | New skill `.claude/skills/video-shotcraft/` (text only, Apache 2.0, commit 91678a4) with `ANNA.md`; listed in `docs/SKILLS.md`. No app code or packages changed. |
 | Dec 24, 2026 | 3.88 | `BUY_MOVE_COSTS` and `planMove(..., { buy })` in `lib/housing/newPlace.ts`: buying fills down payment, `transferDue`, `premiumTax`, `legalFee` and `inspection` (rounded to the dollar) before the moving boxes. `place.moveCosts` gains five labels; export adds `place.exportLegal` and `place.exportInspection` rows. |
 | Dec 24, 2026 | 3.87 | `MANITOBA` bands, `NEW_BRUNSWICK_RATE` (1%, rounded to the dollar per s. 2(3)) and `HALIFAX_RATE` (1.5%) in `lib/housing/closing.ts`; regions `manitoba`, `newBrunswick`, `halifax` (Halifax city only). |

@@ -9,9 +9,9 @@ import { monthlyShare, todayIso } from "@/lib/budget/engine";
 import { newId } from "@/lib/budget/schema";
 import { goalPlan } from "@/lib/goals/engine";
 import { MAX_GOALS, type Goal } from "@/lib/goals/schema";
-import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX, closingCosts } from "@/lib/housing/closing";
+import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX } from "@/lib/housing/closing";
 import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_SOURCES, TERM_YEARS } from "@/lib/housing/mortgage";
-import { compareBudget, findMove, ownCosts, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
+import { compareBudget, findMove, ownCosts, placeClosing, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
 import { RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -48,10 +48,7 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
   const place = profile.newPlace;
   const lookup = useMemo(() => rentFor(place, profile.province), [place, profile.province]);
   const loan = useMemo(() => placeMortgage(place), [place]);
-  const closing = useMemo(
-    () => closingCosts({ price: place.price, down: place.down, province: lookup.city.province, cityId: lookup.city.id, firstTime: place.firstTime, quotes: place.legalFee + place.inspection, premium: loan.insured ? loan.premium : 0 }),
-    [place.price, place.down, place.firstTime, place.legalFee, place.inspection, lookup.city, loan],
-  );
+  const closing = useMemo(() => placeClosing(place, profile.province), [place, profile.province]);
   const compare = useMemo(() => compareBudget(profile, today), [profile, today]);
   if (!ready) return null;
 
