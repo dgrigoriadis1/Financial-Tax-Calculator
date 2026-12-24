@@ -11,9 +11,11 @@ import {
   BANK_PLANS,
   CIBC_TIER1_FEE_2027,
   CIBC_TIER1_WAIVE,
+  CIBC_BENEFITS_URL,
+  CIBC_CARD_CHOICE,
   accountsByBank,
-  stillOn,
   tierStatus,
+  waiveOn,
   type BankPlan,
 } from "@/lib/accounts/banks";
 
@@ -35,12 +37,19 @@ export function AccountsByBank({ t, locale, cards }: { t: Dictionary; locale: Lo
   const named = groups.filter((g) => g.bank !== "");
 
   const planLine = (p: BankPlan) => {
+    const waive = waiveOn(p, today);
     let fee = fill(w.planFee, { fee: money(p.monthlyFee) });
-    if (p.waiveBalance) fee += fill(w.planWaive, { amount: money(p.waiveBalance) });
+    if (waive) fee += fill(w.planWaive, { amount: money(waive) });
     if (p.waiveRelationship) fee += fill(w.planWaiveRel, { amount: money(p.waiveRelationship) });
-    const r = p.rebates[0];
-    const rebate = r.upTo === null ? w.planRebateFull : fill(w.planRebateUpTo, { amount: money(r.upTo) });
-    return `${fee}. ${rebate}`;
+    const parts = [`${fee}.`];
+    if (p.waiveChange && today < p.waiveChange.from) parts.push(fill(w.planWaiveChange, { amount: money(p.waiveChange.amount), from: date(p.waiveChange.from) }));
+    for (const r of p.rebates) {
+      parts.push(r.once ? fill(w.planRebateOnce, { amount: money(r.upTo ?? 0) }) : r.upTo === null ? w.planRebateFull : fill(w.planRebateUpTo, { amount: money(r.upTo) }));
+      if (r.condition) parts.push(w.planSpend[r.condition]);
+    }
+    if (p.freeTrades) parts.push(fill(w.planTrades, { count: String(p.freeTrades) }));
+    if (p.note) parts.push(w.planNotes[p.note]);
+    return parts.join(" ");
   };
   const togglePlan = (id: string, on: boolean) =>
     update({ bankPlans: on ? [...bankPlans.filter((x) => x !== id), id] : bankPlans.filter((x) => x !== id) });
@@ -94,10 +103,23 @@ export function AccountsByBank({ t, locale, cards }: { t: Dictionary; locale: Lo
                         waive: money(CIBC_TIER1_WAIVE),
                       })
                     : fill(w.tierNoFee, { level: String(tier.tier.level) })}
-                  {tier.tier.cardRebate && stillOn(tier.tier.cardRebate.lastDay, today) && tier.tier.cardRebate.lastDay && (
-                    <> {fill(w.tierRebate, { amount: money(tier.tier.cardRebate.upTo), lastDay: date(tier.tier.cardRebate.lastDay) })}</>
+                  {tier.tier.cardRebate?.choiceFrom && (
+                    <>
+                      {" "}
+                      {fill(today < tier.tier.cardRebate.choiceFrom ? w.tierRebateBefore : w.tierRebateChoice, {
+                        amount: money(tier.tier.cardRebate.upTo),
+                        from: date(tier.tier.cardRebate.choiceFrom),
+                      })}{" "}
+                      <a href={CIBC_BENEFITS_URL} rel="noopener noreferrer" target="_blank">{w.bankSource}</a>
+                    </>
                   )}
                 </p>
+                {tier.tier.cardRebate?.choiceFrom && (
+                  <label className="checkbox">
+                    <input type="checkbox" checked={bankPlans.includes(CIBC_CARD_CHOICE)} onChange={(e) => togglePlan(CIBC_CARD_CHOICE, e.target.checked)} />{" "}
+                    {w.cibcChoice}
+                  </label>
+                )}
                 <p className="muted">
                   {tier.next ? fill(w.tierNext, { next: String(tier.next.level), min: money(tier.next.min), gap: money(tier.gap) }) : w.tierTop}{" "}
                   <a href={tier.tier.sourceUrl} rel="noopener noreferrer" target="_blank">{w.bankSource}</a>, {fill(w.bankRead, { date: date(tier.tier.checkedOn) })}.

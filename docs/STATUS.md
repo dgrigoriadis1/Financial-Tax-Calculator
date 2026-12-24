@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (bank perks across all issuers, 3.99)
+- **Done, by role:** Data steward checked every bank and card issuer Anna carries on their own pages (Dimitri's ask). Builder put what changes into the bank data: CIBC's tier card fee refund carries on in 2027, but only when picked in CIBC Smart Benefits in place of other benefits; BMO Premium's fee waiver goes from $6,000 to $7,000 on Feb 1, 2027; Scotiabank's Preferred Package ($40 rebate with $15,000 of card purchases, 50 free iTRADE trades a year) and Ultimate Package (100 free trades a year) and National Bank's The Total (one-time rebate up to $150, $10 a month off with its Platinum, World or World Elite card) are added. Tester updated the unit tests.
+- **Next:** data steward sets the TD Aeroplan Visa Infinite fee to $159 on Jan 25, 2027 and the CIBC Aeroplan Visa Infinite change on Jan 12, 2027; Newfoundland and Labrador's registration fees.
+- **Resources used:** Firecrawl about 45 credits, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (accounts by bank and bank perks, 3.98)
 - **Done, by role:** Builder added "Your accounts by bank" to What you own and owe (idea 55, Strategy's spec): each account can name its bank, and each bank shows what is held there, its fund and account fees a year and the card's fee when that bank issues it. CIBC shows the Smart Account tier the balances reach and how far the next one is. Chequing plans that take money off a card's fee (RBC VIP, TD All-Inclusive, Scotiabank Ultimate, BMO Premium) can be ticked, and the card tool then lists each plan's rebate as facts and the fee after the plan the person holds. Data steward read each bank's own page Dec 24; CIBC ends its tier card rebate on Jan 1, 2027, so Anna stops showing it that day. Tester added unit tests.
 - **Next:** Newfoundland and Labrador's registration fees; National Bank and Desjardins plans once read from their own pages.

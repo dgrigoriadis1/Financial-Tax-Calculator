@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BANK_PLANS, BANK_TIERS, PLAN_IDS, accountsByBank, cardPerks, heldPerk, stillOn, tierStatus } from "../lib/accounts/banks";
+import { BANK_PLANS, BANK_TIERS, CIBC_CARD_CHOICE, PLAN_IDS, accountsByBank, cardPerks, heldPerk, stillOn, tierStatus, waiveOn } from "../lib/accounts/banks";
 import { EMPTY_PROFILE, parseProfile } from "../lib/profile/schema";
 import type { Asset } from "../lib/networth/engine";
 
@@ -19,19 +19,46 @@ const asset = (patch: Partial<Asset>): Asset => ({
 describe("bank perk data", () => {
   it("cites each bank's own page with a read date", () => {
     for (const x of [...BANK_PLANS, ...BANK_TIERS]) {
-      expect(x.sourceUrl).toMatch(/^https:\/\/www\.(cibc|rbcroyalbank|td|scotiabank|bmo)\.com\//);
+      expect(x.sourceUrl).toMatch(/^https:\/\/www\.(cibc\.com|rbcroyalbank\.com|td\.com|scotiabank\.com|bmo\.com|nbc\.ca)\//);
       expect(x.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 
-  it("ends CIBC's tier card rebate after Dec 31, 2026 (tiered banking page, read Dec 24, 2026)", () => {
-    expect(cardPerks("cibc-aventura-vi", 139, "2026-12-24").map((p) => [p.source, p.amount])).toEqual([
-      ["tier-2", 50],
-      ["tier-3", 139],
+  it("keeps CIBC's tier card rebate as a Smart Benefits choice from Jan 1, 2027 (CIBC's notice, read Dec 24, 2026)", () => {
+    const now = cardPerks("cibc-aventura-vi", 139, "2026-12-24");
+    expect(now.map((p) => [p.source, p.amount, p.choiceFrom])).toEqual([
+      ["tier-2", 50, "2027-01-01"],
+      ["tier-3", 139, "2027-01-01"],
     ]);
-    expect(cardPerks("cibc-aventura-vi", 139, "2027-01-01")).toEqual([]);
+    expect(cardPerks("cibc-aventura-vi", 139, "2027-01-01")).toHaveLength(2);
     expect(stillOn("2026-12-31", "2026-12-31")).toBe(true);
     expect(stillOn(null, "2030-01-01")).toBe(true);
+  });
+
+  it("counts the CIBC tier refund in 2027 only when the person picked it", () => {
+    const tiers = [tierStatus("cibc", [asset({ bank: "cibc", value: 120_000 })])!];
+    const perks = cardPerks("cibc-dividend-vi", 120, "2027-02-01");
+    expect(heldPerk(perks, [], tiers, "2026-12-24")?.source).toBe("tier-3");
+    expect(heldPerk(perks, [], tiers, "2027-02-01")).toBeNull();
+    expect(heldPerk(perks, [CIBC_CARD_CHOICE], tiers, "2027-02-01")?.amount).toBe(120);
+  });
+
+  it("moves BMO Premium's fee waiver to $7,000 on Feb 1, 2027", () => {
+    const bmo = BANK_PLANS.find((p) => p.id === "bmo-premium")!;
+    expect(waiveOn(bmo, "2027-01-31")).toBe(6_000);
+    expect(waiveOn(bmo, "2027-02-01")).toBe(7_000);
+    expect(cardPerks("bmo-eclipse-vi", 120, "2027-02-01")[0].waiveBalance).toBe(7_000);
+  });
+
+  it("lists Scotiabank's Preferred Package and National Bank's one-time discount", () => {
+    expect(cardPerks("scotia-gold-amex", 120, "2027-01-15").map((p) => [p.source, p.amount, p.condition ?? null])).toEqual([
+      ["scotia-ultimate", 120, null],
+      ["scotia-preferred", 40, "scotiaSpend"],
+    ]);
+    const [nbc] = cardPerks("nbc-world-elite", 150, "2027-01-15");
+    expect(nbc).toMatchObject({ source: "nbc-total", amount: 150, once: true });
+    expect(heldPerk([nbc], ["nbc-total"], [], "2027-01-15")).toBeNull();
+    expect(BANK_PLANS.find((p) => p.id === "scotia-ultimate")?.freeTrades).toBe(100);
   });
 
   it("caps a plan's rebate at the card's fee", () => {
@@ -90,9 +117,9 @@ describe("accounts by bank", () => {
   it("shows a held plan's rebate, or a tier the balances reach", () => {
     const perks = cardPerks("cibc-dividend-vi", 120, "2026-12-24");
     const tiers = [tierStatus("cibc", [asset({ bank: "cibc", value: 120_000 })])!];
-    expect(heldPerk(perks, [], tiers)?.source).toBe("tier-3");
-    expect(heldPerk(cardPerks("td-aeroplan-vi", 139, "2027-01-15"), ["td-all-inclusive"], [])?.amount).toBe(139);
-    expect(heldPerk(cardPerks("td-aeroplan-vi", 139, "2027-01-15"), [], [])).toBeNull();
+    expect(heldPerk(perks, [], tiers, "2026-12-24")?.source).toBe("tier-3");
+    expect(heldPerk(cardPerks("td-aeroplan-vi", 139, "2027-01-15"), ["td-all-inclusive"], [], "2027-01-15")?.amount).toBe(139);
+    expect(heldPerk(cardPerks("td-aeroplan-vi", 139, "2027-01-15"), [], [], "2027-01-15")).toBeNull();
   });
 });
 
