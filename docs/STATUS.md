@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (dynamic phones on the website, 3.96)
+- **Done, by role:** Builder made the opening's phone start tilted 3° on phones and settle flat as you scroll the first screen away; on a computer, where the intro has no phone (Dimitri, Dec 22), the stack starts at 6° and settles the same way (design step 20). It follows the scroll exactly and is flat with Reduce motion. The logo, slogan and Start stay clear. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (the website's stack story, 3.95)
 - **Done, by role:** Builder added the stack story to the home page, straight under the opening (design step 19, moment 1). As you scroll, the large name logo's A folds into the five-layer block, then the five layers land one by one from the sides, bottom first: Money check, Take-home, Budget, Cards and Goals, each with its one line. It follows the scroll exactly, forwards and back, and never plays on its own. With Reduce motion it's one still frame with every layer. Nothing scrolls sideways. Tester added unit and browser tests.
 - **Next:** dynamic phones on the website (design step 20).

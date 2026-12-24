@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, use, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { BlockMark } from "@/components/BrandMark";
+import { useScrollSettle } from "@/lib/ui/settle";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { HERO_LAYERS, clampFan, fanStep, turnStep, wheelFan, type HeroLayer } from "@/lib/opening/hero";
@@ -13,6 +14,8 @@ import { formatDay, formatMoney, formatMonth } from "@/lib/ui/money";
 type Copy = Dictionary["opening"];
 const fill = (text: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 const plain = (text: string) => text.split("{anna}").join("Anna");
+/** The computer hero stack's starting tilt in degrees (design step 20: the computer intro has no phone). */
+export const STACK_TILT = 6;
 
 /** Where each layer's real tool lives, for the Reduce motion list. */
 const TOOL_HREF: Record<HeroLayer, string> = { check: "/check", payday: "/budget", budget: "/budget", cards: "/tools/credit-cards", goals: "/budget" };
@@ -110,6 +113,8 @@ export function OpeningHero({ o, locale, base, full }: { o: Copy; locale: Locale
   const [turn, setTurn] = useState(0);
   const [view, setView] = useState<HeroLayer | null>(null);
   const stack = useRef<HTMLDivElement>(null);
+  // Design step 20: on a computer the stack, not a phone, starts tilted and settles flat as you scroll.
+  useScrollSettle(stack, STACK_TILT);
   const viewTitle = useRef<HTMLHeadingElement>(null);
   const layerButtons = useRef<Partial<Record<HeroLayer, HTMLButtonElement | null>>>({});
   const drag = useRef<{ x: number; y: number; fan: number; turn: number; moved: boolean; id: number } | null>(null);

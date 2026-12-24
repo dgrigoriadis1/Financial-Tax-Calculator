@@ -119,6 +119,9 @@
   /* The stack story's pinned length (five layers' worth plus the fold) and the logo's width. */
   --story-screens: 4;
   --story-logo: 520px;
+  /* Design step 20: the starting tilts, in degrees (lib/ui/settle.ts settles them flat). */
+  --tilt-phone: 3;
+  --tilt-stack: 6;
   --press-depth: 4px;
   --layer-depth: 5px;
   --bold-offset: 4px;
@@ -1045,6 +1048,12 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .opening-poster, .opening-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--opening-footage-opacity); filter: var(--opening-footage-filter); }
 /* The still's tiny blurred copy sits behind it while it loads (speed.md tip 4); the phone's upright one in the phone layout below. */
 .opening-poster { background: var(--poster-blur-wide) center / cover no-repeat; }
+/* Design step 20 (dynamic phones), on the website: the phone starts 3° tilted and the computer's stack 6°; each
+   settles flat as you scroll (lib/ui/settle.ts writes --settle). The rotate property stacks with the phone's hover
+   and the stack's fan and turn, which use transform. Reduce motion: flat. */
+.opening-device { rotate: calc(var(--settle, var(--tilt-phone)) * 1deg); }
+.hero-stack { rotate: calc(var(--settle, var(--tilt-stack)) * 1deg); }
+@media (prefers-reduced-motion: reduce) { .opening-device, .hero-stack { rotate: none; } }
 /* Motion budget (lib/opening/motion.ts, backlog 37): the section names the one thing moving on its own (data-motion), and
    only that one moves. The phone hovers only when it's its turn, which is only where the footage can't play. */
 .opening[data-motion="hover"] .opening-device { animation: device-hover var(--opening-hover-dur) ease-in-out infinite; }
@@ -1183,3 +1192,4 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 .stack-story-layer:nth-child(5) { --lc: var(--layer-5, var(--card)); --le: var(--layer-5-edge, var(--line)); }
 .stack-story-name { font-weight: var(--weight-semibold); color: var(--ink); }
 .stack-story-line { color: var(--ink); font-size: var(--text-sm); }
+
