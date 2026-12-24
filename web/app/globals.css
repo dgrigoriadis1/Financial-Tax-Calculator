@@ -116,6 +116,9 @@
   /* Design step 19: a dropping layer settles 2 px past its place. */
   --drop-settle: 2px;
   --pull-squeeze: 4px;
+  /* The stack story's pinned length (five layers' worth plus the fold) and the logo's width. */
+  --story-screens: 4;
+  --story-logo: 520px;
   --press-depth: 4px;
   --layer-depth: 5px;
   --bold-offset: 4px;
@@ -1153,3 +1156,30 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .tour-tip { corner-shape: squircle; border-radius: var(--radius-toursquircle); }
 }
 
+
+/* The website's stack story (design step 19, moment 1): pinned while five layers land, scrubbed to the scroll by
+   Motion (components/opening/StackStory.tsx). Without the scrub (before the page runs, Reduce motion) it is one
+   still frame: the block and every layer with its label. Nothing ever scrolls sideways: the pin clips the layers
+   while they slide in. */
+.stack-story { margin: var(--space-8) 0; }
+.stack-story[data-scrub] { height: calc(var(--story-screens) * 100svh); }
+.stack-story-pin { display: grid; gap: var(--space-4); justify-items: center; align-content: center; }
+.stack-story[data-scrub] .stack-story-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.stack-story-logo { width: min(100%, var(--story-logo)); --story-fold: 1; }
+.stack-story-svg { display: block; width: 100%; height: auto; color: var(--ink); }
+/* The fold's own keyframes, held still and set to the scroll: 1 is the name, 0 the block. */
+.stack-story[data-scrub] .stack-story-logo .logo-fold-svg,
+.stack-story[data-scrub] .stack-story-logo .logo-fold-svg .brand-rest,
+.stack-story[data-scrub] .stack-story-logo .logo-fold-svg .lockup-frame { animation-play-state: paused; animation-delay: calc(var(--story-fold) * -1 * var(--logo-fold)); }
+.stack-story-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: var(--space-2); width: min(100%, var(--measure-stack)); }
+.stack-story-layer {
+  display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--lc, var(--card)); box-shadow: 0 var(--layer-depth) 0 var(--le, var(--accent));
+}
+.stack-story-layer:nth-child(1) { --lc: var(--layer-1, color-mix(in srgb, var(--accent) 22%, var(--card))); --le: var(--layer-1-edge, var(--accent)); }
+.stack-story-layer:nth-child(2) { --lc: var(--layer-2, color-mix(in srgb, var(--label-ink) 22%, var(--card))); --le: var(--layer-2-edge, var(--label-ink)); }
+.stack-story-layer:nth-child(3) { --lc: var(--layer-3, color-mix(in srgb, var(--anna-red-text) 22%, var(--card))); --le: var(--layer-3-edge, var(--anna-red-text)); }
+.stack-story-layer:nth-child(4) { --lc: var(--layer-4, color-mix(in srgb, var(--muted) 22%, var(--card))); --le: var(--layer-4-edge, var(--muted)); }
+.stack-story-layer:nth-child(5) { --lc: var(--layer-5, var(--card)); --le: var(--layer-5-edge, var(--line)); }
+.stack-story-name { font-weight: var(--weight-semibold); color: var(--ink); }
+.stack-story-line { color: var(--ink); font-size: var(--text-sm); }
