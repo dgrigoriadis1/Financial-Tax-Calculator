@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (dynamic phones on the website, 3.97)
+- **Done, by role:** Builder made the opening's phone start tilted 3° on phones and settle flat as you scroll the first screen away; on a computer, where the intro has no phone (Dimitri, Dec 22), the stack starts at 6° and settles the same way (design step 20). It follows the scroll exactly and is flat with Reduce motion. The logo, slogan and Start stay clear. Tester added unit tests.
+- **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (Saskatchewan land titles fees at closing, 3.96)
 - **Done, by role:** Builder added Saskatchewan to the closing card on Try a new place. Saskatchewan has no tax on buying a home, so the card shows ISC's fees: 0.4% of the value to transfer the title, and a fee by the mortgage's amount ($250 for a mortgage from $250,000 to $500,000). A $350,000 home with 20% down comes to $1,650. Data steward read ISC's land titles fee table (May 2024 edition, the one ISC publishes) Dec 24. Tester added unit tests.
 - **Next:** Newfoundland and Labrador's registration fees; P.E.I. once its page reads without a bot check; dynamic phones on the website once Design picks the tilt for phones.

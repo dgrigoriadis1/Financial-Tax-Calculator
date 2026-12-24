@@ -1,13 +1,17 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense, use, useRef } from "react";
 import { NameLockupSvg } from "@/components/BrandMark";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { screenFor } from "@/lib/opening/footage";
 import type { SampleFigures } from "@/lib/opening/sample";
 import { formatMoney } from "@/lib/ui/money";
+import { useScrollSettle } from "@/lib/ui/settle";
 import { useOpeningCut } from "./OpeningStage";
+
+/** The phone's starting tilt in degrees (design step 20: 3° on phones, so the logo, slogan and Start stay clear). */
+export const PHONE_TILT = 3;
 
 type Copy = Dictionary["opening"];
 const fill = (text: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -38,11 +42,14 @@ export function OpeningPhone({ o, locale, base, full }: { o: Copy; locale: Local
   const { cut } = useOpeningCut();
   const screen = screenFor(cut);
   const money = (n: number) => formatMoney(n, locale);
+  // Design step 20: the phone starts tilted and settles flat as you scroll (lib/ui/settle.ts).
+  const device = useRef<HTMLDivElement>(null);
+  useScrollSettle(device, PHONE_TILT);
   return (
     <div className="opening-art">
       <span className="opening-logo" aria-hidden="true"><NameLockupSvg className="opening-logo-svg logo-fold-svg" /></span>
       {/* The phone shows the app's own screens for the sample person; decoration, so the words after it carry the meaning. */}
-      <div className="opening-device" aria-hidden="true" data-screen={screen}>
+      <div className="opening-device" ref={device} aria-hidden="true" data-screen={screen}>
         <div className="opening-screen">
           <p className="opening-screen-tag">{o.sample}</p>
           <div className="opening-screen-page" data-page="payday">
