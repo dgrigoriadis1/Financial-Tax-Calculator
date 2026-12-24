@@ -132,7 +132,7 @@ Found while porting the original calculator. The port keeps the original behavio
 - **Needs from Dimitri:** nothing.
 
 ### 2026-12-24 (Motion added; figures count to their new value, 3.93)
-- **Done, by role:** Builder added Motion (MIT, pinned at 15.0.3) after Dimitri's "Add Motion" on Dec 24. On Home's stack cards and every headline figure, a changed amount now counts from the old value to the new one once, in 250 ms; nothing moves on first paint or with Reduce motion, and screen readers get only the final figure. The rainy-day card's thin bar eases to its new length. Back end and security checked the package: MIT, no known vulnerabilities, one dependency of its own (framer-motion, same version). Tester added unit tests.
+- **Done, by role:** Builder added Motion (MIT, pinned at 15.0.3) after Dimitri's "Add Motion" on Dec 24. On Home's stack cards, a changed amount now counts from the old value to the new one once, in 250 ms; nothing moves on first paint or with Reduce motion, and screen readers get only the final figure. The rainy-day card's thin bar eases to its new length. Back end and security checked the package: MIT, no known vulnerabilities, one dependency of its own (framer-motion, same version). Calculators keep showing a new figure at once, so typing never sets numbers rolling. Tester added unit tests.
 - **Next:** the pull-down on Home that re-syncs the profile and squeezes the stack while it runs (design step 19, moment 4), then the website's scroll story.
 - **Resources used:** GitHub CI, one npm package. No cost.
 - **Needs from Dimitri:** nothing.
