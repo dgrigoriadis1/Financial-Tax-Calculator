@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (Motion added; figures count to their new value, 3.93)
+- **Done, by role:** Builder added Motion (MIT, pinned at 15.0.3) after Dimitri's "Add Motion" on Dec 24. On Home's stack cards and every headline figure, a changed amount now counts from the old value to the new one once, in 250 ms; nothing moves on first paint or with Reduce motion, and screen readers get only the final figure. The rainy-day card's thin bar eases to its new length. Back end and security checked the package: MIT, no known vulnerabilities, one dependency of its own (framer-motion, same version). Tester added unit tests.
+- **Next:** the pull-down on Home that re-syncs the profile and squeezes the stack while it runs (design step 19, moment 4), then the website's scroll story.
+- **Resources used:** GitHub CI, one npm package. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (scroll and movement, first part, 3.92)
 - **Done, by role:** Builder started design step 19 from Dimitri's Dec 24 reel (the stack is what moves), with no new package: the Home stack's layers now drop into place bottom first, 60 ms apart, with a small settle, once a visit; on a phone the floating pill tucks below the screen while you scroll down and comes back when you scroll up, on focus or on a new page. Both are off with Reduce motion. Tester added unit and browser tests. The big title shrinking as you scroll is left out: it needs scroll-linked animation, which the no-slop rules ban (sign 19), and the title already folds into the top bar.
 - **Next:** step 19's other moments once Design confirms them: a layer growing or shrinking when its number changes, the pull-down squeeze on Home, and the website's scroll story.
