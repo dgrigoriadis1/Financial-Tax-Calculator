@@ -17,6 +17,6 @@ Source: https://github.com/Vincentwei1021/video-shotcraft, commit 91678a4 (Dec 2
 - Zero AI-slop tolerance: `.claude/skills/unslop/references/signs-20.md` applies to every frame, caption and transition. No glows, no mono labels, no numbered captions, Manrope only.
 - The stack is the focal point of every ad; the phone is not centred (Dimitri, Dec 23, 2026).
 - Music: only the bundled Mixkit tracks in the source's `assets/audio/bgm/` (Mixkit free licence), and check each track's licence page before an ad goes out. `bgm-tech-house.mp3` has no traceable source, so don't use it.
-- Sound effects: the skill searches Freesound, which needs an account and an API key. Don't make one; ask Dimitri first.
+- Sound effects: Dimitri said yes on Dec 24, 2026. Use Mixkit's free sound effects (https://mixkit.co/free-sound-effects/, Sound Effects Free License: allowed in online ads and social video, no account). List each effect's name and page in the video's credits file. Keep the sound files in the Video workspace, never in this repo (the licence bars passing them on as raw files or in a template). Freesound is not used: it needs an account and a private key that agents can't handle.
 - Never publish, upload or schedule a post anywhere, and don't submit to the author's showcase. Rendered files go to Dimitri for review.
 - Remotion's licence: free for individuals and companies of up to 3 people. If Anna grows past that, a company licence is needed: tell Dimitri before then.
