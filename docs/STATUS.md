@@ -124,6 +124,9 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (moving goal for a purchase, 3.88)
+- **Done, by role:** Builder made "Plan the move" on the buy tab fill the goal's boxes from the closing card: down payment, the tax on buying, the sales tax on mortgage insurance and any notary and inspection quotes, followed by the usual moving costs. Renting still fills the first month's rent. The Excel download adds the two quotes. Tester added a unit test.
+
 ### 2026-12-24 (Video Shotcraft skill, 3.88)
 - **Done, by role:** Scout ran the weekly R&R search; Dimitri picked Video Shotcraft (Apache 2.0) for the stack ads and MVP videos. Its skill text is in `.claude/skills/video-shotcraft/` with Anna's rules in `ANNA.md` (real screens only, zero slop, no publishing, no Freesound account, Remotion free up to 3 people). Left out the social-posting and JianYing files. Nothing added to the app.
 

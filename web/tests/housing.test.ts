@@ -125,6 +125,13 @@ describe("the moving-out goal", () => {
     expect(move.date).toBe("2027-07");
     expect(planMove(goals, ctx)).toBe(goals);
   });
+  it("buying fills the cash at closing into the boxes", () => {
+    const buyLabels = { ...labels, downPayment: "Down payment", transferTax: "Tax on buying", insuranceTax: "Insurance tax", legal: "Notary", inspection: "Inspection" };
+    const goals = planMove([], { ...ctx, labels: buyLabels, firstRent: 0, buy: { downPayment: 45_000, transferTax: 4_815, insuranceTax: 1_129.95, legal: 1_800, inspection: 600 } })!;
+    const move = findMove(goals)!;
+    expect(move.costs!.map((c) => c.name)).toEqual(["Down payment", "Tax on buying", "Insurance tax", "Notary", "Inspection", "Truck", "Furniture", "Kitchen", "Setup"]);
+    expect(move.target).toBe(45_000 + 4_815 + 1_130 + 1_800 + 600);
+  });
   it("keeps the boxes in the profile, and the goal costs their total", () => {
     const [g] = parseGoals([{ id: "m1", name: "Moving out", kind: "move", target: 5, saved: 0, date: "2027-07", pace: "around", costs: [{ id: "c1", name: "Truck", amount: 400 }, { id: "c2", name: "Furniture", amount: 1250.5 }, { bad: true }] }]);
     expect(g.costs).toHaveLength(2);

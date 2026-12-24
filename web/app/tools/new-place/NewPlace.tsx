@@ -68,6 +68,9 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
       labels: p.moveCosts,
       firstRent: place.mode === "rent" ? (place.rent > 0 ? place.rent : (lookup.average ?? 0)) : 0,
       newId,
+      ...(place.mode === "buy"
+        ? { buy: { downPayment: place.down, transferTax: closing.transferDue ?? 0, insuranceTax: closing.premiumTax, legal: place.legalFee, inspection: place.inspection } }
+        : {}),
     });
     if (goals) update({ goals });
   };
