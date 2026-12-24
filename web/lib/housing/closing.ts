@@ -24,6 +24,7 @@ export const CLOSING_SOURCES = {
   newBrunswick: "https://laws.gnb.ca/en/document/cs/R-2.1",
   halifax: "https://www.halifax.ca/home-property/property-taxes/taxes-halifax",
   alberta: "https://www.alberta.ca/system/files/sartr-land-titles-and-surveys-common-documents-fee-schedule.pdf",
+  saskatchewan: "https://www.saskregistries.ca/hubfs/Fees/Documents/Land-Title-Fees-Table-05-2024.pdf",
   bcFirstTime: "https://www2.gov.bc.ca/gov/content/taxes/property-taxes/property-transfer-tax/exemptions/first-time-home-buyers/current-amount",
   federalCredit: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31270-home-buyers-amount.html",
   quebecCredit: "https://www.revenuquebec.ca/en/citizens/tax-credits/home-buyers-tax-credit/",
@@ -101,6 +102,27 @@ export function albertaTitleFee(amount: number): number {
   return f.base + f.per * Math.ceil(amount / f.step);
 }
 
+/** Saskatchewan has no transfer tax; ISC charges 0.4% of the title's value to transfer it (free to $500, $25 to $6,300). */
+export const SASK_TRANSFER = { freeTo: 500, flatTo: 6_300, flat: 25, rate: 0.004 } as const;
+/** ISC's mortgage registration fee by the mortgage's amount, for the first four titles: [up to, fee]. */
+export const SASK_MORTGAGE: ReadonlyArray<readonly [number, number]> = [
+  [249_999.99, 180],
+  [500_000, 250],
+  [750_000, 500],
+  [1_000_000, 750],
+  [Infinity, 1_000],
+];
+export function saskTransferFee(value: number): number {
+  const f = SASK_TRANSFER;
+  if (value <= f.freeTo) return 0;
+  if (value <= f.flatTo) return f.flat;
+  return cents(value * f.rate);
+}
+export function saskMortgageFee(amount: number): number {
+  if (amount <= 0) return 0;
+  return SASK_MORTGAGE.find(([top]) => amount <= top)![1];
+}
+
 /** Ontario's first-time buyer refund: at most $4,000 (no tax on the first $368,000). */
 export const ONTARIO_REFUND_MAX = 4_000;
 /** B.C.'s first-time buyers' exemption from April 1, 2024: all of it to $500,000, $8,000 to $835,000, then less until $860,000. */
@@ -126,7 +148,7 @@ export function byBands(amount: number, bands: Bands): number {
   return cents(total);
 }
 
-export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc" | "manitoba" | "newBrunswick" | "halifax" | "alberta";
+export type TransferRegion = "montreal" | "quebec" | "ontario" | "toronto" | "bc" | "manitoba" | "newBrunswick" | "halifax" | "alberta" | "saskatchewan";
 
 export interface ClosingCosts {
   /** Which rules apply; null when Anna doesn't have them yet for this province. */
@@ -159,6 +181,7 @@ export function regionFor(province: ProvinceCode, cityId: string): TransferRegio
   if (province === "NB") return "newBrunswick";
   if (province === "NS" && cityId === "halifax") return "halifax";
   if (province === "AB") return "alberta";
+  if (province === "SK") return "saskatchewan";
   return null;
 }
 
@@ -181,6 +204,8 @@ function transferFor(region: TransferRegion, price: number): number {
       return cents(price * HALIFAX_RATE);
     case "alberta":
       return albertaTitleFee(price);
+    case "saskatchewan":
+      return saskTransferFee(price);
   }
 }
 
@@ -205,7 +230,7 @@ function reliefFor(region: TransferRegion, price: number, tax: number): number {
 export function closingCosts({ price, down, province, cityId, firstTime, quotes = 0, premium = 0 }: { price: number; down: number; province: ProvinceCode; cityId: string; firstTime: boolean; quotes?: number; premium?: number }): ClosingCosts {
   const region = regionFor(province, cityId);
   const loan = Math.max(0, price - down) + Math.max(0, premium);
-  const mortgageFee = region === "alberta" && price > 0 ? albertaTitleFee(loan) : 0;
+  const mortgageFee = price <= 0 ? 0 : region === "alberta" ? albertaTitleFee(loan) : region === "saskatchewan" ? saskMortgageFee(loan) : 0;
   const transferTax = region && price > 0 ? transferFor(region, price) + mortgageFee : region ? 0 : null;
   const firstTimeRelief = firstTime && region && transferTax ? reliefFor(region, price, transferTax) : 0;
   const cityTax = region === "toronto" && price > 0 ? byBands(price, TORONTO_MLTT) : 0;

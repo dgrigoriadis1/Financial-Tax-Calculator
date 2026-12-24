@@ -33,6 +33,7 @@ figure with no official source is a defect.
 | Toronto municipal land transfer tax and first-time rebate (read Dec 23, 2026) | City of Toronto, MLTT page (modified Dec 22, 2026): https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/ |
 | Manitoba land transfer tax, New Brunswick real property transfer tax, Halifax deed transfer tax (read Dec 24, 2026) | https://www.gov.mb.ca/finance/other/landtransfertax.html ; https://laws.gnb.ca/en/document/cs/R-2.1 (consolidated to Jan 1, 2024) ; https://www.halifax.ca/home-property/property-taxes/taxes-halifax |
 | Alberta land titles fees: transfer of land and mortgage, $50 + $5 per $5,000 (read Dec 24, 2026; same from Jan 1, 2027) | https://www.alberta.ca/system/files/sartr-land-titles-and-surveys-common-documents-fee-schedule.pdf ; Land Titles Act, RSA 2000, c L-4, "for each $5000 or portion thereof" (https://www.canlii.org/en/ab/laws/stat/rsa-2000-c-l-4/) |
+| Saskatchewan land titles fees (ISC): title transfer 0.4% of value over $6,300; mortgage registration $180 to $1,000 by amount (table dated May 2024, read Dec 24, 2026) | https://www.saskregistries.ca/hubfs/Fees/Documents/Land-Title-Fees-Table-05-2024.pdf |
 
 Credit cards: only the issuer's own product page for that card (fees, income requirement, earn rates and caps, welcome offer and its end date, perks, foreign transaction fee), never comparison or affiliate sites. Reward program values are Anna's documented estimates.
 
