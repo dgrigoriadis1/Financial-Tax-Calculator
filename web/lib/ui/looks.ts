@@ -10,9 +10,13 @@
  */
 import { logoInkFor } from "./brand";
 
-export const MAIN_LOOK_IDS = ["glass", "ice", "classic", "liquid", "night", "ember"] as const;
-/** Optional playful skins (design direction, Dec 19): Montreal Transit, Matchday, Arcade, Downtown Skyscraper. */
-export const FUN_LOOK_IDS = ["transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane", "garden"] as const;
+/** One Anna, five looks (design step 22): Glass, Ice, Liquid, Night and Ember. */
+export const MAIN_LOOK_IDS = ["glass", "ice", "liquid", "night", "ember"] as const;
+/**
+ * Optional extras (design direction, Dec 19): the fun themes, and Classic, kept with its notices in grey
+ * (Design's answers, Dec 25).
+ */
+export const FUN_LOOK_IDS = ["classic", "transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane", "garden"] as const;
 export const LOOK_IDS = [...MAIN_LOOK_IDS, ...FUN_LOOK_IDS] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 export const DEFAULT_LOOK: LookId = "glass";
@@ -28,9 +32,11 @@ export const DEVICE_STORAGE_KEY = "anna-look-device";
 
 /** Each look's partner in the other mode, used when the look follows the device. */
 export const LOOK_PARTNER: Record<LookId, LookId> = {
-  glass: "night", night: "glass", ice: "liquid", liquid: "ice", classic: "ember", ember: "classic",
-  // A fun theme is one look, so it stays as it is.
-  transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
+  glass: "night", night: "glass", ice: "liquid", liquid: "ice",
+  // Five looks, three of them dark: Ember follows a light device to Glass, which pairs back with Night.
+  ember: "glass",
+  // A fun theme or extra is one look, so it stays as it is.
+  classic: "classic", transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
   hockey: "hockey", library: "library", spree: "spree", cabane: "cabane", garden: "garden",
 };
 
@@ -179,7 +185,7 @@ export const BG = {
   ice: "linear-gradient(0deg, rgba(180,150,255,0.192) 0%, transparent 38%), #EEF2F8",
   liquid: "linear-gradient(0deg, rgba(60,140,255,0.24) 0%, transparent 38%)",
   night: "linear-gradient(0deg, rgba(80,210,220,0.24) 0%, transparent 38%), #101014",
-  ember: "linear-gradient(0deg, rgba(255,140,40,0.24) 0%, transparent 38%)",
+  ember: "linear-gradient(0deg, rgba(220,45,80,0.24) 0%, transparent 38%)",
   transit: "url('/looks/paint-transit.webp') center top / max(100%, 1000px) auto no-repeat",
   matchday: "url('/looks/paint-matchday.webp') center top / max(100%, 1000px) auto no-repeat",
   arcade: "url('/looks/paint-arcade.webp') center top / max(100%, 1000px) auto no-repeat",
@@ -201,7 +207,7 @@ export const WASH = {
   ice: "linear-gradient(180deg, rgba(120,170,255,0.24) 0%, transparent 42%)",
   liquid: "linear-gradient(180deg, rgba(255,95,160,0.3) 0%, transparent 42%)",
   night: "linear-gradient(180deg, rgba(150,130,255,0.3) 0%, transparent 42%)",
-  ember: "linear-gradient(180deg, rgba(220,45,80,0.3) 0%, transparent 42%)",
+  ember: "linear-gradient(180deg, rgba(255,140,40,0.3) 0%, transparent 42%)",
   garden: "linear-gradient(180deg, rgba(95,70,50,0.24) 0%, transparent 42%)",
 } as const;
 
@@ -273,7 +279,8 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   ember: {
     dark: true, base: "#1C0F0A",
-    pageBg: `${BG.ember}, linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)`,
+    // Glass Ember (Dimitri, Dec 19; Design's answers, Dec 25): orange from the top, red from the bottom, on #110907.
+    pageBg: `${BG.ember}, linear-gradient(160deg, #1C0F0A 0%, #110907 100%)`,
     pageWash: WASH.ember,
     card: "#2C1A12", ink: "#FFF4EC", muted: "#E6CDBE", accent: "#FFB25A", accentSoft: "#FFC47F", line: "#4A2E20", fieldBg: "#22130D", fieldBorder: "#A07A62",
     headerBg: "#2C1A12", headerInk: "#FFF4EC", logo: "#FF8F7A", headerHover: "#FFB25A", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2416", noticeLine: "#6A4428",
@@ -291,7 +298,8 @@ export const LOOKS: Record<LookId, LookTokens> = {
   // Design step 15: Matchday is the dark pitch at dusk, the painting over the mown stripes (backgrounds.json).
   matchday: {
     dark: true, base: "#0E2F22",
-    pageBg: `${BG.matchday}, repeating-linear-gradient(90deg, #0E2F22 0px, #0E2F22 120px, #0C2A1E 120px, #0C2A1E 240px)`,
+    // Its painting only: no stripes (Dimitri, Dec 22; Design's answers, Dec 25).
+    pageBg: `${BG.matchday}, #0E2F22`,
     card: "#0F3324", ink: "#F4F1E6", muted: "#C4CDB8", accent: "#FFC233", accentSoft: "#FFD266", line: "#2E6049", fieldBg: "#0C2A1E", fieldBorder: "#8FA89A",
     headerBg: "#08140F", headerInk: "#F4F1E6", logo: "#FF8F7A", headerHover: "#FFC233", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#1E3A2A", noticeLine: "#4A7A5E",
     onAccent: "#1A1300", good: "#9BE08A", sheet: "#154230",
