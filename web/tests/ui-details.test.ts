@@ -413,7 +413,7 @@ describe("row 9: stacks grow into their pages", () => {
 
   it("the stack and the new page share one transition name, and Home's stacks row starts it", () => {
     expect(css).toMatch(/\.stack\[data-vt="from"\], html\[data-vt="into"\] #main \{ view-transition-name: anna-stack; \}/);
-    expect(css).toMatch(/::view-transition-group\(anna-stack\) \{ animation-duration: var\(--dur-sheet\); animation-timing-function: var\(--ease\); \}/);
+    expect(css).toMatch(/::view-transition-group\(anna-stack\) \{ animation-duration: var\(--dur-move\); animation-timing-function: var\(--ease-move\); \}/);
     expect(read("app/dashboard/DashboardView.tsx")).toMatch(/onClickCapture=\{growIntoPage\}/);
     expect(read("app/layout.tsx")).toMatch(/<main id="main"/);
   });

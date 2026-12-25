@@ -210,7 +210,7 @@ function funLook(d: { base: string; bg: string; wash?: string; ink: string; mute
   return {
     dark: false, base: d.base, pageBg: d.bg, pageWash: d.wash, card: "#FFFFFF", ink: d.ink, muted: d.muted, accent: d.accent, accentSoft: d.ink, line: d.line,
     fieldBg: "#FFFFFF", fieldBorder: "#767676", headerBg: "#FFFFFF", headerInk: d.ink, logo: "#B5513C", headerHover: d.accent,
-    warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4", onAccent: "#FFFFFF", good: "#2E6B3C",
+    warn: "#9C4330", gold: "#76591A", noticeBg: "#EFEEF4", noticeLine: "#D2D2D9", onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: d.surface, cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
     barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)", sheet: "#FFFFFF", headerGlass: "rgba(255,255,255,0.88)", radius: 18,
     // The design's layer colours, made see-through over the page just enough for the text to read (as every look's stack).
@@ -222,14 +222,14 @@ export const LOOKS: Record<LookId, LookTokens> = {
   classic: {
     dark: false, base: "#F4F4F6", card: "#FFFFFF", ink: "#1f2420", muted: "#5d6660", accent: "#1b3a2d", accentSoft: "#2c5442",
     line: "#E3E3E8", fieldBg: "#ffffff", fieldBorder: "#858a83", headerBg: "#1b3a2d", headerInk: "#F4F4F6", logo: "#c4634f",
-    headerHover: "#c9a24d", warn: "#a84f3c", gold: "#866722", noticeBg: "#fff6e6", noticeLine: "#ecd9ae",
+    headerHover: "#c9a24d", warn: "#a84f3c", gold: "#866722", noticeBg: "#EEF0F3", noticeLine: "#D7DBE0",
     ...stackLayers(["#1B3A2D", "#C9A24D", "#C4634F", "#8FA89A", "#FFFFFF"], "#F4F4F6", false, "#1f2420"),
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
     dark: false, base: "#ECEBF0", pageBg: BG.glass, pageWash: WASH.glass, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
     accent: "#141414", accentSoft: "#38363F", line: "#D2D2D9", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
-    logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
+    logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#EFEEF4", noticeLine: "#D2D2D9",
     onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: "rgba(255,255,255,0.62)", cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
     barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)", sheet: "#F6F5F9", headerGlass: "rgba(255,255,255,0.88)", radius: 18,
@@ -242,7 +242,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   ice: {
     dark: false, base: "#EEF2F8", pageBg: BG.ice, pageWash: WASH.ice,
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
-    headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
+    headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#E6EEF9", noticeLine: "#C9D7EC",
     headerGlass: "rgba(255,255,255,0.88)",
     ...stackLayers(["#BFD7FF", "#A6E3F5", "#D2E9FF", "#9CC3FF", "#FFFFFF"], "#EEF2F8", false, "#0B2545"),
   },
@@ -285,7 +285,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
     dark: false, base: "#F4F5F7",
     pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, " + `${BG.transit}, #F4F5F7`,
     card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#E1E2E7", fieldBg: "#FFFFFF", fieldBorder: "#767676",
-    headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
+    headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#EEF0F3", noticeLine: "#D7DAE0",
     ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false, "#1A1A1A"),
   },
   // Design step 15: Matchday is the dark pitch at dusk, the painting over the mown stripes (backgrounds.json).

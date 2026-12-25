@@ -33,7 +33,9 @@ describe("row 6: a new or pinned stack shrinks toward the Home tab", () => {
 describe("row 7: the page pushes back under a sheet", () => {
   it("scales the page slightly and dims it, and with Reduce motion only dims", () => {
     expect(css).toMatch(/html\[data-sheet-open\] #main \{ scale: var\(--behind-scale\); border-radius: var\(--radius-behind\);/);
-    expect(css).toMatch(/--behind-scale: 0\.94;/);
+    // Design step 22 (Dec 25): 0.96 and an 8% dim.
+    expect(css).toMatch(/--behind-scale: 0\.96;/);
+    expect(css).toMatch(/--behind-scrim: rgb\(20 20 20 \/ 0\.08\);/);
     expect(css).toMatch(/html\[data-sheet-open\] body::after \{ opacity: 1;/);
     const reduce = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduce).toMatch(/html\[data-sheet-open\] #main \{ scale: none;/);
