@@ -13,6 +13,7 @@ import type { ProvinceCode } from "../tax/provinces";
 import { mortgage, POSTED_FIVE_YEAR, type MortgageResult } from "./mortgage";
 import type { NewPlace } from "./placeSchema";
 import { closingCosts, type ClosingCosts } from "./closing";
+import { monthlyAverage, type InsuranceTenure } from "./insurance";
 import { DEFAULT_CITY, findCity, RENT_CITIES, type RentCity } from "./rents";
 
 export * from "./placeSchema";
@@ -54,10 +55,22 @@ export function placeClosing(p: NewPlace, province: ProvinceCode): ClosingCosts 
 /** What owning adds a month beside the mortgage: condo fees and a twelfth of the property tax. */
 export const ownCosts = (p: NewPlace): number => Math.round((p.condoFees + p.propertyTax / 12) * 100) / 100;
 
-/** The monthly housing cost of the place tried: the rent typed or the average, or the mortgage payment plus condo fees and property tax. */
+/** Which Statistics Canada average fits the place tried: a renter, or an owner with or without a mortgage. */
+export const insuranceTenure = (p: NewPlace): InsuranceTenure =>
+  p.mode === "rent" ? "renter" : placeMortgage(p).mortgage > 0 ? "ownerWithMortgage" : "ownerNoMortgage";
+
+/** Home or tenant insurance a month: the person's own figure when they typed one, else the Canadian average for the place tried. */
+export const placeInsurance = (p: NewPlace): number => (p.insurance !== null ? p.insurance : monthlyAverage(insuranceTenure(p)));
+
+/**
+ * The monthly housing cost of the place tried: the rent typed or the average, or the mortgage
+ * payment plus condo fees and property tax; either way with home or tenant insurance added. A rent
+ * with no figure stays 0, so the budget isn't shown insurance alone.
+ */
 export function newHousing(p: NewPlace, province: ProvinceCode): number {
-  if (p.mode === "buy") return Math.round((placeMortgage(p).payment + ownCosts(p)) * 100) / 100;
-  return p.rent > 0 ? p.rent : (rentFor(p, province).average ?? 0);
+  if (p.mode === "buy") return Math.round((placeMortgage(p).payment + ownCosts(p) + placeInsurance(p)) * 100) / 100;
+  const rent = p.rent > 0 ? p.rent : (rentFor(p, province).average ?? 0);
+  return rent > 0 ? Math.round((rent + placeInsurance(p)) * 100) / 100 : 0;
 }
 
 export interface BudgetCompare {

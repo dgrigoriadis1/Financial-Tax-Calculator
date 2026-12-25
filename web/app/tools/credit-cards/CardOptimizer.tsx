@@ -200,6 +200,11 @@ export function CardOptimizer({ t, locale, cards }: { t: Dictionary; locale: Loc
                     ))}
                   </ul>
                 )}
+                {card.nextFee && (
+                  <p className="muted">
+                    {fill(t.cards.nextFee, { issuer: card.issuer, amount: money(card.nextFee.amount), date: humanDate(card.nextFee.from, locale, { relative: false, withYear: true }) })}
+                  </p>
+                )}
                 {card.stale && <p className="notice">{t.cards.staleNote}</p>}
                 <p className="muted">
                   {t.cards.checkedOn} {humanDate(card.checkedOn, locale, { relative: false })}

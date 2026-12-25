@@ -109,6 +109,8 @@ test("try a new place: CMHC's average rent, the mortgage the Canadian way, and t
   await expect(page.getByTestId("place-average")).toContainText("$1,223");
   await page.getByLabel(p.zone).selectOption("Hochelaga-Maisonneuve");
   await expect(page.getByTestId("place-average")).toContainText("$1,180");
+  // Tenant insurance starts from Statistics Canada's 2023 average ($295 a year, $25 a month) and counts in the month.
+  await expect(page.getByTestId("place-rent-total")).toContainText("$1,205");
   await page.getByTestId("place-plan-move").click();
   const total = page.locator('[data-testid^="goal-costs-total-"]');
   await expect(total).toContainText("$1,180");
@@ -121,6 +123,8 @@ test("try a new place: CMHC's average rent, the mortgage the Canadian way, and t
   await page.getByLabel(p.years).selectOption("25");
   await expect(page.getByTestId("place-payment")).toContainText("$2,379");
   await expect(page.getByTestId("place-payment")).toContainText("$12,555");
+  // With a mortgage, the owners' average is $1,595 a year: $133 a month on top of the payment.
+  await expect(page.getByTestId("place-own-costs")).toContainText("$133");
   // Idea 52: the welcome tax by Montréal's 2027 brackets, and the credits for a first home.
   await expect(page.getByTestId("place-transfer")).toContainText("$4,815");
   await expect(page.getByTestId("place-premium-tax")).toContainText("$1,130");
@@ -162,6 +166,22 @@ test("net worth: what you own less what you owe, with the fee check", async ({ p
   await page.getByRole("button", { name: w.pastAdd }).click();
   await expect(page.getByText(/\+\$20,000 since/)).toBeVisible();
   await expect(page.getByRole("img", { name: w.historyLabel })).toBeVisible();
+  await expectNoAxeProblems(page);
+});
+
+test("accounts by bank: CIBC balances show the tier they reach and a TD plan can be ticked", async ({ page }) => {
+  const w = t.worth;
+  await page.goto("/net-worth");
+  await page.getByRole("button", { name: w.addAsset }).click();
+  await page.getByLabel(w.value).fill("45000");
+  await page.getByRole("combobox", { name: w.bank }).selectOption("cibc");
+  await expect(page.getByRole("heading", { name: w.byBankHeading })).toBeVisible();
+  await expect(page.getByText(w.tierLine.replace("{amount}", "$45,000").replace("{level}", "2"))).toBeVisible();
+  await expect(page.getByText(w.tierNext.replace("{next}", "3").replace("{min}", "$100,000").replace("{gap}", "$55,000"), { exact: false })).toBeVisible();
+  await page.getByRole("combobox", { name: w.bank }).selectOption("td");
+  const plan = page.getByRole("checkbox", { name: /TD All-Inclusive Banking Plan/ });
+  await plan.check();
+  await expect(plan).toBeChecked();
   await expectNoAxeProblems(page);
 });
 
@@ -461,7 +481,7 @@ test("match my device: a light look swaps to its dark partner when the device go
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/profile");
   await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
-  await page.getByLabel(l.device).check();
+  await page.getByRole("switch", { name: l.device, exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-look", "night");
   await expectNoAxeProblems(page);
   await page.emulateMedia({ colorScheme: "light" });
@@ -471,7 +491,7 @@ test("match my device: a light look swaps to its dark partner when the device go
   await expect(page.locator("html")).toHaveAttribute("data-look", "night");
   await page.goto("/profile");
   await expect(page.getByRole("radio", { name: new RegExp(l.names.glass) })).toBeChecked();
-  await page.getByLabel(l.device).uncheck();
+  await page.getByRole("switch", { name: l.device, exact: true }).uncheck();
   await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
 });
 
@@ -535,7 +555,7 @@ test("style: Tactile and Compact view can be picked and are remembered; the FAQ 
   const html = page.locator("html");
   await page.getByRole("radio", { name: l.styles.tactile }).check();
   await expect(html).toHaveAttribute("data-style", "tactile");
-  await page.getByRole("checkbox", { name: l.compact }).check();
+  await page.getByRole("switch", { name: l.compact, exact: true }).check();
   await expect(html).toHaveAttribute("data-density", "compact");
   await expect.poll(() => page.locator("body").evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
   await expectNoAxeProblems(page);
@@ -546,7 +566,7 @@ test("style: Tactile and Compact view can be picked and are remembered; the FAQ 
   expect(await faq.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(680);
   expect(await faq.locator("h1").evaluate((el) => getComputedStyle(el).fontSize)).toBe("56px");
   await page.goto("/profile");
-  await page.getByRole("checkbox", { name: l.compact }).uncheck();
+  await page.getByRole("switch", { name: l.compact, exact: true }).uncheck();
   await expect(html).not.toHaveAttribute("data-density", "compact");
   await page.getByRole("radio", { name: l.styles.soft }).check();
 });

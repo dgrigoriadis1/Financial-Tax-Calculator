@@ -52,7 +52,7 @@ const decl = (t: string, prop: string) => new RegExp(`^${prop}\\s*:`).test(t);
 const valueOf = (t: string) => t.slice(t.indexOf(":") + 1).trim();
 
 describe("app CSS uses the design tokens", () => {
-  it("has the token block, with the design team's scales (hand-off tokens.css, Dec 21, 2026)", () => {
+  it("has the token block, with the design team's scales (hand-off tokens.css, Dec 21, 2026; radius and motion from tokens-v2, Dec 25)", () => {
     const tokens = readFileSync(join(root, "app/globals.css"), "utf8").split(END)[0];
     expect(tokens).not.toBe(readFileSync(join(root, "app/globals.css"), "utf8"));
     for (const [name, value] of [
@@ -62,8 +62,8 @@ describe("app CSS uses the design tokens", () => {
       // Type: 12, 13, 15, 17, 20, 28, 40, 56, 72 px, in rem.
       ["text-xs", "0.75rem"], ["text-sm", "0.8125rem"], ["text-md", "0.9375rem"], ["text-lg", "1.0625rem"],
       ["text-h3", "1.25rem"], ["text-h2", "1.75rem"], ["text-h1", "2.5rem"], ["text-display", "3.5rem"], ["text-display-xl", "4.5rem"],
-      ["radius-sm", "8px"], ["radius-md", "14px"], ["radius-lg", "22px"],
-      ["dur-press", "120ms"], ["dur-move", "200ms"], ["dur-sheet", "250ms"], ["tap", "44px"],
+      ["radius-sm", "12px"], ["radius-md", "18px"], ["radius-lg", "28px"],
+      ["dur-press", "120ms"], ["dur-move", "240ms"], ["dur-sheet", "250ms"], ["tap", "44px"],
     ]) expect(tokens, `--${name}`).toMatch(new RegExp(`--${name}:\\s*${value.replace(".", "\\.")};`));
     for (const w of ["regular", "medium", "semibold", "bold", "heavy"]) expect(tokens).toMatch(new RegExp(`--weight-${w}:`));
   });

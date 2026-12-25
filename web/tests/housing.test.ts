@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { costsTotal, parseGoals } from "@/lib/goals/schema";
 import { minDownPayment, monthlyRate, mortgage, premiumRate, POSTED_FIVE_YEAR } from "@/lib/housing/mortgage";
-import { compareBudget, EMPTY_NEW_PLACE, findMove, newHousing, parseNewPlace, planMove, placeCity, rentFor } from "@/lib/housing/newPlace";
+import { HOME_INSURANCE, INSURANCE_CHECKED_ON, monthlyAverage } from "@/lib/housing/insurance";
+import { compareBudget, EMPTY_NEW_PLACE, findMove, insuranceTenure, newHousing, parseNewPlace, placeInsurance, planMove, placeCity, rentFor } from "@/lib/housing/newPlace";
 import { DEFAULT_CITY, findCity, RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
 import { EMPTY_PROFILE, parseProfile } from "@/lib/profile/schema";
 import { PROVINCE_CODES } from "@/lib/tax/provinces";
@@ -45,7 +46,7 @@ describe("buying: the mortgage, the Canadian way", () => {
   it("starts from the posted 5-year rate when the person hasn't typed one", () => {
     expect(POSTED_FIVE_YEAR.rate).toBe(5.39);
     const p = { ...EMPTY_NEW_PLACE, mode: "buy" as const };
-    expect(newHousing(p, "QC")).toBe(mortgage({ price: p.price, down: p.down, rate: 5.39, years: p.years }).payment);
+    expect(newHousing(p, "QC")).toBeCloseTo(mortgage({ price: p.price, down: p.down, rate: 5.39, years: p.years }).payment + 133, 2);
   });
 });
 
@@ -79,11 +80,11 @@ describe("renting: CMHC's average rents", () => {
   it("adds condo fees and a twelfth of the property tax to the mortgage when buying", () => {
     const p = { ...EMPTY_NEW_PLACE, mode: "buy" as const, rate: 4.79, condoFees: 300, propertyTax: 3600 };
     const pay = mortgage({ price: p.price, down: p.down, rate: 4.79, years: p.years }).payment;
-    expect(newHousing(p, "QC")).toBeCloseTo(pay + 600, 2);
+    expect(newHousing(p, "QC")).toBeCloseTo(pay + 600 + 133, 2);
     expect(parseNewPlace({ condoFees: -5, propertyTax: "x" })).toMatchObject({ condoFees: 0, propertyTax: 0 });
   });
   it("uses a rent the person typed in place of the average", () => {
-    expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", rent: 1500 }, "QC")).toBe(1500);
+    expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", rent: 1500 }, "QC")).toBe(1525);
   });
   it("has every size name for the chips", () => {
     expect(RENT_SIZES).toEqual(["studio", "b1", "b2", "b3"]);
@@ -106,9 +107,50 @@ describe("the new place in the one profile and the budget", () => {
     const c = compareBudget(profile, "2027-01-10");
     expect(c.pay).toBeGreaterThan(0);
     expect(c.nowHousing).toBe(900);
-    expect(c.newHousing).toBe(1223);
-    expect(c.leftNew).toBeCloseTo(c.leftNow - 323, 2);
+    expect(c.newHousing).toBe(1248); // CMHC's $1,223 plus $25 of tenant insurance
+    expect(c.leftNew).toBeCloseTo(c.leftNow - 348, 2);
     expect(c.newShare).toBeGreaterThan(c.nowShare!);
+  });
+});
+
+describe("home and tenant insurance: Statistics Canada's average as the starting line", () => {
+  it("holds the 2023 averages from table 11-10-0225-01, with the source and the date read", () => {
+    expect(HOME_INSURANCE.yearly).toEqual({ ownerWithMortgage: 1595, ownerNoMortgage: 1436, renter: 295 });
+    expect(HOME_INSURANCE.table).toBe("11-10-0225-01");
+    expect(HOME_INSURANCE.referenceYear).toBe(2023);
+    expect(HOME_INSURANCE.sourceUrl).toBe("https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1110022501");
+    expect(INSURANCE_CHECKED_ON).toBe("2026-12-25");
+  });
+  it("turns each into a month, to whole dollars", () => {
+    expect(monthlyAverage("renter")).toBe(25); // 295 / 12 = 24.58
+    expect(monthlyAverage("ownerWithMortgage")).toBe(133); // 1,595 / 12 = 132.92
+    expect(monthlyAverage("ownerNoMortgage")).toBe(120); // 1,436 / 12 = 119.67
+  });
+  it("uses the with-mortgage figure when the plan has a mortgage, the without-mortgage one when paid in full", () => {
+    const buy = { ...EMPTY_NEW_PLACE, mode: "buy" as const };
+    expect(insuranceTenure(EMPTY_NEW_PLACE)).toBe("renter");
+    expect(insuranceTenure(buy)).toBe("ownerWithMortgage");
+    expect(placeInsurance(buy)).toBe(133);
+    const cash = { ...buy, down: buy.price };
+    expect(insuranceTenure(cash)).toBe("ownerNoMortgage");
+    expect(placeInsurance(cash)).toBe(120);
+    expect(newHousing(cash, "QC")).toBe(120);
+  });
+  it("adds the line to the monthly total, and the person's own figure wins", () => {
+    expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", size: "b1" }, "QC")).toBe(1223 + 25);
+    expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", size: "b1", insurance: 40 }, "QC")).toBe(1263);
+    expect(newHousing({ ...EMPTY_NEW_PLACE, city: "montreal", size: "b1", insurance: 0 }, "QC")).toBe(1223);
+    const buy = { ...EMPTY_NEW_PLACE, mode: "buy" as const, rate: 4.79 };
+    const pay = mortgage({ price: buy.price, down: buy.down, rate: 4.79, years: buy.years }).payment;
+    expect(newHousing({ ...buy, insurance: 150 }, "QC")).toBeCloseTo(pay + 150, 2);
+  });
+  it("keeps the average until the person types a figure, and cleans what's stored", () => {
+    expect(EMPTY_NEW_PLACE.insurance).toBeNull();
+    expect(parseNewPlace({}).insurance).toBeNull();
+    expect(parseNewPlace({ insurance: 61.5 }).insurance).toBe(61.5);
+    expect(parseNewPlace({ insurance: 0 }).insurance).toBe(0);
+    expect(parseNewPlace({ insurance: -3 }).insurance).toBeNull();
+    expect(parseNewPlace({ insurance: "x" }).insurance).toBeNull();
   });
 });
 

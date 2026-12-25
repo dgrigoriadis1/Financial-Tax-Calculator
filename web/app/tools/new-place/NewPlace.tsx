@@ -9,9 +9,10 @@ import { monthlyShare, todayIso } from "@/lib/budget/engine";
 import { newId } from "@/lib/budget/schema";
 import { goalPlan } from "@/lib/goals/engine";
 import { MAX_GOALS, type Goal } from "@/lib/goals/schema";
+import { HOME_INSURANCE, monthlyAverage } from "@/lib/housing/insurance";
 import { CLOSING_CHECKED_ON, CLOSING_SOURCES, QUEBEC_ACCESS_MAX, hasFirstTimeRelief } from "@/lib/housing/closing";
 import { MAX_YEARS, MIN_YEARS, MORTGAGE_SOURCES, POSTED_FIVE_YEAR, PREMIUM_TAX_SOURCES, TERM_YEARS } from "@/lib/housing/mortgage";
-import { compareBudget, findMove, ownCosts, placeClosing, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
+import { compareBudget, findMove, insuranceTenure, ownCosts, placeClosing, placeInsurance, placeMortgage, placeRate, planMove, rentFor, type NewPlace as Place } from "@/lib/housing/newPlace";
 import { RENT_CITIES, RENT_SIZES, RENT_SURVEY } from "@/lib/housing/rents";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
 import { useProfile } from "@/lib/profile/ProfileProvider";
@@ -72,6 +73,46 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
     if (goals) update({ goals });
   };
   const movePlan = move ? goalPlan(move, today) : null;
+  // Home or tenant insurance: Statistics Canada's average to start, the person's own figure once they type one.
+  const tenure = insuranceTenure(place);
+  const insurance = placeInsurance(place);
+  const rentBase = place.rent > 0 ? place.rent : (lookup.average ?? 0);
+  const ownExtra = ownCosts(place) + insurance;
+  const insuranceInput = (label: string) => (
+    <label>
+      {label}
+      <input
+        id="place-insurance"
+        type="number"
+        inputMode="decimal"
+        min={0}
+        step={5}
+        value={place.insurance === null ? monthlyAverage(tenure) : place.insurance || ""}
+        placeholder="0"
+        onChange={(e) => set({ insurance: num(e.target.value) })}
+      />
+    </label>
+  );
+  const insuranceSource = (
+    <>
+      {place.insurance !== null && (
+        <p>
+          <button type="button" className="link-button in-page underline" onClick={() => set({ insurance: null })} data-testid="place-insurance-reset">
+            {p.insuranceReset}
+          </button>
+        </p>
+      )}
+      <p className="figure-source" data-testid="place-insurance-source">
+        {fill(p.insuranceSource, {
+          amount: money(monthlyAverage(tenure)),
+          yearly: money(HOME_INSURANCE.yearly[tenure]),
+          who: p.insuranceWho[tenure],
+          date: humanDate(HOME_INSURANCE.checkedOn, locale, { relative: false, withYear: true }),
+        })}{" "}
+        <a href={HOME_INSURANCE.sourceUrl}>{p.insuranceSourceLink}</a>
+      </p>
+    </>
+  );
   const tab = (mode: Place["mode"]) => (
     <button type="button" aria-pressed={place.mode === mode} onClick={() => set({ mode })} data-testid={`place-tab-${mode}`}>
       {p.modes[mode]}
@@ -134,8 +175,13 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               {p.ownRent}
               <input type="number" inputMode="decimal" min={0} step={25} value={place.rent || ""} onChange={(e) => set({ rent: num(e.target.value) })} />
             </label>
+            {insuranceInput(p.insuranceRent)}
           </div>
           <p className="muted"><RichText text={p.ownRentHint} /></p>
+          {rentBase > 0 && insurance > 0 && (
+            <p data-testid="place-rent-total">{fill(p.withInsurance, { insurance: money(insurance), total: money(rentBase + insurance) })}</p>
+          )}
+          {insuranceSource}
         </Card>
       ) : (
         <Card as="section" className="space-below" aria-labelledby="place-buy">
@@ -169,7 +215,9 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               {p.propertyTax}
               <input id="place-tax" type="number" inputMode="decimal" min={0} step={100} value={place.propertyTax || ""} onChange={(e) => set({ propertyTax: num(e.target.value) })} />
             </label>
+            {insuranceInput(p.insuranceBuy)}
           </div>
+          {insuranceSource}
           <label className="checkbox">
             <input id="place-first" type="checkbox" checked={place.firstTime} onChange={(e) => set({ firstTime: e.target.checked })} /> {p.firstTime}
           </label>
@@ -190,7 +238,7 @@ export function NewPlace({ t, locale }: { t: Dictionary; locale: Locale }) {
               )}
               <li>{fill(p.firstYear, { interest: money(loan.firstYear.interest), principal: money(loan.firstYear.principal) })}</li>
               <li>{fill(p.afterTerm, { years: String(TERM_YEARS), balance: money(loan.balanceAfterTerm) })}</li>
-              {ownCosts(place) > 0 && <li data-testid="place-own-costs">{fill(p.withOwnCosts, { extra: money(ownCosts(place)), total: money(loan.payment + ownCosts(place)) })}</li>}
+              {ownExtra > 0 && <li data-testid="place-own-costs">{fill(p.withOwnCosts, { extra: money(ownExtra), total: money(loan.payment + ownExtra) })}</li>}
             </ul>
             {loan.longInsured && <p className="muted">{p.longInsured}</p>}
             <p className="figure-source">

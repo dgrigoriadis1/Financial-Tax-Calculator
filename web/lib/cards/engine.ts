@@ -68,6 +68,8 @@ export interface Card {
   welcomeCashback?: number | null;
   welcomeMinSpend?: number | null;
   welcomeMonths?: number | null;
+  /** A new annual fee the issuer has announced and its start day, while that day is still ahead. */
+  nextFee?: { amount: number; from: string } | null;
   /** True when the issuer rebates the annual fee for the first year (as a current offer). */
   firstYearFeeWaived?: boolean | null;
   perks: Perk[];
@@ -371,6 +373,21 @@ export function offerCounts(welcomeEndsOn: string | null, checkedOn: string, now
   if (welcomeEndsOn) return welcomeEndsOn >= torontoDay(now);
   const d = daysSince(checkedOn, now);
   return d !== null && d <= OFFER_FRESH_DAYS;
+}
+
+/**
+ * The annual fee on `today` (YYYY-MM-DD): the announced new fee from its start
+ * day on, the current fee before it. `upcoming` stays set only while the
+ * change is still ahead, so the card list can say when the fee moves.
+ */
+export function feeOn(
+  annualFee: number,
+  next: { amount: number | null; from: string | null },
+  today: string,
+): { fee: number; upcoming: { amount: number; from: string } | null } {
+  if (next.amount == null || !next.from || !/^\d{4}-\d{2}-\d{2}$/.test(next.from)) return { fee: annualFee, upcoming: null };
+  if (today >= next.from) return { fee: next.amount, upcoming: null };
+  return { fee: annualFee, upcoming: { amount: next.amount, from: next.from } };
 }
 
 export function isStale(checkedOn: string, now: Date = new Date()): boolean {

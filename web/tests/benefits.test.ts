@@ -15,7 +15,7 @@ describe("benefits check (single, no children)", () => {
 
   // CRA line 45300 (2025): $1,633, reduced above $26,855, none above $37,742.
   it("grades the Canada workers benefit and leaves it out in Québec and Alberta", () => {
-    expect(CWB.max).toBe(1633);
+    expect(CWB.max).toBe(1665);
     expect(find(checkBenefits({ province: "ON", income: 20000, workIncome: 20000 }), "cwb")?.status).toBe("likely");
     expect(find(checkBenefits({ province: "ON", income: 30000, workIncome: 30000 }), "cwb")?.status).toBe("reduced");
     expect(find(checkBenefits({ province: "ON", income: 40000, workIncome: 40000 }), "cwb")?.status).toBe("no");
@@ -77,10 +77,12 @@ describe("benefits check with a household", () => {
   it("uses family income and family amounts", () => {
     const household = { partner: true, partnerIncome: 30000, childrenUnder6: 1, children6to17: 0 };
     const r = checkBenefits({ province: "BC", income: 20000, workIncome: 20000, household });
-    // Family income is $50,000, so the CCB is reduced and the workers benefit is past its end.
+    // Family income is $50,000, so the CCB is reduced and the workers benefit is just under its 2026 end ($50,378):
+    // $2,869 less 15% of $18,749.
     expect(r.find((b) => b.id === "ccb")?.estimate).toBe(7333.59);
     expect(r.find((b) => b.id === "cgeb")?.upTo).toBe(1124);
-    expect(r.find((b) => b.id === "cwb")?.status).toBe("no");
+    expect(r.find((b) => b.id === "cwb")?.status).toBe("reduced");
+    expect(r.find((b) => b.id === "cwb")?.estimate).toBe(56.65);
     expect(checkBenefits({ province: "BC", income: 20000, workIncome: 20000 }).find((b) => b.id === "ccb")).toBeUndefined();
   });
 

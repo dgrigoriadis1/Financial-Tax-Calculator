@@ -9,7 +9,8 @@ export default async function DataPage() {
   const { t } = await getDictionary();
   const s = t.data.sections as Record<string, string>;
   return (
-    <>
+    // A long read, so it takes the Editorial layout (design step 17): one reading column.
+    <div className="editorial">
       <h1><RichText text={t.data.title} /></h1>
       <p className="muted"><RichText text={t.data.intro} /></p>
       {ORDER.map((k) => (
@@ -33,6 +34,6 @@ export default async function DataPage() {
         </section>
       ))}
       <p><Link href="/faq">{t.data.faq}</Link></p>
-    </>
+    </div>
   );
 }

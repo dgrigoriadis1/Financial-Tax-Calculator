@@ -89,7 +89,7 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## Data to check
 
-- CIBC Aeroplan Visa Infinite (Dec 21): annual fee goes from $139 to $159 on Jan 12, 2027 (CIBC's page). Update that day.
+- CIBC Aeroplan Visa Infinite (Dec 21) and TD Aeroplan Visa Infinite (Dec 24): annual fee goes from $139 to $159 on Jan 12 and Jan 25, 2027; stored as announced changes (Dec 25), so Anna switches on the day. Recheck each page in January.
 - Dec 21 cards with no conversion fee on their pages, 2.5% used: TD Cash Back Visa, Scotia Momentum No-Fee, Scene+ Visa, RBC ION Visa, MBNA Rewards Platinum Plus.
 - Québec QPIP for the self-employed (Dec 18): not yet in the uneven-income set-aside. A news article gives 0.764% for 2026; Revenu Québec's QPIP page lists only the employee and employer rates, and no official page with the self-employed rate turned up. Added once an official source shows it.
 - Brim World Elite (Dec 18): Brim's page says both "1.5% foreign transaction fee" and "0% foreign transaction fees"; 1.5% used. Income and welcome offer not on the page.
@@ -124,6 +124,60 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-25 (home insurance on Try a new place, 4.08)
+- **Done, by role:** Builder added home insurance to Try a new place. It starts from Statistics Canada's 2023 household spending averages: $25 a month for renters, $133 for owners with a mortgage, $120 for owners without one. The person types their own quote in its place, and it counts in the monthly cost, the budget comparison and the New place stack. Source link and date beside it.
+- **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.
+- **Resources used:** GitHub CI; one Firecrawl scrape of the StatCan table page. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (round colour dial, 4.07)
+- **Done, by role:** Builder turned the colour bar in Look and feel into a round dial, as Design's step 17 drew it: a ring of every colour with a white knob you drag round it by finger, mouse or pen. It shows in every style. Keyboard and screen readers work as before (arrows, Page Up and Down by 10, Home and End), and the colour is read out by name. Reduce Motion makes the knob jump.
+- **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (Back into the stack, switches, floating label, 4.06)
+- **Done, by role:** Builder finished Design's step 22 motion. Going back to Home from a page you opened from a stack now shrinks the page into that stack in 240 ms, by the Home tab or a link to Home; the browser's own Back changes page as usual. Compact view and Match my device are now switches whose knob slides in 160 ms (bigger white knob in Tactile style). The sign-in email's label sits inside the field and rises above the address once you type. Reduce Motion turns all three into instant swaps.
+- **Next:** P.E.I. and Nova Scotia town fees; the rest of step 22 as Design hands it over.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (Design's answers: five looks, Glass Ember, 4.05)
+- **Done, by role:** Design answered the five look questions. Builder made the picker show five looks (Glass, Ice, Liquid, Night, Ember), moved Classic to the extras, switched Ember to Glass Ember and took the stripes off Matchday. The tab pill, see-through stack tints and Liquid glows stay as they are.
+- **Next:** the back transition (a page shrinks into its stack), toggles at 160 ms, the floating label; P.E.I. and Nova Scotia town fees.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (Desjardins and National Bank plans, 4.04)
+- **Done, by role:** Data steward read Desjardins', National Bank's, Tangerine's, EQ Bank's, Simplii's and Wealthsimple's own pages. Builder added National Bank The Connected (with its $30 card perk) and the four Desjardins plans to "Your accounts by bank". Desjardins plans give no card fee rebate. Neither bank publishes its CSV columns, and the statement reader already finds columns by their headers, so a real file is the only way to confirm them.
+- **Next:** the rest of Design's step 22 once Design answers; P.E.I. and Nova Scotia towns, and Toronto's land transfer tax check.
+- **Resources used:** bank pages, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (January figures check, 4.03)
+- **Done, by role:** Data steward re-checked every 2027 figure in the app against CRA, Revenu Québec and the T4127 payroll formulas: brackets, credits, CPP (the base rate drops to 4.75% under Bill C-30, already in the app), QPP, EI, QPIP, TFSA $7,500, RRSP $35,390, FHSA, CCB, groceries benefit and CDCP. All match. The workers benefit still used 2025 amounts, so it now uses 2026's.
+- **Next:** the rest of Design's step 22 once Design answers; National Bank and Desjardins plans; Desjardins and National Bank statement formats.
+- **Resources used:** CRA and Revenu Québec pages, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (design step 22: motion and sizes, 4.02)
+- **Done, by role:** Design prep compared the app with Design's step 22 list and tokens-v2. Builder moved the app to the new motion and sizes: move 240 ms with two easing curves, corners 12/18/28, a 0.98 press, the Tactile 2 px press, the page behind a sheet at 0.96 with an 8% dim, and the fly to Home as a 300 ms arc. Cream notice colours were replaced with cool greys.
+- **Next:** Design's answers on the tab bar tint, solid stack layers, Liquid glow size, Glass Ember and the Classic look; then stack open and back, the Liquid fan, toggles and the floating label.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-25 (card fees that change on a set day, 4.01)
+- **Done, by role:** Back end added two columns to the cards table for an announced fee and its start day; data steward entered TD Aeroplan Visa Infinite ($159 from Jan 25, 2027, TD's page read Dec 24) and CIBC Aeroplan Visa Infinite ($159 from Jan 12, 2027, CIBC's page read Dec 21). Builder made the card tool use the new fee from that day and say so until then, and gave the data and privacy page the Editorial reading column (design step 17). Tester added unit tests.
+- **Next:** looks prep for the design base (new options as settings); Strategy's and Design's next items.
+- **Resources used:** Supabase (free), GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-24 (browser test for accounts by bank)
+- **Done, by role:** Tester added a browser test for "Your accounts by bank": a $45,000 CIBC account shows Tier 2 and the $55,000 gap to Tier 3, and a TD account offers the All-Inclusive plan to tick, with the accessibility check on the page.
+- **Next:** P.E.I. and more Nova Scotia towns once Firecrawl's daily credits reset on Dec 25.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
 
 ### 2026-12-24 (Newfoundland and Labrador registration fees, 4.00)
 - **Done, by role:** Builder added Newfoundland and Labrador to the closing card on Try a new place. The province has no tax on buying a home, so the card shows the Registry of Deeds fees: $100 on the first $500 and 40 cents for each further $100, for the deed and for the mortgage (at most $5,000 for a mortgage). A $350,000 home with 20% down comes to $2,716. Data steward read the Registry's schedule of fees Dec 24. Tester added unit tests.

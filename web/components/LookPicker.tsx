@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ColourDial } from "@/components/ColourDial";
 import { RichText } from "@/components/RichText";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, generateLook, hsl, lookVars } from "@/lib/ui/colourwheel";
+import { CUSTOM_LOOK, CUSTOM_STORAGE_KEY, generateLook, lookVars } from "@/lib/ui/colourwheel";
 import { DEFAULT_LOOK, DEFAULT_STYLE, DEVICE_STORAGE_KEY, DENSITY_STORAGE_KEY, isStyleId, STYLE_IDS, STYLE_STORAGE_KEY, type StyleId, FUN_LOOK_IDS, isLookId, MAIN_LOOK_IDS, LOOK_PARTNER, LOOK_STORAGE_KEY, LOOKS, type LookId, type LookTokens } from "@/lib/ui/looks";
 
 type Choice = LookId | typeof CUSTOM_LOOK;
@@ -132,8 +133,9 @@ export function LookPicker({ t }: { t: Dictionary }) {
           </label>
         ))}
       </div>
-      <label className="checkbox">
-        <input type="checkbox" checked={compact} onChange={(e) => changeCompact(e.target.checked)} />
+      {/* On/off settings are switches (design step 22): the knob slides in 160 ms. */}
+      <label className="checkbox switch-row">
+        <input type="checkbox" role="switch" className="switch" checked={compact} onChange={(e) => changeCompact(e.target.checked)} />
         {l.compact}
       </label>
       <p className="muted">{l.compactHint}</p>
@@ -166,19 +168,7 @@ export function LookPicker({ t }: { t: Dictionary }) {
         ))}
       </div>
       <div className="look-wheel">
-        <label>
-          {l.colour}
-          <input
-            type="range"
-            min={0}
-            max={359}
-            step={1}
-            value={hue}
-            className="hue-slider"
-            style={{ background: `linear-gradient(90deg, ${[0, 60, 120, 180, 240, 300, 359].map((h) => hsl(h, 75, 55)).join(", ")})` }}
-            onChange={(e) => changeCustom(Number(e.target.value), dark)}
-          />
-        </label>
+        <ColourDial t={t} hue={hue} onChange={(h) => changeCustom(h, dark)} />
         <label className="checkbox">
           <input type="checkbox" checked={dark} onChange={(e) => changeCustom(hue, e.target.checked)} />
           {l.customDark}
@@ -186,8 +176,8 @@ export function LookPicker({ t }: { t: Dictionary }) {
         <p className="muted">{l.customHint}</p>
       </div>
       <div className="look-wheel">
-        <label className="checkbox">
-          <input type="checkbox" checked={device} onChange={(e) => changeDevice(e.target.checked)} />
+        <label className="checkbox switch-row">
+          <input type="checkbox" role="switch" className="switch" checked={device} onChange={(e) => changeDevice(e.target.checked)} />
           {l.device}
         </label>
         <p className="muted">

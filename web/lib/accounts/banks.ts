@@ -67,7 +67,7 @@ export interface BankPlan {
   /** Commission-free trades a year at the bank's own brokerage. */
   freeTrades?: number;
   /** A further fact the bank states, as a key into the dictionary's plan notes. */
-  note?: "rbcValue" | "nbcDiscount";
+  note?: "rbcValue" | "nbcDiscount" | "nbcConnected";
   sourceUrl: string;
   checkedOn: string;
 }
@@ -196,8 +196,43 @@ export const BANK_PLANS: readonly BankPlan[] = [
     rebates: [{ cardIds: ["nbc-echo-cashback", "nbc-platinum", "nbc-world-elite"], upTo: 150, once: true }],
     note: "nbcDiscount",
     sourceUrl: "https://www.nbc.ca/personal/accounts/chequing/total.html",
-    checkedOn: "2026-12-24",
+    checkedOn: "2026-12-25",
   },
+  {
+    // Ages 25 to 59 ($10.95 at 60 and over, free under 25). A one-time $30 for new holders of
+    // an eligible Mastercard, and $5 a month off the plan with a Platinum, World or World Elite
+    // card (National Bank's page, read Dec 25, 2026). The Minimalist ($3.95) has no card perk.
+    id: "nbc-connected",
+    bank: "national",
+    name: "National Bank The Connected",
+    monthlyFee: 15.95,
+    waiveBalance: 4_500,
+    waiveRelationship: null,
+    rebates: [{ cardIds: ["nbc-echo-cashback", "nbc-platinum", "nbc-world-elite"], upTo: 30, once: true }],
+    note: "nbcConnected",
+    sourceUrl: "https://www.nbc.ca/personal/accounts/chequing/connected.html",
+    checkedOn: "2026-12-25",
+  },
+  // Desjardins everyday account plans: the fee is waived when the balance stays at or above the
+  // amount all month. No plan takes anything off a Desjardins card fee; members pay less only for
+  // the Odyssey Visa Infinite Privilege, which Anna's card table doesn't carry (Desjardins' everyday
+  // account and card pages, read Dec 25, 2026).
+  ...([
+    ["desjardins-basic", "Desjardins Basic plan", 3.95, 1_500],
+    ["desjardins-intermediate", "Desjardins Intermediate plan", 10.95, 3_000],
+    ["desjardins-unlimited", "Desjardins Unlimited plan", 15.95, 4_000],
+    ["desjardins-unlimited-plus", "Desjardins Unlimited Plus plan", 23.95, 5_000],
+  ] as const).map(([id, name, monthlyFee, waiveBalance]): BankPlan => ({
+    id,
+    bank: "desjardins",
+    name,
+    monthlyFee,
+    waiveBalance,
+    waiveRelationship: null,
+    rebates: [],
+    sourceUrl: "https://www.desjardins.com/en/accounts-services/everyday-account.html",
+    checkedOn: "2026-12-25",
+  })),
 ];
 
 export const PLAN_IDS = [...BANK_PLANS.map((p) => p.id), CIBC_CARD_CHOICE];

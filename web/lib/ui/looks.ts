@@ -10,9 +10,13 @@
  */
 import { logoInkFor } from "./brand";
 
-export const MAIN_LOOK_IDS = ["glass", "ice", "classic", "liquid", "night", "ember"] as const;
-/** Optional playful skins (design direction, Dec 19): Montreal Transit, Matchday, Arcade, Downtown Skyscraper. */
-export const FUN_LOOK_IDS = ["transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane", "garden"] as const;
+/** One Anna, five looks (design step 22): Glass, Ice, Liquid, Night and Ember. */
+export const MAIN_LOOK_IDS = ["glass", "ice", "liquid", "night", "ember"] as const;
+/**
+ * Optional extras (design direction, Dec 19): the fun themes, and Classic, kept with its notices in grey
+ * (Design's answers, Dec 25).
+ */
+export const FUN_LOOK_IDS = ["classic", "transit", "matchday", "arcade", "skyline", "hockey", "library", "spree", "cabane", "garden"] as const;
 export const LOOK_IDS = [...MAIN_LOOK_IDS, ...FUN_LOOK_IDS] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 export const DEFAULT_LOOK: LookId = "glass";
@@ -28,9 +32,11 @@ export const DEVICE_STORAGE_KEY = "anna-look-device";
 
 /** Each look's partner in the other mode, used when the look follows the device. */
 export const LOOK_PARTNER: Record<LookId, LookId> = {
-  glass: "night", night: "glass", ice: "liquid", liquid: "ice", classic: "ember", ember: "classic",
-  // A fun theme is one look, so it stays as it is.
-  transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
+  glass: "night", night: "glass", ice: "liquid", liquid: "ice",
+  // Five looks, three of them dark: Ember follows a light device to Glass, which pairs back with Night.
+  ember: "glass",
+  // A fun theme or extra is one look, so it stays as it is.
+  classic: "classic", transit: "transit", matchday: "matchday", arcade: "arcade", skyline: "skyline",
   hockey: "hockey", library: "library", spree: "spree", cabane: "cabane", garden: "garden",
 };
 
@@ -179,7 +185,7 @@ export const BG = {
   ice: "linear-gradient(0deg, rgba(180,150,255,0.192) 0%, transparent 38%), #EEF2F8",
   liquid: "linear-gradient(0deg, rgba(60,140,255,0.24) 0%, transparent 38%)",
   night: "linear-gradient(0deg, rgba(80,210,220,0.24) 0%, transparent 38%), #101014",
-  ember: "linear-gradient(0deg, rgba(255,140,40,0.24) 0%, transparent 38%)",
+  ember: "linear-gradient(0deg, rgba(220,45,80,0.24) 0%, transparent 38%)",
   transit: "url('/looks/paint-transit.webp') center top / max(100%, 1000px) auto no-repeat",
   matchday: "url('/looks/paint-matchday.webp') center top / max(100%, 1000px) auto no-repeat",
   arcade: "url('/looks/paint-arcade.webp') center top / max(100%, 1000px) auto no-repeat",
@@ -201,7 +207,7 @@ export const WASH = {
   ice: "linear-gradient(180deg, rgba(120,170,255,0.24) 0%, transparent 42%)",
   liquid: "linear-gradient(180deg, rgba(255,95,160,0.3) 0%, transparent 42%)",
   night: "linear-gradient(180deg, rgba(150,130,255,0.3) 0%, transparent 42%)",
-  ember: "linear-gradient(180deg, rgba(220,45,80,0.3) 0%, transparent 42%)",
+  ember: "linear-gradient(180deg, rgba(255,140,40,0.3) 0%, transparent 42%)",
   garden: "linear-gradient(180deg, rgba(95,70,50,0.24) 0%, transparent 42%)",
 } as const;
 
@@ -210,7 +216,7 @@ function funLook(d: { base: string; bg: string; wash?: string; ink: string; mute
   return {
     dark: false, base: d.base, pageBg: d.bg, pageWash: d.wash, card: "#FFFFFF", ink: d.ink, muted: d.muted, accent: d.accent, accentSoft: d.ink, line: d.line,
     fieldBg: "#FFFFFF", fieldBorder: "#767676", headerBg: "#FFFFFF", headerInk: d.ink, logo: "#B5513C", headerHover: d.accent,
-    warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4", onAccent: "#FFFFFF", good: "#2E6B3C",
+    warn: "#9C4330", gold: "#76591A", noticeBg: "#EFEEF4", noticeLine: "#D2D2D9", onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: d.surface, cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
     barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)", sheet: "#FFFFFF", headerGlass: "rgba(255,255,255,0.88)", radius: 18,
     // The design's layer colours, made see-through over the page just enough for the text to read (as every look's stack).
@@ -222,14 +228,14 @@ export const LOOKS: Record<LookId, LookTokens> = {
   classic: {
     dark: false, base: "#F4F4F6", card: "#FFFFFF", ink: "#1f2420", muted: "#5d6660", accent: "#1b3a2d", accentSoft: "#2c5442",
     line: "#E3E3E8", fieldBg: "#ffffff", fieldBorder: "#858a83", headerBg: "#1b3a2d", headerInk: "#F4F4F6", logo: "#c4634f",
-    headerHover: "#c9a24d", warn: "#a84f3c", gold: "#866722", noticeBg: "#fff6e6", noticeLine: "#ecd9ae",
+    headerHover: "#c9a24d", warn: "#a84f3c", gold: "#866722", noticeBg: "#EEF0F3", noticeLine: "#D7DBE0",
     ...stackLayers(["#1B3A2D", "#C9A24D", "#C4634F", "#8FA89A", "#FFFFFF"], "#F4F4F6", false, "#1f2420"),
   },
   // Stack Glass, the in-app look: the design team's hand-off tokens (tokens.css, Dec 21, 2026).
   glass: {
     dark: false, base: "#ECEBF0", pageBg: BG.glass, pageWash: WASH.glass, card: "#FFFFFF", ink: "#141414", muted: "#4A4A47",
     accent: "#141414", accentSoft: "#38363F", line: "#D2D2D9", fieldBg: "#FFFFFF", fieldBorder: "#7C7A86", headerBg: "#FFFFFF", headerInk: "#141414",
-    logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#F7F2E6", noticeLine: "#E2D5B4",
+    logo: "#B5513C", headerHover: "#5B4BB5", warn: "#9C4330", gold: "#76591A", noticeBg: "#EFEEF4", noticeLine: "#D2D2D9",
     onAccent: "#FFFFFF", good: "#2E6B3C",
     surface: "rgba(255,255,255,0.62)", cardBorder: "1px solid rgba(255,255,255,0.9)", cardShadow: "0 10px 30px rgba(40,30,80,0.10)",
     barShadow: "inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 34px rgba(40,30,80,0.08)", sheet: "#F6F5F9", headerGlass: "rgba(255,255,255,0.88)", radius: 18,
@@ -242,7 +248,7 @@ export const LOOKS: Record<LookId, LookTokens> = {
   ice: {
     dark: false, base: "#EEF2F8", pageBg: BG.ice, pageWash: WASH.ice,
     card: "#FFFFFF", ink: "#0B2545", muted: "#3D5675", accent: "#1F5FD1", accentSoft: "#184CA8", line: "#D2DEEE", fieldBg: "#FFFFFF", fieldBorder: "#6D84A3",
-    headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#FFF6E3", noticeLine: "#E9D6A8",
+    headerBg: "#FFFFFF", headerInk: "#0B2545", logo: "#B5513C", headerHover: "#1F5FD1", warn: "#9C4330", gold: "#6E5518", noticeBg: "#E6EEF9", noticeLine: "#C9D7EC",
     headerGlass: "rgba(255,255,255,0.88)",
     ...stackLayers(["#BFD7FF", "#A6E3F5", "#D2E9FF", "#9CC3FF", "#FFFFFF"], "#EEF2F8", false, "#0B2545"),
   },
@@ -273,7 +279,8 @@ export const LOOKS: Record<LookId, LookTokens> = {
   },
   ember: {
     dark: true, base: "#1C0F0A",
-    pageBg: `${BG.ember}, linear-gradient(160deg, #1C0F0A 0%, #120A08 100%)`,
+    // Glass Ember (Dimitri, Dec 19; Design's answers, Dec 25): orange from the top, red from the bottom, on #110907.
+    pageBg: `${BG.ember}, linear-gradient(160deg, #1C0F0A 0%, #110907 100%)`,
     pageWash: WASH.ember,
     card: "#2C1A12", ink: "#FFF4EC", muted: "#E6CDBE", accent: "#FFB25A", accentSoft: "#FFC47F", line: "#4A2E20", fieldBg: "#22130D", fieldBorder: "#A07A62",
     headerBg: "#2C1A12", headerInk: "#FFF4EC", logo: "#FF8F7A", headerHover: "#FFB25A", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#3A2416", noticeLine: "#6A4428",
@@ -285,13 +292,14 @@ export const LOOKS: Record<LookId, LookTokens> = {
     dark: false, base: "#F4F5F7",
     pageBg: "linear-gradient(90deg, #00A650 0 25%, #F58220 25% 50%, #FFD100 50% 75%, #0072BC 75%) top / 100% 6px no-repeat, " + `${BG.transit}, #F4F5F7`,
     card: "#FFFFFF", ink: "#1A1A1A", muted: "#4D4D4D", accent: "#00663A", accentSoft: "#00522E", line: "#E1E2E7", fieldBg: "#FFFFFF", fieldBorder: "#767676",
-    headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#FFF6D6", noticeLine: "#E8D9A0",
+    headerBg: "#1A1A1A", headerInk: "#FFFFFF", logo: "#FF8F7A", headerHover: "#FFB347", warn: "#A33A2A", gold: "#6E5200", noticeBg: "#EEF0F3", noticeLine: "#D7DAE0",
     ...stackLayers(["#00A650", "#F58220", "#FFD100", "#0072BC", "#FFFFFF"], "#F4F4F2", false, "#1A1A1A"),
   },
   // Design step 15: Matchday is the dark pitch at dusk, the painting over the mown stripes (backgrounds.json).
   matchday: {
     dark: true, base: "#0E2F22",
-    pageBg: `${BG.matchday}, repeating-linear-gradient(90deg, #0E2F22 0px, #0E2F22 120px, #0C2A1E 120px, #0C2A1E 240px)`,
+    // Its painting only: no stripes (Dimitri, Dec 22; Design's answers, Dec 25).
+    pageBg: `${BG.matchday}, #0E2F22`,
     card: "#0F3324", ink: "#F4F1E6", muted: "#C4CDB8", accent: "#FFC233", accentSoft: "#FFD266", line: "#2E6049", fieldBg: "#0C2A1E", fieldBorder: "#8FA89A",
     headerBg: "#08140F", headerInk: "#F4F1E6", logo: "#FF8F7A", headerHover: "#FFC233", warn: "#FF9C8A", gold: "#FFD27A", noticeBg: "#1E3A2A", noticeLine: "#4A7A5E",
     onAccent: "#1A1300", good: "#9BE08A", sheet: "#154230",

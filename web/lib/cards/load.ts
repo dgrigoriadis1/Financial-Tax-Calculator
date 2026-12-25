@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { SPEND_CATEGORIES, isStale, offerCounts, type Card, type PerkCondition, type SpendCategory } from "./engine";
+import { SPEND_CATEGORIES, feeOn, isStale, offerCounts, type Card, type PerkCondition, type SpendCategory } from "./engine";
 
 type Row = {
   id: string;
@@ -16,6 +16,8 @@ type Row = {
   welcome_months: number | null;
   welcome_ends_on: string | null;
   first_year_fee_waived: boolean | null;
+  next_annual_fee: number | null;
+  next_fee_from: string | null;
   apply_url: string | null;
   choice_count: number | null;
   choice_rate: number | null;
@@ -41,7 +43,7 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
     supabase
       .from("cards")
       .select(
-        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, first_year_fee_waived, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, cents_per_point_high, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
+        "id, issuer, name, kind, annual_fee, income_personal, fx_fee_pct, welcome_points, welcome_cashback, welcome_min_spend, welcome_months, welcome_ends_on, first_year_fee_waived, next_annual_fee, next_fee_from, apply_url, choice_count, choice_rate, choice_categories, source_url, checked_on, reward_programs(cents_per_point, cents_per_point_high, name), card_earn_rates(category, rate, monthly_cap), card_perks(label_en, label_fr, est_value, condition), card_cap_groups(categories, annual_cap, position)",
       )
       .eq("active", true)
       .order("issuer");
@@ -64,12 +66,16 @@ export async function loadCards(locale: "en" | "fr"): Promise<LoadedCard[]> {
     }
     // An offer past its end date, or with no end date and not rechecked in 30 days, is not counted.
     const offerLive = offerCounts(r.welcome_ends_on, r.checked_on, now);
+    // An announced fee change counts from its start day (Toronto's date, where Anna's people are).
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(now);
+    const fee = feeOn(Number(r.annual_fee), { amount: r.next_annual_fee == null ? null : Number(r.next_annual_fee), from: r.next_fee_from }, today);
     return {
       id: r.id,
       issuer: r.issuer,
       name: r.name,
       kind: r.kind,
-      annualFee: Number(r.annual_fee),
+      annualFee: fee.fee,
+      nextFee: fee.upcoming,
       incomePersonal: r.income_personal == null ? null : Number(r.income_personal),
       fxFeePct: Number(r.fx_fee_pct),
       centsPerPoint: r.reward_programs ? Number(r.reward_programs.cents_per_point) : null,

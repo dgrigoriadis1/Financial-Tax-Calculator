@@ -36,8 +36,8 @@
   --font-num: var(--font-sans);
   /* Colours the looks don't set: their defaults here, so no rule below needs a raw colour. */
   --field-bg: #ffffff;
-  --notice-bg: #fff6e6;
-  --notice-line: #ecd9ae;
+  --notice-bg: #EEF0F3;
+  --notice-line: #D7DBE0;
   --scrim: rgb(0 0 0 / 0.35);
   --print-ink: #000000;
   --print-paper: #ffffff;
@@ -85,12 +85,13 @@
   --leading-body: 1.5;
   --leading-caption: 1.4;     /* a one-line hint under an answer (setup hand-off step 5) */
 
-  /* Radius: small controls, cards (--radius, which each look may change), sheets; nested corners get smaller. */
+  /* Radius: small controls 12, cards 18 (--radius, which each look may change), sheets 28 (design step 22, tokens-v2);
+     nested corners get smaller. */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 14px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
   --radius: var(--radius-md);
-  --radius-lg: 22px;
+  --radius-lg: 28px;
   --radius-pill: 999px;
 
   /* Lines and focus. Hairlines stay 1px. */
@@ -101,11 +102,14 @@
   --focus-width: 3px;
   --focus-offset: 2px;
 
-  /* Motion: 120 ms press, 200 ms move, 250 ms sheet, ease-out; Reduce motion turns them into fades. */
+  /* Motion (design step 22, tokens-v2, Dec 25): 120 ms press, 240 ms move, 250 ms sheet. Things arriving ease out
+     (--ease); things moving between places ease in and out (--ease-move); nothing bounces past its end.
+     Reduce motion turns them into fades. */
   --dur-press: 120ms;
-  --dur-move: 200ms;
+  --dur-move: 240ms;
   --dur-sheet: 250ms;
-  --ease: ease-out;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
   /* Menus and sheets open and close with transitions, so a second tap mid-move reverses them (backlog 36). */
   --menu-from: scale(0.96) translateY(calc(-1 * var(--space-2)));
   --sheet-from: scale(0.96) translateY(var(--space-2));
@@ -123,6 +127,20 @@
   --tilt-phone: 3;
   --tilt-stack: 6;
   --press-depth: 4px;
+  --press-scale: 0.98;
+  --tactile-press: 2px;   /* Tactile press: 2 px down (design step 22) */
+  --dur-fly: 300ms;       /* a new stack flies to Home along a short arc (design step 22) */
+  --dur-toggle: 160ms;    /* a switch's knob slides across (design step 22) */
+  /* On/off switches (.switch): the track and its knob; the row around it is the 44 px tap target. */
+  --switch-w: 52px;
+  --switch-h: 32px;
+  --switch-knob: 24px;
+  /* Label moves up (design step 16, .field-float): a 64 px field with 16 px corners; the label shrinks from
+     17 px to 13 px (scale 13/17) and rises to the top edge. */
+  --field-float-h: 64px;
+  --radius-field: 16px;
+  --field-float-scale: 0.765;
+  --field-float-lift: -16px;
   --layer-depth: 5px;
   --bold-offset: 4px;
   --bold-offset-sm: 3px;
@@ -142,6 +160,9 @@
   --tactile-knob: 28px;
   --tactile-knob-bg: #ffffff;
   --tactile-knob-shadow: 0 2px 6px rgba(20, 20, 30, 0.25);
+  /* The round colour dial (design step 17): a 160 px conic ring as wide as the knob, so it fits a 320 px phone. */
+  --dial-size: 160px;
+  --dial-ring: 28px;
   --measure-form: 560px;
   --measure-stack: 520px;
   --measure-narrow: 420px;
@@ -186,10 +207,10 @@
   --tour-muted: var(--pill-icon);
   --tour-on-ink: #ffffff;
   --radius-tour: 18px;
-  /* The page behind an open sheet (design step 16, Dec 22): scaled from the top centre, rounded, dimmed. */
-  --behind-scale: 0.94;
+  /* The page behind an open sheet (design step 22, Dec 25): steps back to 0.96 from the top centre, rounded, dimmed 8%. */
+  --behind-scale: 0.96;
   --radius-behind: 32px;
-  --behind-scrim: rgb(20 20 20 / 0.4);
+  --behind-scrim: rgb(20 20 20 / 0.08);
   /* Squircle corners read smaller than round ones at the same radius (design step 12). */
   --squircle-scale: 1.4;
   --radius-squircle: calc(var(--radius) * var(--squircle-scale));
@@ -368,10 +389,14 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 
 .btn { display: inline-block; min-height: var(--tap); padding: var(--space-3) var(--space-6); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); text-decoration: none; border: 0; font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
 .btn:hover { background: var(--accent-soft); }
-/* Press: the button settles onto its own edge and springs back (design direction, Dec 19). No ripple or glow. */
-.btn { box-shadow: 0 var(--press-depth) 0 var(--line); transition: transform var(--dur-press) var(--ease), box-shadow var(--dur-press) var(--ease), background-color var(--dur-press) var(--ease); }
-.btn:active { transform: translateY(var(--press-depth)); box-shadow: 0 0 0 var(--line); }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
+/* Press (design step 22, Dec 25): the button scales to 0.98 in 120 ms and springs back. No ripple or glow.
+   Tactile keeps its raised edge: a press pushes it down 2 px and the edge shortens to match. */
+.btn { transition: transform var(--dur-press) var(--ease), box-shadow var(--dur-press) var(--ease), background-color var(--dur-press) var(--ease); }
+.btn:active { transform: scale(var(--press-scale)); }
+[data-style="tactile"] .btn { box-shadow: 0 var(--press-depth) 0 var(--line); }
+[data-style="tactile"] .btn:active { transform: translateY(var(--tactile-press)); box-shadow: 0 calc(var(--press-depth) - var(--tactile-press)) 0 var(--line); }
+[data-style="tactile"] .home-stack-layers li:active, [data-style="tactile"] .stacks .stack:active { translate: 0 var(--tactile-press); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active, [data-style="tactile"] .btn:active { transform: none; } }
 .btn.secondary { background: transparent; color: var(--accent); border: var(--line-strong) solid var(--accent); }
 .btn-small { min-height: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-md); }
 .useful { margin-top: var(--space-8); }
@@ -690,9 +715,25 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 .look-name { font-weight: var(--weight-semibold); }
 .look-mode { grid-column: 2; font-size: var(--text-sm); color: var(--muted); }
 .look-wheel { display: grid; gap: var(--space-3); margin-top: var(--space-4); max-width: var(--measure-narrow); }
-.hue-slider { appearance: none; -webkit-appearance: none; height: var(--space-3); border-radius: var(--radius-pill); padding: 0; border: 1px solid var(--field-border); }
-.hue-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--space-6); height: var(--space-6); border-radius: 50%; background: var(--card); border: var(--line-heavy) solid var(--ink); }
-.hue-slider::-moz-range-thumb { width: var(--space-6); height: var(--space-6); border-radius: 50%; background: var(--card); border: var(--line-heavy) solid var(--ink); }
+/* The round colour dial (design step 17: "conic dial with a white 28 px knob", in every style). The page's range input
+   stays the real control: it covers the dial unseen, so its name, keys and screen reader stay as they were, and the
+   dial takes the finger, mouse or pen. The ring is the only colour here that isn't a token, since it is every hue. */
+.colour-dial-field { display: grid; gap: var(--space-2); justify-items: start; }
+.colour-dial { position: relative; width: var(--dial-size); max-width: 100%; aspect-ratio: 1; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.colour-dial-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--dial-ring)), var(--ink) calc(100% - var(--dial-ring) + 1px));
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--dial-ring)), var(--ink) calc(100% - var(--dial-ring) + 1px));
+}
+.colour-dial-knob {
+  position: absolute; left: var(--knob-x); top: var(--knob-y); width: var(--tactile-knob); height: var(--tactile-knob); translate: -50% -50%;
+  border-radius: 50%; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); pointer-events: none;
+  transition: left var(--dur-press) var(--ease), top var(--dur-press) var(--ease);
+}
+/* While a finger drags, the knob stays under it: no easing to lag behind. */
+.colour-dial[data-dragging] .colour-dial-knob { transition: none; }
+.colour-dial:has(.hue-slider:focus-visible) .colour-dial-knob { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+.hue-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
 
 /* First screen: one layer per stack, narrowest on top (design direction, Dec 19). */
 .home-stack { margin: var(--space-8) 0; }
@@ -728,13 +769,11 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 /* Stack Bold, the second style: thick outlines and hard offset shadows in the look's own text colour,
    so it works with every colourway, light or dark (design direction, Dec 19). */
 /* Tactile (design step 17, Dimitri's pick Dec 23): the stack layers and Home's stacks get a soft top-to-bottom fill, a
-   4 px lower edge in their own colour and a soft drop; the colour wheel's knob is a 28 px white disc. No textures. */
+   4 px lower edge in their own colour and a soft drop. The colour dial's 28 px white knob (above) is the same in every style. No textures. */
 [data-style="tactile"] .home-stack-layers li, [data-style="tactile"] .stacks .stack {
   background: linear-gradient(180deg, var(--lc, var(--card)), color-mix(in srgb, var(--lc, var(--card)) 97%, var(--ink)));
   box-shadow: inset 0 calc(-1 * var(--tactile-edge)) 0 var(--le, var(--accent)), var(--tactile-shadow);
 }
-[data-style="tactile"] .hue-slider::-webkit-slider-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
-[data-style="tactile"] .hue-slider::-moz-range-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
 /* Editorial (design step 17): long reads in one 680 px column with bigger reading type. The 56 px headline is for
    wide screens; phones keep the 40 px page title so it fits. */
 .editorial { max-width: var(--measure-read); margin-inline: auto; }
@@ -765,6 +804,8 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 [data-style="bold"] .btn { border: var(--line-bold) solid var(--ink); box-shadow: var(--bold-offset-sm) var(--bold-offset-sm) 0 var(--ink); font-weight: var(--weight-bold); }
 [data-style="bold"] .btn:active { transform: translate(var(--bold-offset-sm), var(--bold-offset-sm)); box-shadow: 0 0 0 var(--ink); }
 [data-style="bold"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), [data-style="bold"] select, [data-style="bold"] textarea { border: var(--line-2) solid var(--ink); }
+/* Stack Bold: the dial's knob takes the style's heavy outline instead of the soft drop. */
+[data-style="bold"] .colour-dial-knob { border: var(--line-bold) solid var(--ink); box-shadow: none; }
 [data-style="bold"] .home-stack-layers li { border: var(--line-bold) solid var(--ink); box-shadow: var(--bold-offset) var(--bold-offset) 0 var(--ink) !important; }
 [data-style="bold"] .site-header { border-bottom: var(--line-bold) solid var(--ink); }
 [data-style="bold"] h1, [data-style="bold"] h2 { letter-spacing: -0.01em; font-weight: var(--weight-heavy); }
@@ -847,7 +888,7 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* Row 6: a stack just added or pinned shrinks toward the Home tab once (lib/ui/fly.ts). */
 .fly-home { position: fixed; z-index: 40; border-radius: var(--radius-pill); background: var(--accent); pointer-events: none; }
 /* Row 7: under an open sheet (the Tools list, the page search) the page scales back slightly and dims. */
-#main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-move) var(--ease), border-radius var(--dur-move) var(--ease); }
+#main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-sheet) var(--ease-move), border-radius var(--dur-sheet) var(--ease-move); }
 html[data-sheet-open] #main { scale: var(--behind-scale); border-radius: var(--radius-behind); overflow: clip; }
 /* The look's colour fade (design step 15): its first stack colour washes down from the top and breathes slowly.
    No lines or drawn patterns on any look (Dimitri, Dec 23). */
@@ -867,9 +908,12 @@ html[data-sheet-open] body::after { opacity: 1; visibility: visible; }
 .success-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw var(--dur-sheet) var(--ease) forwards; }
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
 /* Row 9, card stack hover: the home stack's layers fan apart a little on hover or press, like the five-layer mark opening. */
-.home-stack-layers li { transition: transform var(--dur-move) var(--ease); }
-@media (hover: hover) { .home-stack-layers:hover li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); } }
-.home-stack-layers:active li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); }
+.home-stack-layers { --fan: var(--space-1); }
+/* The Liquid looks fan their layers 8 px apart (design step 22). */
+[data-look="liquid"] .home-stack-layers { --fan: var(--space-2); }
+.home-stack-layers li { transition: transform var(--dur-move) var(--ease-move); }
+@media (hover: hover) { .home-stack-layers:hover li { transform: translateY(calc(-1 * var(--fan) * (var(--n, 1) - 1 - var(--i, 0)))); } }
+.home-stack-layers:active li { transform: translateY(calc(-1 * var(--fan) * (var(--n, 1) - 1 - var(--i, 0)))); }
 /* Row 10, error shake: the field that failed shakes once, turns the owed colour and says why (aria-invalid plus its message). */
 [aria-invalid="true"] { border-color: var(--owed); animation: field-shake var(--dur-sheet) var(--ease); }
 @keyframes field-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--space-1))); } 75% { transform: translateX(var(--space-1)); } }
@@ -903,6 +947,24 @@ input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: in
 input[type="checkbox"]::before { content: ""; width: 0.65em; height: 0.35em; border-left: var(--line-2) solid var(--on-accent); border-bottom: var(--line-2) solid var(--on-accent); transform: translateY(-15%) rotate(-45deg); clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-move) var(--ease); }
 input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
 input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
+/* Design step 22, on/off switches: a checkbox with role="switch" whose knob slides across in 160 ms, moving between
+   places. The label row around it is the 44 px tap target. Colours are the tick box's own tokens. */
+.switch-row { min-height: var(--tap); }
+input[type="checkbox"].switch { display: inline-flex; align-items: center; justify-content: flex-start; box-sizing: border-box; width: var(--switch-w); height: var(--switch-h); padding: 0 calc((var(--switch-h) - var(--switch-knob)) / 2 - var(--line-strong)); border-radius: var(--radius-pill); }
+input[type="checkbox"].switch::before { width: var(--switch-knob); height: var(--switch-knob); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--field-border); transform: none; clip-path: none; transition: translate var(--dur-toggle) var(--ease-move); }
+input[type="checkbox"].switch:checked::before { translate: calc(var(--switch-w) - var(--switch-h)) 0; background: var(--on-accent); }
+/* Tactile style: the larger white knob with its soft drop. */
+[data-style="tactile"] input[type="checkbox"].switch { padding: 0 calc((var(--switch-h) - var(--tactile-knob)) / 2 - var(--line-strong)); }
+[data-style="tactile"] input[type="checkbox"].switch::before { width: var(--tactile-knob); height: var(--tactile-knob); background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
+/* Design step 16, label moves up: an opt-in field whose label sits inside it when empty and rises above the value
+   on focus or once it has one. Markup: <div class="field-float"><input placeholder=" " id> <label for></div>. The
+   label is always visible and tied to the field, so nothing changes for screen readers. */
+.field-float { position: relative; display: block; }
+.field-float > input { box-sizing: border-box; width: 100%; height: var(--field-float-h); padding: var(--space-6) var(--space-4) var(--space-2); border-radius: var(--radius-field); font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.field-float > input::placeholder { color: transparent; }
+.field-float > input:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.field-float > label { position: absolute; top: 0; left: var(--space-4); right: var(--space-4); height: var(--field-float-h); display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; color: var(--muted); font-size: var(--text-lg); font-weight: var(--weight-semibold); transform-origin: left center; transition: transform var(--dur-move) var(--ease); }
+.field-float:focus-within > label, .field-float > input:not(:placeholder-shown) + label { transform: translateY(var(--field-float-lift)) scale(var(--field-float-scale)); }
 
 /* The quick tour after setup (components/Tour.tsx, design hand-off step 9). The dim is the ring's own shadow and
    neither layer takes taps, so nothing covers the page: the lit part and the rest stay usable. */
@@ -1107,7 +1169,10 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 /* Row 9, view transitions: the stack you open grows into its page (lib/ui/view-transition.ts). The stack carries the
    name until the page changes; then the new page's main area takes it. */
 .stack[data-vt="from"], html[data-vt="into"] #main { view-transition-name: anna-stack; }
-::view-transition-group(anna-stack) { animation-duration: var(--dur-sheet); animation-timing-function: var(--ease); }
+/* Design step 22: the tapped layer grows to the full page in 240 ms, moving between places, and on the way back to
+   Home the page shrinks into the same stack in 240 ms (useStackReturn: the page's main area is named on the way out
+   and the stack on arrival). */
+::view-transition-group(anna-stack) { animation-duration: var(--dur-move); animation-timing-function: var(--ease-move); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-sheet); }
 
 /* Reduce motion: every transition above becomes a plain fade or nothing. */
@@ -1116,6 +1181,10 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .tour-ring { transition: none; }
   .tour-tip { animation: none; }
   .icon-swap > .icon, .add-plus, .learn-more::after, input[type="checkbox"]::before, .home-stack-layers li { transition: none; }
+  /* A switch's knob and a moving label jump straight to their end place. */
+  input[type="checkbox"].switch::before, .field-float > label { transition: none; }
+  /* The colour dial's knob jumps straight to the new hue. */
+  .colour-dial-knob { transition: none; }
   .icon-swap .icon-on, .icon-swap[data-active="true"] .icon-off, .add-menu[open] .add-plus { transform: none; }
   .home-stack-layers:hover li, .home-stack-layers:active li { transform: none; }
   .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text { animation: fade-in var(--dur-move) linear; }

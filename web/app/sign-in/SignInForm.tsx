@@ -29,10 +29,11 @@ function LinkForm({ t, onDifferent }: { t: Dictionary; onDifferent: () => void }
   if (state.status === "off") return <p className="notice">{t.auth.notConfigured}</p>;
   return (
     <form action={action} className="form-narrow">
-      <label>
-        {t.auth.email}
-        <input type="email" name="email" required autoComplete="email" maxLength={254} defaultValue={state.email ?? ""} />
-      </label>
+      {/* Label moves up (design step 16): the label sits in the empty field and rises above the address. */}
+      <div className="field-float">
+        <input id="sign-in-email" type="email" name="email" required autoComplete="email" maxLength={254} placeholder=" " defaultValue={state.email ?? ""} />
+        <label htmlFor="sign-in-email">{t.auth.email}</label>
+      </div>
       <label className="visually-hidden" aria-hidden="true">
         Website
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />

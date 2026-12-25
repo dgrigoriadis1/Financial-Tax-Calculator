@@ -43,8 +43,10 @@ describe("look before paint", () => {
   it("every look's partner is in the other mode and points back", () => {
     for (const id of MAIN_LOOK_IDS) {
       expect(LOOKS[LOOK_PARTNER[id]].dark).toBe(!LOOKS[id].dark);
-      expect(LOOK_PARTNER[LOOK_PARTNER[id]]).toBe(id);
+      // Five looks, three dark: Ember goes to Glass, which pairs back with Night.
+      if (id !== "ember") expect(LOOK_PARTNER[LOOK_PARTNER[id]]).toBe(id);
     }
+    expect(LOOK_PARTNER.ember).toBe("glass");
   });
 
   it("a fun theme stays itself when it follows the device", () => {
