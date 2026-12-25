@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-24 (browser test for accounts by bank)
+- **Done, by role:** Tester added a browser test for "Your accounts by bank": a $45,000 CIBC account shows Tier 2 and the $55,000 gap to Tier 3, and a TD account offers the All-Inclusive plan to tick, with the accessibility check on the page.
+- **Next:** P.E.I. and more Nova Scotia towns once Firecrawl's daily credits reset on Dec 25.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-24 (Newfoundland and Labrador registration fees, 4.00)
 - **Done, by role:** Builder added Newfoundland and Labrador to the closing card on Try a new place. The province has no tax on buying a home, so the card shows the Registry of Deeds fees: $100 on the first $500 and 40 cents for each further $100, for the deed and for the mortgage (at most $5,000 for a mortgage). A $350,000 home with 20% down comes to $2,716. Data steward read the Registry's schedule of fees Dec 24. Tester added unit tests.
 - **Next:** P.E.I. once its page reads without a bot check; other Nova Scotia towns. Firecrawl's daily credits are low until Dec 25, so web reads wait until then.
