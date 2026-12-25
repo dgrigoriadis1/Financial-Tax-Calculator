@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-25 (home insurance on Try a new place, 4.08)
+- **Done, by role:** Builder added home insurance to Try a new place. It starts from Statistics Canada's 2023 household spending averages: $25 a month for renters, $133 for owners with a mortgage, $120 for owners without one. The person types their own quote in its place, and it counts in the monthly cost, the budget comparison and the New place stack. Source link and date beside it.
+- **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.
+- **Resources used:** GitHub CI; one Firecrawl scrape of the StatCan table page. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (round colour dial, 4.07)
 - **Done, by role:** Builder turned the colour bar in Look and feel into a round dial, as Design's step 17 drew it: a ring of every colour with a white knob you drag round it by finger, mouse or pen. It shows in every style. Keyboard and screen readers work as before (arrows, Page Up and Down by 10, Home and End), and the colour is read out by name. Reduce Motion makes the knob jump.
 - **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.

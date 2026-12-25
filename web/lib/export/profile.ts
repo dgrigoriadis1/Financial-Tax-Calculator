@@ -57,6 +57,7 @@ export function profileSheets(p: Profile, t: Dictionary): Sheet[] {
               ...(p.newPlace.propertyTax > 0 ? [[t.place.propertyTax, p.newPlace.propertyTax]] : []),
               ...(p.newPlace.legalFee > 0 ? [[t.place.exportLegal, p.newPlace.legalFee]] : []),
               ...(p.newPlace.inspection > 0 ? [[t.place.exportInspection, p.newPlace.inspection]] : []),
+              ...(p.newPlace.insurance !== null ? [[t.place.exportInsurance, p.newPlace.insurance]] : []),
             ]
           : []),
       ],

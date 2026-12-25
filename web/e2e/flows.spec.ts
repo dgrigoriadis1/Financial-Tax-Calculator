@@ -109,6 +109,8 @@ test("try a new place: CMHC's average rent, the mortgage the Canadian way, and t
   await expect(page.getByTestId("place-average")).toContainText("$1,223");
   await page.getByLabel(p.zone).selectOption("Hochelaga-Maisonneuve");
   await expect(page.getByTestId("place-average")).toContainText("$1,180");
+  // Tenant insurance starts from Statistics Canada's 2023 average ($295 a year, $25 a month) and counts in the month.
+  await expect(page.getByTestId("place-rent-total")).toContainText("$1,205");
   await page.getByTestId("place-plan-move").click();
   const total = page.locator('[data-testid^="goal-costs-total-"]');
   await expect(total).toContainText("$1,180");
@@ -121,6 +123,8 @@ test("try a new place: CMHC's average rent, the mortgage the Canadian way, and t
   await page.getByLabel(p.years).selectOption("25");
   await expect(page.getByTestId("place-payment")).toContainText("$2,379");
   await expect(page.getByTestId("place-payment")).toContainText("$12,555");
+  // With a mortgage, the owners' average is $1,595 a year: $133 a month on top of the payment.
+  await expect(page.getByTestId("place-own-costs")).toContainText("$133");
   // Idea 52: the welcome tax by Montréal's 2027 brackets, and the credits for a first home.
   await expect(page.getByTestId("place-transfer")).toContainText("$4,815");
   await expect(page.getByTestId("place-premium-tax")).toContainText("$1,130");
