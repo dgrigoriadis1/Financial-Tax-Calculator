@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-25 (Design's answers: five looks, Glass Ember, 4.05)
+- **Done, by role:** Design answered the five look questions. Builder made the picker show five looks (Glass, Ice, Liquid, Night, Ember), moved Classic to the extras, switched Ember to Glass Ember and took the stripes off Matchday. The tab pill, see-through stack tints and Liquid glows stay as they are.
+- **Next:** the back transition (a page shrinks into its stack), toggles at 160 ms, the floating label; P.E.I. and Nova Scotia town fees.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (Desjardins and National Bank plans, 4.04)
 - **Done, by role:** Data steward read Desjardins', National Bank's, Tangerine's, EQ Bank's, Simplii's and Wealthsimple's own pages. Builder added National Bank The Connected (with its $30 card perk) and the four Desjardins plans to "Your accounts by bank". Desjardins plans give no card fee rebate. Neither bank publishes its CSV columns, and the statement reader already finds columns by their headers, so a real file is the only way to confirm them.
 - **Next:** the rest of Design's step 22 once Design answers; P.E.I. and Nova Scotia towns, and Toronto's land transfer tax check.

@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 4.04 (living document)**
+**Version 4.05 (living document)**
 **Last updated:** December 24, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -484,6 +484,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 25, 2026 | 4.05 | Design's answers on step 22 (Dec 25, tokens-v2 `build_answers_dec25`): the five looks are Glass, Ice, Liquid, Night and Ember (`MAIN_LOOK_IDS`); Classic moves to the extras with the fun themes (`FUN_LOOK_IDS`, picker heading "Extras"). Ember becomes Glass Ember: orange from the top, red from the bottom, on #110907; with "follow the device" it goes to Glass on a light device. Matchday drops its stripes and keeps its painting. Kept as they are, by Design's call: one white tab pill at 0.88, see-through stack tints, and Liquid's 420×380 glows. |
 | Dec 25, 2026 | 4.04 | More bank plans in `lib/accounts/banks.ts`: National Bank The Connected ($15.95, waived at $4,500, a one-time $30 off an eligible Mastercard, note `nbcConnected` for $5 a month off with Platinum, World or World Elite) and the four Desjardins everyday account plans (Basic $3.95 at $1,500, Intermediate $10.95 at $3,000, Unlimited $15.95 at $4,000, Unlimited Plus $23.95 at $5,000; no card perk). The Minimalist and the no-fee banks (Tangerine, EQ Bank, Simplii, Wealthsimple) carry no plan fee, so they need no entry. Desjardins and National Bank CSV columns aren't published; the statement reader already finds columns by their headers. |
 | Dec 25, 2026 | 4.03 | Canada workers benefit moved to its 2026 amounts, the ones claimed on the 2026 return: `CWB` $1,665, reduced above $27,392, ends at $38,492; `CWB_FAMILY` $2,869, reduced above $31,251, ends at $50,378 (CRA indexation page, modified 2026-12-14, read Dec 25, 2026). `BENEFITS_CHECKED_ON` 2026-12-25. Every 2027 figure the app holds was re-checked against official pages the same day and matched. |
 | Dec 25, 2026 | 4.02 | Design step 22 motion and sizes (tokens-v2): `--dur-move` 240 ms; `--ease` is cubic-bezier(0.2, 0, 0, 1) for things arriving and new `--ease-move` cubic-bezier(0.4, 0, 0.2, 1) for things moving between places; radius steps 12, 18 and 28 px; the page behind a sheet steps back to 0.96 and dims 8% (`--behind-scale`, `--behind-scrim`) over `--dur-sheet` with `--ease-move`; buttons press to `--press-scale` 0.98, and the Tactile style pushes buttons and stack cards down `--tactile-press` 2 px with a shorter edge; `lib/ui/fly.ts` flies a new stack to Home in `--dur-fly` 300 ms along a short arc; a stack grows into its page in 240 ms with `--ease-move`; Stack Liquid fans its Home layers 8 px apart (`--fan`). Cream notice backgrounds replaced with cool greys in the base, Glass, Classic, Ice and Transit looks (Dimitri: no cream). Guard tests updated to the new values. |
