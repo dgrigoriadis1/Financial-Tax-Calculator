@@ -878,9 +878,12 @@ html[data-sheet-open] body::after { opacity: 1; visibility: visible; }
 .success-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw var(--dur-sheet) var(--ease) forwards; }
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
 /* Row 9, card stack hover: the home stack's layers fan apart a little on hover or press, like the five-layer mark opening. */
-.home-stack-layers li { transition: transform var(--dur-move) var(--ease); }
-@media (hover: hover) { .home-stack-layers:hover li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); } }
-.home-stack-layers:active li { transform: translateY(calc(-1 * var(--space-1) * (var(--n, 1) - 1 - var(--i, 0)))); }
+.home-stack-layers { --fan: var(--space-1); }
+/* The Liquid looks fan their layers 8 px apart (design step 22). */
+[data-look="liquid"] .home-stack-layers { --fan: var(--space-2); }
+.home-stack-layers li { transition: transform var(--dur-move) var(--ease-move); }
+@media (hover: hover) { .home-stack-layers:hover li { transform: translateY(calc(-1 * var(--fan) * (var(--n, 1) - 1 - var(--i, 0)))); } }
+.home-stack-layers:active li { transform: translateY(calc(-1 * var(--fan) * (var(--n, 1) - 1 - var(--i, 0)))); }
 /* Row 10, error shake: the field that failed shakes once, turns the owed colour and says why (aria-invalid plus its message). */
 [aria-invalid="true"] { border-color: var(--owed); animation: field-shake var(--dur-sheet) var(--ease); }
 @keyframes field-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--space-1))); } 75% { transform: translateX(var(--space-1)); } }
@@ -1118,7 +1121,8 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 /* Row 9, view transitions: the stack you open grows into its page (lib/ui/view-transition.ts). The stack carries the
    name until the page changes; then the new page's main area takes it. */
 .stack[data-vt="from"], html[data-vt="into"] #main { view-transition-name: anna-stack; }
-::view-transition-group(anna-stack) { animation-duration: var(--dur-sheet); animation-timing-function: var(--ease); }
+/* Design step 22: the tapped layer grows to the full page in 240 ms, moving between places. */
+::view-transition-group(anna-stack) { animation-duration: var(--dur-move); animation-timing-function: var(--ease-move); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-sheet); }
 
 /* Reduce motion: every transition above becomes a plain fade or nothing. */
