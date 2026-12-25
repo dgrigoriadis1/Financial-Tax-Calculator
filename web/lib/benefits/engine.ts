@@ -13,8 +13,10 @@
  *   $679, the full amount from $25,000 to $45,000 of adjusted family net
  *   income, $0 at $65,000 (CRA payments chart, modified 2026-06-08; CRA now
  *   serves it at the CGEB address in CGEB.source).
- * - Canada workers benefit, 2025, single: up to $1,633, reduced above
- *   $26,855 of adjusted net income, nothing above $37,742; amounts differ in
+ * - Canada workers benefit, 2026 (claimed on the 2026 return, filed in spring
+ *   2027), single: up to $1,665, reduced above $27,392 of adjusted net income,
+ *   nothing above $38,492; family up to $2,869, reduced above $31,251 (CRA
+ *   indexation page, modified 2026-12-14, read Dec 25, 2026); amounts differ in
  *   Québec, Alberta and Nunavut (CRA, modified 2026-04-08). Needs work income.
  *   On Dec 22, 2026 that page's tables didn't come through the reader, so the
  *   2025 maximums and thresholds were confirmed on the CRA indexation page
@@ -63,7 +65,7 @@ import type { ProvinceCode } from "../tax/provinces";
 import { EMPTY_HOUSEHOLD, type Household } from "../profile/schema";
 
 /** The oldest read date among the figures below: everything first read Dec 14 was re-read Dec 22, 2026; the law sections were read Dec 19. */
-export const BENEFITS_CHECKED_ON = "2026-12-19";
+export const BENEFITS_CHECKED_ON = "2026-12-25";
 
 export type BenefitId = "ccb" | "cgeb" | "cwb" | "qcSolidarity" | "qcWorkPremium" | "mbRenters" | "onEnergyProperty" | "onSales" | "onNorthern" | "abFamily" | "bcFamily" | "skLowIncome" | "nsChild" | "nsAffordable" | "nbChild" | "nbHst" | "nlChild" | "nlIncome" | "peChild" | "peEssentials" | "cdcp";
 /** likely: income is in the range that gets the most. reduced: some, less than the most. no: income is past the cut-off. check: may qualify, and the official page has the family's amount. */
@@ -143,7 +145,7 @@ export function gstCredit(familyIncome: number, partner: boolean, kids: number):
  * 19, 2026, https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.7.html):
  * 27% of working income above $3,000, up to the maximum, less 15% of adjusted
  * net income above the threshold. The maximums and thresholds are the CRA's
- * (same as CWB and CWB_FAMILY: $1,633 / $26,855 single, $2,813 / $30,639 family).
+ * (same as CWB and CWB_FAMILY, 2026: $1,665 / $27,392 single, $2,869 / $31,251 family).
  * Not for Québec or Alberta, which set their own amounts.
  */
 export const CWB_RATES = { phaseIn: 0.27, phaseInFrom: 3000, reduction: 0.15, lawSource: "https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-122.7.html" };
@@ -156,9 +158,9 @@ export function canadaWorkersBenefit(workIncome: number, netIncome: number, fami
 }
 
 export const CWB = {
-  max: 1633,
-  reducedAbove: 26855,
-  endsAt: 37742,
+  max: 1665,
+  reducedAbove: 27392,
+  endsAt: 38492,
   source: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45300-canada-workers-benefit-cwb/how-much-you-can-get.html",
 };
 export const QC_SOLIDARITY = {
@@ -245,7 +247,7 @@ export const CGEB_FAMILY = {
   coupleEndsAt: 65000,
   withChildrenEndsAt: [0, 70000, 75000, 80000, 85000],
 };
-export const CWB_FAMILY = { max: 2813, reducedAbove: 30639, endsAt: 49393 };
+export const CWB_FAMILY = { max: 2869, reducedAbove: 31251, endsAt: 50378 };
 
 export const OEPTC = {
   energyMax: 290,
