@@ -6,7 +6,7 @@ import { plainLinkTarget } from "./sheet";
 
 /*
  * View transitions from the dashboard's stacks into their pages (docs/design/ui-details.md row 9, backlog 36): the
- * stack you opened grows into the page, and going back to Home (the browser's Back or a link to Home) shrinks the
+ * stack you opened grows into the page, and going back to Home by the Home tab or a link to Home shrinks the
  * page back into that stack (design step 22, 240 ms). Uses the browser's View Transitions API; where the browser
  * lacks it, or Reduce motion is on, the link is followed as usual and the page just changes.
  */
@@ -142,11 +142,8 @@ export function useStackTransition() {
  * that stack in 240 ms. Mounted once in the layout.
  *
  * - A plain click on a link to Home (the Home tab, a Back or Dashboard link) starts the transition and then moves.
- * - The browser's Back: the App Router changes the page as soon as it hears `popstate`, before the browser has
- *   taken its picture of the old page. So this listener (capture phase, so it hears it first) holds that one event
- *   back, starts the transition, and hands the same event on to the router once the old picture is taken. If the
- *   person moves again meanwhile, the held event is dropped and the router handles the newer one as usual; if Home
- *   still hasn't appeared after NAV_WAIT_MS, the router is told to go to Home.
+ * - The browser's own Back changes the page as usual, with no shrink: holding it back would lean on the router's
+ *   private history state, and a framework update could then break the way back.
  * The page's main area carries the name `anna-stack` on the way out (`html[data-vt="into"]`) and the stack carries
  * it on arrival (`data-vt="from"`), the same pair the way in uses, so the browser moves one into the other.
  */
@@ -162,8 +159,6 @@ export function useStackReturn() {
   }, [pathname]);
 
   useEffect(() => {
-    let replaying = false;
-
     const shrink = (opened: Opened, go: () => void) => {
       const root = document.documentElement;
       busy.current = true;
@@ -207,34 +202,9 @@ export function useStackReturn() {
       shrink(opened, () => router.push(`${url.pathname}${url.search}${url.hash}`));
     };
 
-    const onPop = (e: PopStateEvent) => {
-      if (replaying || busy.current) return;
-      const opened = load();
-      const state: unknown = e.state;
-      const fromRouter = Boolean(state && typeof state === "object" && (state as { __NA?: unknown }).__NA);
-      if (!fromRouter || !shrinksBack(opened, path.current, window.location.pathname) || !viewTransitionsOn(document, reduceMotion())) return;
-      e.stopImmediatePropagation();
-      const href = window.location.href;
-      shrink(opened, () => {
-        if (window.location.href !== href) return;
-        replaying = true;
-        try {
-          window.dispatchEvent(new PopStateEvent("popstate", { state }));
-        } finally {
-          replaying = false;
-        }
-      });
-      // Safety net: if Home never showed, ask the router for it (the address already reads Home).
-      setTimeout(() => {
-        if (window.location.href === href && path.current !== HOME_PATH) router.replace(`${HOME_PATH}${window.location.search}${window.location.hash}`);
-      }, NAV_WAIT_MS + 100);
-    };
-
     document.addEventListener("click", onClick, true);
-    window.addEventListener("popstate", onPop, true);
     return () => {
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("popstate", onPop, true);
     };
   }, [router]);
 }

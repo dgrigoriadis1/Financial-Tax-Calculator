@@ -138,8 +138,8 @@ describe("the way back: the page shrinks into its stack on Home", () => {
     expect(document.documentElement.getAttribute("data-vt")).toBeNull();
   });
 
-  it("the browser's Back is held until the old page's picture is taken, then handed to the router", async () => {
-    const vt = fakeTransitions();
+  it("the browser's own Back is left to the router, so the way back never depends on its private state", () => {
+    fakeTransitions();
     sessionStorage.setItem(OPENED_KEY, JSON.stringify({ stack: "budget", path: "/budget" }));
     const r = render(Back, {});
     mounted.push(r);
@@ -150,39 +150,9 @@ describe("the way back: the page shrinks into its stack on Home", () => {
       act(() => {
         window.dispatchEvent(new PopStateEvent("popstate", { state: { __NA: true } }));
       });
-      expect(router).not.toHaveBeenCalled();
-      expect(document.documentElement.getAttribute("data-vt")).toBe("into");
-      void vt.calls[0]();
       expect(router).toHaveBeenCalledTimes(1);
-      expect((router.mock.calls[0][0] as PopStateEvent).state).toEqual({ __NA: true });
-    } finally {
-      window.removeEventListener("popstate", router);
-      history.replaceState(null, "", "/");
-    }
-  });
-
-  it("a Back the router didn't write, or with Reduce motion, is left alone", () => {
-    fakeTransitions();
-    sessionStorage.setItem(OPENED_KEY, JSON.stringify({ stack: "budget", path: "/budget" }));
-    const r = render(Back, {});
-    mounted.push(r);
-    const router = vi.fn();
-    window.addEventListener("popstate", router);
-    const matchMedia = window.matchMedia;
-    try {
-      history.pushState(null, "", "/dashboard");
-      act(() => {
-        window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
-      });
-      expect(router).toHaveBeenCalledTimes(1);
-      window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), media: q })) as unknown as typeof window.matchMedia;
-      act(() => {
-        window.dispatchEvent(new PopStateEvent("popstate", { state: { __NA: true } }));
-      });
-      expect(router).toHaveBeenCalledTimes(2);
       expect(document.documentElement.getAttribute("data-vt")).toBeNull();
     } finally {
-      window.matchMedia = matchMedia;
       window.removeEventListener("popstate", router);
       history.replaceState(null, "", "/");
     }
