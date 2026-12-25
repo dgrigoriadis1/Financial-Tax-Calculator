@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-25 (January figures check, 4.03)
+- **Done, by role:** Data steward re-checked every 2027 figure in the app against CRA, Revenu Québec and the T4127 payroll formulas: brackets, credits, CPP (the base rate drops to 4.75% under Bill C-30, already in the app), QPP, EI, QPIP, TFSA $7,500, RRSP $35,390, FHSA, CCB, groceries benefit and CDCP. All match. The workers benefit still used 2025 amounts, so it now uses 2026's.
+- **Next:** the rest of Design's step 22 once Design answers; National Bank and Desjardins plans; Desjardins and National Bank statement formats.
+- **Resources used:** CRA and Revenu Québec pages, GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (design step 22: motion and sizes, 4.02)
 - **Done, by role:** Design prep compared the app with Design's step 22 list and tokens-v2. Builder moved the app to the new motion and sizes: move 240 ms with two easing curves, corners 12/18/28, a 0.98 press, the Tactile 2 px press, the page behind a sheet at 0.96 with an 8% dim, and the fly to Home as a 300 ms arc. Cream notice colours were replaced with cool greys.
 - **Next:** Design's answers on the tab bar tint, solid stack layers, Liquid glow size, Glass Ember and the Classic look; then stack open and back, the Liquid fan, toggles and the floating label.

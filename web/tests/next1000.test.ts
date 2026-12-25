@@ -139,9 +139,9 @@ describe("GST/HST credit and workers benefit formulas", () => {
 
   it("canadaWorkersBenefit follows s. 122.7(2)", () => {
     expect(canadaWorkersBenefit(5000, 5000, false)).toBe(540); // 27% x 2,000
-    expect(canadaWorkersBenefit(20000, 20000, false)).toBe(1633);
-    expect(canadaWorkersBenefit(30000, 30000, false)).toBe(1161.25); // 1,633 - 15% x 3,145
+    expect(canadaWorkersBenefit(20000, 20000, false)).toBe(1665);
+    expect(canadaWorkersBenefit(30000, 30000, false)).toBe(1273.8); // 1,665 - 15% x 2,608 (2026 amounts)
     expect(canadaWorkersBenefit(40000, 40000, false)).toBe(0);
-    expect(canadaWorkersBenefit(30000, 30000, true)).toBe(2813);
+    expect(canadaWorkersBenefit(30000, 30000, true)).toBe(2869);
   });
 });
