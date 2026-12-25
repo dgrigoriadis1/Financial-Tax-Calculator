@@ -30,6 +30,7 @@ const BROWSER_STORAGE: Record<string, string> = {
   "lib/profile/ProfileProvider.tsx": "the profile itself (anna_profile_v1)",
   "components/LookPicker.tsx": "look and colour preferences, not money",
   "lib/ui/HideAmounts.tsx": "the hide-amounts switch, not money",
+  "lib/ui/view-transition.ts": "which stack opened which page, this tab only, for the way back to Home; not money",
   "components/HomeStack.tsx": "that the Home stack already dropped in this visit (sessionStorage, design step 19), no amounts",
   "components/WasThisUseful.tsx": "which tools were already counted this visit (sessionStorage), no amounts",
   "lib/household/draft.ts": "unsaved shared-budget changes, kept on this device only until saved (docs/RESILIENCE.md cases 12 and 14)",

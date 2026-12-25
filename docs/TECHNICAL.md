@@ -1,7 +1,7 @@
 # Anna: Technical Documentation
 
-**Version 4.05 (living document)**
-**Last updated:** December 24, 2026
+**Version 4.06 (living document)**
+**Last updated:** December 25, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
 
@@ -484,6 +484,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 25, 2026 | 4.06 | Design step 22, the last motion pieces. The way back: going back to Home from a page a stack opened (browser Back or a link to Home) shrinks the page into that stack in 240 ms (`useStackReturn` in `lib/ui/view-transition.ts`, mounted by `components/StackReturn.tsx`; the way in remembers the stack and page in sessionStorage `anna-stack-opened`; the browser's Back is held in the capture phase until the old page's picture is taken, then handed to the router, with a fallback to `router.replace` after 2.6 s). On/off switches: `--dur-toggle` 160 ms and a `.switch` style for a checkbox with `role="switch"` (44 px row, Tactile knob tokens, no slide with Reduce motion), used for Compact view and Match my device. Floating label (step 16): opt-in `.field-float` (64 px field, 16 px corners, label scales 17 to 13 px with transform only), first used on the sign-in email. |
 | Dec 25, 2026 | 4.05 | Design's answers on step 22 (Dec 25, tokens-v2 `build_answers_dec25`): the five looks are Glass, Ice, Liquid, Night and Ember (`MAIN_LOOK_IDS`); Classic moves to the extras with the fun themes (`FUN_LOOK_IDS`, picker heading "Extras"). Ember becomes Glass Ember: orange from the top, red from the bottom, on #110907; with "follow the device" it goes to Glass on a light device. Matchday drops its stripes and keeps its painting. Kept as they are, by Design's call: one white tab pill at 0.88, see-through stack tints, and Liquid's 420×380 glows. |
 | Dec 25, 2026 | 4.04 | More bank plans in `lib/accounts/banks.ts`: National Bank The Connected ($15.95, waived at $4,500, a one-time $30 off an eligible Mastercard, note `nbcConnected` for $5 a month off with Platinum, World or World Elite) and the four Desjardins everyday account plans (Basic $3.95 at $1,500, Intermediate $10.95 at $3,000, Unlimited $15.95 at $4,000, Unlimited Plus $23.95 at $5,000; no card perk). The Minimalist and the no-fee banks (Tangerine, EQ Bank, Simplii, Wealthsimple) carry no plan fee, so they need no entry. Desjardins and National Bank CSV columns aren't published; the statement reader already finds columns by their headers. |
 | Dec 25, 2026 | 4.03 | Canada workers benefit moved to its 2026 amounts, the ones claimed on the 2026 return: `CWB` $1,665, reduced above $27,392, ends at $38,492; `CWB_FAMILY` $2,869, reduced above $31,251, ends at $50,378 (CRA indexation page, modified 2026-12-14, read Dec 25, 2026). `BENEFITS_CHECKED_ON` 2026-12-25. Every 2027 figure the app holds was re-checked against official pages the same day and matched. |

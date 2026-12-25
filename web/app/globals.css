@@ -130,6 +130,17 @@
   --press-scale: 0.98;
   --tactile-press: 2px;   /* Tactile press: 2 px down (design step 22) */
   --dur-fly: 300ms;       /* a new stack flies to Home along a short arc (design step 22) */
+  --dur-toggle: 160ms;    /* a switch's knob slides across (design step 22) */
+  /* On/off switches (.switch): the track and its knob; the row around it is the 44 px tap target. */
+  --switch-w: 52px;
+  --switch-h: 32px;
+  --switch-knob: 24px;
+  /* Label moves up (design step 16, .field-float): a 64 px field with 16 px corners; the label shrinks from
+     17 px to 13 px (scale 13/17) and rises to the top edge. */
+  --field-float-h: 64px;
+  --radius-field: 16px;
+  --field-float-scale: 0.765;
+  --field-float-lift: -16px;
   --layer-depth: 5px;
   --bold-offset: 4px;
   --bold-offset-sm: 3px;
@@ -917,6 +928,24 @@ input[type="checkbox"] { appearance: none; -webkit-appearance: none; display: in
 input[type="checkbox"]::before { content: ""; width: 0.65em; height: 0.35em; border-left: var(--line-2) solid var(--on-accent); border-bottom: var(--line-2) solid var(--on-accent); transform: translateY(-15%) rotate(-45deg); clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-move) var(--ease); }
 input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
 input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
+/* Design step 22, on/off switches: a checkbox with role="switch" whose knob slides across in 160 ms, moving between
+   places. The label row around it is the 44 px tap target. Colours are the tick box's own tokens. */
+.switch-row { min-height: var(--tap); }
+input[type="checkbox"].switch { display: inline-flex; align-items: center; justify-content: flex-start; box-sizing: border-box; width: var(--switch-w); height: var(--switch-h); padding: 0 calc((var(--switch-h) - var(--switch-knob)) / 2 - var(--line-strong)); border-radius: var(--radius-pill); }
+input[type="checkbox"].switch::before { width: var(--switch-knob); height: var(--switch-knob); flex: none; border: 0; border-radius: var(--radius-pill); background: var(--field-border); transform: none; clip-path: none; transition: translate var(--dur-toggle) var(--ease-move); }
+input[type="checkbox"].switch:checked::before { translate: calc(var(--switch-w) - var(--switch-h)) 0; background: var(--on-accent); }
+/* Tactile style: the larger white knob with its soft drop. */
+[data-style="tactile"] input[type="checkbox"].switch { padding: 0 calc((var(--switch-h) - var(--tactile-knob)) / 2 - var(--line-strong)); }
+[data-style="tactile"] input[type="checkbox"].switch::before { width: var(--tactile-knob); height: var(--tactile-knob); background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
+/* Design step 16, label moves up: an opt-in field whose label sits inside it when empty and rises above the value
+   on focus or once it has one. Markup: <div class="field-float"><input placeholder=" " id> <label for></div>. The
+   label is always visible and tied to the field, so nothing changes for screen readers. */
+.field-float { position: relative; display: block; }
+.field-float > input { box-sizing: border-box; width: 100%; height: var(--field-float-h); padding: var(--space-6) var(--space-4) var(--space-2); border-radius: var(--radius-field); font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.field-float > input::placeholder { color: transparent; }
+.field-float > input:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.field-float > label { position: absolute; top: 0; left: var(--space-4); right: var(--space-4); height: var(--field-float-h); display: flex; flex-direction: row; align-items: center; gap: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; color: var(--muted); font-size: var(--text-lg); font-weight: var(--weight-semibold); transform-origin: left center; transition: transform var(--dur-move) var(--ease); }
+.field-float:focus-within > label, .field-float > input:not(:placeholder-shown) + label { transform: translateY(var(--field-float-lift)) scale(var(--field-float-scale)); }
 
 /* The quick tour after setup (components/Tour.tsx, design hand-off step 9). The dim is the ring's own shadow and
    neither layer takes taps, so nothing covers the page: the lit part and the rest stay usable. */
@@ -1121,7 +1150,9 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
 /* Row 9, view transitions: the stack you open grows into its page (lib/ui/view-transition.ts). The stack carries the
    name until the page changes; then the new page's main area takes it. */
 .stack[data-vt="from"], html[data-vt="into"] #main { view-transition-name: anna-stack; }
-/* Design step 22: the tapped layer grows to the full page in 240 ms, moving between places. */
+/* Design step 22: the tapped layer grows to the full page in 240 ms, moving between places, and on the way back to
+   Home the page shrinks into the same stack in 240 ms (useStackReturn: the page's main area is named on the way out
+   and the stack on arrival). */
 ::view-transition-group(anna-stack) { animation-duration: var(--dur-move); animation-timing-function: var(--ease-move); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-sheet); }
 
@@ -1131,6 +1162,8 @@ input[type="checkbox"]:checked::before { clip-path: inset(0 0 0 0); }
   .tour-ring { transition: none; }
   .tour-tip { animation: none; }
   .icon-swap > .icon, .add-plus, .learn-more::after, input[type="checkbox"]::before, .home-stack-layers li { transition: none; }
+  /* A switch's knob and a moving label jump straight to their end place. */
+  input[type="checkbox"].switch::before, .field-float > label { transition: none; }
   .icon-swap .icon-on, .icon-swap[data-active="true"] .icon-off, .add-menu[open] .add-plus { transform: none; }
   .home-stack-layers:hover li, .home-stack-layers:active li { transform: none; }
   .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text { animation: fade-in var(--dur-move) linear; }

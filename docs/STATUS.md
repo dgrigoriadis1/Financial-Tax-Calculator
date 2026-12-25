@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-25 (Back into the stack, switches, floating label, 4.06)
+- **Done, by role:** Builder finished Design's step 22 motion. Going back to Home from a page you opened from a stack now shrinks the page into that stack in 240 ms, by the browser's Back or a link to Home. Compact view and Match my device are now switches whose knob slides in 160 ms (bigger white knob in Tactile style). The sign-in email's label sits inside the field and rises above the address once you type. Reduce Motion turns all three into instant swaps.
+- **Next:** P.E.I. and Nova Scotia town fees; the rest of step 22 as Design hands it over.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (Design's answers: five looks, Glass Ember, 4.05)
 - **Done, by role:** Design answered the five look questions. Builder made the picker show five looks (Glass, Ice, Liquid, Night, Ember), moved Classic to the extras, switched Ember to Glass Ember and took the stripes off Matchday. The tab pill, see-through stack tints and Liquid glows stay as they are.
 - **Next:** the back transition (a page shrinks into its stack), toggles at 160 ms, the floating label; P.E.I. and Nova Scotia town fees.

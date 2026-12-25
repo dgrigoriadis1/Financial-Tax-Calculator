@@ -477,7 +477,7 @@ test("match my device: a light look swaps to its dark partner when the device go
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/profile");
   await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
-  await page.getByLabel(l.device).check();
+  await page.getByRole("switch", { name: l.device, exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-look", "night");
   await expectNoAxeProblems(page);
   await page.emulateMedia({ colorScheme: "light" });
@@ -487,7 +487,7 @@ test("match my device: a light look swaps to its dark partner when the device go
   await expect(page.locator("html")).toHaveAttribute("data-look", "night");
   await page.goto("/profile");
   await expect(page.getByRole("radio", { name: new RegExp(l.names.glass) })).toBeChecked();
-  await page.getByLabel(l.device).uncheck();
+  await page.getByRole("switch", { name: l.device, exact: true }).uncheck();
   await expect(page.locator("html")).toHaveAttribute("data-look", "glass");
 });
 
@@ -551,7 +551,7 @@ test("style: Tactile and Compact view can be picked and are remembered; the FAQ 
   const html = page.locator("html");
   await page.getByRole("radio", { name: l.styles.tactile }).check();
   await expect(html).toHaveAttribute("data-style", "tactile");
-  await page.getByRole("checkbox", { name: l.compact }).check();
+  await page.getByRole("switch", { name: l.compact, exact: true }).check();
   await expect(html).toHaveAttribute("data-density", "compact");
   await expect.poll(() => page.locator("body").evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
   await expectNoAxeProblems(page);
@@ -562,7 +562,7 @@ test("style: Tactile and Compact view can be picked and are remembered; the FAQ 
   expect(await faq.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(680);
   expect(await faq.locator("h1").evaluate((el) => getComputedStyle(el).fontSize)).toBe("56px");
   await page.goto("/profile");
-  await page.getByRole("checkbox", { name: l.compact }).uncheck();
+  await page.getByRole("switch", { name: l.compact, exact: true }).uncheck();
   await expect(html).not.toHaveAttribute("data-density", "compact");
   await page.getByRole("radio", { name: l.styles.soft }).check();
 });
