@@ -126,7 +126,7 @@ Found while porting the original calculator. The port keeps the original behavio
 ## Log
 
 ### 2026-12-25 (card fees that change on a set day, 4.01)
-- **Done, by role:** Back end added two columns to the cards table for an announced fee and its start day; data steward entered TD Aeroplan Visa Infinite ($159 from Jan 25, 2027, TD's page read Dec 24) and CIBC Aeroplan Visa Infinite ($159 from Jan 12, 2027, CIBC's page read Dec 21). Builder made the card tool use the new fee from that day and say so until then. Tester added unit tests.
+- **Done, by role:** Back end added two columns to the cards table for an announced fee and its start day; data steward entered TD Aeroplan Visa Infinite ($159 from Jan 25, 2027, TD's page read Dec 24) and CIBC Aeroplan Visa Infinite ($159 from Jan 12, 2027, CIBC's page read Dec 21). Builder made the card tool use the new fee from that day and say so until then, and gave the data and privacy page the Editorial reading column (design step 17). Tester added unit tests.
 - **Next:** looks prep for the design base (new options as settings); Strategy's and Design's next items.
 - **Resources used:** Supabase (free), GitHub CI. No cost.
 - **Needs from Dimitri:** nothing.
