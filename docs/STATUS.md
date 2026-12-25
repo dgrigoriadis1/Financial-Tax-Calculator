@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-25 (design step 22: motion and sizes, 4.02)
+- **Done, by role:** Design prep compared the app with Design's step 22 list and tokens-v2. Builder moved the app to the new motion and sizes: move 240 ms with two easing curves, corners 12/18/28, a 0.98 press, the Tactile 2 px press, the page behind a sheet at 0.96 with an 8% dim, and the fly to Home as a 300 ms arc. Cream notice colours were replaced with cool greys.
+- **Next:** Design's answers on the tab bar tint, solid stack layers, Liquid glow size, Glass Ember and the Classic look; then stack open and back, the Liquid fan, toggles and the floating label.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (card fees that change on a set day, 4.01)
 - **Done, by role:** Back end added two columns to the cards table for an announced fee and its start day; data steward entered TD Aeroplan Visa Infinite ($159 from Jan 25, 2027, TD's page read Dec 24) and CIBC Aeroplan Visa Infinite ($159 from Jan 12, 2027, CIBC's page read Dec 21). Builder made the card tool use the new fee from that day and say so until then, and gave the data and privacy page the Editorial reading column (design step 17). Tester added unit tests.
 - **Next:** looks prep for the design base (new options as settings); Strategy's and Design's next items.

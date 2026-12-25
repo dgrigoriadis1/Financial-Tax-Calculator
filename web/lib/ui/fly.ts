@@ -27,13 +27,16 @@ export function flyToHome(from: Element | null): void {
   ghost.setAttribute("aria-hidden", "true");
   Object.assign(ghost.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
   document.body.append(ghost);
-  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-move")) || 200;
+  // Design step 22 (Dec 25): 300 ms along a short arc, lifting a little above the straight line, then settling.
+  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-fly")) || 300;
+  const lift = Math.min(48, Math.abs(dx) * 0.25 + 16);
   const run = ghost.animate(
     [
       { transform: "translate(0, 0) scale(1)", opacity: 0.9 },
+      { transform: `translate(${dx / 2}px, ${dy / 2 - lift}px) scale(${(1 + scale) / 2})`, opacity: 0.7, offset: 0.5 },
       { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0.2 },
     ],
-    { duration: ms * 2, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    { duration: ms, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
   );
   const done = () => ghost.remove();
   run.finished.then(done, done);

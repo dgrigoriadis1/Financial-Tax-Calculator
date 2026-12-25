@@ -36,8 +36,8 @@
   --font-num: var(--font-sans);
   /* Colours the looks don't set: their defaults here, so no rule below needs a raw colour. */
   --field-bg: #ffffff;
-  --notice-bg: #fff6e6;
-  --notice-line: #ecd9ae;
+  --notice-bg: #EEF0F3;
+  --notice-line: #D7DBE0;
   --scrim: rgb(0 0 0 / 0.35);
   --print-ink: #000000;
   --print-paper: #ffffff;
@@ -85,12 +85,13 @@
   --leading-body: 1.5;
   --leading-caption: 1.4;     /* a one-line hint under an answer (setup hand-off step 5) */
 
-  /* Radius: small controls, cards (--radius, which each look may change), sheets; nested corners get smaller. */
+  /* Radius: small controls 12, cards 18 (--radius, which each look may change), sheets 28 (design step 22, tokens-v2);
+     nested corners get smaller. */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 14px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
   --radius: var(--radius-md);
-  --radius-lg: 22px;
+  --radius-lg: 28px;
   --radius-pill: 999px;
 
   /* Lines and focus. Hairlines stay 1px. */
@@ -101,11 +102,14 @@
   --focus-width: 3px;
   --focus-offset: 2px;
 
-  /* Motion: 120 ms press, 200 ms move, 250 ms sheet, ease-out; Reduce motion turns them into fades. */
+  /* Motion (design step 22, tokens-v2, Dec 25): 120 ms press, 240 ms move, 250 ms sheet. Things arriving ease out
+     (--ease); things moving between places ease in and out (--ease-move); nothing bounces past its end.
+     Reduce motion turns them into fades. */
   --dur-press: 120ms;
-  --dur-move: 200ms;
+  --dur-move: 240ms;
   --dur-sheet: 250ms;
-  --ease: ease-out;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
   /* Menus and sheets open and close with transitions, so a second tap mid-move reverses them (backlog 36). */
   --menu-from: scale(0.96) translateY(calc(-1 * var(--space-2)));
   --sheet-from: scale(0.96) translateY(var(--space-2));
@@ -123,6 +127,9 @@
   --tilt-phone: 3;
   --tilt-stack: 6;
   --press-depth: 4px;
+  --press-scale: 0.98;
+  --tactile-press: 2px;   /* Tactile press: 2 px down (design step 22) */
+  --dur-fly: 300ms;       /* a new stack flies to Home along a short arc (design step 22) */
   --layer-depth: 5px;
   --bold-offset: 4px;
   --bold-offset-sm: 3px;
@@ -186,10 +193,10 @@
   --tour-muted: var(--pill-icon);
   --tour-on-ink: #ffffff;
   --radius-tour: 18px;
-  /* The page behind an open sheet (design step 16, Dec 22): scaled from the top centre, rounded, dimmed. */
-  --behind-scale: 0.94;
+  /* The page behind an open sheet (design step 22, Dec 25): steps back to 0.96 from the top centre, rounded, dimmed 8%. */
+  --behind-scale: 0.96;
   --radius-behind: 32px;
-  --behind-scrim: rgb(20 20 20 / 0.4);
+  --behind-scrim: rgb(20 20 20 / 0.08);
   /* Squircle corners read smaller than round ones at the same radius (design step 12). */
   --squircle-scale: 1.4;
   --radius-squircle: calc(var(--radius) * var(--squircle-scale));
@@ -368,10 +375,14 @@ main { padding: var(--space-12) 0 var(--space-12); min-height: 60vh; overflow-wr
 
 .btn { display: inline-block; min-height: var(--tap); padding: var(--space-3) var(--space-6); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); text-decoration: none; border: 0; font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
 .btn:hover { background: var(--accent-soft); }
-/* Press: the button settles onto its own edge and springs back (design direction, Dec 19). No ripple or glow. */
-.btn { box-shadow: 0 var(--press-depth) 0 var(--line); transition: transform var(--dur-press) var(--ease), box-shadow var(--dur-press) var(--ease), background-color var(--dur-press) var(--ease); }
-.btn:active { transform: translateY(var(--press-depth)); box-shadow: 0 0 0 var(--line); }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active { transform: none; } }
+/* Press (design step 22, Dec 25): the button scales to 0.98 in 120 ms and springs back. No ripple or glow.
+   Tactile keeps its raised edge: a press pushes it down 2 px and the edge shortens to match. */
+.btn { transition: transform var(--dur-press) var(--ease), box-shadow var(--dur-press) var(--ease), background-color var(--dur-press) var(--ease); }
+.btn:active { transform: scale(var(--press-scale)); }
+[data-style="tactile"] .btn { box-shadow: 0 var(--press-depth) 0 var(--line); }
+[data-style="tactile"] .btn:active { transform: translateY(var(--tactile-press)); box-shadow: 0 calc(var(--press-depth) - var(--tactile-press)) 0 var(--line); }
+[data-style="tactile"] .home-stack-layers li:active, [data-style="tactile"] .stacks .stack:active { translate: 0 var(--tactile-press); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active, [data-style="tactile"] .btn:active { transform: none; } }
 .btn.secondary { background: transparent; color: var(--accent); border: var(--line-strong) solid var(--accent); }
 .btn-small { min-height: 0; padding: var(--space-2) var(--space-4); font-size: var(--text-md); }
 .useful { margin-top: var(--space-8); }
@@ -847,7 +858,7 @@ input, select, textarea { scroll-margin-block: calc(var(--bar-height) + var(--sp
 /* Row 6: a stack just added or pinned shrinks toward the Home tab once (lib/ui/fly.ts). */
 .fly-home { position: fixed; z-index: 40; border-radius: var(--radius-pill); background: var(--accent); pointer-events: none; }
 /* Row 7: under an open sheet (the Tools list, the page search) the page scales back slightly and dims. */
-#main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-move) var(--ease), border-radius var(--dur-move) var(--ease); }
+#main { transform-origin: 50% var(--behind-y, 0); transition: scale var(--dur-sheet) var(--ease-move), border-radius var(--dur-sheet) var(--ease-move); }
 html[data-sheet-open] #main { scale: var(--behind-scale); border-radius: var(--radius-behind); overflow: clip; }
 /* The look's colour fade (design step 15): its first stack colour washes down from the top and breathes slowly.
    No lines or drawn patterns on any look (Dimitri, Dec 23). */
