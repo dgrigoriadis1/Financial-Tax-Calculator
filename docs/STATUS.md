@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-25 (round colour dial, 4.07)
+- **Done, by role:** Builder turned the colour bar in Look and feel into a round dial, as Design's step 17 drew it: a ring of every colour with a white knob you drag round it by finger, mouse or pen. It shows in every style. Keyboard and screen readers work as before (arrows, Page Up and Down by 10, Home and End), and the colour is read out by name. Reduce Motion makes the knob jump.
+- **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.
+- **Resources used:** GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (Back into the stack, switches, floating label, 4.06)
 - **Done, by role:** Builder finished Design's step 22 motion. Going back to Home from a page you opened from a stack now shrinks the page into that stack in 240 ms, by the Home tab or a link to Home; the browser's own Back changes page as usual. Compact view and Match my device are now switches whose knob slides in 160 ms (bigger white knob in Tactile style). The sign-in email's label sits inside the field and rises above the address once you type. Reduce Motion turns all three into instant swaps.
 - **Next:** P.E.I. and Nova Scotia town fees; the rest of step 22 as Design hands it over.

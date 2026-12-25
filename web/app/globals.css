@@ -160,6 +160,9 @@
   --tactile-knob: 28px;
   --tactile-knob-bg: #ffffff;
   --tactile-knob-shadow: 0 2px 6px rgba(20, 20, 30, 0.25);
+  /* The round colour dial (design step 17): a 160 px conic ring as wide as the knob, so it fits a 320 px phone. */
+  --dial-size: 160px;
+  --dial-ring: 28px;
   --measure-form: 560px;
   --measure-stack: 520px;
   --measure-narrow: 420px;
@@ -712,9 +715,25 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 .look-name { font-weight: var(--weight-semibold); }
 .look-mode { grid-column: 2; font-size: var(--text-sm); color: var(--muted); }
 .look-wheel { display: grid; gap: var(--space-3); margin-top: var(--space-4); max-width: var(--measure-narrow); }
-.hue-slider { appearance: none; -webkit-appearance: none; height: var(--space-3); border-radius: var(--radius-pill); padding: 0; border: 1px solid var(--field-border); }
-.hue-slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--space-6); height: var(--space-6); border-radius: 50%; background: var(--card); border: var(--line-heavy) solid var(--ink); }
-.hue-slider::-moz-range-thumb { width: var(--space-6); height: var(--space-6); border-radius: 50%; background: var(--card); border: var(--line-heavy) solid var(--ink); }
+/* The round colour dial (design step 17: "conic dial with a white 28 px knob", in every style). The page's range input
+   stays the real control: it covers the dial unseen, so its name, keys and screen reader stay as they were, and the
+   dial takes the finger, mouse or pen. The ring is the only colour here that isn't a token, since it is every hue. */
+.colour-dial-field { display: grid; gap: var(--space-2); justify-items: start; }
+.colour-dial { position: relative; width: var(--dial-size); max-width: 100%; aspect-ratio: 1; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.colour-dial-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--dial-ring)), var(--ink) calc(100% - var(--dial-ring) + 1px));
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--dial-ring)), var(--ink) calc(100% - var(--dial-ring) + 1px));
+}
+.colour-dial-knob {
+  position: absolute; left: var(--knob-x); top: var(--knob-y); width: var(--tactile-knob); height: var(--tactile-knob); translate: -50% -50%;
+  border-radius: 50%; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); pointer-events: none;
+  transition: left var(--dur-press) var(--ease), top var(--dur-press) var(--ease);
+}
+/* While a finger drags, the knob stays under it: no easing to lag behind. */
+.colour-dial[data-dragging] .colour-dial-knob { transition: none; }
+.colour-dial:has(.hue-slider:focus-visible) .colour-dial-knob { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+.hue-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
 
 /* First screen: one layer per stack, narrowest on top (design direction, Dec 19). */
 .home-stack { margin: var(--space-8) 0; }
@@ -750,13 +769,11 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 /* Stack Bold, the second style: thick outlines and hard offset shadows in the look's own text colour,
    so it works with every colourway, light or dark (design direction, Dec 19). */
 /* Tactile (design step 17, Dimitri's pick Dec 23): the stack layers and Home's stacks get a soft top-to-bottom fill, a
-   4 px lower edge in their own colour and a soft drop; the colour wheel's knob is a 28 px white disc. No textures. */
+   4 px lower edge in their own colour and a soft drop. The colour dial's 28 px white knob (above) is the same in every style. No textures. */
 [data-style="tactile"] .home-stack-layers li, [data-style="tactile"] .stacks .stack {
   background: linear-gradient(180deg, var(--lc, var(--card)), color-mix(in srgb, var(--lc, var(--card)) 97%, var(--ink)));
   box-shadow: inset 0 calc(-1 * var(--tactile-edge)) 0 var(--le, var(--accent)), var(--tactile-shadow);
 }
-[data-style="tactile"] .hue-slider::-webkit-slider-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
-[data-style="tactile"] .hue-slider::-moz-range-thumb { width: var(--tactile-knob); height: var(--tactile-knob); border: 0; background: var(--tactile-knob-bg); box-shadow: var(--tactile-knob-shadow); }
 /* Editorial (design step 17): long reads in one 680 px column with bigger reading type. The 56 px headline is for
    wide screens; phones keep the 40 px page title so it fits. */
 .editorial { max-width: var(--measure-read); margin-inline: auto; }
@@ -787,6 +804,8 @@ dialog.page-search input { width: 100%; margin-bottom: var(--space-3); }
 [data-style="bold"] .btn { border: var(--line-bold) solid var(--ink); box-shadow: var(--bold-offset-sm) var(--bold-offset-sm) 0 var(--ink); font-weight: var(--weight-bold); }
 [data-style="bold"] .btn:active { transform: translate(var(--bold-offset-sm), var(--bold-offset-sm)); box-shadow: 0 0 0 var(--ink); }
 [data-style="bold"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), [data-style="bold"] select, [data-style="bold"] textarea { border: var(--line-2) solid var(--ink); }
+/* Stack Bold: the dial's knob takes the style's heavy outline instead of the soft drop. */
+[data-style="bold"] .colour-dial-knob { border: var(--line-bold) solid var(--ink); box-shadow: none; }
 [data-style="bold"] .home-stack-layers li { border: var(--line-bold) solid var(--ink); box-shadow: var(--bold-offset) var(--bold-offset) 0 var(--ink) !important; }
 [data-style="bold"] .site-header { border-bottom: var(--line-bold) solid var(--ink); }
 [data-style="bold"] h1, [data-style="bold"] h2 { letter-spacing: -0.01em; font-weight: var(--weight-heavy); }
@@ -1164,6 +1183,8 @@ input[type="checkbox"].switch:checked::before { translate: calc(var(--switch-w) 
   .icon-swap > .icon, .add-plus, .learn-more::after, input[type="checkbox"]::before, .home-stack-layers li { transition: none; }
   /* A switch's knob and a moving label jump straight to their end place. */
   input[type="checkbox"].switch::before, .field-float > label { transition: none; }
+  /* The colour dial's knob jumps straight to the new hue. */
+  .colour-dial-knob { transition: none; }
   .icon-swap .icon-on, .icon-swap[data-active="true"] .icon-off, .add-menu[open] .add-plus { transform: none; }
   .home-stack-layers:hover li, .home-stack-layers:active li { transform: none; }
   .figure-num[data-pop], .state-label:not([data-state="idle"]) .state-text { animation: fade-in var(--dur-move) linear; }
