@@ -13,6 +13,7 @@ import { HideAmountsProvider } from "@/lib/ui/HideAmounts";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SyncNotice } from "@/components/SyncNotice";
 import { LookRoute } from "@/components/LookRoute";
+import { StackReturn } from "@/components/StackReturn";
 import { BRAND_NAME } from "@/lib/ui/brand";
 import { DEFAULT_LOOK, DEFAULT_STYLE, looksCss } from "@/lib/ui/looks";
 import { prePaintScript } from "@/lib/ui/prepaint";
@@ -93,6 +94,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </HideAmountsProvider>
         <ServiceWorker />
         <LookRoute />
+        <StackReturn />
       </body>
     </html>
   );

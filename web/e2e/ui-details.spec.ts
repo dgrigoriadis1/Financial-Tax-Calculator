@@ -338,3 +338,15 @@ test.describe("ten UI functions on a phone", () => {
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.body, "::after").opacity)).toBe("1");
   });
 });
+
+// Design step 22 (Dec 25): the Compact view setting is a switch. (The sign-in email's floating label, step 16, only
+// shows where Supabase is set up, so tests/motion-step22.test.ts checks it instead.)
+test("Compact view is a switch", async ({ page }) => {
+  await page.goto("/profile");
+  const compact = page.getByRole("switch", { name: t.looks.compact, exact: true });
+  await expect(compact).not.toBeChecked();
+  await compact.check();
+  await expect(page.locator("html")).toHaveAttribute("data-density", "compact");
+  await compact.uncheck();
+  await expect(page.locator("html")).not.toHaveAttribute("data-density", "compact");
+});

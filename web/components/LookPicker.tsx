@@ -132,8 +132,9 @@ export function LookPicker({ t }: { t: Dictionary }) {
           </label>
         ))}
       </div>
-      <label className="checkbox">
-        <input type="checkbox" checked={compact} onChange={(e) => changeCompact(e.target.checked)} />
+      {/* On/off settings are switches (design step 22): the knob slides in 160 ms. */}
+      <label className="checkbox switch-row">
+        <input type="checkbox" role="switch" className="switch" checked={compact} onChange={(e) => changeCompact(e.target.checked)} />
         {l.compact}
       </label>
       <p className="muted">{l.compactHint}</p>
@@ -186,8 +187,8 @@ export function LookPicker({ t }: { t: Dictionary }) {
         <p className="muted">{l.customHint}</p>
       </div>
       <div className="look-wheel">
-        <label className="checkbox">
-          <input type="checkbox" checked={device} onChange={(e) => changeDevice(e.target.checked)} />
+        <label className="checkbox switch-row">
+          <input type="checkbox" role="switch" className="switch" checked={device} onChange={(e) => changeDevice(e.target.checked)} />
           {l.device}
         </label>
         <p className="muted">
