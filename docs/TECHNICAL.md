@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 4.07 (living document)**
+**Version 4.08 (living document)**
 **Last updated:** December 25, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -337,7 +337,10 @@ sources and when each set was last checked.
   place side by side from the living budget's first month: housing as a share of
   take-home pay and what's left. "Plan the move" adds a goal of kind `move` with cost
   boxes (`Goal.costs`, the goal costs their total, also editable on Your goals).
-  What's tried is profile `newPlace` (`placeSchema.ts`).
+  What's tried is profile `newPlace` (`placeSchema.ts`). Home or tenant insurance
+  (`insurance.ts`) starts from Statistics Canada's 2023 average premium by tenure
+  (table 11-10-0225-01) and counts in the monthly total until the person types
+  their own quote.
 - **Page resilience** (`lib/ui/safe.ts`, `app/global-error.tsx`): one failed
   load shows its own message instead of breaking the page; a full-page error
   screen as a last resort; an expired sign-in link gets its own message.
@@ -484,6 +487,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 25, 2026 | 4.08 | Home insurance on Try a new place: `lib/housing/insurance.ts` (`HOME_INSURANCE`, `INSURANCE_CHECKED_ON` 2026-12-25, `monthlyAverage`) from Statistics Canada table 11-10-0225-01, Survey of Household Spending 2023 (released Sep 18, 2026): owner with a mortgage $1,595 a year, without $1,436, renter $295 (Canada only; 11-10-0222-01 averages over all households, so not used). Profile `newPlace.insurance` (a month; `null` uses the average, 0 or more is the person's figure). `insuranceTenure` picks renter, owner with a mortgage (`placeMortgage(p).mortgage > 0`) or without; `placeInsurance` gives the month ($25, $133, $120); `newHousing` adds it to the rent (when there is one) and to the mortgage payment plus `ownCosts`, so In your budget, the New place stack and Your details include it. Input `#place-insurance` on both tabs with a source line (`data-testid="place-insurance-source"`) and a reset link; renting shows `place-rent-total`, buying's `place-own-costs` line now counts insurance. Strings `place.insuranceRent`, `insuranceBuy`, `insuranceSource`, `insuranceWho`, `insuranceSourceLink`, `insuranceReset`, `withInsurance`, `exportInsurance`; `withOwnCosts`, `buyNotIn`, `buyNotInSome` reworded. Export adds the person's own figure. Tests in `tests/housing.test.ts`. |
 | Dec 25, 2026 | 4.07 | Design step 17's colour wheel: a round dial in every style (`components/ColourDial.tsx`, geometry in `lib/ui/colour-dial.ts`). A 160 px conic ring (`--dial-size`, `--dial-ring` 28 px, red at the top, hues clockwise) with a 28 px white knob from the Tactile knob tokens (Stack Bold gives it the heavy ink outline). The range input stays the real control: it covers the dial unseen (`.hue-slider`, opacity 0, no pointer events), so its name "Colour", 0 to 359 value, keyboard and screen reader stay; the value is read out as a colour name and degrees (`looks.hueValue`, `looks.hueNames`). Dragging round the ring by finger, mouse or pen sets the hue (pointer capture, `touch-action: none`, the middle ignored); arrows step 1, Page Up and Down 10, Home and End go to the ends; keyboard focus rings the knob. The knob eases 120 ms on a tap or key, follows a drag at once, and jumps under Reduce Motion. The old bar's thumb styles are gone. |
 | Dec 25, 2026 | 4.06 | Design step 22, the last motion pieces. The way back: going back to Home from a page a stack opened (the Home tab or a link to Home) shrinks the page into that stack in 240 ms (`useStackReturn` in `lib/ui/view-transition.ts`, mounted by `components/StackReturn.tsx`; the way in remembers the stack and page in sessionStorage `anna-stack-opened`). The browser's own Back changes page as usual, because holding it would depend on the router's private history state. On/off switches: `--dur-toggle` 160 ms and a `.switch` style for a checkbox with `role="switch"` (44 px row, Tactile knob tokens, no slide with Reduce motion), used for Compact view and Match my device. Floating label (step 16): opt-in `.field-float` (64 px field, 16 px corners, label scales 17 to 13 px with transform only), first used on the sign-in email. |
 | Dec 25, 2026 | 4.05 | Design's answers on step 22 (Dec 25, tokens-v2 `build_answers_dec25`): the five looks are Glass, Ice, Liquid, Night and Ember (`MAIN_LOOK_IDS`); Classic moves to the extras with the fun themes (`FUN_LOOK_IDS`, picker heading "Extras"). Ember becomes Glass Ember: orange from the top, red from the bottom, on #110907; with "follow the device" it goes to Glass on a light device. Matchday drops its stripes and keeps its painting. Kept as they are, by Design's call: one white tab pill at 0.88, see-through stack tints, and Liquid's 420×380 glows. |

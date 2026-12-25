@@ -35,10 +35,12 @@ export interface NewPlace {
   /** Buying: the notary's or lawyer's quote, and the inspection's, as the person gets them (0 until then). */
   legalFee: number;
   inspection: number;
+  /** Home or tenant insurance a month as the person typed it; null starts from the Canadian average (lib/housing/insurance.ts). */
+  insurance: number | null;
 }
 
 /** The design's sample place to start from: $450,000 with 10% down over 25 years. */
-export const EMPTY_NEW_PLACE: NewPlace = { mode: "rent", city: "", zone: "", size: "b1", rent: 0, price: 450_000, down: 45_000, rate: 0, years: 25, nowBill: "", condoFees: 0, propertyTax: 0, firstTime: false, legalFee: 0, inspection: 0 };
+export const EMPTY_NEW_PLACE: NewPlace = { mode: "rent", city: "", zone: "", size: "b1", rent: 0, price: 450_000, down: 45_000, rate: 0, years: 25, nowBill: "", condoFees: 0, propertyTax: 0, firstTime: false, legalFee: 0, inspection: 0, insurance: null };
 
 const MAX_PRICE = 20_000_000;
 const money = (max: number, fallback: number) =>
@@ -69,6 +71,11 @@ const schema = z.object({
   firstTime: z.boolean().catch(false),
   legalFee: money(100_000, 0),
   inspection: money(100_000, 0),
+  insurance: z.unknown().transform((raw) => {
+    if (raw === null || raw === undefined || raw === "") return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n * 100) / 100, 100_000) : null;
+  }),
 });
 
 /** Reads what's stored, field by field; anything missing or broken takes the default. */
