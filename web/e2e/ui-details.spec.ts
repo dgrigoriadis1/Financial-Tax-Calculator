@@ -324,7 +324,7 @@ test.describe("ten UI functions on a phone", () => {
     const root = page.locator("html");
     await tools.click();
     await expect(root).toHaveAttribute("data-sheet-open", "");
-    await expect.poll(() => page.locator("#main").evaluate((el) => getComputedStyle(el).scale)).toBe("0.94");
+    await expect.poll(() => page.locator("#main").evaluate((el) => getComputedStyle(el).scale)).toBe("0.96");
     await page.keyboard.press("Escape");
     await expect(root).not.toHaveAttribute("data-sheet-open", "");
   });
