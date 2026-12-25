@@ -92,7 +92,11 @@ export const MANITOBA: Bands = [
 ];
 /** New Brunswick (Real Property Transfer Tax Act, s. 2(1.03), consolidated to Jan 1, 2024): 1% of the greater of price and assessed value. */
 export const NEW_BRUNSWICK_RATE = 0.01;
-/** Halifax Regional Municipality (halifax.ca): deed transfer tax of 1.5% of the purchase price. Other Nova Scotia towns set their own. */
+/**
+ * Halifax Regional Municipality (halifax.ca): deed transfer tax of 1.5% of the purchase price. Confirmed on
+ * Service Nova Scotia's list of municipal rates (July 2026, read Dec 25, 2026), where other towns charge 1% to 1.5%.
+ * Halifax is the only Nova Scotia city in Anna's city list, so the others aren't needed yet.
+ */
 export const HALIFAX_RATE = 0.015;
 
 /** Alberta has no transfer tax; Land Titles charges $50 plus $5 for each $5,000 or part of it, on the land's value for the transfer and on the principal for the mortgage (alberta.ca fee schedule, same from Jan 1, 2027; Land Titles Act: "or portion thereof"). */
