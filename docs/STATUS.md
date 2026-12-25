@@ -89,7 +89,7 @@ Nothing right now. (Dec 14: he merged the CPP fix, feedback form and card optimi
 
 ## Data to check
 
-- CIBC Aeroplan Visa Infinite (Dec 21): annual fee goes from $139 to $159 on Jan 12, 2027 (CIBC's page). Update that day.
+- CIBC Aeroplan Visa Infinite (Dec 21) and TD Aeroplan Visa Infinite (Dec 24): annual fee goes from $139 to $159 on Jan 12 and Jan 25, 2027; stored as announced changes (Dec 25), so Anna switches on the day. Recheck each page in January.
 - Dec 21 cards with no conversion fee on their pages, 2.5% used: TD Cash Back Visa, Scotia Momentum No-Fee, Scene+ Visa, RBC ION Visa, MBNA Rewards Platinum Plus.
 - Québec QPIP for the self-employed (Dec 18): not yet in the uneven-income set-aside. A news article gives 0.764% for 2026; Revenu Québec's QPIP page lists only the employee and employer rates, and no official page with the self-employed rate turned up. Added once an official source shows it.
 - Brim World Elite (Dec 18): Brim's page says both "1.5% foreign transaction fee" and "0% foreign transaction fees"; 1.5% used. Income and welcome offer not on the page.
@@ -124,6 +124,12 @@ Found while porting the original calculator. The port keeps the original behavio
 - [fixed Dec 18] Every province's donation rates now have an official source: Ontario, Manitoba and Saskatchewan confirmed Dec 14, Alberta's 60% and 21% from its 2022 amending Act, and Nova Scotia's 8.79% and 21% from its Income Tax Act s. 7 and s. 11 (lowest and highest bracket rates). The work premium has handled couples and families since the household questions were added Dec 14.
 
 ## Log
+
+### 2026-12-25 (card fees that change on a set day, 4.01)
+- **Done, by role:** Back end added two columns to the cards table for an announced fee and its start day; data steward entered TD Aeroplan Visa Infinite ($159 from Jan 25, 2027, TD's page read Dec 24) and CIBC Aeroplan Visa Infinite ($159 from Jan 12, 2027, CIBC's page read Dec 21). Builder made the card tool use the new fee from that day and say so until then. Tester added unit tests.
+- **Next:** looks prep for the design base (new options as settings); Strategy's and Design's next items.
+- **Resources used:** Supabase (free), GitHub CI. No cost.
+- **Needs from Dimitri:** nothing.
 
 ### 2026-12-24 (browser test for accounts by bank)
 - **Done, by role:** Tester added a browser test for "Your accounts by bank": a $45,000 CIBC account shows Tier 2 and the $55,000 gap to Tier 3, and a TD account offers the All-Inclusive plan to tick, with the accessibility check on the page.

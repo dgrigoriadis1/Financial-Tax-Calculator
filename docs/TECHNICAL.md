@@ -1,6 +1,6 @@
 # Anna: Technical Documentation
 
-**Version 4.00 (living document)**
+**Version 4.01 (living document)**
 **Last updated:** December 24, 2026
 **Based on:** Anna Technical Build Specification v1.0 (May 2026, "Document 3 of 4") and the code in this repository as of `main` on Dec 14, 2026.
 **Kept current by:** every pull request that changes how Anna works or is built, and the daily plan-docs update (see the end of this file).
@@ -484,6 +484,7 @@ record designed to carry a data source (manual now; bank data later).
 
 | Date | Version | Change |
 | --- | --- | --- |
+| Dec 25, 2026 | 4.01 | Announced card fee changes: `cards.next_annual_fee` and `next_fee_from` (additive migration `20261225090000_next_annual_fee.sql`, data in `supabase/data/2026-12-25-next-annual-fees.sql`); `feeOn` in `lib/cards/engine.ts` uses the new fee from its start day (Toronto date) and keeps `nextFee` while the change is ahead, which the card list states. TD Aeroplan Visa Infinite $159 from Jan 25, 2027; CIBC Aeroplan Visa Infinite $159 from Jan 12, 2027. |
 | Dec 24, 2026 | 4.00 | Newfoundland and Labrador closing fees: `lib/housing/closing.ts` gains region "newfoundland" with `NL_DEEDS_FEE`, `nlDeedFee` ($100 on the first $500, then 40 cents per $100 or part) and `nlMortgageFee` (same, at most $5,000), from the Registry of Deeds schedule of fees. |
 | Dec 24, 2026 | 3.99 | Bank perks across every issuer Anna carries (idea 55, Dimitri's ask to check all banks): CIBC's tier card rebate becomes a CIBC Smart Benefits choice from Jan 1, 2027 (`choiceFrom`, `CIBC_CARD_CHOICE`; `heldPerk` now takes `today`); BMO Premium's waiver moves to $7,000 on Feb 1, 2027 (`waiveChange`, `waiveOn`); new plans Scotiabank Preferred Package ($40 rebate with $15,000 spend) and National Bank The Total (one-time rebate, `once`); free trades a year at the bank's brokerage (`freeTrades`: Scotia Ultimate 100, Preferred 50); plan notes for RBC's Value Program and National Bank's $10 discount. |
 | Dec 24, 2026 | 3.98 | Idea 55, accounts by bank: `lib/accounts/banks.ts` holds dated bank data from each bank's own page (CIBC Smart Account tiers at $40,000 and $100,000, their card fee rebate ending Jan 1, 2027; RBC VIP, TD All-Inclusive, Scotiabank Ultimate and BMO Premium plans with fees, fee waivers and card rebates) and pure functions `accountsByBank`, `tierStatus`, `cardPerks`, `heldPerk`. Each asset gains an optional `bank`; the profile gains `bankPlans` (plan ids the person ticks). Net worth shows "Your accounts by bank"; the card tool lists the plans and tiers that take money off each card's fee and the fee after a plan the person holds. Ranking is unchanged. |
