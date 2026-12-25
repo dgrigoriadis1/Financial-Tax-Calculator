@@ -19,9 +19,19 @@ const asset = (patch: Partial<Asset>): Asset => ({
 describe("bank perk data", () => {
   it("cites each bank's own page with a read date", () => {
     for (const x of [...BANK_PLANS, ...BANK_TIERS]) {
-      expect(x.sourceUrl).toMatch(/^https:\/\/www\.(cibc\.com|rbcroyalbank\.com|td\.com|scotiabank\.com|bmo\.com|nbc\.ca)\//);
+      expect(x.sourceUrl).toMatch(/^https:\/\/www\.(cibc\.com|rbcroyalbank\.com|td\.com|scotiabank\.com|bmo\.com|nbc\.ca|desjardins\.com)\//);
       expect(x.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
+  });
+
+  it("carries National Bank The Connected and the four Desjardins plans (each bank's page, read Dec 25, 2026)", () => {
+    const connected = BANK_PLANS.find((p) => p.id === "nbc-connected")!;
+    expect([connected.monthlyFee, connected.waiveBalance, connected.rebates[0].upTo, connected.rebates[0].once, connected.note]).toEqual([15.95, 4_500, 30, true, "nbcConnected"]);
+    const dj = BANK_PLANS.filter((p) => p.bank === "desjardins");
+    expect(dj.map((p) => [p.monthlyFee, p.waiveBalance])).toEqual([[3.95, 1_500], [10.95, 3_000], [15.95, 4_000], [23.95, 5_000]]);
+    // No Desjardins plan takes anything off a card fee.
+    expect(dj.every((p) => p.rebates.length === 0)).toBe(true);
+    expect(PLAN_IDS).toContain("desjardins-unlimited-plus");
   });
 
   it("keeps CIBC's tier card rebate as a Smart Benefits choice from Jan 1, 2027 (CIBC's notice, read Dec 24, 2026)", () => {
