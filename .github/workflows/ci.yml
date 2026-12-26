@@ -67,6 +67,9 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 15
         run: npm run e2e:sweep
+      - name: Show the button sweep report in the log
+        if: always()
+        run: cat test-results/button-sweep/summary.md 2>/dev/null || echo "No button sweep report."
       - name: Keep the button sweep report
         if: always()
         uses: actions/upload-artifact@v4
