@@ -7,6 +7,7 @@
 | Data set | Where | How often it changes | Official source |
 | --- | --- | --- | --- |
 | Card welcome offers | `cards.welcome_*` | Every few weeks (most have end dates) | Issuer's card page |
+| New-client offers from banks and institutions | `bank_offers` | Monthly sweep; hidden the day after `ends_on` | Institution's own terms page |
 | Card fees, earn rates, caps, perks | `cards`, `card_earn_rates`, `card_cap_groups`, `card_perks` | A few times a year per card | Issuer's card page and disclosure |
 | Point values | `reward_programs` | When a program changes its redemption rate (rare); reference values quarterly | Issuer's redemption page; Milesopedia reference |
 | Tax brackets, basic amounts, credits | `web/lib/tax/years.ts`, `provinces.ts` | Each January (indexation) and each budget | CRA T4127, Revenu Québec, provincial finance |
@@ -51,7 +52,14 @@ Both are scheduled tasks set from the main channel; each wakes the build thread,
 **Welcome-offer alerts, Thursdays at 6:33 AM Toronto.**
 The same steps for cards that have a welcome offer, read with Firecrawl's change tracking so only pages that changed since the last read are compared in detail. About 15 credits a run. A changed offer is updated the same day, so offers are never more than about 3 days behind.
 
-Nothing in either run is published, sent or paid for; a refresh with nobody there opens the pull request and the merge waits for the next turn that allows it.
+**Monthly new-client offers sweep (idea 56; the main chat sets the routine).**
+1. Find the work: every row in `public.bank_offers`, oldest `checked_on` first, plus each bank in `BANK_IDS` (`web/lib/accounts/banks.ts`) for offers Anna doesn't hold yet: chequing sign-up bonuses, savings rate boosts, card welcome boosts, brokerage and transfer bonuses, bundles.
+2. Do it: read each offer on the institution's own terms or offer page only (its own domain or help centre), one Firecrawl scrape per page, main content only. An ad, a news story, a comparison site or a referral page is a pointer, never the source.
+3. Check it: enter only what the terms state: what you get, eligibility, the cap and what it caps, the length, the first and last day a new client can join, the terms link, and the read date. An offer with no stated end date gets `ends_on` null; the app shows it only while it was read in the last 40 days, so every sweep sets `checked_on` on each offer read, changed or not. An offer whose window has closed is set `active = false` (or never loaded). New rows and changes go in a dated file in `supabase/data/`, reviewed by security before it runs.
+4. Hide after the end date: the app already hides an offer the day after `ends_on` (Toronto's date, `activeOffers` in `web/lib/accounts/offers.ts`), so a lapsed offer never shows even before the sweep marks it inactive.
+5. Remember it: one pull request, a `docs/SOURCES.md` row per offer, a STATUS log line. Cost: about one credit per page read.
+
+Nothing in any of these runs is published, sent or paid for; a refresh with nobody there opens the pull request and the merge waits for the next turn that allows it.
 
 ## 7. Calendar re-checks done
 

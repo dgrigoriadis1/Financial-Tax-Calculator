@@ -18,14 +18,19 @@ import {
   waiveOn,
   type BankPlan,
 } from "@/lib/accounts/banks";
+import { activeOffers, offersElsewhere, offersFor, type BankOffer } from "@/lib/accounts/offers";
+import { NewClientOffers } from "@/components/NewClientOffers";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
 
 export type CardFact = { id: string; issuer: string; name: string; annualFee: number };
 
-/** Every account grouped by bank, with yearly costs, CIBC's tier and the chequing plans held (idea 55). */
-export function AccountsByBank({ t, locale, cards }: { t: Dictionary; locale: Locale; cards: CardFact[] }) {
+/**
+ * Every account grouped by bank, with yearly costs, CIBC's tier and the chequing plans held (idea 55),
+ * and each bank's new-client offers, plus those at banks the person doesn't use yet (idea 56).
+ */
+export function AccountsByBank({ t, locale, cards, offers = [] }: { t: Dictionary; locale: Locale; cards: CardFact[]; offers?: readonly BankOffer[] }) {
   const w = t.worth;
   const { profile, update } = useProfile();
   const { assets, currentCard, bankPlans } = profile;
@@ -35,6 +40,11 @@ export function AccountsByBank({ t, locale, cards }: { t: Dictionary; locale: Lo
   const card = cards.find((c) => c.id === currentCard) ?? null;
   const groups = accountsByBank(assets, card);
   const named = groups.filter((g) => g.bank !== "");
+  // Offers come filtered from the server; filter again on this device's date so a page left open past an end date hides it.
+  const open = activeOffers(offers, today);
+  const elsewhere = (
+    <NewClientOffers t={t} locale={locale} offers={offersElsewhere(open, named.map((g) => g.bank))} heading={w.offers.elsewhere} showBank />
+  );
 
   const planLine = (p: BankPlan) => {
     const waive = waiveOn(p, today);
@@ -59,6 +69,7 @@ export function AccountsByBank({ t, locale, cards }: { t: Dictionary; locale: Lo
       <Card>
         <h3>{w.byBankHeading}</h3>
         <p className="muted">{w.byBankIntro}</p>
+        {elsewhere}
       </Card>
     );
   }
@@ -141,9 +152,11 @@ export function AccountsByBank({ t, locale, cards }: { t: Dictionary; locale: Lo
                 ))}
               </fieldset>
             )}
+            {g.bank !== "" && <NewClientOffers t={t} locale={locale} offers={offersFor(open, g.bank)} heading={w.offers.heading} />}
           </section>
         );
       })}
+      {elsewhere}
     </Card>
   );
 }
