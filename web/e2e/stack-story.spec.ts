@@ -91,7 +91,8 @@ test("on a computer the footage fades out to the page once the stack is in use, 
     await expect(page.locator("html")).toHaveAttribute("data-look", look);
     await waitForSettled(page);
     const s = (await stack.boundingBox())!;
-    await page.mouse.move(s.x + s.width / 2, s.y + s.height - 20);
+    // Well inside the tilted stack, where the first part of this test already scrolls it open.
+    await page.mouse.move(s.x + s.width * 0.5, s.y + s.height * 0.5, { steps: 4 });
     await page.mouse.wheel(0, 200);
     await expect(opening, look).toHaveAttribute("data-lit", "true");
     await expect.poll(fade).toBeGreaterThan(0.95);
