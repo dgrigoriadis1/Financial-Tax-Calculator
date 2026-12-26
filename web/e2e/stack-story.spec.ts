@@ -45,6 +45,8 @@ test("with Reduce motion the stack story is one still frame with every layer and
 // Design step 22, item 6, from hand-off step 10 (frames 3 and 4): once the computer hero's stack is in use, the
 // footage fades out to the look's own page; while the mouse is over the stack, it tilts a few degrees toward it.
 test("on a computer the footage fades out to the page once the stack is in use, and the stack leans toward the mouse", async ({ page }) => {
+  // Six page loads in one test: the five looks each reload the page.
+  test.setTimeout(90_000);
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
