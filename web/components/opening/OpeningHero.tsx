@@ -6,7 +6,7 @@ import { BlockMark } from "@/components/BrandMark";
 import { useScrollSettle } from "@/lib/ui/settle";
 import { RichText } from "@/components/RichText";
 import type { Dictionary, Locale } from "@/lib/i18n/dictionaries";
-import { HERO_LAYERS, clampFan, fanStep, turnStep, wheelFan, type HeroLayer } from "@/lib/opening/hero";
+import { HERO_LAYERS, clampFan, fanStep, focusFromKeys, turnStep, wheelFan, type HeroLayer } from "@/lib/opening/hero";
 import { SAMPLE_PERSON, SAMPLE_PURCHASE, type SampleFigures } from "@/lib/opening/sample";
 import { LOGO_COLOURS, LOGO_INK_ON_DARK, shade } from "@/lib/ui/brand";
 import { formatDay, formatMoney, formatMonth } from "@/lib/ui/money";
@@ -219,7 +219,9 @@ export function OpeningHero({ o, locale, base, full }: { o: Copy; locale: Locale
                   type="button"
                   className="hero-layer"
                   data-layer={id}
-                  onFocus={() => setFan((f) => (f < 1 ? 1 : f))}
+                  onFocus={(e) => {
+                    if (focusFromKeys(e.currentTarget)) setFan((f) => (f < 1 ? 1 : f));
+                  }}
                   onClick={(e) => {
                     if (suppressClick.current) {
                       e.preventDefault();

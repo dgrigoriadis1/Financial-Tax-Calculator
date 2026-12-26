@@ -125,6 +125,18 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-26 (button sweep fixes on the computer home page, 4.10)
+- **Done, by role:** Fixer worked through the sweep's 15 click failures, all on the home page at computer size. (1) The hero stack: each layer's invisible click area was as tall as the whole slab, so while the stack was shut the layer above covered most of the one below; a click on Take-home, Budget, Cards or Goals opened Money check, or nothing. Each layer now takes clicks only on the part of it you can see, and a mouse press no longer fans the stack open under the pointer (Tab still does). Nothing moves on screen. The "header covers it" in the report was only Playwright's last retry, which scrolls the button to the top under the bar. (2) The search results: a sweep mistake, not an app bug. The sweep counted the search's links together with same-named links on the page (Dashboard, Budget, Questions and answers...) and so clicked the page's own link behind the open search, which the dialog rightly blocks; it also read the hero's late fade-in as something the search revealed. The sweep now lists only the dialog's controls while one is open and waits for the page's animations first. New browser check at 1440 x 900 clicks two shut layers and two search results.
+- **On deck, by role:** Tester reads the next sweep run's report for the home page at computer size.
+- **Resources used:** none beyond CI.
+- **Needs from Dimitri:** nothing.
+
+### 2026-12-26 (button sweep, 4.09)
+- **Done, by role:** Tester built the button sweep Dimitri asked for on Dec 25. In CI, every page is opened at phone, iPad and computer sizes. Each visible button, switch, tab, section toggle and internal link is clicked on a fresh page, and what happened is recorded: a new page, a dialog or sheet, expanded or collapsed, a state change, new text, a save, or nothing. Errors and failed requests are recorded too. External links, downloads, sign-out, deletes and forms that post to Supabase are listed with the reason and not clicked. The report is the `button-sweep` artifact on each CI run (`summary.md`); how to read it is in `docs/TESTING.md`. It fails only on page errors and server errors. Its first real run is in CI (this workspace can't run a browser).
+- **On deck, by role:** Tester reads the first sweep report and sends each "nothing happened", error and failed request to the fixer; walkthrough Dec 26 and 27.
+- **Resources used:** GitHub CI (about 10 more minutes on the `browser` job). No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (home insurance on Try a new place, 4.08)
 - **Done, by role:** Builder added home insurance to Try a new place. It starts from Statistics Canada's 2023 household spending averages: $25 a month for renters, $133 for owners with a mortgage, $120 for owners without one. The person types their own quote in its place, and it counts in the monthly cost, the budget comparison and the New place stack. Source link and date beside it.
 - **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.

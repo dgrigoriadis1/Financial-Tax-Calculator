@@ -294,6 +294,35 @@ for (const locale of ["en", "fr"] as const) {
       await expect(layer).toBeFocused();
     });
 
+    // Button sweep, Dec 26: at 1440 x 900 the shut stack's lower layers and the page search's results didn't take clicks.
+    test("on a computer at 1440 x 900, a click on a shut lower layer opens that layer, and search results take clicks", async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const stack = page.getByRole("group", { name: plain(o.stackLabel) });
+      // Each name is the part, then its sample figure, which depends on the day, so the name is matched from its start.
+      for (const id of ["payday", "goals"] as const) {
+        await page.goto("/");
+        await waitForSettled(page);
+        await expect(stack).toHaveAttribute("data-fan", "0.00");
+        await stack.getByRole("button", { name: new RegExp(`^${escape(o.layers[id].name)} `) }).click();
+        await expect(page.locator(".hero-view")).toHaveAttribute("data-view", id);
+        await expect(page.getByRole("heading", { level: 2, name: o.layers[id].name, exact: true })).toBeFocused();
+      }
+
+      // Dashboard and Questions and answers are links on the page behind too; the dialog's own take the click.
+      for (const [name, path] of [[t.nav.dashboard, "/dashboard"], [t.nav.faq, "/faq"]] as const) {
+        await page.goto("/");
+        await waitForSettled(page);
+        await page.getByRole("button", { name: t.nav.search, exact: true }).click();
+        const dialog = page.getByRole("dialog", { name: t.nav.search });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("link", { name, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`${path}$`));
+      }
+      expect(errors).toEqual([]);
+    });
+
     test("on a computer with Reduce motion: the stack stands still, the five parts listed beside it as links", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.emulateMedia({ reducedMotion: "reduce" });

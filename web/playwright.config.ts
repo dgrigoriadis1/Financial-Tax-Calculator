@@ -10,7 +10,19 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // `npm run e2e`: every browser test except the button sweep.
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /button-sweep/ },
+    // `npm run e2e:sweep`: clicks every control on every page at three sizes (e2e/button-sweep.spec.ts), then the
+    // teardown project merges the three sizes into test-results/button-sweep/report.json and summary.md.
+    {
+      name: "button-sweep",
+      testMatch: /button-sweep\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], trace: "off" },
+      teardown: "button-sweep-report",
+    },
+    { name: "button-sweep-report", testMatch: /button-sweep\.teardown\.ts/ },
+  ],
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,

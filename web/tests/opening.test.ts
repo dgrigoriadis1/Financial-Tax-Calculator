@@ -12,7 +12,7 @@ import { goalPlan } from "../lib/goals/engine";
 import { en, fr } from "../lib/i18n/dictionaries";
 import { CUT_MS, FOOTAGE_CLIPS, OPENING_FOOTAGE, PEXELS_LICENCE, cutAt, footageMayRun, loopFor, screenFor } from "../lib/opening/footage";
 import { FOOTAGE_WAIT_MS, INTRO_MS, footageWanted, screenMayChange, selfMotion, type FootageState } from "../lib/opening/motion";
-import { FAN_STEP, HERO_LAYERS, TURN_STEP, clampFan, fanStep, turnStep, wheelFan } from "../lib/opening/hero";
+import { FAN_STEP, HERO_LAYERS, TURN_STEP, clampFan, fanStep, focusFromKeys, turnStep, wheelFan } from "../lib/opening/hero";
 import { SAMPLE_PERSON, SAMPLE_PURCHASE, sampleFigures, sampleGoalDate, type SampleFigures } from "../lib/opening/sample";
 
 // The first screen (design hand-off step 10, Dec 22, 2026): every sample figure comes from Anna's own engines
@@ -103,6 +103,36 @@ describe("the hero stack's steps", () => {
     expect(wheelFan(0, -100)).toBe(0);
     expect(wheelFan(0.5, Number.NaN)).toBe(0.5);
     expect(clampFan(Number.POSITIVE_INFINITY)).toBe(0);
+  });
+
+  it("Tab onto a layer opens the stack; a mouse press doesn't, so the layer stays under the pointer", () => {
+    expect(focusFromKeys({ matches: (q: string) => q === ":focus-visible" })).toBe(true);
+    expect(focusFromKeys({ matches: () => false })).toBe(false);
+    expect(focusFromKeys({ matches: () => { throw new SyntaxError("unknown pseudo-class"); } })).toBe(true);
+    const hero = readFileSync(join(__dirname, "../components/opening/OpeningHero.tsx"), "utf8");
+    expect(hero).toMatch(/onFocus=\{\(e\) => \{\s*if \(focusFromKeys\(e\.currentTarget\)\)/);
+  });
+
+  // Button sweep, Dec 26: shut, every layer's button was the full slab tall, so the layer over it covered all but its
+  // bottom 12 px and a click on the middle of Take-home, Budget, Cards or Goals reached Money check's button instead.
+  it("each layer's button is only the band that shows below the layer over it; the slab and words take no clicks", () => {
+    const css = readFileSync(join(__dirname, "../app/globals.css"), "utf8");
+    const rule = (sel: string) => css.match(new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    const row = rule(".hero-layer-row");
+    // The band is the same step the layers are moved apart by, so the buttons meet edge to edge and never overlap.
+    expect(row).toContain("--layer-step: calc(var(--hero-step) + var(--fan) * var(--hero-step-open))");
+    expect(row).toContain("--band: var(--layer-step)");
+    expect(row).toContain("translateY(calc(-1 * var(--k) * var(--layer-step)))");
+    expect(rule(".hero-layer-row:first-child")).toContain("--band: var(--hero-slab-h)");
+    const layer = rule(".hero-layer");
+    expect(layer).toContain("height: var(--band)");
+    expect(layer).toContain("grid-template-rows: var(--band)");
+    expect(rule(".hero-layer > *")).toContain("pointer-events: none");
+    // The slab and the words stay where they were: the slab's bottom on the layer's bottom, the words centred on the slab.
+    expect(rule(".hero-slab-box")).toContain("margin-top: calc(var(--band) - var(--hero-slab-h))");
+    expect(rule(".hero-layer-text")).toContain("translate: 0 calc((var(--band) - var(--hero-slab-h)) / 2)");
+    // The first row in the markup is the top layer (Money check, --k 4), which shows whole.
+    expect(HERO_LAYERS[0]).toBe("check");
   });
 });
 
