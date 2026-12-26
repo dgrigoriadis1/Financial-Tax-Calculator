@@ -237,7 +237,8 @@ export function buildReport(parts: SizePart[], now = new Date()): Report {
   return { generatedAt: now.toISOString(), sizes, totals };
 }
 
-const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+/** A Markdown table cell: backslashes first, then pipes, so a label can't break the table. */
+const cell = (s: string) => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 const short = (s: string, n = 140) => (s.length > n ? `${s.slice(0, n - 3)}...` : s);
 
 function outcomeText(r: ClickResult): string {
