@@ -22,6 +22,7 @@ import { useMasked } from "@/lib/ui/HideAmounts";
 import { TableScroll } from "@/components/TableScroll";
 import { BANK_IDS, type BankId } from "@/lib/accounts/banks";
 import { AccountsByBank, type CardFact } from "./AccountsByBank";
+import type { BankOffer } from "@/lib/accounts/offers";
 
 const fill = (text: string, vars: Record<string, string>) =>
   Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(v), text);
@@ -29,7 +30,7 @@ const fill = (text: string, vars: Record<string, string>) =>
 // Typed numbers are capped, so 50 pasted digits never reach a figure (docs/RESILIENCE.md case 13).
 const num = typedAmount;
 
-export function NetWorthView({ t, locale, cards = [] }: { t: Dictionary; locale: Locale; cards?: CardFact[] }) {
+export function NetWorthView({ t, locale, cards = [], offers = [] }: { t: Dictionary; locale: Locale; cards?: CardFact[]; offers?: readonly BankOffer[] }) {
   const w = t.worth;
   const { profile, update, ready } = useProfile();
   const { assets, debts, worthHistory, province, income, rrsp } = profile;
@@ -191,7 +192,7 @@ export function NetWorthView({ t, locale, cards = [] }: { t: Dictionary; locale:
               )}
               <Link href="/tools/brokerage-cost">{t.brokerage.openFrom}</Link>
             </Card>
-            <AccountsByBank t={t} locale={locale} cards={cards} />
+            <AccountsByBank t={t} locale={locale} cards={cards} offers={offers} />
             <Card>
               <h3>{w.incomeTitle}</h3>
               {invest ? (

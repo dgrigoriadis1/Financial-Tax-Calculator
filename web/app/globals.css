@@ -1271,3 +1271,7 @@ input[type="checkbox"].switch:checked::before { translate: calc(var(--switch-w) 
 .stack-story-name { font-weight: var(--weight-semibold); color: var(--ink); }
 .stack-story-line { color: var(--ink); font-size: var(--text-sm); }
 
+/* New-client offers (idea 56): one fact block per offer, wrapping inside its card. */
+.offer-list { list-style: none; padding: 0; margin: var(--space-2) 0; }
+.offer-list li { padding: var(--space-3) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.offer-list p { margin: 0 0 var(--space-1); }
