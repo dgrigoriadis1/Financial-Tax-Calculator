@@ -25,3 +25,16 @@ export const turnStep = (turn: number, dir: 1 | -1) => {
 
 /** Scrolling down over the stack opens it, up closes it; once it's fully open or shut, the page scrolls instead. */
 export const wheelFan = (fan: number, deltaY: number) => clampFan(fan + (Number.isFinite(deltaY) ? deltaY : 0) / WHEEL_RANGE);
+
+/**
+ * Whether a layer took focus from the keyboard (Tab), which opens the stack so its names show. A mouse press
+ * focuses the layer too, but then the stack stays as it is, so the layer doesn't move away under the pointer
+ * before the click lands (button sweep, Dec 26). Where :focus-visible can't be asked, it counts as the keyboard.
+ */
+export function focusFromKeys(el: { matches(selectors: string): boolean }): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}

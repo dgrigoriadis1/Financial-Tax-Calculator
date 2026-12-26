@@ -34,6 +34,7 @@ const ctl = (o: Partial<ControlInfo>): ControlInfo => ({
   disabled: false,
   offscreen: false,
   occurrence: 0,
+  inModal: false,
   ...o,
 });
 
@@ -227,5 +228,28 @@ describe("in the page", () => {
     expect(readState().target).toMatchObject({ found: true, open: "false" });
     (document.querySelector("details") as HTMLDetailsElement).open = true;
     expect(readState().target.open).toBe("true");
+  });
+
+  // Button sweep, Dec 26: on the home page the search's result links (Dashboard, Budget...) share their names with links
+  // on the page, so the sweep counted them among the page's and clicked the page's one behind the open dialog.
+  it("while a modal dialog is open, lists and tags only the controls inside it, counted among themselves", () => {
+    setup();
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div role="dialog" aria-modal="true" aria-label="Search"><a href="/budget">Budget</a><a href="/faq">Questions</a><button>Close</button></div>`,
+    );
+    for (const el of document.querySelectorAll<HTMLElement>("[role=dialog], [role=dialog] *")) {
+      el.getBoundingClientRect = () => ({ width: 20, height: 20 }) as DOMRect;
+    }
+    const list = scan({ selector: CONTROL_SELECTOR, chrome: CHROME_SELECTOR }) as ControlInfo[];
+    expect(list.map((c) => `${c.kind}:${c.label}:${c.occurrence}`)).toEqual(["link:Budget:0", "link:Questions:0", "button:Close:0"]);
+    expect(list.every((c) => c.inModal)).toBe(true);
+    expect(scan({ selector: CONTROL_SELECTOR, chrome: CHROME_SELECTOR, mark: { attr: "data-sweep-target", kind: "link", label: "Budget", href: "/budget", occurrence: 0 } })).toBe(true);
+    expect(document.querySelector("[data-sweep-target]")!.closest("[role=dialog]")).not.toBeNull();
+    // Closed (hidden), the page is listed again.
+    document.querySelector("[role=dialog]")!.setAttribute("hidden", "");
+    const page = scan({ selector: CONTROL_SELECTOR, chrome: CHROME_SELECTOR }) as ControlInfo[];
+    expect(page.some((c) => c.label === "More")).toBe(true);
+    expect(page.some((c) => c.inModal)).toBe(false);
   });
 });

@@ -1047,22 +1047,31 @@ input[type="checkbox"].switch:checked::before { translate: calc(var(--switch-w) 
 .hero-stack:active { cursor: grabbing; }
 .hero-stack:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .hero-layers { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+/* --layer-step is the step between two layers; --band is how much of a layer shows below the one stacked over it, which is
+   that step, except on the top layer, which shows whole. */
 .hero-layer-row {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--k);
-  transform: translateY(calc(-1 * var(--k) * (var(--hero-step) + var(--fan) * var(--hero-step-open)))); transition: transform var(--dur-move) var(--ease);
+  --layer-step: calc(var(--hero-step) + var(--fan) * var(--hero-step-open)); --band: var(--layer-step);
+  transform: translateY(calc(-1 * var(--k) * var(--layer-step))); transition: transform var(--dur-move) var(--ease);
 }
+.hero-layer-row:first-child { --band: var(--hero-slab-h); }
+/* Each layer's button is only the band of it that shows, so a click on a layer opens that layer, never the one
+   stacked over it (button sweep, Dec 26: shut, each layer's full-height box hid all but 12 px of the one below).
+   The top layer shows whole. The slab and the words keep their place, measured from the bottom, and take no clicks
+   of their own; the button around them does. */
 .hero-layer {
-  display: grid; grid-template-columns: var(--hero-slab-w) minmax(0, 1fr); align-items: center; gap: var(--space-4); width: 100%;
+  display: grid; grid-template-columns: var(--hero-slab-w) minmax(0, 1fr); grid-template-rows: var(--band); align-items: center; gap: var(--space-4); width: 100%; height: var(--band);
   padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: inherit;
 }
+.hero-layer > * { pointer-events: none; }
 .hero-layer:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-.hero-slab-box { position: relative; display: grid; place-items: center; width: var(--hero-slab-w); height: var(--hero-slab-h); perspective: var(--hero-perspective); }
+.hero-slab-box { position: relative; display: grid; place-items: center; width: var(--hero-slab-w); height: var(--hero-slab-h); margin-top: calc(var(--band) - var(--hero-slab-h)); perspective: var(--hero-perspective); }
 .hero-slab {
   position: relative; display: block; width: var(--hero-slab); height: var(--hero-slab); border-radius: var(--radius-lg); background: var(--c);
   transform-style: preserve-3d; transform: rotateX(var(--hero-tilt)) rotateZ(calc(45deg + var(--turn) * 1deg)); transition: transform var(--dur-move) var(--ease);
 }
 .hero-slab::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); background: var(--e); transform: translateZ(calc(-1 * var(--hero-depth))); }
-.hero-layer-text { display: flex; flex-direction: column; min-width: 0; }
+.hero-layer-text { display: flex; flex-direction: column; min-width: 0; translate: 0 calc((var(--band) - var(--hero-slab-h)) / 2); }
 .hero-layer-name { font-weight: var(--weight-bold); color: var(--accent); }
 .hero-layer-figure { font-size: var(--text-md); }
 /* Shut, the labels leave the eye but stay the buttons' names; they show once the stack is half open. */

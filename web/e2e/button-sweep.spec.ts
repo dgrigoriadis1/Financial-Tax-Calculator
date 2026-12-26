@@ -128,7 +128,9 @@ async function clickOne(browser: Browser, baseURL: string, size: (typeof SIZES)[
   try {
     await page.goto(route, { waitUntil: "load" });
     await streamSettled(page);
-    await settle(page, 1000);
+    // As long as the survey waits: a part that fades in late (the computer hero's stack, 1.3 s in) must be on the
+    // page before the click, or it reads as something the click revealed.
+    await settle(page, 3000);
     if (via) {
       if (!(await mark(page, "data-sweep-opener", via))) {
         result.status = "not-found";
@@ -182,7 +184,8 @@ async function clickOne(browser: Browser, baseURL: string, size: (typeof SIZES)[
     if (effects.includes("navigated")) result.navigatedTo = after.url;
     else if (!via && (effects.includes("dialog or sheet opened") || effects.includes("expanded"))) {
       const now = (await page.evaluate(scan, { selector: CONTROL_SELECTOR, chrome: CHROME_SELECTOR })) as ControlInfo[];
-      revealed = now.filter((c) => !beforeKeys.has(`${c.kind}|${c.label}|${c.href ?? ""}|${c.occurrence}`));
+      // A modal dialog opened: everything in it is new to the person, and nothing behind it can be clicked.
+      revealed = now.some((c) => c.inModal) ? now : now.filter((c) => !beforeKeys.has(`${c.kind}|${c.label}|${c.href ?? ""}|${c.occurrence}`));
     }
     return revealed;
   } catch (e) {

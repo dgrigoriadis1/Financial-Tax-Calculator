@@ -38,6 +38,7 @@ export type ControlInfo = {
   disabled: boolean; // disabled or aria-disabled when the page loaded
   offscreen: boolean; // placed above or left of the page, as a skip link is until it gets keyboard focus
   occurrence: number; // which visible control with the same kind, label and href this is (0 = first)
+  inModal: boolean; // inside an open modal dialog (the page search); while one is open, only its controls are listed
 };
 
 /** Routes whose form posts to Supabase, which CI has no keys for. */
@@ -394,10 +395,23 @@ export const scan = (args: {
     if (el.tagName === "A" && !role) return "link";
     return "button";
   };
+  // While a modal dialog is open (showModal, or aria-modal), the page behind it takes no clicks, as for a person: only
+  // the dialog's own controls count, and their place among each other, so a result link that shares its name with a
+  // link on the page is never matched to the page's one behind the dialog (button sweep, Dec 26).
+  const modal = (() => {
+    let el: Element | null = null;
+    try {
+      el = document.querySelector("dialog:modal");
+    } catch {
+      // A browser without :modal (the unit tests' jsdom) falls back to aria-modal below.
+    }
+    return el ?? [...document.querySelectorAll('[aria-modal="true"]')].find((d) => !d.closest("[hidden]") && visible(d)) ?? null;
+  })();
   const counts = new Map<string, number>();
   const out: ControlInfo[] = [];
   for (const node of document.querySelectorAll<HTMLElement>(args.selector)) {
     if (node.closest("[inert], [aria-hidden='true']")) continue;
+    if (modal && !modal.contains(node)) continue;
     if (!visible(node)) continue;
     const kind = kindOf(node);
     const label = name(node);
@@ -434,6 +448,7 @@ export const scan = (args: {
       })(),
       disabled: (node as HTMLButtonElement).disabled === true || node.getAttribute("aria-disabled") === "true" || Boolean(node.closest("fieldset[disabled]")),
       occurrence,
+      inModal: modal !== null,
     });
   }
   return args.mark ? false : out;
