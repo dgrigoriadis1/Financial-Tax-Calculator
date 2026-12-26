@@ -49,6 +49,7 @@ jobs:
       - name: Install Chromium for the browser tests
         run: npx playwright install --with-deps chromium
       - name: Build
+        id: build
         run: npm run build
       - name: Browser tests (every page in English and French, main flows)
         run: npm run e2e
@@ -59,6 +60,21 @@ jobs:
           name: playwright-traces
           path: web/test-results
           retention-days: 7
+      # Clicks every control on every page at phone, iPad and computer sizes and records what each one did
+      # (docs/TESTING.md). Runs even when the browser tests failed, so the report is always there; fails only on
+      # page errors and 5xx answers.
+      - name: Button sweep (every control on every page, three sizes)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 15
+        run: npm run e2e:sweep
+      - name: Keep the button sweep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: button-sweep
+          path: web/test-results/button-sweep
+          retention-days: 7
+          if-no-files-found: warn
 
   security:
     runs-on: ubuntu-latest

@@ -125,6 +125,12 @@ Found while porting the original calculator. The port keeps the original behavio
 
 ## Log
 
+### 2026-12-26 (button sweep, 4.09)
+- **Done, by role:** Tester built the button sweep Dimitri asked for on Dec 25. In CI, every page is opened at phone, iPad and computer sizes. Each visible button, switch, tab, section toggle and internal link is clicked on a fresh page, and what happened is recorded: a new page, a dialog or sheet, expanded or collapsed, a state change, new text, a save, or nothing. Errors and failed requests are recorded too. External links, downloads, sign-out, deletes and forms that post to Supabase are listed with the reason and not clicked. The report is the `button-sweep` artifact on each CI run (`summary.md`); how to read it is in `docs/TESTING.md`. It fails only on page errors and server errors. Its first real run is in CI (this workspace can't run a browser).
+- **On deck, by role:** Tester reads the first sweep report and sends each "nothing happened", error and failed request to the fixer; walkthrough Dec 26 and 27.
+- **Resources used:** GitHub CI (about 10 more minutes on the `browser` job). No cost.
+- **Needs from Dimitri:** nothing.
+
 ### 2026-12-25 (home insurance on Try a new place, 4.08)
 - **Done, by role:** Builder added home insurance to Try a new place. It starts from Statistics Canada's 2023 household spending averages: $25 a month for renters, $133 for owners with a mortgage, $120 for owners without one. The person types their own quote in its place, and it counts in the monthly cost, the budget comparison and the New place stack. Source link and date beside it.
 - **Next:** P.E.I. and Nova Scotia town fees; the rest of Design's hand-off.
