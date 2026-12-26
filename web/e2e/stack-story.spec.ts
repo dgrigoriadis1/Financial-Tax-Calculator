@@ -58,9 +58,10 @@ test("on a computer the footage fades out to the page once the stack is in use, 
   const stack = page.getByRole("group", { name: plain(t.opening.stackLabel) });
   const k = (await stack.boundingBox())!;
   const lean = async () => Number(await stack.getAttribute("data-lean"));
-  await page.mouse.move(k.x + k.width - 4, k.y + k.height / 2);
+  // The stack sits at a slight angle, so its box's edges aren't on the stack: point well inside it.
+  await page.mouse.move(k.x + k.width * 0.75, k.y + k.height / 2, { steps: 4 });
   await expect.poll(lean).toBeGreaterThan(0);
-  await page.mouse.move(k.x + 4, k.y + k.height / 2);
+  await page.mouse.move(k.x + k.width * 0.25, k.y + k.height / 2, { steps: 4 });
   await expect.poll(lean).toBeLessThan(0);
   expect(Math.abs(await lean())).toBeLessThanOrEqual(5);
   // Leaning toward the mouse doesn't count as using the stack.
